@@ -12,8 +12,12 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import com.cloudian.backend.exceptions.StorageException;
+import com.cloudian.backend.exceptions.StorageObjectChangedException;
+import com.cloudian.backend.exceptions.StorageObjectNotFoundException;
 
 import io.minio.BucketExistsArgs;
+import io.minio.CopyObjectArgs;
+import io.minio.CopySource;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.GetObjectArgs;
 import io.minio.MakeBucketArgs;
@@ -22,6 +26,7 @@ import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import io.minio.StatObjectArgs;
 import io.minio.StatObjectResponse;
+import io.minio.errors.ErrorResponseException;
 import io.minio.http.Method;
 
 /**
@@ -122,9 +127,44 @@ public class StorageService {
                     response.contentType(),
                     response.etag(),
                     readPrefix(objectKey));
+        } catch (ErrorResponseException exception) {
+            if (isObjectNotFound(exception)) {
+                throw new StorageObjectNotFoundException("File " + objectKey + " was not found", exception);
+            }
+            throw new StorageException("Could not inspect file " + objectKey, exception);
         } catch (Exception exception) {
             throw new StorageException("Could not inspect file " + objectKey, exception);
         }
+    }
+
+    public StorageObjectMetadata copyObjectIfMatch(
+            String sourceObjectKey,
+            String destinationObjectKey,
+            String expectedEtag) {
+        try {
+            minioClient.copyObject(CopyObjectArgs.builder()
+                    .bucket(bucket)
+                    .object(destinationObjectKey)
+                    .source(CopySource.builder()
+                            .bucket(bucket)
+                            .object(sourceObjectKey)
+                            .matchETag(expectedEtag)
+                            .build())
+                    .build());
+        } catch (ErrorResponseException exception) {
+            if (isObjectNotFound(exception)) {
+                throw new StorageObjectNotFoundException(
+                        "File " + sourceObjectKey + " was not found", exception);
+            }
+            if (isPreconditionFailed(exception)) {
+                throw new StorageObjectChangedException(
+                        "File " + sourceObjectKey + " changed after upload verification", exception);
+            }
+            throw new StorageException("Could not snapshot file " + sourceObjectKey, exception);
+        } catch (Exception exception) {
+            throw new StorageException("Could not snapshot file " + sourceObjectKey, exception);
+        }
+        return statObject(destinationObjectKey);
     }
 
     public InputStream openObject(String objectKey) {
@@ -143,18 +183,24 @@ public class StorageService {
                 .bucket(bucket)
                 .object(objectKey)
                 .build())) {
-            byte[] prefix = new byte[8];
-            int length = content.read(prefix);
-            if (length <= 0) {
-                return new byte[0];
-            }
-            byte[] result = new byte[length];
-            System.arraycopy(prefix, 0, result, 0, length);
-            return result;
+            return content.readNBytes(8);
         }
     }
 
     public record StorageObjectMetadata(long size, String contentType, String etag, byte[] prefix) {
+    }
+
+    private static boolean isObjectNotFound(ErrorResponseException exception) {
+        String code = errorCode(exception);
+        return "NoSuchKey".equals(code) || "NoSuchObject".equals(code);
+    }
+
+    private static boolean isPreconditionFailed(ErrorResponseException exception) {
+        return "PreconditionFailed".equals(errorCode(exception));
+    }
+
+    private static String errorCode(ErrorResponseException exception) {
+        return exception.errorResponse() == null ? null : exception.errorResponse().code();
     }
 
     public void delete(String objectKey) {

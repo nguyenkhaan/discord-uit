@@ -1,7 +1,12 @@
 export type DocumentSubmissionStatus =
     'PENDING_PROCESSING' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
 
-export type MediaStatus = 'QUARANTINED' | 'READY' | 'REJECTED' | 'DELETED';
+export type MediaStatus =
+    | 'QUARANTINED'
+    | 'SCANNING'
+    | 'READY'
+    | 'REJECTED'
+    | 'DELETED';
 
 export type ClassificationRunStatus =
     | 'QUEUED'

@@ -41,6 +41,10 @@ export function useMySubmissionsQuery() {
     return useQuery({
         queryKey: documentKeys.mySubmissions(),
         queryFn: listMySubmissions,
+        refetchInterval: (query) =>
+            query.state.data?.some((submission) => submission.mediaStatus === 'SCANNING')
+                ? 5000
+                : false,
     });
 }
 

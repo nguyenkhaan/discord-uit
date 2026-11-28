@@ -154,6 +154,7 @@ public class DocumentService {
         media.setMimeType(declaredMimeType);
         media.setSizeBytes(Math.toIntExact(sizeBytes));
         media.setObjectKey(objectKey);
+        media.setUploadObjectKey(objectKey);
         media.setStatus(MediaStatus.QUARANTINED);
         Media savedMedia = mediaRepository.saveAndFlush(media);
 
@@ -226,14 +227,16 @@ public class DocumentService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "The uploaded object was not found in storage.");
         }
 
-        if (metadata.size() != media.getSizeBytes()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "The uploaded object size does not match the declaration.");
-        }
-        if (!media.getMimeType().equalsIgnoreCase(metadata.contentType())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "The uploaded object MIME type does not match the declaration.");
-        }
-        validateContentSignature(media.getFileName(), metadata.prefix());
+        DocumentUploadIntegrityValidator.findMetadataFailure(media, metadata)
+                .ifPresent(reason -> {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, reason);
+                });
 
+        if (mediaRepository.transitionIfStatus(
+                media.getId(), MediaStatus.QUARANTINED, MediaStatus.SCANNING, metadata.etag()) == 0) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "The upload state changed during verification. Refresh the submission and try again.");
+        }
         media.setVerifiedEtag(metadata.etag());
         media.setStatus(MediaStatus.SCANNING);
         mediaRepository.saveAndFlush(media);
@@ -528,29 +531,6 @@ public class DocumentService {
         return mimeType.strip().toLowerCase(Locale.ROOT);
     }
 
-    private static void validateContentSignature(String fileName, byte[] prefix) {
-        String extension = extensionOf(fileName);
-        if ("pdf".equals(extension) && !startsWith(prefix, new byte[] {'%', 'P', 'D', 'F', '-'})) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "The uploaded PDF signature is invalid.");
-        }
-        if (("docx".equals(extension) || "pptx".equals(extension))
-                && !startsWith(prefix, new byte[] {'P', 'K', 3, 4})) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "The uploaded Office document signature is invalid.");
-        }
-    }
-
-    private static boolean startsWith(byte[] value, byte[] prefix) {
-        if (value == null || value.length < prefix.length) {
-            return false;
-        }
-        for (int index = 0; index < prefix.length; index++) {
-            if (value[index] != prefix[index]) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     @Transactional
     public DocumentUploadResponse upload(UUID uploaderUserId, UploadDocumentRequest request) {
         if (request == null || request.file() == null || request.file().isEmpty()) {
@@ -587,6 +567,7 @@ public class DocumentService {
         media.setMimeType(mimeTypeOf(extension));
         media.setSizeBytes(Math.toIntExact(file.getSize()));
         media.setObjectKey(objectKey);
+        media.setUploadObjectKey(objectKey);
         media.setStatus(MediaStatus.QUARANTINED);
         Media savedMedia = mediaRepository.saveAndFlush(media);
 

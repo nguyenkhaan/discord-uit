@@ -2,12 +2,12 @@
 
 ### Feature 8.1 — Retention and purge automation
 
-**Database:** `chat_message.purge_at`, `document_submission.purge_at` đã reject, `report_evidence.purge_at`, `audit_log.retain_until`, object-storage key được tham chiếu bởi `media.object_key` và notification được giữ lại cho đến khi có `notification.deleted_at` hoặc account deletion.
+**Database:** `chat_message.purge_at`, `document_submission.purge_at` đã reject, `report_evidence.purge_at`, `audit_log.retain_until`, object-storage keys được tham chiếu bởi `media.object_key` và `media.upload_object_key`, notification được giữ lại cho đến khi có `notification.deleted_at` hoặc account deletion.
 
 #### Step 8.1.1 — BE/workers
 
 - Thêm idempotent scheduled job để purge vĩnh viễn soft-deleted chat content đủ điều kiện sau tối đa 90 ngày, artifact của rejected submission sau tối đa 90 ngày, report evidence sau tối đa 180 ngày và audit log sau tối đa một năm.
-- Chỉ delete private storage object một cách an toàn khi không document/evidence nào cần giữ lại object đó; đánh dấu `media.status = DELETED` sau khi xác nhận object deletion.
+- Chỉ delete private storage objects được tham chiếu bởi cả `media.object_key` và `media.upload_object_key` (nếu khác nhau) một cách an toàn khi không document/evidence nào cần giữ lại; đánh dấu `media.status = DELETED` sau khi xác nhận object deletion.
 - Không auto-expire notification; loại row có `notification.deleted_at` khỏi user view.
 
 #### Step 8.1.2 — FE

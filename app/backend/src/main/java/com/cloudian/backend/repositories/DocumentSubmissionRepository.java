@@ -25,5 +25,9 @@ public interface DocumentSubmissionRepository extends JpaRepository<DocumentSubm
 
     java.util.Optional<DocumentSubmission> findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(UUID documentId);
 
+    Optional<DocumentSubmission> findFirstByMedia_IdAndStatus(
+            UUID mediaId,
+            DocumentSubmissionStatus status);
+
     List<DocumentSubmission> findAllByOrderBySubmittedAtDesc();
 }

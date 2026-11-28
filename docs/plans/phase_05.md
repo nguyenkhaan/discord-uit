@@ -29,7 +29,7 @@
 
 - Tích hợp private S3-compatible object storage.
 - Tạo upload-init endpoint để validate file name, `mime_type` đã khai báo, `size_bytes`, title, description và tag; tạo `media.status = QUARANTINED`, `document.visibility_status = HIDDEN` và `document_submission.status = PENDING_PROCESSING`.
-- Trả về signed upload URL short-lived bằng `media.object_key` opaque; khi hoàn tất, verify size/signature và queue malware scanning.
+- Trả về signed upload URL short-lived bằng `media.object_key` opaque; khi hoàn tất, verify size/signature và queue upload-integrity validation. Theo scope người dùng chọn cho iteration này, bước này chưa quét malware.
 - Set `media.status = SCANNING`, sau đó chuyển thành `READY` kèm `scan_completed_at` hoặc `REJECTED`; file bị reject tuyệt đối không được chuyển sang OCR hoặc public download.
 
 #### Step 5.2.2 — FE
@@ -125,7 +125,9 @@
 - Public full-text search, collection/tag filters, detail and download endpoints are connected to the library and collection pages. PostgreSQL GIN indexes cover title and OCR text; search uses only the latest approved submission while the document remains public.
 - Rejected resubmission keeps the document id, creates an append-only submission with its own media and metadata snapshot, hides the document, and reuses the existing upload/scan/classification path.
 - Contributor history shows each attempt and its rejection reason. The TypeScript API contract was regenerated from the backend OpenAPI endpoint.
-- Manual end-to-end review remains for the user. The current repository has no worker that transitions uploaded media from `SCANNING` to `READY`; that existing scan integration must be present for upload-to-publication testing.
+- A scheduled backend worker rechecks object size, MIME type, ETag, and supported file signatures, conditionally snapshots verified bytes to a server-only key, then moves media from `SCANNING` to `READY` and enqueues classification. It does not scan for malware.
+- The original upload key remains recorded for phase 8 retention; transient storage errors receive a retry time, and contributor history polls while media is `SCANNING`.
+- Verification rejection records a 90-day purge deadline. Manual end-to-end review remains for the user, including confirmation that the worker, MinIO, and classification worker cooperate in the running Docker environment.
 
 ### Checkpoint — Documents
 

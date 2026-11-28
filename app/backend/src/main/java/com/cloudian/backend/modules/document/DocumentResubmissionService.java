@@ -112,6 +112,7 @@ public class DocumentResubmissionService {
         media.setMimeType(mimeType);
         media.setSizeBytes(Math.toIntExact(sizeBytes));
         media.setObjectKey(objectKey);
+        media.setUploadObjectKey(objectKey);
         media.setStatus(MediaStatus.QUARANTINED);
         Media savedMedia = mediaRepository.saveAndFlush(media);
 

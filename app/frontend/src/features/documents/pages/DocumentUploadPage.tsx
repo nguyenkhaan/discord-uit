@@ -27,7 +27,16 @@ function formatBytes(value: number): string {
 
 function statusLabel(submission: DocumentSubmission): string {
     if (submission.visibilityStatus === 'REMOVED') return 'Đã gỡ khỏi thư viện';
-    if (submission.submissionStatus === 'PENDING_PROCESSING') return 'Đang hoàn tất upload';
+    if (
+        submission.submissionStatus === 'REJECTED' &&
+        submission.mediaStatus === 'REJECTED'
+    ) {
+        return 'File không đạt kiểm tra';
+    }
+    if (submission.mediaStatus === 'SCANNING') return 'Đang kiểm tra file';
+    if (submission.submissionStatus === 'PENDING_PROCESSING') {
+        return submission.mediaStatus === 'READY' ? 'Đã xác minh file' : 'Đang hoàn tất upload';
+    }
     if (submission.submissionStatus === 'PENDING_REVIEW') return 'Chờ admin duyệt';
     if (submission.submissionStatus === 'APPROVED') return 'Đã duyệt và public';
     return 'Đã bị từ chối';
