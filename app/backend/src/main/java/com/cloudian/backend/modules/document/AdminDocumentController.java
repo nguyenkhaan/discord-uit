@@ -21,6 +21,7 @@ import com.cloudian.backend.modules.document.dto.DocumentSubmissionResponse;
 import com.cloudian.backend.modules.document.dto.DocumentTaxonomyResponse;
 import com.cloudian.backend.modules.document.dto.DocumentTaxonomyUpdateRequest;
 import com.cloudian.backend.modules.document.dto.DocumentUploadResponse;
+import com.cloudian.backend.modules.document.dto.DocumentRemovalRequest;
 import com.cloudian.backend.modules.document.dto.ClassificationReviewResponse;
 import com.cloudian.backend.modules.document.dto.ClassificationRetryResponse;
 import com.cloudian.backend.modules.document.messaging.ClassificationEventWriter;
@@ -45,8 +46,10 @@ public class AdminDocumentController {
     }
 
     @GetMapping("/submissions/{submissionId}/preview-url")
-    public DocumentPreviewResponse preview(@PathVariable("submissionId") UUID submissionId) {
-        return documentService.previewSubmission(submissionId);
+    public DocumentPreviewResponse preview(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @PathVariable("submissionId") UUID submissionId) {
+        return documentService.previewSubmission(principal.getUserId(), submissionId);
     }
 
     @GetMapping("/submissions/{submissionId}/classification")
@@ -73,5 +76,14 @@ public class AdminDocumentController {
             @PathVariable("documentId") UUID documentId,
             @Valid @RequestBody DocumentTaxonomyUpdateRequest request) {
         return documentService.updateTaxonomy(documentId, request);
+    }
+
+    @PostMapping("/{documentId}/remove")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remove(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @PathVariable("documentId") UUID documentId,
+            @Valid @RequestBody DocumentRemovalRequest request) {
+        documentService.remove(principal.getUserId(), documentId, request);
     }
 }

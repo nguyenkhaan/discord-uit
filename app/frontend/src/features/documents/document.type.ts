@@ -56,6 +56,27 @@ export interface DocumentSubmission {
     submittedAt: string;
     reviewedAt: string | null;
     rejectionReason: string | null;
+    removalReason: string | null;
+}
+
+export interface PublicDocument {
+    documentId: string;
+    title: string;
+    description: string | null;
+    slug: string;
+    fileName: string;
+    mimeType: string;
+    sizeBytes: number;
+    collectionSlugs: string[];
+    tagSlugs: string[];
+    publishedAt: string | null;
+}
+
+export interface PublicDocumentFilters {
+    query?: string;
+    collectionSlug?: string;
+    tagSlug?: string;
+    limit?: number;
 }
 
 export interface DocumentPreview {
@@ -88,6 +109,7 @@ export interface UploadDocumentInput {
     slug?: string;
     file: File;
     tagSlugs: string[];
+    resubmitDocumentId?: string;
 }
 
 export interface UploadProgress {

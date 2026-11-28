@@ -42,6 +42,7 @@ const statusOptions: readonly AdminSelectOption<
     { value: 'PENDING', label: 'Chờ duyệt' },
     { value: 'APPROVED', label: 'Đã duyệt' },
     { value: 'REJECTED', label: 'Đã từ chối' },
+    { value: 'REMOVED', label: 'Đã gỡ' },
 ];
 
 function toAdminDocument(item: DocumentSubmission) {
@@ -56,8 +57,9 @@ function toAdminDocument(item: DocumentSubmission) {
         summary: item.description ?? 'Chưa có mô tả.',
         collectionSlugs: item.collectionSlugs,
         tagSlugs: item.tagSlugs,
-        status:
-            item.submissionStatus === 'APPROVED'
+        status: item.visibilityStatus === 'REMOVED'
+            ? ('REMOVED' as const)
+            : item.submissionStatus === 'APPROVED'
                 ? ('APPROVED' as const)
                 : item.submissionStatus === 'REJECTED'
                   ? ('REJECTED' as const)

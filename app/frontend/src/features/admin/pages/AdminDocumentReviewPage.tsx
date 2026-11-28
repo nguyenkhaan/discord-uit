@@ -6,6 +6,7 @@ import {
     Download,
     FileCode2,
     FileText,
+    Trash2,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -25,6 +26,7 @@ import { formatFileSize } from '@/features/documents/document.format';
 import {
     useAdminDocumentClassificationQuery,
     useAdminDocumentPreviewQuery,
+    useRemoveAdminDocumentMutation,
     useUpdateAdminDocumentTaxonomyMutation,
     useAdminSubmissionsQuery,
     useReviewAdminDocumentMutation,
@@ -258,10 +260,13 @@ export default function AdminDocumentReviewPage() {
     }, [classificationStatus, refreshAdminQueue]);
     const previewQuery = useAdminDocumentPreviewQuery(submission?.submissionId);
     const reviewMutation = useReviewAdminDocumentMutation();
+    const removeMutation = useRemoveAdminDocumentMutation();
     const taxonomyMutation = useUpdateAdminDocumentTaxonomyMutation();
     const [decision, setDecision] = useState<'APPROVED' | 'REJECTED' | ''>('');
     const [rejectionReason, setRejectionReason] = useState('');
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+    const [removalReason, setRemovalReason] = useState('');
+    const [isRemovalConfirmOpen, setIsRemovalConfirmOpen] = useState(false);
     const [isRecoveringTaxonomy, setIsRecoveringTaxonomy] = useState(false);
     const [taxonomyDraft, setTaxonomyDraft] = useState<TaxonomyDraft | null>(
         null
@@ -307,9 +312,6 @@ export default function AdminDocumentReviewPage() {
 
     const currentSubmission = submission;
     const isPending = currentSubmission.submissionStatus === 'PENDING_REVIEW';
-    const canConfirm =
-        decision !== '' &&
-        (decision !== 'REJECTED' || rejectionReason.trim() !== '');
     const submissionId = currentSubmission.submissionId;
     const currentDraft =
         taxonomyDraft?.submissionId === submissionId
@@ -331,6 +333,11 @@ export default function AdminDocumentReviewPage() {
             tagSlugs: currentSubmission.tagSlugs,
         }
     );
+    const canConfirm =
+        decision !== '' &&
+        !hasUnsavedTaxonomyChanges &&
+        (decision !== 'REJECTED' || rejectionReason.trim() !== '') &&
+        (decision !== 'APPROVED' || currentSubmission.collectionSlugs.length > 0);
     const currentDocumentId = currentSubmission.documentId;
 
     function updateTaxonomyDraft(
@@ -382,6 +389,21 @@ export default function AdminDocumentReviewPage() {
             setDecision('');
         } catch {
             showToast('Không thể lưu quyết định. Vui lòng thử lại.');
+        }
+    }
+
+    async function confirmRemoval() {
+        if (!removalReason.trim() || removeMutation.isPending) return;
+        try {
+            await removeMutation.mutateAsync({
+                documentId: currentDocumentId,
+                reason: removalReason,
+            });
+            setIsRemovalConfirmOpen(false);
+            setRemovalReason('');
+            showToast('Tài liệu đã được gỡ khỏi thư viện công khai.');
+        } catch {
+            showToast('Không thể gỡ tài liệu. Vui lòng thử lại.');
         }
     }
 
@@ -452,7 +474,7 @@ export default function AdminDocumentReviewPage() {
                 danh sách tài liệu
             </Link>
             <AdminPageHeader
-                action={
+                action={isPending ? (
                     <div className="w-full space-y-2 sm:w-auto">
                         <div className="flex flex-wrap gap-2">
                             <select
@@ -488,6 +510,7 @@ export default function AdminDocumentReviewPage() {
                             <textarea
                                 aria-label="Lý do từ chối"
                                 className="min-h-20 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm"
+                                maxLength={2000}
                                 onChange={(event) =>
                                     setRejectionReason(event.target.value)
                                 }
@@ -496,9 +519,40 @@ export default function AdminDocumentReviewPage() {
                             />
                         )}
                     </div>
-                }
+                ) : undefined}
                 title="Chi tiết tài liệu"
             />
+            {currentSubmission.visibilityStatus === 'PUBLIC' && (
+                <section className="rounded-2xl border border-feedback-danger/20 bg-surface p-5 shadow-soft">
+                    <h2 className="font-bold text-heading">Gỡ tài liệu công khai</h2>
+                    <p className="mt-1 text-sm text-foreground-secondary">
+                        Tài liệu sẽ không còn xuất hiện trong thư viện công khai.
+                    </p>
+                    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+                        <label className="min-w-0 flex-1">
+                            <span className="mb-2 block text-sm font-semibold text-heading">
+                                Lý do gỡ
+                            </span>
+                            <textarea
+                                aria-label="Lý do gỡ tài liệu"
+                                className="min-h-20 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm"
+                                maxLength={2000}
+                                onChange={(event) => setRemovalReason(event.target.value)}
+                                value={removalReason}
+                            />
+                        </label>
+                        <Button
+                            disabled={!removalReason.trim() || removeMutation.isPending}
+                            onClick={() => setIsRemovalConfirmOpen(true)}
+                            size="compact"
+                            variant="danger"
+                        >
+                            <Trash2 aria-hidden="true" className="size-4" />
+                            Gỡ tài liệu
+                        </Button>
+                    </div>
+                </section>
+            )}
             <div className="grid gap-6 xl:grid-cols-[minmax(19rem,0.72fr)_minmax(0,1.28fr)]">
                 <aside className="space-y-5">
                     <section className="rounded-2xl bg-surface p-5 shadow-soft">
@@ -642,6 +696,16 @@ export default function AdminDocumentReviewPage() {
                         : 'Xác nhận duyệt tài liệu?'
                 }
                 tone={decision === 'REJECTED' ? 'danger' : 'primary'}
+            />
+            <ConfirmDialog
+                confirmLabel="Xác nhận gỡ"
+                description={`Tài liệu sẽ chuyển sang trạng thái đã gỡ. Lý do: ${removalReason}`}
+                isOpen={isRemovalConfirmOpen}
+                isPending={removeMutation.isPending}
+                onClose={() => setIsRemovalConfirmOpen(false)}
+                onConfirm={() => void confirmRemoval()}
+                title="Xác nhận gỡ tài liệu?"
+                tone="danger"
             />
         </div>
     );

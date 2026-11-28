@@ -48,6 +48,8 @@ import com.cloudian.backend.modules.document.dto.DocumentReviewRequest;
 import com.cloudian.backend.modules.document.dto.DocumentUploadInitRequest;
 import com.cloudian.backend.modules.document.dto.UploadDocumentRequest;
 import com.cloudian.backend.modules.document.messaging.ClassificationEventWriter;
+import com.cloudian.backend.modules.notification.NotificationService;
+import com.cloudian.backend.repositories.AuditLogRepository;
 
 @ExtendWith(MockitoExtension.class)
 class DocumentServiceTest {
@@ -90,6 +92,13 @@ class DocumentServiceTest {
 
     @Mock
     private ClassificationEventWriter classificationEventWriter;
+
+    @Mock
+    private NotificationService notificationService;
+
+    @Mock
+    private AuditLogRepository auditLogRepository;
+
 
     @Test
     void rejectsUnsupportedExtensionBeforeStorageOrDatabase() {
@@ -517,6 +526,10 @@ class DocumentServiceTest {
         DocumentSubmission submission = new DocumentSubmission();
         submission.setId(SUBMISSION_ID);
         submission.setDocument(document);
+        submission.setMedia(document.getMedia());
+        submission.setSubmissionTitle(document.getTitle());
+        submission.setSubmissionDescription(document.getDescription());
+        submission.setSubmissionSlug(document.getSlug());
         submission.setStatus(DocumentSubmissionStatus.PENDING_REVIEW);
         submission.setSubmittedAt(java.time.Instant.now());
         return submission;
@@ -534,6 +547,8 @@ class DocumentServiceTest {
                 tagRepository,
                 documentTagRepository,
                 classificationEventWriter,
+                notificationService,
+                auditLogRepository,
                 "pdf,docx,pptx,txt",
                 5_242_880L);
     }

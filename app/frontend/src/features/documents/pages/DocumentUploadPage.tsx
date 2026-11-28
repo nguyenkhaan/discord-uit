@@ -4,7 +4,6 @@ import {
     Clock3,
     FileUp,
     LoaderCircle,
-    RotateCcw,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -25,16 +24,19 @@ function formatBytes(value: number): string {
     return `${(value / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function statusLabel(status: DocumentSubmission['submissionStatus']): string {
-    if (status === 'PENDING_PROCESSING') return 'Đang hoàn tất upload';
-    if (status === 'PENDING_REVIEW') return 'Chờ admin duyệt';
-    if (status === 'APPROVED') return 'Đã duyệt và public';
+function statusLabel(submission: DocumentSubmission): string {
+    if (submission.visibilityStatus === 'REMOVED') return 'Đã gỡ khỏi thư viện';
+    if (submission.submissionStatus === 'PENDING_PROCESSING') return 'Đang hoàn tất upload';
+    if (submission.submissionStatus === 'PENDING_REVIEW') return 'Chờ admin duyệt';
+    if (submission.submissionStatus === 'APPROVED') return 'Đã duyệt và public';
     return 'Đã bị từ chối';
 }
 
-function statusClass(status: DocumentSubmission['submissionStatus']): string {
-    if (status === 'APPROVED') return 'bg-success-subtle text-feedback-success';
-    if (status === 'REJECTED') return 'bg-danger-subtle text-feedback-danger';
+function statusClass(submission: DocumentSubmission): string {
+    if (submission.visibilityStatus === 'REMOVED' || submission.submissionStatus === 'REJECTED') {
+        return 'bg-danger-subtle text-feedback-danger';
+    }
+    if (submission.submissionStatus === 'APPROVED') return 'bg-success-subtle text-feedback-success';
     return 'bg-warning-subtle text-feedback-warning';
 }
 
@@ -53,11 +55,16 @@ function SubmissionRow({ submission }: { submission: DocumentSubmission }) {
                         Lý do: {submission.rejectionReason}
                     </p>
                 )}
+                {submission.removalReason && (
+                    <p className="mt-1 text-sm text-feedback-danger">
+                        Lý do gỡ: {submission.removalReason}
+                    </p>
+                )}
             </div>
             <span
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusClass(submission.submissionStatus)}`}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusClass(submission)}`}
             >
-                {statusLabel(submission.submissionStatus)}
+                {statusLabel(submission)}
             </span>
         </li>
     );

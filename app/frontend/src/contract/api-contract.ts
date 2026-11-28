@@ -420,6 +420,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/documents/{documentId}/resubmit-init": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["init"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/documents/upload-init": {
         parameters: {
             query?: never;
@@ -612,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/documents/{documentId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["remove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/documents/submissions/{submissionId}/review": {
         parameters: {
             query?: never;
@@ -622,6 +654,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/documents/submissions/{submissionId}/classification/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retryClassification"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1060,6 +1108,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/documents/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/public/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/public/{slug}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getDownloadUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/public/download/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/documents/my-submissions": {
         parameters: {
             query?: never;
@@ -1148,6 +1260,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/documents/submissions/{submissionId}/classification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["classification"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1591,10 +1719,20 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        DocumentRemovalRequest: {
+            reason: string;
+        };
         DocumentReviewRequest: {
             /** @enum {string} */
             decision: "APPROVED" | "REJECTED";
             rejectionReason?: string;
+        };
+        ClassificationRetryResponse: {
+            classificationRunId?: string;
+            /** @enum {string} */
+            status?: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "DEAD_LETTER";
+            /** Format: int32 */
+            attemptCount?: number;
         };
         CollectionRequest: {
             name: string;
@@ -1866,6 +2004,27 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        PublicDocumentResponse: {
+            /** Format: uuid */
+            documentId?: string;
+            title?: string;
+            description?: string;
+            slug?: string;
+            fileName?: string;
+            mimeType?: string;
+            /** Format: int32 */
+            sizeBytes?: number;
+            collectionSlugs?: string[];
+            tagSlugs?: string[];
+            /** Format: date-time */
+            publishedAt?: string;
+        };
+        PublicDocumentDownloadResponse: {
+            downloadUrl?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+        };
+        StreamingResponseBody: unknown;
         DocumentSubmissionResponse: {
             /** Format: uuid */
             documentId?: string;
@@ -1892,6 +2051,7 @@ export interface components {
             /** Format: date-time */
             reviewedAt?: string;
             rejectionReason?: string;
+            removalReason?: string;
         };
         TaxonomyListResponseCollectionResponse: {
             items?: components["schemas"]["CollectionResponse"][];
@@ -1918,6 +2078,33 @@ export interface components {
             submissionStatus?: "PENDING_PROCESSING" | "PENDING_REVIEW" | "APPROVED" | "REJECTED";
             previewUrl?: string;
             downloadUrl?: string;
+        };
+        ClassificationReviewResponse: {
+            classificationRunId?: string;
+            /** @enum {string} */
+            status?: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "DEAD_LETTER";
+            /** Format: int32 */
+            attemptCount?: number;
+            modelId?: string;
+            ocrNeeded?: boolean;
+            ocrText?: string;
+            failureCode?: string;
+            failureMessage?: string;
+            /** Format: date-time */
+            queuedAt?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            completedAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            collectionSuggestions?: components["schemas"]["Suggestion"][];
+            tagSuggestions?: components["schemas"]["Suggestion"][];
+        };
+        Suggestion: {
+            slug?: string;
+            /** Format: double */
+            confidence?: number;
         };
         JsonWebKey: {
             kty?: string;
@@ -2297,7 +2484,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                serverId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2315,7 +2504,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                serverId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2333,7 +2524,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                serverId: string;
+                targetUserId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2351,7 +2545,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                serverId: string;
+                targetUserId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2617,7 +2814,7 @@ export interface operations {
     search: {
         parameters: {
             query: {
-                arg1: components["schemas"]["ForumPostListRequest"];
+                request: components["schemas"]["ForumPostListRequest"];
             };
             header?: never;
             path?: never;
@@ -2702,6 +2899,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DocumentUploadResponse"];
+                };
+            };
+        };
+    };
+    init: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentUploadInitRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DocumentUploadInitResponse"];
                 };
             };
         };
@@ -3018,6 +3241,30 @@ export interface operations {
             };
         };
     };
+    remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentRemovalRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     review: {
         parameters: {
             query?: never;
@@ -3040,6 +3287,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DocumentUploadResponse"];
+                };
+            };
+        };
+    };
+    retryClassification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClassificationRetryResponse"];
                 };
             };
         };
@@ -3602,7 +3871,7 @@ export interface operations {
     listNotifications: {
         parameters: {
             query: {
-                arg1: components["schemas"]["NotificationListRequest"];
+                request: components["schemas"]["NotificationListRequest"];
             };
             header?: never;
             path?: never;
@@ -3810,7 +4079,7 @@ export interface operations {
     listMine_1: {
         parameters: {
             query: {
-                arg1: components["schemas"]["ForumPostListRequest"];
+                request: components["schemas"]["ForumPostListRequest"];
             };
             header?: never;
             path?: never;
@@ -3825,6 +4094,97 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MyForumPostPageResponse"];
+                };
+            };
+        };
+    };
+    search_1: {
+        parameters: {
+            query?: {
+                query?: string;
+                collectionSlug?: string;
+                tagSlug?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicDocumentResponse"][];
+                };
+            };
+        };
+    };
+    get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicDocumentResponse"];
+                };
+            };
+        };
+    };
+    getDownloadUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicDocumentDownloadResponse"];
+                };
+            };
+        };
+    };
+    download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StreamingResponseBody"];
                 };
             };
         };
@@ -3953,6 +4313,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DocumentPreviewResponse"];
+                };
+            };
+        };
+    };
+    classification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClassificationReviewResponse"];
                 };
             };
         };

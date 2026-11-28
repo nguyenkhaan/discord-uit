@@ -1,10 +1,12 @@
 import axios from 'axios';
 
-import { privateClient } from '@/api/client';
+import { privateClient, publicClient } from '@/api/client';
 import type {
     AdminDocumentClassification,
     ClassificationRetryResult,
     DocumentPreview,
+    PublicDocument,
+    PublicDocumentFilters,
     DocumentSubmission,
     DocumentTaxonomyResponse,
     DocumentTaxonomyUpdateInput,
@@ -25,6 +27,11 @@ interface UploadInitResponse {
     visibilityStatus: DocumentUploadResult['visibilityStatus'];
     mediaStatus: DocumentUploadResult['mediaStatus'];
     submissionStatus: DocumentUploadResult['submissionStatus'];
+}
+
+interface PublicDownloadUrlResponse {
+    downloadUrl: string;
+    expiresAt: string;
 }
 
 const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024;
@@ -82,9 +89,7 @@ export async function uploadDocument(
     const fileError = validateDocumentFile(input.file);
     if (fileError) throw new Error(fileError);
 
-    const init = await privateClient.post<UploadInitResponse>(
-        '/documents/upload-init',
-        {
+    const uploadMetadata = {
             title: input.title,
             description: input.description || undefined,
             slug: input.slug || undefined,
@@ -92,8 +97,16 @@ export async function uploadDocument(
             mimeType: input.file.type,
             sizeBytes: input.file.size,
             tagSlugs: input.tagSlugs,
-        }
-    );
+    };
+    const init = input.resubmitDocumentId
+        ? await privateClient.post<UploadInitResponse>(
+              `/documents/${input.resubmitDocumentId}/resubmit-init`,
+              uploadMetadata
+          )
+        : await privateClient.post<UploadInitResponse>(
+              '/documents/upload-init',
+              uploadMetadata
+          );
 
     await putWithRetry(init.data.uploadUrl, input.file, onProgress);
     const complete = await privateClient.post<DocumentUploadResult>(
@@ -168,4 +181,39 @@ export async function reviewAdminDocument({
         { decision, rejectionReason: rejectionReason || undefined }
     );
     return response.data;
+}
+
+export async function removeAdminDocument({
+    documentId,
+    reason,
+}: {
+    documentId: string;
+    reason: string;
+}): Promise<void> {
+    await privateClient.post<void>(`/admin/documents/${documentId}/remove`, {
+        reason,
+    });
+}
+
+export async function searchPublicDocuments(
+    filters: PublicDocumentFilters
+): Promise<PublicDocument[]> {
+    const response = await publicClient.get<PublicDocument[]>('/documents/public', {
+        params: filters,
+    });
+    return response.data;
+}
+
+export async function getPublicDocument(slug: string): Promise<PublicDocument> {
+    const response = await publicClient.get<PublicDocument>(
+        `/documents/public/${encodeURIComponent(slug)}`
+    );
+    return response.data;
+}
+
+export async function getPublicDocumentDownloadUrl(slug: string): Promise<string> {
+    const response = await publicClient.get<PublicDownloadUrlResponse>(
+        `/documents/public/${encodeURIComponent(slug)}/download-url`
+    );
+    return response.data.downloadUrl;
 }

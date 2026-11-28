@@ -151,6 +151,24 @@ public class NotificationService {
         saveWithOutbox(notification);
     }
 
+    @Transactional
+    public void createDocumentRejectedNotification(
+            UserAccount admin,
+            UserAccount recipient,
+            UUID submissionId,
+            String documentTitle,
+            String rejectionReason) {
+        Notification notification = new Notification();
+        notification.setActor(admin);
+        notification.setRecipient(recipient);
+        notification.setKind(NotificationKind.DOCUMENT_REJECTED);
+        notification.setContent("Tài liệu \"" + documentTitle + "\" bị từ chối. Lý do: " + rejectionReason);
+        notification.setRelatedEntityType("DOCUMENT_SUBMISSION");
+        notification.setRelatedEntityId(submissionId);
+
+        saveWithOutbox(notification);
+    }
+
     private Notification saveWithOutbox(Notification notification) {
         Notification savedNotification = notificationRepository.save(notification);
         outboxEventRepository.save(toOutboxEvent(savedNotification));

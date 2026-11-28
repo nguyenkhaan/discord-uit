@@ -14,7 +14,7 @@ export interface AdminDocumentFilter {
     search: string;
 }
 
-export type AdminDocumentDecision = Exclude<AdminDocumentStatus, 'PENDING'>;
+export type AdminDocumentDecision = Exclude<AdminDocumentStatus, 'PENDING' | 'REMOVED'>;
 
 export function getAdminDocumentStats(documents: AdminDocument[]) {
     return {
@@ -27,7 +27,7 @@ export function getAdminDocumentStats(documents: AdminDocument[]) {
 export function getInitialDocumentDecision(
     status: AdminDocumentStatus
 ): AdminDocumentDecision | '' {
-    return status === 'PENDING' ? '' : status;
+    return status === 'PENDING' || status === 'REMOVED' ? '' : status;
 }
 
 export function filterAdminDocuments(
@@ -64,6 +64,7 @@ export function formatDocumentStatus(status: AdminDocumentStatus): string {
         PENDING: 'Chờ duyệt',
         APPROVED: 'Đã duyệt',
         REJECTED: 'Đã từ chối',
+        REMOVED: 'Đã gỡ',
     };
 
     return labels[status];

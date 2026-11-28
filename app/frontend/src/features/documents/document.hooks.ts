@@ -3,8 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     getAdminDocumentClassification,
     getAdminDocumentPreview,
+    getPublicDocument,
+    getPublicDocumentDownloadUrl,
     listAdminSubmissions,
     listMySubmissions,
+    removeAdminDocument,
+    searchPublicDocuments,
     reviewAdminDocument,
     retryAdminDocumentClassification,
     updateAdminDocumentTaxonomy,
@@ -15,6 +19,7 @@ import type {
     DocumentTaxonomyUpdateInput,
     UploadDocumentInput,
     UploadProgress,
+    PublicDocumentFilters,
 } from '@/features/documents/document.type';
 import { taxonomyKeys } from '@/features/taxonomy/taxonomy.keys';
 
@@ -26,6 +31,10 @@ export const documentKeys = {
         [...documentKeys.all, 'admin-preview', submissionId] as const,
     adminClassification: (submissionId: string) =>
         [...documentKeys.all, 'admin-classification', submissionId] as const,
+    publicSearch: (filters: PublicDocumentFilters) =>
+        [...documentKeys.all, 'public-search', filters] as const,
+    publicDocument: (slug: string) =>
+        [...documentKeys.all, 'public-detail', slug] as const,
 };
 
 export function useMySubmissionsQuery() {
@@ -33,6 +42,25 @@ export function useMySubmissionsQuery() {
         queryKey: documentKeys.mySubmissions(),
         queryFn: listMySubmissions,
     });
+}
+
+export function usePublicDocumentsQuery(filters: PublicDocumentFilters) {
+    return useQuery({
+        queryKey: documentKeys.publicSearch(filters),
+        queryFn: () => searchPublicDocuments(filters),
+    });
+}
+
+export function usePublicDocumentQuery(slug: string | undefined) {
+    return useQuery({
+        enabled: Boolean(slug),
+        queryKey: documentKeys.publicDocument(slug ?? ''),
+        queryFn: () => getPublicDocument(slug ?? ''),
+    });
+}
+
+export function usePublicDocumentDownloadMutation() {
+    return useMutation({ mutationFn: getPublicDocumentDownloadUrl });
 }
 
 export function useAdminSubmissionsQuery() {
@@ -77,9 +105,14 @@ export function useUploadDocumentMutation(
         mutationFn: (input: UploadDocumentInput) =>
             uploadDocument(input, onProgress),
         onSuccess: () =>
-            queryClient.invalidateQueries({
-                queryKey: documentKeys.mySubmissions(),
-            }),
+            Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: documentKeys.mySubmissions(),
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: documentKeys.all,
+                }),
+            ]).then(() => undefined),
     });
 }
 
@@ -94,6 +127,19 @@ export function useReviewAdminDocumentMutation() {
             void queryClient.invalidateQueries({
                 queryKey: documentKeys.adminPreview(variables.submissionId),
             });
+        },
+    });
+}
+
+export function useRemoveAdminDocumentMutation() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: removeAdminDocument,
+        onSuccess: () => {
+            void queryClient.invalidateQueries({
+                queryKey: documentKeys.adminSubmissions(),
+            });
+            void queryClient.invalidateQueries({ queryKey: taxonomyKeys.all });
         },
     });
 }

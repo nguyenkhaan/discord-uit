@@ -1,4 +1,4 @@
-export type AdminDocumentStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export type AdminDocumentStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'REMOVED';
 
 export type AdminDocumentPreviewKind = 'HTML' | 'DOCX' | 'PDF' | 'PPTX' | 'TXT';
 
