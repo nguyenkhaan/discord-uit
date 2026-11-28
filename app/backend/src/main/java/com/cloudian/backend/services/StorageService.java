@@ -127,6 +127,17 @@ public class StorageService {
         }
     }
 
+    public InputStream openObject(String objectKey) {
+        try {
+            return minioClient.getObject(GetObjectArgs.builder()
+                    .bucket(bucket)
+                    .object(objectKey)
+                    .build());
+        } catch (Exception exception) {
+            throw new StorageException("Could not read file " + objectKey, exception);
+        }
+    }
+
     private byte[] readPrefix(String objectKey) throws Exception {
         try (InputStream content = minioClient.getObject(GetObjectArgs.builder()
                 .bucket(bucket)

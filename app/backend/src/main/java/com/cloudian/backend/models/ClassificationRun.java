@@ -95,7 +95,7 @@ public class ClassificationRun {
         if (classificationRunId == null || classificationRunId.isBlank()) {
             throw new IllegalArgumentException("classificationRunId is required.");
         }
-        if (submission == null || submission.getDocument() == null || submission.getDocument().getMedia() == null) {
+        if (submission == null || submission.getDocument() == null || submission.getMedia() == null) {
             throw new IllegalArgumentException("A submission with a media record is required.");
         }
         if (submission.getStatus() != DocumentSubmissionStatus.PENDING_PROCESSING) {
@@ -104,7 +104,7 @@ public class ClassificationRun {
         if (media == null || media.getStatus() != MediaStatus.READY) {
             throw new IllegalStateException("Only READY media can be queued.");
         }
-        if (!sameEntity(submission.getDocument().getMedia(), media)) {
+        if (!sameEntity(submission.getMedia(), media)) {
             throw new IllegalArgumentException("The submission and run media must match.");
         }
         Objects.requireNonNull(queuedAt, "queuedAt is required.");

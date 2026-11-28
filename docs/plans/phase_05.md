@@ -92,6 +92,12 @@
 - Kết nối decision action và realtime notification; verify public visibility chỉ thay đổi sau commit.
 - Acceptance: admin—not agent—set final status; item bị reject/remove không xuất hiện trong public API; uploader nhận notification được chỉ định mà không có reporter identity.
 
+#### Implementation checkpoint — 2026-11-28
+
+- Backend review is transactional and limited to `PENDING_REVIEW`; approval requires a saved collection assignment, rejection records a 90-day purge deadline and creates the uploader notification/outbox event, and removal records the required reason without deleting stored objects or report evidence.
+- Admin review/removal controls, contributor removal status/reason, and the rejected-submission notification link are connected.
+- Public signed download links are handled by the backend so current visibility is checked when the link is used; removal blocks previously issued links immediately.
+
 ### Feature 5.5 — Public search, secure download, and rejected resubmission
 
 **User stories:** DOC-01, DOC-02, DOC-04.
@@ -113,6 +119,13 @@
 
 - Verify search result và signed URL bị invalidate sau removal, đồng thời resubmission được tách biệt với lần thử bị reject.
 - Acceptance: chỉ document đã approve/public mới có thể search/download, OCR search dùng submission đã approve và resubmission tạo một row `document_submission` mới.
+
+#### Implementation checkpoint — 2026-11-28
+
+- Public full-text search, collection/tag filters, detail and download endpoints are connected to the library and collection pages. PostgreSQL GIN indexes cover title and OCR text; search uses only the latest approved submission while the document remains public.
+- Rejected resubmission keeps the document id, creates an append-only submission with its own media and metadata snapshot, hides the document, and reuses the existing upload/scan/classification path.
+- Contributor history shows each attempt and its rejection reason. The TypeScript API contract was regenerated from the backend OpenAPI endpoint.
+- Manual end-to-end review remains for the user. The current repository has no worker that transitions uploaded media from `SCANNING` to `READY`; that existing scan integration must be present for upload-to-publication testing.
 
 ### Checkpoint — Documents
 

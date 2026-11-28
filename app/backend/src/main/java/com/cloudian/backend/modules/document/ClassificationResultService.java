@@ -203,11 +203,11 @@ public class ClassificationResultService {
             return false;
         }
         Media runMedia = run.getMedia();
-        Media documentMedia = submission.getDocument() == null ? null : submission.getDocument().getMedia();
+        Media submissionMedia = submission.getMedia();
         return runMedia != null
                 && runMedia.getStatus() == MediaStatus.READY
-                && documentMedia != null
-                && sameId(runMedia.getId(), documentMedia.getId());
+                && submissionMedia != null
+                && sameId(runMedia.getId(), submissionMedia.getId());
     }
 
     private boolean isCurrentAttempt(ClassificationRun run, int eventAttempt) {

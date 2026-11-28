@@ -4,6 +4,7 @@ import {
     Clock3,
     FileUp,
     LoaderCircle,
+    RotateCcw,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -40,7 +41,15 @@ function statusClass(submission: DocumentSubmission): string {
     return 'bg-warning-subtle text-feedback-warning';
 }
 
-function SubmissionRow({ submission }: { submission: DocumentSubmission }) {
+function SubmissionRow({
+    submission,
+    canResubmit,
+    onResubmit,
+}: {
+    submission: DocumentSubmission;
+    canResubmit: boolean;
+    onResubmit: (submission: DocumentSubmission) => void;
+}) {
     return (
         <li className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle py-4 last:border-b-0">
             <div className="min-w-0">
@@ -61,11 +70,23 @@ function SubmissionRow({ submission }: { submission: DocumentSubmission }) {
                     </p>
                 )}
             </div>
-            <span
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusClass(submission)}`}
-            >
-                {statusLabel(submission)}
-            </span>
+            <div className="flex items-center gap-2">
+                <span
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusClass(submission)}`}
+                >
+                    {statusLabel(submission)}
+                </span>
+                {canResubmit && (
+                    <Button
+                        onClick={() => onResubmit(submission)}
+                        size="compact"
+                        variant="secondary"
+                    >
+                        <RotateCcw aria-hidden="true" className="size-4" />
+                        Gửi lại
+                    </Button>
+                )}
+            </div>
         </li>
     );
 }
@@ -81,6 +102,8 @@ export default function DocumentUploadPage() {
     const [error, setError] = useState('');
     const [progress, setProgress] = useState(0);
     const [completed, setCompleted] = useState(false);
+    const [resubmissionTarget, setResubmissionTarget] =
+        useState<DocumentSubmission | null>(null);
     const uploadMutation = useUploadDocumentMutation((value) =>
         setProgress(value.percentage)
     );
@@ -109,6 +132,21 @@ export default function DocumentUploadPage() {
         );
     }
 
+    function prepareResubmission(submission: DocumentSubmission) {
+        setResubmissionTarget(submission);
+        setTitle(submission.title);
+        setSlug(submission.slug);
+        setDescription(submission.description ?? '');
+        setSelectedTags(submission.tagSlugs);
+        setFile(null);
+        setError('');
+        setCompleted(false);
+        document.getElementById('document-upload-form')?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+        });
+    }
+
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setError('');
@@ -124,6 +162,7 @@ export default function DocumentUploadPage() {
                 description,
                 file,
                 tagSlugs: selectedTags,
+                resubmitDocumentId: resubmissionTarget?.documentId,
             });
             setCompleted(true);
             setProgress(100);
@@ -132,6 +171,7 @@ export default function DocumentUploadPage() {
             setDescription('');
             setFile(null);
             setSelectedTags([]);
+            setResubmissionTarget(null);
         } catch (uploadError) {
             setError(
                 uploadError instanceof Error
@@ -164,10 +204,23 @@ export default function DocumentUploadPage() {
 
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]">
                     <form
+                        id="document-upload-form"
                         className="rounded-2xl bg-surface p-6 shadow-soft sm:p-8"
                         onSubmit={(event) => void handleSubmit(event)}
                     >
                         <div className="grid gap-5 sm:grid-cols-2">
+                            {resubmissionTarget && (
+                                <div className="sm:col-span-2 rounded-xl border border-line bg-warning-subtle p-3 text-sm text-feedback-warning">
+                                    Gửi lại tài liệu “{resubmissionTarget.title}”. Lần nộp mới sẽ được lưu thành một submission riêng.
+                                    <button
+                                        className="ml-2 font-semibold underline"
+                                        onClick={() => setResubmissionTarget(null)}
+                                        type="button"
+                                    >
+                                        Hủy
+                                    </button>
+                                </div>
+                            )}
                             <label className="sm:col-span-2">
                                 <span className="mb-2 block text-sm font-semibold text-heading">
                                     Tiêu đề
@@ -338,7 +391,7 @@ export default function DocumentUploadPage() {
                             ) : (
                                 <FileUp aria-hidden="true" className="size-4" />
                             )}
-                            Gửi tài liệu
+                            {resubmissionTarget ? 'Gửi lại tài liệu' : 'Gửi tài liệu'}
                         </Button>
                     </form>
 
@@ -394,7 +447,14 @@ export default function DocumentUploadPage() {
                             <ul className="mt-3">
                                 {submissionsQuery.data.map((submission) => (
                                     <SubmissionRow
+                                        canResubmit={
+                                            submission.submissionStatus === 'REJECTED' &&
+                                            submissionsQuery.data?.find(
+                                                (item) => item.documentId === submission.documentId
+                                            )?.submissionId === submission.submissionId
+                                        }
                                         key={submission.submissionId}
+                                        onResubmit={prepareResubmission}
                                         submission={submission}
                                     />
                                 ))}

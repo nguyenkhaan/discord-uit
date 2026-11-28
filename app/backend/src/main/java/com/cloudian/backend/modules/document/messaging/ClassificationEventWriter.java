@@ -92,7 +92,7 @@ public class ClassificationEventWriter {
     }
 
     private ClassificationRun createRunAndOutbox(DocumentSubmission submission) {
-        Media media = submission.getDocument().getMedia();
+        Media media = submission.getMedia();
         Instant now = Instant.now();
         ClassificationRun run = ClassificationRun.queued(
                 UUID.randomUUID().toString(),

@@ -14,6 +14,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
+import { Input } from '@/components/common/Input';
 import { SelectBox } from '@/components/common/SelectBox';
 import type { SelectOption } from '@/components/common/select.types';
 import { Skeleton } from '@/components/common/Skeleton';
@@ -36,6 +37,7 @@ import type {
     TaxonomyCollection,
     TaxonomyTag,
 } from '@/features/taxonomy/taxonomy.type';
+import { usePublicDocumentsQuery } from '@/features/documents/document.hooks';
 
 const COLLECTION_PAGE_SIZE = 8;
 
@@ -60,6 +62,15 @@ export default function DocumentsPage() {
     );
     const [sort, setSort] = useState<DocumentCatalogSort>('newest');
     const [currentPage, setCurrentPage] = useState(1);
+    const publicDocumentsQuery = usePublicDocumentsQuery({
+        query: filters.search || undefined,
+        collectionSlug:
+            filters.collectionSlugs.length === 1
+                ? filters.collectionSlugs[0]
+                : undefined,
+        tagSlug: filters.tagSlugs.length === 1 ? filters.tagSlugs[0] : undefined,
+        limit: 100,
+    });
     const collections = useMemo(
         () => collectionsQuery.data?.items ?? [],
         [collectionsQuery.data?.items]
@@ -94,6 +105,15 @@ export default function DocumentsPage() {
     const isCollectionsLoading = collectionsQuery.isLoading;
     const isTagsLoading = tagsQuery.isLoading;
     const hasError = collectionsQuery.isError || tagsQuery.isError;
+    const publicDocuments = (publicDocumentsQuery.data ?? []).filter(
+        (document) =>
+            (filters.collectionSlugs.length === 0 ||
+                filters.collectionSlugs.some((slug) =>
+                    document.collectionSlugs.includes(slug)
+                )) &&
+            (filters.tagSlugs.length === 0 ||
+                filters.tagSlugs.some((slug) => document.tagSlugs.includes(slug)))
+    );
 
     function handleFiltersChange(nextFilters: DocumentFilterValue) {
         setFilters(nextFilters);
@@ -221,6 +241,88 @@ export default function DocumentsPage() {
                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
                     <main className="min-w-0 space-y-6">
                         <CatalogBanner />
+                        <section
+                            aria-labelledby="public-documents-heading"
+                            className="rounded-2xl border border-line-subtle bg-surface p-5 shadow-soft sm:p-6"
+                        >
+                            <div className="flex flex-wrap items-end justify-between gap-3">
+                                <div>
+                                    <p className="text-sm font-semibold uppercase tracking-[0.12em] text-brand">
+                                        Đã duyệt và công khai
+                                    </p>
+                                    <h2
+                                        className="mt-1 text-xl font-bold text-heading"
+                                        id="public-documents-heading"
+                                    >
+                                        Tài liệu
+                                    </h2>
+                                </div>
+                                <span className="text-sm text-muted">
+                                    {publicDocuments.length} kết quả
+                                </span>
+                            </div>
+                            <label className="sr-only" htmlFor="public-document-search">
+                                Tìm tài liệu theo tiêu đề hoặc nội dung OCR
+                            </label>
+                            <Input
+                                className="mt-4"
+                                id="public-document-search"
+                                onChange={(event) =>
+                                    handleFiltersChange({
+                                        ...filters,
+                                        search: event.target.value,
+                                    })
+                                }
+                                placeholder="Tìm theo tiêu đề hoặc nội dung tài liệu..."
+                                startIcon={<BookOpen aria-hidden="true" className="size-4" />}
+                                type="search"
+                                value={filters.search}
+                            />
+                            {publicDocumentsQuery.isLoading ? (
+                                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                                    {[0, 1, 2, 3].map((item) => (
+                                        <Skeleton className="h-28 rounded-xl" key={item} />
+                                    ))}
+                                </div>
+                            ) : publicDocumentsQuery.isError ? (
+                                <p className="mt-4 text-sm text-feedback-danger">
+                                    Không tải được tài liệu công khai.
+                                </p>
+                            ) : publicDocuments.length > 0 ? (
+                                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                                    {publicDocuments.map((document) => (
+                                        <li key={document.documentId}>
+                                            <Link
+                                                className="block h-full rounded-xl border border-line-subtle p-4 transition-colors hover:border-line-brand-hover hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
+                                                to={`/documents/${document.slug}`}
+                                            >
+                                                <span className="flex items-start gap-3">
+                                                    <FileText aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand" />
+                                                    <span className="min-w-0">
+                                                        <span className="block font-semibold text-heading">{document.title}</span>
+                                                        <span className="mt-1 line-clamp-2 block text-sm text-foreground-secondary">
+                                                            {document.description || document.fileName}
+                                                        </span>
+                                                    </span>
+                                                </span>
+                                                <span className="mt-3 flex flex-wrap gap-1.5">
+                                                    {document.collectionSlugs.map((slug) => (
+                                                        <span className="rounded-full bg-brand-subtle px-2 py-1 text-xs text-brand" key={slug}>{slug}</span>
+                                                    ))}
+                                                    {document.tagSlugs.slice(0, 3).map((slug) => (
+                                                        <span className="rounded-full bg-surface-subtle px-2 py-1 text-xs text-muted" key={slug}>{slug}</span>
+                                                    ))}
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className="mt-4 rounded-xl border border-dashed border-line-brand p-5 text-center text-sm text-muted">
+                                    Chưa có tài liệu công khai phù hợp với bộ lọc.
+                                </p>
+                            )}
+                        </section>
                         <section aria-labelledby="featured-collections-heading">
                             <div className="flex items-end justify-between gap-3">
                                 <div>

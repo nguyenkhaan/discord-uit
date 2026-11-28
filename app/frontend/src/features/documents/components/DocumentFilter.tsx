@@ -90,14 +90,14 @@ export function DocumentFilter({
                     className="mb-2 block text-sm font-semibold text-heading"
                     htmlFor="document-filter-search"
                 >
-                    Tìm theo tên hoặc slug
+                    Tìm tên, nội dung, tag hoặc collection
                 </label>
                 <Input
                     id="document-filter-search"
                     onChange={(event) =>
                         onChange({ ...value, search: event.target.value })
                     }
-                    placeholder="Tìm collection hoặc slug..."
+                    placeholder="Tìm tài liệu..."
                     startIcon={<Search className="size-4" />}
                     type="search"
                     value={value.search}
