@@ -1,6 +1,8 @@
 import { Crown, Mic, MicOff, Pin, PinOff, ScreenShare } from 'lucide-react';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { Track, type Participant } from 'livekit-client';
+import type { Participant } from 'livekit-client';
+
+import { useParticipantMedia } from '@/features/call/hooks/useParticipantMedia';
 
 export type TileVariant = 'grid' | 'stage' | 'strip';
 
@@ -77,16 +79,12 @@ export function ParticipantTile({
     const name = displayName || getDisplayName(participant, isLocal);
     const compact = variant === 'strip';
 
-    const cameraPublication = participant.getTrackPublication(
-        Track.Source.Camera
-    );
-    const videoTrack = cameraPublication?.track;
+    const media = useParticipantMedia(participant);
+    const videoTrack = media.cameraTrack;
     // A muted camera stays published, so check isMuted too.
-    const hasVideo = Boolean(videoTrack) && !cameraPublication?.isMuted;
-    const audioTrack = isLocal
-        ? undefined
-        : participant.getTrackPublication(Track.Source.Microphone)?.track;
-    const micIsEnabled = participant.isMicrophoneEnabled;
+    const hasVideo = Boolean(videoTrack) && !media.isCameraMuted;
+    const audioTrack = isLocal ? undefined : media.microphoneTrack;
+    const micIsEnabled = media.isMicrophoneEnabled;
     const initials = useMemo(() => getInitials(name), [name]);
 
     useEffect(() => {
