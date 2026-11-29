@@ -292,9 +292,6 @@ export function AdminDocumentEditPanel({
                         >
                             Chỉnh sửa tài liệu
                         </h2>
-                        <p className="mt-1 text-xs text-muted">
-                            Collection, tag và trạng thái được lưu cùng lúc.
-                        </p>
                     </div>
                 </div>
                 <AdminBadge tone={getDocumentStatusTone(currentStatus)} withDot>
@@ -357,26 +354,29 @@ export function AdminDocumentEditPanel({
                     placeholder="Giữ nguyên trạng thái"
                     value={currentDraft.target}
                 />
-                {currentDraft.target && (
-                    <div>
-                        <label
-                            className="mb-2 block text-sm font-medium text-foreground-secondary"
-                            htmlFor="document-status-reason"
-                        >
-                            Lý do thay đổi
-                        </label>
-                        <textarea
-                            className="min-h-24 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-placeholder focus:border-brand focus:ring-3 focus:ring-focus/20"
-                            id="document-status-reason"
-                            maxLength={2000}
-                            onChange={(event) =>
-                                updateDraft({ reason: event.target.value })
-                            }
-                            placeholder="Ví dụ: Tài liệu trùng nội dung với tài liệu đã có trong thư viện"
-                            value={currentDraft.reason}
-                        />
-                    </div>
-                )}
+                <div>
+                    <label
+                        className="mb-2 block text-sm font-medium text-foreground-secondary"
+                        htmlFor="document-status-reason"
+                    >
+                        Lý do thay đổi{' '}
+                        <span className="font-normal text-muted">
+                            {currentDraft.target
+                                ? '(bắt buộc, sẽ gửi cho người gửi)'
+                                : '(bắt buộc khi đổi trạng thái)'}
+                        </span>
+                    </label>
+                    <textarea
+                        className="min-h-24 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-placeholder focus:border-brand focus:ring-3 focus:ring-focus/20"
+                        id="document-status-reason"
+                        maxLength={2000}
+                        onChange={(event) =>
+                            updateDraft({ reason: event.target.value })
+                        }
+                        placeholder="Ví dụ: Tài liệu trùng nội dung với tài liệu đã có trong thư viện"
+                        value={currentDraft.reason}
+                    />
+                </div>
             </div>
 
             <div className="mt-5 flex flex-col gap-3 border-t border-line-subtle pt-4">
