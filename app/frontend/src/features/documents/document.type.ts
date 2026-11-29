@@ -27,7 +27,6 @@ export interface AdminDocumentClassification {
     attemptCount: number;
     modelId: string | null;
     ocrNeeded: boolean;
-    ocrText: string | null;
     failureCode: string | null;
     failureMessage: string | null;
     queuedAt: string | null;

@@ -59,7 +59,7 @@ class ClassificationOutputTests(unittest.TestCase):
                     }
                 )
 
-    def test_rejects_duplicate_suggestion_and_oversized_ocr_text(self) -> None:
+    def test_rejects_duplicate_suggestion_and_extracted_text_in_output(self) -> None:
         with self.assertRaises(ValidationError):
             ClassificationRecommendations.model_validate(
                 {
@@ -81,7 +81,7 @@ class ClassificationOutputTests(unittest.TestCase):
                     "submissionId": "00000000-0000-0000-0000-000000000003",
                     "mediaId": "00000000-0000-0000-0000-000000000004",
                     "modelId": "model-v1",
-                    "ocrText": "x" * 200_001,
+                    "ocrText": "extracted text must not be published",
                     "ocrNeeded": False,
                     "collectionSuggestions": [],
                     "tagSuggestions": [],
@@ -153,7 +153,7 @@ class ClassificationWorkflowOutputTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(output.media_id, request.media_id)
         self.assertEqual(output.attempt, 2)
         self.assertEqual(output.model_id, "groq/openai/gpt-oss-20b")
-        self.assertEqual(output.ocr_text, "recognized full text")
+        self.assertNotIn("ocrText", json.loads(payload))
         self.assertTrue(output.ocr_needed)
         self.assertEqual(output.collection_suggestions, recommendations.collection_suggestions)
         llm_client.recommend.assert_awaited_once()

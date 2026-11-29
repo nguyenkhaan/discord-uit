@@ -5,6 +5,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+// Unknown fields (such as ocrText from older workers) are ignored so in-flight results still apply.
+@JsonIgnoreProperties(ignoreUnknown = true)
 public record ClassificationCompletedEvent(
         String schemaVersion,
         UUID eventId,
@@ -13,7 +17,6 @@ public record ClassificationCompletedEvent(
         UUID submissionId,
         UUID mediaId,
         String modelId,
-        String ocrText,
         boolean ocrNeeded,
         List<Suggestion> collectionSuggestions,
         List<Suggestion> tagSuggestions,

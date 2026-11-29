@@ -2142,7 +2142,6 @@ export interface components {
             attemptCount?: number;
             modelId?: string;
             ocrNeeded?: boolean;
-            ocrText?: string;
             failureCode?: string;
             failureMessage?: string;
             /** Format: date-time */

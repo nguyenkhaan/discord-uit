@@ -11,7 +11,6 @@ public record ClassificationReviewResponse(
         int attemptCount,
         String modelId,
         boolean ocrNeeded,
-        String ocrText,
         String failureCode,
         String failureMessage,
         Instant queuedAt,

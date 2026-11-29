@@ -290,7 +290,6 @@ async def _run_worker_kafka_integration() -> None:
         assert len(completed_records) == 1
         completed = ClassificationCompletedEvent.model_validate_json(completed_records[0].value)
         assert completed.classification_run_id == valid_request.classification_run_id
-        assert completed.ocr_text == "Private integration sample."
         assert completed.collection_suggestions[0].slug == "research"
         assert len(failed_records) == 1
         failed = ClassificationFailedEvent.model_validate_json(failed_records[0].value)

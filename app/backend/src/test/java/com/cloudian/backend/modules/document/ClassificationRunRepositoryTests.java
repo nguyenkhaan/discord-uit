@@ -129,7 +129,6 @@ class ClassificationRunRepositoryTests {
                 SUBMISSION_ID,
                 MEDIA_ID,
                 "classifier-v1",
-                "Extracted text",
                 true,
                 List.of(new ClassificationCompletedEvent.Suggestion("cloud-computing", 0.95)),
                 List.of(new ClassificationCompletedEvent.Suggestion("java", 0.8)),

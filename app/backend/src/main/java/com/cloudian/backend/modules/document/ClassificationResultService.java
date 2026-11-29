@@ -41,7 +41,6 @@ public class ClassificationResultService {
 
     private static final Pattern SAFE_SLUG = Pattern.compile("[a-z0-9]+(?:-[a-z0-9]+)*");
     private static final int MAX_MODEL_ID_LENGTH = 255;
-    private static final int MAX_OCR_TEXT_LENGTH = 200_000;
     private static final int MAX_COLLECTION_SUGGESTIONS = 20;
     private static final int MAX_TAG_SUGGESTIONS = 30;
 
@@ -86,7 +85,7 @@ public class ClassificationResultService {
                 .orElse(null);
         if (run == null) {
             return new ClassificationReviewResponse(
-                    null, null, 0, null, false, null, null, null,
+                    null, null, 0, null, false, null, null,
                     null, null, null, null, List.of(), List.of());
         }
 
@@ -112,7 +111,6 @@ public class ClassificationResultService {
                 run.getAttemptCount(),
                 classification == null ? run.getModelId() : classification.getModelId(),
                 run.isOcrNeeded(),
-                classification == null ? null : classification.getOcrText(),
                 run.getFailureCode(),
                 run.getFailureMessage(),
                 run.getQueuedAt(),
@@ -216,8 +214,6 @@ public class ClassificationResultService {
     private void validateCompletedEvent(ClassificationCompletedEvent event) {
         if (!"v1".equals(event.schemaVersion())
                 || event.modelId() == null || event.modelId().isBlank() || event.modelId().length() > MAX_MODEL_ID_LENGTH
-                || event.ocrText() == null || event.ocrText().isBlank()
-                || event.ocrText().length() > MAX_OCR_TEXT_LENGTH
                 || event.collectionSuggestions() == null
                 || event.collectionSuggestions().size() > MAX_COLLECTION_SUGGESTIONS
                 || event.tagSuggestions() == null
@@ -275,7 +271,6 @@ public class ClassificationResultService {
         classification.setDocumentSubmission(submission);
         classification.setClassificationRunId(run.getClassificationRunId());
         classification.setModelId(event.modelId());
-        classification.setOcrText(event.ocrText());
         classification = agentClassificationRepository.save(classification);
 
         List<AgentClassificationCollection> collectionLinks = new ArrayList<>(collections.size());

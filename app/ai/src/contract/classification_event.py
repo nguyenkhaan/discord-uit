@@ -98,7 +98,6 @@ class ClassificationCompletedEvent(EventModel):
     submission_id: UUID
     media_id: UUID
     model_id: str = Field(min_length=1, max_length=255)
-    ocr_text: str = Field(max_length=200_000)
     ocr_needed: bool
     collection_suggestions: list[Suggestion] = Field(max_length=20)
     tag_suggestions: list[Suggestion] = Field(max_length=30)

@@ -48,14 +48,7 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
               ))
               and (:query is null or btrim(:query) = ''
                    or to_tsvector('simple', coalesce(d.title, ''))
-                      @@ websearch_to_tsquery('simple', :query)
-                   or exists (
-                      select 1
-                      from public.agent_classification ac
-                      where ac.document_submission_id = s.id
-                        and to_tsvector('simple', coalesce(ac.ocr_text, ''))
-                            @@ websearch_to_tsquery('simple', :query)
-                   ))
+                      @@ websearch_to_tsquery('simple', :query))
             order by d.updated_at desc, d.id
             limit :resultLimit
             """, nativeQuery = true)

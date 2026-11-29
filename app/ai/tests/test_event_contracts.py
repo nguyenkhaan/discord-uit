@@ -61,7 +61,6 @@ class ClassificationEventContractTests(unittest.TestCase):
             submission_id=UUID("00000000-0000-0000-0000-000000000003"),
             media_id=UUID("00000000-0000-0000-0000-000000000004"),
             model_id="model-v1",
-            ocr_text="plain text",
             ocr_needed=False,
             collection_suggestions=[],
             tag_suggestions=[],
@@ -71,7 +70,9 @@ class ClassificationEventContractTests(unittest.TestCase):
         payload = output.model_dump(by_alias=True)
 
         self.assertIn("classificationRunId", payload)
-        self.assertIn("ocrText", payload)
+        self.assertIn("ocrNeeded", payload)
+        # Extracted text is only sent to the LLM; it is not part of the result contract.
+        self.assertNotIn("ocrText", payload)
         self.assertNotIn("classification_run_id", payload)
 
     def test_rejects_non_finite_or_out_of_range_confidence(self) -> None:

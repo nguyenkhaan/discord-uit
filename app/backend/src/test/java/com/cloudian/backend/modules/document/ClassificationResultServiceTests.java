@@ -155,7 +155,7 @@ class ClassificationResultServiceTests {
         ClassificationCompletedEvent event = completedEvent();
         ClassificationCompletedEvent mismatched = new ClassificationCompletedEvent(
                 event.schemaVersion(), event.eventId(), event.classificationRunId(), event.documentId(),
-                event.submissionId(), UUID.randomUUID(), event.modelId(), event.ocrText(), event.ocrNeeded(),
+                event.submissionId(), UUID.randomUUID(), event.modelId(), event.ocrNeeded(),
                 event.collectionSuggestions(), event.tagSuggestions(), event.attempt(), event.occurredAt());
 
         ClassificationResultService.Disposition result = service.handleCompleted(mismatched);
@@ -217,7 +217,7 @@ class ClassificationResultServiceTests {
     private ClassificationCompletedEvent completedEvent() {
         return new ClassificationCompletedEvent(
                 "v1", UUID.randomUUID(), "run-6101", DOCUMENT_ID, SUBMISSION_ID, MEDIA_ID,
-                "ocr-model-v1", "recognized document text", true,
+                "ocr-model-v1", true,
                 List.of(new ClassificationCompletedEvent.Suggestion("cloud-computing", 0.92)),
                 List.of(new ClassificationCompletedEvent.Suggestion("java", 0.81)),
                 1, NOW);
@@ -227,7 +227,7 @@ class ClassificationResultServiceTests {
         ClassificationCompletedEvent event = completedEvent();
         return new ClassificationCompletedEvent(
                 event.schemaVersion(), event.eventId(), event.classificationRunId(), event.documentId(),
-                event.submissionId(), event.mediaId(), event.modelId(), event.ocrText(), event.ocrNeeded(),
+                event.submissionId(), event.mediaId(), event.modelId(), event.ocrNeeded(),
                 List.of(new ClassificationCompletedEvent.Suggestion(slug, confidence)),
                 event.tagSuggestions(), event.attempt(), event.occurredAt());
     }
