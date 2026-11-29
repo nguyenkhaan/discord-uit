@@ -1,11 +1,12 @@
 import { ScreenShare } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Track, type Participant } from 'livekit-client';
+import type { Participant } from 'livekit-client';
 
 import {
     TilePinButton,
     type TileVariant,
 } from '@/features/call/components/ParticipantTile';
+import { useParticipantMedia } from '@/features/call/hooks/useParticipantMedia';
 
 interface ScreenShareTileProps {
     participant: Participant;
@@ -29,14 +30,10 @@ export function ScreenShareTile({
 }: ScreenShareTileProps) {
     const videoRef = useRef<HTMLVideoElement>(null);
     const audioRef = useRef<HTMLAudioElement>(null);
-    const videoTrack = participant.getTrackPublication(
-        Track.Source.ScreenShare
-    )?.track;
+    const media = useParticipantMedia(participant);
+    const videoTrack = media.screenShareTrack;
     // Never play our own screen audio back to ourselves.
-    const audioTrack = isLocal
-        ? undefined
-        : participant.getTrackPublication(Track.Source.ScreenShareAudio)
-              ?.track;
+    const audioTrack = isLocal ? undefined : media.screenShareAudioTrack;
 
     useEffect(() => {
         const element = videoRef.current;
