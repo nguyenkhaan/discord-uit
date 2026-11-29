@@ -103,22 +103,10 @@ export type DocumentAdminStatus =
     | 'REJECTED'
     | 'REMOVED';
 
-export interface DocumentStatusUpdateInput {
+export interface DocumentAdminUpdateInput {
     submissionId: string;
-    status: DocumentAdminStatus;
-    reason: string;
-}
-
-export interface DocumentTaxonomyUpdateInput {
-    documentId: string;
-    collectionSlugs: string[];
-    tagSlugs: string[];
-}
-
-export interface DocumentTaxonomyResponse {
-    documentId: string;
-    collectionSlugs: string[];
-    tagSlugs: string[];
+    taxonomy?: { collectionSlugs: string[]; tagSlugs: string[] };
+    statusChange?: { status: DocumentAdminStatus; reason: string };
 }
 
 export interface UploadDocumentInput {

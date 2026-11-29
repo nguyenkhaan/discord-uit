@@ -53,39 +53,44 @@ export function getDocumentStatusTone(status: DocumentCurrentStatus): AdminTone 
     return 'warning';
 }
 
-interface StatusChangeCheck {
+interface DocumentEditCheck {
     submission: Pick<
         DocumentSubmission,
-        'visibilityStatus' | 'submissionStatus' | 'mediaStatus' | 'collectionSlugs'
+        'visibilityStatus' | 'submissionStatus' | 'mediaStatus'
     >;
+    collectionSlugs: string[];
+    hasTaxonomyChanges: boolean;
     target: DocumentAdminStatus | null;
     reason: string;
-    hasUnsavedTaxonomyChanges: boolean;
 }
 
-/** Lý do chưa thể lưu thay đổi trạng thái, hoặc null khi đã hợp lệ. */
-export function getStatusChangeBlocker({
+/**
+ * Lý do chưa thể lưu chỉnh sửa, hoặc null khi hợp lệ.
+ * Collection được kiểm tra theo lựa chọn trên form vì taxonomy và trạng thái được lưu cùng lúc.
+ */
+export function getDocumentEditBlocker({
     submission,
+    collectionSlugs,
+    hasTaxonomyChanges,
     target,
     reason,
-    hasUnsavedTaxonomyChanges,
-}: StatusChangeCheck): string | null {
-    if (!target) return 'Chọn trạng thái mới cho tài liệu.';
-    if (target === getCurrentDocumentStatus(submission)) {
-        return 'Tài liệu đang ở trạng thái này.';
-    }
+}: DocumentEditCheck): string | null {
+    if (!target && !hasTaxonomyChanges) return 'Chưa có thay đổi nào.';
+    const current = getCurrentDocumentStatus(submission);
+    if (target === current) return 'Tài liệu đang ở trạng thái này.';
     if (
         (target === 'APPROVED' || target === 'PENDING_REVIEW') &&
         submission.mediaStatus !== 'READY'
     ) {
         return 'File chưa qua kiểm tra nên chưa thể chuyển sang trạng thái này.';
     }
-    if (target === 'APPROVED' && hasUnsavedTaxonomyChanges) {
-        return 'Lưu collection và tag trước khi duyệt tài liệu.';
+    const willBePublic =
+        target === 'APPROVED' || (target === null && current === 'APPROVED');
+    if (willBePublic && collectionSlugs.length === 0) {
+        return 'Tài liệu công khai cần ít nhất một collection.';
     }
-    if (target === 'APPROVED' && submission.collectionSlugs.length === 0) {
-        return 'Gán ít nhất một collection trước khi duyệt tài liệu.';
+    if (target && !reason.trim()) {
+        return 'Nhập lý do thay đổi trạng thái để thông báo cho người gửi.';
     }
-    if (!reason.trim()) return 'Nhập lý do thay đổi để thông báo cho người gửi.';
     return null;
 }

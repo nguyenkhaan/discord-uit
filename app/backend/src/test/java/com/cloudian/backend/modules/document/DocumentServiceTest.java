@@ -28,7 +28,7 @@ import com.cloudian.backend.exceptions.ApiException;
 import com.cloudian.backend.exceptions.StorageException;
 import com.cloudian.backend.models.Collection;
 import com.cloudian.backend.modules.document.dto.DocumentSubmissionResponse;
-import com.cloudian.backend.modules.document.dto.DocumentStatusUpdateRequest;
+import com.cloudian.backend.modules.document.dto.DocumentAdminUpdateRequest;
 import com.cloudian.backend.modules.document.dto.DocumentAdminStatus;
 import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.models.Document;
@@ -421,8 +421,8 @@ class DocumentServiceTest {
         submission.setSubmittedBy(owner);
         stubStatusChange(document, submission);
 
-        DocumentSubmissionResponse response = service().updateStatus(USER_ID, SUBMISSION_ID,
-                new DocumentStatusUpdateRequest(DocumentAdminStatus.REJECTED, "  Nội dung trùng lặp  "));
+        DocumentSubmissionResponse response = service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.REJECTED, "  Nội dung trùng lặp  "));
 
         assertThat(response.submissionStatus()).isEqualTo(DocumentSubmissionStatus.REJECTED);
         assertThat(response.visibilityStatus()).isEqualTo(DocumentVisibilityStatus.HIDDEN);
@@ -447,8 +447,8 @@ class DocumentServiceTest {
         submission.setPurgeAt(java.time.Instant.now());
         stubStatusChange(document, submission);
 
-        DocumentSubmissionResponse response = service().updateStatus(USER_ID, SUBMISSION_ID,
-                new DocumentStatusUpdateRequest(DocumentAdminStatus.APPROVED, "Đã bổ sung đủ"));
+        DocumentSubmissionResponse response = service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.APPROVED, "Đã bổ sung đủ"));
 
         assertThat(response.submissionStatus()).isEqualTo(DocumentSubmissionStatus.APPROVED);
         assertThat(response.visibilityStatus()).isEqualTo(DocumentVisibilityStatus.PUBLIC);
@@ -465,14 +465,14 @@ class DocumentServiceTest {
         submission.setStatus(DocumentSubmissionStatus.APPROVED);
         stubStatusChange(document, submission);
 
-        DocumentSubmissionResponse removed = service().updateStatus(USER_ID, SUBMISSION_ID,
-                new DocumentStatusUpdateRequest(DocumentAdminStatus.REMOVED, "Vi phạm bản quyền"));
+        DocumentSubmissionResponse removed = service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.REMOVED, "Vi phạm bản quyền"));
 
         assertThat(removed.visibilityStatus()).isEqualTo(DocumentVisibilityStatus.REMOVED);
         assertThat(removed.removalReason()).isEqualTo("Vi phạm bản quyền");
 
-        DocumentSubmissionResponse restored = service().updateStatus(USER_ID, SUBMISSION_ID,
-                new DocumentStatusUpdateRequest(DocumentAdminStatus.APPROVED, "Đã xác minh bản quyền"));
+        DocumentSubmissionResponse restored = service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.APPROVED, "Đã xác minh bản quyền"));
 
         assertThat(restored.visibilityStatus()).isEqualTo(DocumentVisibilityStatus.PUBLIC);
         assertThat(restored.removalReason()).isNull();
@@ -481,8 +481,8 @@ class DocumentServiceTest {
 
     @Test
     void statusChangeRequiresAReason() {
-        assertThatThrownBy(() -> service().updateStatus(USER_ID, SUBMISSION_ID,
-                new DocumentStatusUpdateRequest(DocumentAdminStatus.REJECTED, "   ")))
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.REJECTED, "   ")))
                 .isInstanceOf(ApiException.class)
                 .hasMessageContaining("reason");
         verify(submissionRepository, org.mockito.Mockito.never()).findByIdForUpdate(any());
@@ -497,8 +497,8 @@ class DocumentServiceTest {
         when(submissionRepository.findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(DOCUMENT_ID))
                 .thenReturn(Optional.of(submission));
 
-        assertThatThrownBy(() -> service().updateStatus(USER_ID, SUBMISSION_ID,
-                new DocumentStatusUpdateRequest(DocumentAdminStatus.APPROVED, "Tốt")))
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.APPROVED, "Tốt")))
                 .isInstanceOf(ApiException.class)
                 .hasMessageContaining("collection");
         verify(notificationService, org.mockito.Mockito.never())
@@ -517,8 +517,8 @@ class DocumentServiceTest {
         when(submissionRepository.findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(DOCUMENT_ID))
                 .thenReturn(Optional.of(newer));
 
-        assertThatThrownBy(() -> service().updateStatus(USER_ID, SUBMISSION_ID,
-                new DocumentStatusUpdateRequest(DocumentAdminStatus.REJECTED, "Sai")))
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.REJECTED, "Sai")))
                 .isInstanceOf(ApiException.class)
                 .satisfies(exception -> assertThat(((ApiException) exception).getStatus())
                         .isEqualTo(HttpStatus.CONFLICT));
@@ -533,10 +533,75 @@ class DocumentServiceTest {
         when(submissionRepository.findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(DOCUMENT_ID))
                 .thenReturn(Optional.of(submission));
 
-        assertThatThrownBy(() -> service().updateStatus(USER_ID, SUBMISSION_ID,
-                new DocumentStatusUpdateRequest(DocumentAdminStatus.PENDING_REVIEW, "Không đổi")))
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.PENDING_REVIEW, "Không đổi")))
                 .isInstanceOf(ApiException.class)
                 .hasMessageContaining("already");
+    }
+
+    @Test
+    void assignsCollectionsAndApprovesInOneSave() {
+        Document document = pendingDocument();
+        DocumentSubmission submission = pendingSubmission(document);
+        stubStatusChange(document, submission);
+        when(collectionRepository.findBySlug("course")).thenReturn(Optional.of(collection("course", COLLECTION_ONE_ID)));
+        when(tagRepository.findBySlug("java")).thenReturn(Optional.of(tag("java", TAG_ONE_ID)));
+
+        DocumentSubmissionResponse response = service().updateSubmission(USER_ID, SUBMISSION_ID,
+                new DocumentAdminUpdateRequest(List.of("course"), List.of("java"),
+                        DocumentAdminStatus.APPROVED, "Đạt yêu cầu"));
+
+        assertThat(response.collectionSlugs()).containsExactly("course");
+        assertThat(response.tagSlugs()).containsExactly("java");
+        assertThat(response.submissionStatus()).isEqualTo(DocumentSubmissionStatus.APPROVED);
+        assertThat(response.visibilityStatus()).isEqualTo(DocumentVisibilityStatus.PUBLIC);
+    }
+
+    @Test
+    void taxonomyOnlyChangeNeedsNoReasonAndSendsNoNotification() {
+        Document document = pendingDocument();
+        DocumentSubmission submission = pendingSubmission(document);
+        submission.setSubmittedBy(new UserAccount());
+        when(submissionRepository.findByIdForUpdate(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+        when(documentRepository.findByIdForUpdate(DOCUMENT_ID)).thenReturn(Optional.of(document));
+        when(tagRepository.findBySlug("java")).thenReturn(Optional.of(tag("java", TAG_ONE_ID)));
+
+        DocumentSubmissionResponse response = service().updateSubmission(USER_ID, SUBMISSION_ID,
+                new DocumentAdminUpdateRequest(List.of(), List.of("java"), null, null));
+
+        assertThat(response.tagSlugs()).containsExactly("java");
+        assertThat(response.submissionStatus()).isEqualTo(DocumentSubmissionStatus.PENDING_REVIEW);
+        verify(notificationService, org.mockito.Mockito.never())
+                .createDocumentStatusChangedNotification(any(), any(), any(), any(), any(), any(),
+                        org.mockito.ArgumentMatchers.anyBoolean(), any());
+    }
+
+    @Test
+    void publicDocumentCannotLoseAllCollections() {
+        Document document = pendingDocument();
+        document.setVisibilityStatus(DocumentVisibilityStatus.PUBLIC);
+        document.getDocumentCollections().add(documentCollection(document, collection("course", COLLECTION_ONE_ID)));
+        DocumentSubmission submission = pendingSubmission(document);
+        submission.setStatus(DocumentSubmissionStatus.APPROVED);
+        when(submissionRepository.findByIdForUpdate(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+        when(documentRepository.findByIdForUpdate(DOCUMENT_ID)).thenReturn(Optional.of(document));
+
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                new DocumentAdminUpdateRequest(List.of(), List.of(), null, null)))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("public document");
+    }
+
+    @Test
+    void rejectsEmptyOrPartialChanges() {
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                new DocumentAdminUpdateRequest(null, null, null, null)))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("No document changes");
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                new DocumentAdminUpdateRequest(List.of("course"), null, null, null)))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("together");
     }
 
     @Test
@@ -659,6 +724,10 @@ class DocumentServiceTest {
         submission.setStatus(DocumentSubmissionStatus.PENDING_REVIEW);
         submission.setSubmittedAt(java.time.Instant.now());
         return submission;
+    }
+
+    private static DocumentAdminUpdateRequest statusChange(DocumentAdminStatus status, String reason) {
+        return new DocumentAdminUpdateRequest(null, null, status, reason);
     }
 
     private void stubStatusChange(Document document, DocumentSubmission submission) {

@@ -13,8 +13,7 @@ import { Button } from '@/components/common/Button';
 import { Skeleton } from '@/components/common/Skeleton';
 import { AdminBadge } from '@/features/admin/components/AdminBadge';
 import { AdminDocumentClassificationPanel } from '@/features/admin/components/AdminDocumentClassificationPanel';
-import { AdminDocumentStatusPanel } from '@/features/admin/components/AdminDocumentStatusPanel';
-import { AdminDocumentTaxonomyEditor } from '@/features/admin/components/AdminDocumentTaxonomyEditor';
+import { AdminDocumentEditPanel } from '@/features/admin/components/AdminDocumentEditPanel';
 import { AdminPageHeader } from '@/features/admin/components/AdminPageHeader';
 import { formatAdminDate, formatAdminTime } from '@/features/admin/admin.utils';
 import {
@@ -22,12 +21,10 @@ import {
     getCurrentDocumentStatus,
     getDocumentStatusTone,
 } from '@/features/admin/admin-document-status.utils';
-import { hasTaxonomySelectionChanged } from '@/features/admin/admin-document-taxonomy.utils';
 import { formatFileSize } from '@/features/documents/document.format';
 import {
     useAdminDocumentClassificationQuery,
     useAdminDocumentPreviewQuery,
-    useUpdateAdminDocumentTaxonomyMutation,
     useAdminSubmissionsQuery,
 } from '@/features/documents/document.hooks';
 import {
@@ -35,7 +32,6 @@ import {
     useAdminTagsQuery,
 } from '@/features/taxonomy/taxonomy.hooks';
 import type { DocumentPreview } from '@/features/documents/document.type';
-import { showToast } from '@/lib/toast';
 
 function MetadataRow({ label, value }: { label: string; value: string }) {
     return (
@@ -196,12 +192,6 @@ function DetailSkeleton() {
     );
 }
 
-interface TaxonomyDraft {
-    submissionId: string;
-    collectionSlugs: string[];
-    tagSlugs: string[];
-}
-
 function NotFound() {
     return (
         <section className="rounded-2xl border border-dashed border-line-brand bg-surface p-12 text-center">
@@ -242,11 +232,6 @@ export default function AdminDocumentReviewPage() {
         if (classificationStatus !== undefined) void refreshAdminQueue();
     }, [classificationStatus, refreshAdminQueue]);
     const previewQuery = useAdminDocumentPreviewQuery(submission?.submissionId);
-    const taxonomyMutation = useUpdateAdminDocumentTaxonomyMutation();
-    const [isRecoveringTaxonomy, setIsRecoveringTaxonomy] = useState(false);
-    const [taxonomyDraft, setTaxonomyDraft] = useState<TaxonomyDraft | null>(
-        null
-    );
 
     if (submissionsQuery.isLoading) {
         return (
@@ -289,117 +274,6 @@ export default function AdminDocumentReviewPage() {
     const currentSubmission = submission;
     const currentStatus = getCurrentDocumentStatus(currentSubmission);
     const submissionId = currentSubmission.submissionId;
-    const currentDraft =
-        taxonomyDraft?.submissionId === submissionId
-            ? taxonomyDraft
-            : {
-                  submissionId,
-                  collectionSlugs: currentSubmission.collectionSlugs,
-                  tagSlugs: currentSubmission.tagSlugs,
-              };
-    const selectedCollectionSlugs = currentDraft.collectionSlugs;
-    const selectedTagSlugs = currentDraft.tagSlugs;
-    const hasUnsavedTaxonomyChanges = hasTaxonomySelectionChanged(
-        {
-            collectionSlugs: selectedCollectionSlugs,
-            tagSlugs: selectedTagSlugs,
-        },
-        {
-            collectionSlugs: currentSubmission.collectionSlugs,
-            tagSlugs: currentSubmission.tagSlugs,
-        }
-    );
-    const currentDocumentId = currentSubmission.documentId;
-
-    function updateTaxonomyDraft(
-        changes: Partial<Pick<TaxonomyDraft, 'collectionSlugs' | 'tagSlugs'>>
-    ) {
-        setTaxonomyDraft((current) => {
-            const nextDraft = {
-                submissionId,
-                collectionSlugs:
-                    current?.submissionId === submissionId
-                        ? current.collectionSlugs
-                        : currentSubmission.collectionSlugs,
-                tagSlugs:
-                    current?.submissionId === submissionId
-                        ? current.tagSlugs
-                        : currentSubmission.tagSlugs,
-                ...changes,
-            };
-
-            if (
-                !taxonomyMutation.isPending &&
-                !isRecoveringTaxonomy &&
-                !hasTaxonomySelectionChanged(nextDraft, {
-                    collectionSlugs: currentSubmission.collectionSlugs,
-                    tagSlugs: currentSubmission.tagSlugs,
-                })
-            ) {
-                return null;
-            }
-
-            return nextDraft;
-        });
-    }
-
-    async function saveTaxonomy() {
-        if (
-            !hasUnsavedTaxonomyChanges ||
-            taxonomyMutation.isPending ||
-            isRecoveringTaxonomy
-        ) {
-            return;
-        }
-        const submittedTaxonomy = {
-            collectionSlugs: [...selectedCollectionSlugs],
-            tagSlugs: [...selectedTagSlugs],
-        };
-        try {
-            await taxonomyMutation.mutateAsync({
-                documentId: currentDocumentId,
-                ...submittedTaxonomy,
-            });
-            setTaxonomyDraft((current) => {
-                if (current?.submissionId !== submissionId) return current;
-
-                const hasNewerChanges = hasTaxonomySelectionChanged(
-                    current,
-                    submittedTaxonomy
-                );
-                return hasNewerChanges ? current : null;
-            });
-            showToast('Đã cập nhật collection và tag cho tài liệu.');
-        } catch {
-            setIsRecoveringTaxonomy(true);
-            try {
-                const refreshedSubmissions = await submissionsQuery.refetch();
-                const refreshedSubmission =
-                    refreshedSubmissions.isSuccess &&
-                    refreshedSubmissions.data?.find(
-                        (item) => item.submissionId === submissionId
-                    );
-                if (refreshedSubmission) {
-                    setTaxonomyDraft((current) => {
-                        if (current?.submissionId !== submissionId)
-                            return current;
-
-                        const matchesPersistedTaxonomy =
-                            !hasTaxonomySelectionChanged(current, {
-                                collectionSlugs:
-                                    refreshedSubmission.collectionSlugs,
-                                tagSlugs: refreshedSubmission.tagSlugs,
-                            });
-                        return matchesPersistedTaxonomy ? null : current;
-                    });
-                }
-            } finally {
-                setIsRecoveringTaxonomy(false);
-            }
-            showToast('Không thể lưu taxonomy. Vui lòng thử lại.');
-        }
-    }
-
     return (
         <div className="space-y-6 pb-10">
             <Link
@@ -439,10 +313,6 @@ export default function AdminDocumentReviewPage() {
                             {submission.description ?? 'Chưa có mô tả.'}
                         </p>
                     </section>
-                    <AdminDocumentStatusPanel
-                        hasUnsavedTaxonomyChanges={hasUnsavedTaxonomyChanges}
-                        submission={currentSubmission}
-                    />
                     <AdminDocumentClassificationPanel
                         classification={classificationQuery.data}
                         isError={classificationQuery.isError}
@@ -451,33 +321,19 @@ export default function AdminDocumentReviewPage() {
                         onRetryLoad={() => void classificationQuery.refetch()}
                         submissionId={submissionId}
                     />
-                    <AdminDocumentTaxonomyEditor
+                    <AdminDocumentEditPanel
                         collections={collectionsQuery.data?.items ?? []}
-                        hasUnsavedChanges={hasUnsavedTaxonomyChanges}
-                        isError={collectionsQuery.isError || tagsQuery.isError}
-                        isLoading={
+                        isTaxonomyError={
+                            collectionsQuery.isError || tagsQuery.isError
+                        }
+                        isTaxonomyLoading={
                             collectionsQuery.isLoading || tagsQuery.isLoading
                         }
-                        isSaving={
-                            taxonomyMutation.isPending || isRecoveringTaxonomy
-                        }
-                        onCollectionChange={(values) =>
-                            updateTaxonomyDraft({ collectionSlugs: values })
-                        }
-                        onRetry={() => {
+                        onRetryTaxonomy={() => {
                             void collectionsQuery.refetch();
                             void tagsQuery.refetch();
                         }}
-                        onSave={() => void saveTaxonomy()}
-                        onTagChange={(values) =>
-                            updateTaxonomyDraft({ tagSlugs: values })
-                        }
-                        assignedCollectionSlugs={
-                            currentSubmission.collectionSlugs
-                        }
-                        assignedTagSlugs={currentSubmission.tagSlugs}
-                        selectedCollectionSlugs={selectedCollectionSlugs}
-                        selectedTagSlugs={selectedTagSlugs}
+                        submission={currentSubmission}
                         tags={tagsQuery.data?.items ?? []}
                     />
                     <section className="rounded-2xl bg-surface p-5 shadow-soft">

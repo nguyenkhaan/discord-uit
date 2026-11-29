@@ -4,21 +4,21 @@ import { describe, it } from 'node:test';
 import {
     getAssignableDocumentStatuses,
     getCurrentDocumentStatus,
-    getStatusChangeBlocker,
+    getDocumentEditBlocker,
 } from '@/features/admin/admin-document-status.utils';
 
 const pendingSubmission = {
     visibilityStatus: 'HIDDEN' as const,
     submissionStatus: 'PENDING_REVIEW' as const,
     mediaStatus: 'READY' as const,
-    collectionSlugs: ['course'],
 };
 
-const completeChange = {
+const approval = {
     submission: pendingSubmission,
+    collectionSlugs: ['course'],
+    hasTaxonomyChanges: false,
     target: 'APPROVED' as const,
     reason: 'Đạt yêu cầu',
-    hasUnsavedTaxonomyChanges: false,
 };
 
 describe('admin document status utilities', () => {
@@ -41,41 +41,61 @@ describe('admin document status utilities', () => {
         ]);
         assert.equal(getAssignableDocumentStatuses('PENDING_PROCESSING').length, 4);
     });
+});
 
-    it('accepts a complete change', () => {
-        assert.equal(getStatusChangeBlocker(completeChange), null);
+describe('getDocumentEditBlocker', () => {
+    it('accepts a complete approval', () => {
+        assert.equal(getDocumentEditBlocker(approval), null);
     });
 
-    it('requires a target and a reason', () => {
-        assert.notEqual(getStatusChangeBlocker({ ...completeChange, target: null }), null);
+    it('requires at least one change', () => {
         assert.match(
-            getStatusChangeBlocker({ ...completeChange, reason: '   ' }) ?? '',
-            /lý do/
+            getDocumentEditBlocker({ ...approval, target: null }) ?? '',
+            /Chưa có thay đổi/
         );
     });
 
-    it('requires saved collections before approval', () => {
+    it('accepts a taxonomy-only change without a reason', () => {
+        assert.equal(
+            getDocumentEditBlocker({
+                ...approval,
+                target: null,
+                reason: '',
+                hasTaxonomyChanges: true,
+            }),
+            null
+        );
+    });
+
+    it('requires a reason when the status changes', () => {
+        assert.match(getDocumentEditBlocker({ ...approval, reason: ' ' }) ?? '', /lý do/);
+    });
+
+    it('checks collections selected in the form for documents that will be public', () => {
         assert.match(
-            getStatusChangeBlocker({
-                ...completeChange,
-                submission: { ...pendingSubmission, collectionSlugs: [] },
-            }) ?? '',
+            getDocumentEditBlocker({ ...approval, collectionSlugs: [] }) ?? '',
             /collection/
         );
         assert.match(
-            getStatusChangeBlocker({ ...completeChange, hasUnsavedTaxonomyChanges: true }) ?? '',
-            /Lưu collection/
+            getDocumentEditBlocker({
+                ...approval,
+                submission: { ...pendingSubmission, submissionStatus: 'APPROVED', visibilityStatus: 'PUBLIC' },
+                target: null,
+                hasTaxonomyChanges: true,
+                collectionSlugs: [],
+            }) ?? '',
+            /collection/
         );
     });
 
     it('allows rejecting an unverified file but not approving it', () => {
         const scanning = { ...pendingSubmission, mediaStatus: 'SCANNING' as const };
         assert.match(
-            getStatusChangeBlocker({ ...completeChange, submission: scanning }) ?? '',
+            getDocumentEditBlocker({ ...approval, submission: scanning }) ?? '',
             /File chưa qua kiểm tra/
         );
         assert.equal(
-            getStatusChangeBlocker({ ...completeChange, submission: scanning, target: 'REJECTED' }),
+            getDocumentEditBlocker({ ...approval, submission: scanning, target: 'REJECTED' }),
             null
         );
     });

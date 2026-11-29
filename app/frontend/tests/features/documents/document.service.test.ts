@@ -3,7 +3,7 @@ import { afterEach, describe, it } from 'node:test';
 
 import { privateClient } from '@/api/client';
 import {
-    updateAdminDocumentTaxonomy,
+    updateAdminDocument,
     validateDocumentFile,
 } from '@/features/documents/document.service';
 
@@ -39,38 +39,49 @@ describe('document upload validation', () => {
     });
 });
 
-describe('document taxonomy service', () => {
-    it('patches both taxonomy lists and maps the response', async () => {
+describe('admin document update service', () => {
+    it('sends taxonomy and status change in one patch', async () => {
         const calls: unknown[][] = [];
         privateClient.patch = (async (...arguments_: unknown[]) => {
             calls.push(arguments_);
-            return {
-                data: {
-                    documentId: 'document-id',
-                    collectionSlugs: ['ai-research', 'software-engineering'],
-                    tagSlugs: ['machine-learning', 'research'],
-                },
-            };
+            return { data: { submissionId: 'submission-id' } };
         }) as typeof privateClient.patch;
 
-        const response = await updateAdminDocumentTaxonomy('document-id', {
-            collectionSlugs: ['ai-research', 'software-engineering'],
-            tagSlugs: ['machine-learning', 'research'],
+        const response = await updateAdminDocument({
+            submissionId: 'submission-id',
+            taxonomy: {
+                collectionSlugs: ['ai-research'],
+                tagSlugs: ['machine-learning'],
+            },
+            statusChange: { status: 'APPROVED', reason: 'Đạt yêu cầu' },
         });
 
-        assert.deepEqual(response, {
-            documentId: 'document-id',
-            collectionSlugs: ['ai-research', 'software-engineering'],
-            tagSlugs: ['machine-learning', 'research'],
-        });
+        assert.deepEqual(response, { submissionId: 'submission-id' });
         assert.deepEqual(calls, [
             [
-                '/admin/documents/document-id/taxonomy',
+                '/admin/documents/submissions/submission-id',
                 {
-                    collectionSlugs: ['ai-research', 'software-engineering'],
-                    tagSlugs: ['machine-learning', 'research'],
+                    collectionSlugs: ['ai-research'],
+                    tagSlugs: ['machine-learning'],
+                    status: 'APPROVED',
+                    reason: 'Đạt yêu cầu',
                 },
             ],
         ]);
+    });
+
+    it('omits taxonomy when only the status changes', async () => {
+        const calls: unknown[][] = [];
+        privateClient.patch = (async (...arguments_: unknown[]) => {
+            calls.push(arguments_);
+            return { data: {} };
+        }) as typeof privateClient.patch;
+
+        await updateAdminDocument({
+            submissionId: 'submission-id',
+            statusChange: { status: 'REJECTED', reason: 'Trùng lặp' },
+        });
+
+        assert.deepEqual(calls[0]?.[1], { status: 'REJECTED', reason: 'Trùng lặp' });
     });
 });

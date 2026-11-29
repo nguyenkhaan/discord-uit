@@ -11,13 +11,11 @@ import {
     cancelAdminDocumentClassification,
     searchPublicDocuments,
     triggerAdminDocumentClassification,
-    updateAdminDocumentStatus,
-    updateAdminDocumentTaxonomy,
+    updateAdminDocument,
     uploadDocument,
 } from '@/features/documents/document.service';
 import type {
     DocumentSubmission,
-    DocumentTaxonomyUpdateInput,
     UploadDocumentInput,
     UploadProgress,
     PublicDocumentFilters,
@@ -133,11 +131,20 @@ export function useUploadDocumentMutation(
     });
 }
 
-export function useUpdateAdminDocumentStatusMutation() {
+export function useUpdateAdminDocumentMutation() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: updateAdminDocumentStatus,
-        onSuccess: (_, variables) => {
+        mutationFn: updateAdminDocument,
+        onSuccess: (updated, variables) => {
+            queryClient.setQueryData<DocumentSubmission[]>(
+                documentKeys.adminSubmissions(),
+                (current) =>
+                    current?.map((item) =>
+                        item.submissionId === updated.submissionId
+                            ? updated
+                            : item
+                    )
+            );
             void queryClient.invalidateQueries({
                 queryKey: documentKeys.adminSubmissions(),
             });
@@ -179,36 +186,3 @@ export function useCancelAdminDocumentClassificationMutation() {
     });
 }
 
-export function useUpdateAdminDocumentTaxonomyMutation() {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: ({
-            documentId,
-            collectionSlugs,
-            tagSlugs,
-        }: DocumentTaxonomyUpdateInput) =>
-            updateAdminDocumentTaxonomy(documentId, {
-                collectionSlugs,
-                tagSlugs,
-            }),
-        onSuccess: (updated) => {
-            queryClient.setQueryData<DocumentSubmission[]>(
-                documentKeys.adminSubmissions(),
-                (current) =>
-                    current?.map((item) =>
-                        item.documentId === updated.documentId
-                            ? {
-                                  ...item,
-                                  collectionSlugs: updated.collectionSlugs,
-                                  tagSlugs: updated.tagSlugs,
-                              }
-                            : item
-                    )
-            );
-            void queryClient.invalidateQueries({
-                queryKey: documentKeys.adminSubmissions(),
-            });
-            void queryClient.invalidateQueries({ queryKey: taxonomyKeys.all });
-        },
-    });
-}

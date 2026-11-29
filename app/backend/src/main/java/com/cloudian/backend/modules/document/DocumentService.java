@@ -40,11 +40,11 @@ import com.cloudian.backend.models.Tag;
 import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.models.ids.DocumentCollectionId;
 import com.cloudian.backend.modules.document.dto.DocumentAdminStatus;
+import com.cloudian.backend.modules.document.dto.DocumentAdminUpdateRequest;
 import com.cloudian.backend.modules.document.dto.DocumentPreviewResponse;
 import com.cloudian.backend.modules.document.dto.DocumentRemovalRequest;
 import com.cloudian.backend.modules.document.dto.DocumentReviewDecision;
 import com.cloudian.backend.modules.document.dto.DocumentReviewRequest;
-import com.cloudian.backend.modules.document.dto.DocumentStatusUpdateRequest;
 import com.cloudian.backend.modules.document.dto.DocumentSubmissionResponse;
 import com.cloudian.backend.modules.document.dto.DocumentTaxonomyResponse;
 import com.cloudian.backend.modules.document.dto.DocumentTaxonomyUpdateRequest;
@@ -411,20 +411,50 @@ public class DocumentService {
     }
 
     @Transactional
-    public DocumentSubmissionResponse updateStatus(
+    public DocumentSubmissionResponse updateSubmission(
             UUID adminUserId,
             UUID submissionId,
-            DocumentStatusUpdateRequest request) {
-        if (request == null || request.status() == null) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "A target status is required.");
+            DocumentAdminUpdateRequest request) {
+        if (request == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Document changes are required.");
         }
-        if (request.reason() == null || request.reason().isBlank()) {
+        boolean changesTaxonomy = request.collectionSlugs() != null || request.tagSlugs() != null;
+        if (changesTaxonomy && (request.collectionSlugs() == null || request.tagSlugs() == null)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Collections and tags must be updated together.");
+        }
+        if (!changesTaxonomy && request.status() == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "No document changes were provided.");
+        }
+        if (request.status() != null && (request.reason() == null || request.reason().isBlank())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "A reason for the status change is required.");
         }
         DocumentSubmission submission = submissionRepository.findByIdForUpdate(submissionId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document submission not found."));
         Document document = documentRepository.findByIdForUpdate(submission.getDocument().getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document not found."));
+
+        if (changesTaxonomy) {
+            updateTaxonomy(document.getId(),
+                    new DocumentTaxonomyUpdateRequest(request.collectionSlugs(), request.tagSlugs()));
+        }
+        if (request.status() != null) {
+            changeStatus(adminUserId, submission, document, request.status(), request.reason().strip());
+        }
+        // Checked after both changes so admins can assign collections and approve in one save.
+        if (document.getVisibilityStatus() == DocumentVisibilityStatus.PUBLIC
+                && document.getDocumentCollections().isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "A public document needs at least one collection.");
+        }
+        return toSubmissionResponse(submission);
+    }
+
+    private void changeStatus(
+            UUID adminUserId,
+            DocumentSubmission submission,
+            Document document,
+            DocumentAdminStatus target,
+            String reason) {
+        UUID submissionId = submission.getId();
         UUID latestSubmissionId = submissionRepository
                 .findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(document.getId())
                 .map(DocumentSubmission::getId)
@@ -434,7 +464,6 @@ public class DocumentService {
                     "Only the latest submission of a document can change status.");
         }
 
-        DocumentAdminStatus target = request.status();
         String previousLabel = adminStatusLabel(submission, document);
         if (isCurrentAdminStatus(submission, document, target)) {
             throw new ApiException(HttpStatus.CONFLICT, "The document already has this status.");
@@ -447,7 +476,6 @@ public class DocumentService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Assign at least one collection before approval.");
         }
 
-        String reason = request.reason().strip();
         Instant changedAt = Instant.now();
         UserAccount admin = userAccountRepository.getReferenceById(adminUserId);
         if (target == DocumentAdminStatus.REMOVED) {
@@ -476,7 +504,6 @@ public class DocumentService {
                     target == DocumentAdminStatus.REJECTED,
                     reason);
         }
-        return toSubmissionResponse(submission);
     }
 
     private static void applyReviewStatus(

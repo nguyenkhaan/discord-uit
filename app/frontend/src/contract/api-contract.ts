@@ -820,7 +820,7 @@ export interface paths {
         patch: operations["updateTaxonomy"];
         trace?: never;
     };
-    "/admin/documents/submissions/{submissionId}/status": {
+    "/admin/documents/submissions/{submissionId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -833,7 +833,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["updateStatus_1"];
+        patch: operations["updateSubmission"];
         trace?: never;
     };
     "/admin/collections/{id}": {
@@ -1860,10 +1860,12 @@ export interface components {
             collectionSlugs?: string[];
             tagSlugs?: string[];
         };
-        DocumentStatusUpdateRequest: {
+        DocumentAdminUpdateRequest: {
+            collectionSlugs?: string[];
+            tagSlugs?: string[];
             /** @enum {string} */
-            status: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REMOVED";
-            reason: string;
+            status?: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REMOVED";
+            reason?: string;
         };
         DocumentSubmissionResponse: {
             /** Format: uuid */
@@ -3686,7 +3688,7 @@ export interface operations {
             };
         };
     };
-    updateStatus_1: {
+    updateSubmission: {
         parameters: {
             query?: never;
             header?: never;
@@ -3697,7 +3699,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DocumentStatusUpdateRequest"];
+                "application/json": components["schemas"]["DocumentAdminUpdateRequest"];
             };
         };
         responses: {

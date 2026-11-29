@@ -4,13 +4,11 @@ import { privateClient, publicClient } from '@/api/client';
 import type {
     AdminDocumentClassification,
     ClassificationRetryResult,
+    DocumentAdminUpdateInput,
     DocumentPreview,
-    DocumentStatusUpdateInput,
     PublicDocument,
     PublicDocumentFilters,
     DocumentSubmission,
-    DocumentTaxonomyResponse,
-    DocumentTaxonomyUpdateInput,
     DocumentUploadResult,
     UploadDocumentInput,
     UploadProgress,
@@ -166,26 +164,14 @@ export async function cancelAdminDocumentClassification(
     return response.data;
 }
 
-export async function updateAdminDocumentTaxonomy(
-    documentId: string,
-    input: Omit<DocumentTaxonomyUpdateInput, 'documentId'>
-): Promise<DocumentTaxonomyResponse> {
-    const response = await privateClient.patch<DocumentTaxonomyResponse>(
-        `/admin/documents/${documentId}/taxonomy`,
-        input
-    );
-    return response.data;
-}
-
-
-export async function updateAdminDocumentStatus({
+export async function updateAdminDocument({
     submissionId,
-    status,
-    reason,
-}: DocumentStatusUpdateInput): Promise<DocumentSubmission> {
+    taxonomy,
+    statusChange,
+}: DocumentAdminUpdateInput): Promise<DocumentSubmission> {
     const response = await privateClient.patch<DocumentSubmission>(
-        `/admin/documents/submissions/${submissionId}/status`,
-        { status, reason }
+        `/admin/documents/submissions/${submissionId}`,
+        { ...taxonomy, ...statusChange }
     );
     return response.data;
 }

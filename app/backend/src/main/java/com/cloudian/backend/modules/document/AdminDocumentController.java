@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cloudian.backend.modules.document.dto.DocumentPreviewResponse;
 import com.cloudian.backend.modules.document.dto.DocumentReviewRequest;
-import com.cloudian.backend.modules.document.dto.DocumentStatusUpdateRequest;
+import com.cloudian.backend.modules.document.dto.DocumentAdminUpdateRequest;
 import com.cloudian.backend.modules.document.dto.DocumentSubmissionResponse;
 import com.cloudian.backend.modules.document.dto.DocumentTaxonomyResponse;
 import com.cloudian.backend.modules.document.dto.DocumentTaxonomyUpdateRequest;
@@ -84,12 +84,12 @@ public class AdminDocumentController {
         return documentService.review(principal.getUserId(), submissionId, request);
     }
 
-    @PatchMapping("/submissions/{submissionId}/status")
-    public DocumentSubmissionResponse updateStatus(
+    @PatchMapping("/submissions/{submissionId}")
+    public DocumentSubmissionResponse updateSubmission(
             @AuthenticationPrincipal CustomUserDetails principal,
             @PathVariable("submissionId") UUID submissionId,
-            @Valid @RequestBody DocumentStatusUpdateRequest request) {
-        return documentService.updateStatus(principal.getUserId(), submissionId, request);
+            @Valid @RequestBody DocumentAdminUpdateRequest request) {
+        return documentService.updateSubmission(principal.getUserId(), submissionId, request);
     }
 
     @PatchMapping("/{documentId}/taxonomy")
