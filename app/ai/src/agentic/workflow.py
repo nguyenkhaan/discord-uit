@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from src.agentic.llm import GroqClassificationClient
+from src.agentic.llm import ClassificationLLMClient
 from src.agentic.ocr_ai import RapidOcrProvider
 from src.config.setting import Settings
 from src.content.file_probe import ContentProcessingError, probe_file
@@ -185,7 +185,7 @@ async def process_classification_request(
     *,
     ocr_provider: OcrProvider | None = None,
     http_client: httpx.AsyncClient | None = None,
-    llm_client: GroqClassificationClient | None = None,
+    llm_client: ClassificationLLMClient | None = None,
 ) -> tuple[str, str]:
     extracted = await extract_request_content(
         event,
@@ -199,7 +199,7 @@ async def process_classification_request(
             "No readable text could be extracted from the document.",
         )
 
-    classifier = llm_client or GroqClassificationClient(settings)
+    classifier = llm_client or ClassificationLLMClient(settings)
     recommendations = await classifier.recommend(
         document_text=extracted.text,
         collection_slugs=event.taxonomy.collection_slugs,

@@ -52,12 +52,17 @@ class Settings(BaseSettings):
     document_url_allowed_hosts: str = "localhost:9000,127.0.0.1:9000,minio:9000"
     document_download_timeout_seconds: int = Field(default=30, ge=1, le=300)
 
-    # LLM (Groq / OpenRouter)
+    # OpenAI-compatible classification providers
     llm_provider: str = "groq"
+    llm_base_url: str | None = None
     llm_timeout_seconds: int = Field(default=60, ge=1, le=3600)
     llm_max_input_chars: int = Field(default=60_000, ge=1_000, le=200_000)
+    api_key: str | None = None
+    # Kept as a fallback for existing local .env files.
     groq_api_key: str | None = None
     llm_model: str = "openai/gpt-oss-20b"
+    # Send response_format=json_object; disable only for endpoints that reject it.
+    llm_json_mode: bool = True
 
     # Embedding model
     gemini_api_key: str | None = None

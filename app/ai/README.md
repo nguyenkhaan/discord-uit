@@ -10,6 +10,8 @@ Copy `.env.example` to `.env`. Set `DATABASE_URL` to a local PostgreSQL database
 
 `DOCUMENT_URL_ALLOWED_HOSTS` is a comma-separated allowlist of exact `host:port` values from backend signed URLs. Add the storage endpoint used by the backend. The worker rejects other hosts and redirects. Do not put storage credentials or permanent object keys in this service's configuration.
 
+Classification uses `LLM_PROVIDER`, `LLM_MODEL`, and `API_KEY`. Groq, OpenRouter, and OpenAI have built-in endpoints. Other providers must expose an OpenAI-compatible chat completions API and set `LLM_BASE_URL` to its base URL or full `/chat/completions` endpoint. Choose a model ID supported by that provider. `GEMINI_API_KEY` remains separate and is only used for embeddings. `API_KEY` must belong to the selected provider: Groq keys start with `gsk_`, OpenRouter keys start with `sk-or-`; a mismatched key fails fast with `LLM_NOT_CONFIGURED`. Provider HTTP errors are logged by the worker with status and response body. Set `LLM_JSON_MODE=false` only if a custom endpoint rejects `response_format`.
+
 Scanned PDFs use RapidOCR PP-OCRv6 small with ONNX Runtime and Vietnamese recognition. RapidOCR and its CPU runtime are installed through this project's `uv` dependencies; no system OCR binary or third-party OCR API is used. RapidOCR downloads model weights on first use and caches them under its package model directory, so that directory must be writable and the first OCR run needs network access. Provision the models in advance for offline deployments. OCR runs locally in a killable child process, and PDF page images stay on this machine. `OCR_CPU_THREADS` limits ONNX Runtime CPU threads (default: 2). The first page may take longer while the model initializes.
 
 ## Run and check

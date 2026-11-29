@@ -183,7 +183,7 @@ class ClassificationWorkflowOutputTests(unittest.IsolatedAsyncioTestCase):
 
         transport_client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
         classifier = GroqClassificationClient(
-            Settings(_env_file=None, groq_api_key="test-key", llm_model="test-model"),
+            Settings(_env_file=None, groq_api_key="gsk_test-key", llm_model="test-model"),
             http_client=transport_client,
         )
         try:

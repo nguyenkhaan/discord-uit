@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from collections.abc import Iterable
 
 import httpx
@@ -7,10 +8,24 @@ from src.agentic.tools import build_classification_messages
 from src.config.setting import Settings
 from src.content.file_probe import ContentProcessingError
 
-GROQ_CHAT_COMPLETIONS_URL = "https://api.groq.com/openai/v1/chat/completions"
+PROVIDER_BASE_URLS = {
+    "groq": "https://api.groq.com/openai/v1",
+    "openrouter": "https://openrouter.ai/api/v1",
+    "openai": "https://api.openai.com/v1",
+}
+
+# Key prefixes issued by each built-in provider; used to catch a key pasted for the wrong provider.
+PROVIDER_KEY_PREFIXES = {
+    "groq": "gsk_",
+    "openrouter": "sk-or-",
+}
+
+MAX_LOGGED_ERROR_BODY_CHARS = 500
+
+logger = logging.getLogger(__name__)
 
 
-class GroqClassificationClient:
+class ClassificationLLMClient:
     def __init__(
         self,
         settings: Settings,
@@ -26,16 +41,17 @@ class GroqClassificationClient:
         tag_slugs: Iterable[str],
     ) -> ClassificationRecommendations:
         provider = self._settings.llm_provider.strip().lower()
-        if provider != "groq":
-            raise ContentProcessingError(
-                "LLM_PROVIDER_UNSUPPORTED",
-                "The configured classification model provider is not supported.",
-            )
-        if not self._settings.groq_api_key:
+        api_key = self._settings.api_key
+        if not api_key and provider == "groq":
+            api_key = self._settings.groq_api_key
+        if not api_key or not api_key.strip():
             raise ContentProcessingError(
                 "LLM_NOT_CONFIGURED",
                 "The classification model API key is not configured.",
             )
+        api_key = api_key.strip()
+        _ensure_key_matches_provider(self._settings, provider, api_key)
+        endpoint = _chat_completions_url(self._settings, provider)
 
         allowed_collections = sorted(set(collection_slugs))
         allowed_tags = sorted(set(tag_slugs))
@@ -51,8 +67,9 @@ class GroqClassificationClient:
             "model": self._settings.llm_model,
             "messages": messages,
             "temperature": 0,
-            "response_format": {"type": "json_object"},
         }
+        if self._settings.llm_json_mode:
+            request_body["response_format"] = {"type": "json_object"}
         owns_client = self._http_client is None
         client = self._http_client or httpx.AsyncClient(
             timeout=self._settings.llm_timeout_seconds,
@@ -61,8 +78,8 @@ class GroqClassificationClient:
         try:
             async with asyncio.timeout(self._settings.llm_timeout_seconds):
                 response = await client.post(
-                    GROQ_CHAT_COMPLETIONS_URL,
-                    headers={"Authorization": f"Bearer {self._settings.groq_api_key}"},
+                    endpoint,
+                    headers={"Authorization": f"Bearer {api_key}"},
                     json=request_body,
                 )
         except (httpx.TimeoutException, TimeoutError):
@@ -82,6 +99,13 @@ class GroqClassificationClient:
                 await client.aclose()
 
         if response.is_error:
+            logger.warning(
+                "Classification LLM request failed: provider=%s model=%s status=%s body=%s",
+                provider,
+                self._settings.llm_model,
+                response.status_code,
+                response.text[:MAX_LOGGED_ERROR_BODY_CHARS],
+            )
             retryable = response.status_code == 429 or response.status_code >= 500
             safe_message = (
                 "The classification model is temporarily unavailable."
@@ -110,3 +134,31 @@ class GroqClassificationClient:
                 retryable=True,
             ) from None
         return result
+
+
+def _ensure_key_matches_provider(settings: Settings, provider: str, api_key: str) -> None:
+    if settings.llm_base_url:
+        return
+    expected_prefix = PROVIDER_KEY_PREFIXES.get(provider)
+    if expected_prefix and not api_key.startswith(expected_prefix):
+        raise ContentProcessingError(
+            "LLM_NOT_CONFIGURED",
+            f"API_KEY does not match LLM_PROVIDER={provider} (expected prefix '{expected_prefix}').",
+        )
+
+
+def _chat_completions_url(settings: Settings, provider: str) -> str:
+    base_url = settings.llm_base_url or PROVIDER_BASE_URLS.get(provider)
+    if not base_url:
+        raise ContentProcessingError(
+            "LLM_PROVIDER_UNSUPPORTED",
+            "Set LLM_BASE_URL for this OpenAI-compatible provider.",
+        )
+    endpoint = base_url.rstrip("/")
+    if endpoint.endswith("/chat/completions"):
+        return endpoint
+    return f"{endpoint}/chat/completions"
+
+
+# Preserve the previous import while callers migrate to the provider-neutral name.
+GroqClassificationClient = ClassificationLLMClient
