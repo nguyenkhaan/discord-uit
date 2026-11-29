@@ -3,11 +3,11 @@ import { useState } from 'react';
 
 import { Button } from '@/components/common/Button';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
-import { MultiSelectBox } from '@/components/common/MultiSelectBox';
 import type { SelectOption } from '@/components/common/select.types';
 import { SelectBox } from '@/components/common/SelectBox';
 import { Skeleton } from '@/components/common/Skeleton';
 import { AdminBadge } from '@/features/admin/components/AdminBadge';
+import { AdminTaxonomyMultiSelect } from '@/features/admin/components/AdminTaxonomyMultiSelect';
 import {
     DOCUMENT_STATUS_DESCRIPTIONS,
     DOCUMENT_STATUS_LABELS,
@@ -22,10 +22,18 @@ import type {
     DocumentAdminStatus,
     DocumentSubmission,
 } from '@/features/documents/document.type';
+import {
+    useCreateCollectionMutation,
+    useCreateTagMutation,
+} from '@/features/taxonomy/taxonomy.hooks';
 import type {
     TaxonomyCollection,
     TaxonomyTag,
 } from '@/features/taxonomy/taxonomy.type';
+import {
+    getTaxonomyErrorMessage,
+    slugify,
+} from '@/features/taxonomy/taxonomy.utils';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { showToast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
@@ -136,6 +144,8 @@ export function AdminDocumentEditPanel({
     onRetryTaxonomy,
 }: AdminDocumentEditPanelProps) {
     const updateMutation = useUpdateAdminDocumentMutation();
+    const createCollectionMutation = useCreateCollectionMutation();
+    const createTagMutation = useCreateTagMutation();
     const [draft, setDraft] = useState<EditDraft | null>(null);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
@@ -221,6 +231,57 @@ export function AdminDocumentEditPanel({
 
     function updateDraft(changes: Partial<Omit<EditDraft, 'submissionId'>>) {
         setDraft({ ...currentDraft, ...changes });
+    }
+
+    // Creation is async, so the selection is appended to the latest draft rather than the one rendered.
+    function selectCreated(field: 'collectionSlugs' | 'tagSlugs', slug: string) {
+        setDraft((previous) => {
+            const base =
+                previous?.submissionId === submission.submissionId
+                    ? previous
+                    : currentDraft;
+            return base[field].includes(slug)
+                ? base
+                : { ...base, [field]: [...base[field], slug] };
+        });
+    }
+
+    async function createCollectionFromSearch(name: string): Promise<boolean> {
+        const slug = slugify(name);
+        try {
+            const created = await createCollectionMutation.mutateAsync({
+                name,
+                slug,
+                description: '',
+                keywords: [],
+            });
+            selectCreated('collectionSlugs', created.slug);
+            showToast(`Đã tạo collection “${created.name}” và gán cho tài liệu.`);
+            return true;
+        } catch (error) {
+            showToast(
+                getTaxonomyErrorMessage(error, 'Không thể tạo collection mới.')
+            );
+            return false;
+        }
+    }
+
+    async function createTagFromSearch(name: string): Promise<boolean> {
+        const slug = slugify(name);
+        try {
+            const created = await createTagMutation.mutateAsync({
+                name,
+                slug,
+                description: name,
+                keywords: [],
+            });
+            selectCreated('tagSlugs', created.slug);
+            showToast(`Đã tạo tag “${created.name}” và gán cho tài liệu.`);
+            return true;
+        } catch (error) {
+            showToast(getTaxonomyErrorMessage(error, 'Không thể tạo tag mới.'));
+            return false;
+        }
     }
 
     function confirmDescription(): string {
@@ -319,24 +380,28 @@ export function AdminDocumentEditPanel({
             </div>
 
             <div className="mt-5 grid gap-4 border-t border-line-subtle pt-5">
-                <MultiSelectBox
-                    aria-label="Chọn collections cho tài liệu"
+                <AdminTaxonomyMultiSelect
+                    getCreateLabel={(name) => `Tạo collection “${name}”`}
+                    isCreating={createCollectionMutation.isPending}
                     label="Collections"
                     onChange={(values) =>
                         updateDraft({ collectionSlugs: values })
                     }
+                    onCreate={createCollectionFromSearch}
                     options={collectionOptions}
                     placeholder="Chọn một hoặc nhiều collection"
-                    searchPlaceholder="Tìm collection..."
+                    searchPlaceholder="Tìm hoặc tạo collection..."
                     value={currentDraft.collectionSlugs}
                 />
-                <MultiSelectBox
-                    aria-label="Chọn tags cho tài liệu"
+                <AdminTaxonomyMultiSelect
+                    getCreateLabel={(name) => `Tạo tag “${name}”`}
+                    isCreating={createTagMutation.isPending}
                     label="Tags"
                     onChange={(values) => updateDraft({ tagSlugs: values })}
+                    onCreate={createTagFromSearch}
                     options={tagOptions}
                     placeholder="Chọn một hoặc nhiều tag"
-                    searchPlaceholder="Tìm tag..."
+                    searchPlaceholder="Tìm hoặc tạo tag..."
                     value={currentDraft.tagSlugs}
                 />
             </div>
