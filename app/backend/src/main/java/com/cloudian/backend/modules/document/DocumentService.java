@@ -28,6 +28,7 @@ import com.cloudian.backend.commons.enums.DocumentVisibilityStatus;
 import com.cloudian.backend.commons.enums.MediaStatus;
 import com.cloudian.backend.exceptions.ApiException;
 import com.cloudian.backend.exceptions.StorageException;
+import com.cloudian.backend.exceptions.StorageObjectNotFoundException;
 import com.cloudian.backend.models.Document;
 import com.cloudian.backend.models.AuditLog;
 import com.cloudian.backend.models.Collection;
@@ -36,11 +37,14 @@ import com.cloudian.backend.models.DocumentSubmission;
 import com.cloudian.backend.models.DocumentTag;
 import com.cloudian.backend.models.Media;
 import com.cloudian.backend.models.Tag;
+import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.models.ids.DocumentCollectionId;
+import com.cloudian.backend.modules.document.dto.DocumentAdminStatus;
 import com.cloudian.backend.modules.document.dto.DocumentPreviewResponse;
 import com.cloudian.backend.modules.document.dto.DocumentRemovalRequest;
 import com.cloudian.backend.modules.document.dto.DocumentReviewDecision;
 import com.cloudian.backend.modules.document.dto.DocumentReviewRequest;
+import com.cloudian.backend.modules.document.dto.DocumentStatusUpdateRequest;
 import com.cloudian.backend.modules.document.dto.DocumentSubmissionResponse;
 import com.cloudian.backend.modules.document.dto.DocumentTaxonomyResponse;
 import com.cloudian.backend.modules.document.dto.DocumentTaxonomyUpdateRequest;
@@ -223,8 +227,11 @@ public class DocumentService {
         StorageObjectMetadata metadata;
         try {
             metadata = storageService.statObject(media.getObjectKey());
-        } catch (StorageException exception) {
+        } catch (StorageObjectNotFoundException exception) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "The uploaded object was not found in storage.");
+        } catch (StorageException exception) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Storage is temporarily unavailable. Please retry upload completion.");
         }
 
         DocumentUploadIntegrityValidator.findMetadataFailure(media, metadata)
@@ -401,6 +408,126 @@ public class DocumentService {
         document.setRemovalReason(request.reason().strip());
         documentRepository.saveAndFlush(document);
         recordAudit(adminUserId, "DOCUMENT_REMOVED", "DOCUMENT", documentId, "Remove public document");
+    }
+
+    @Transactional
+    public DocumentSubmissionResponse updateStatus(
+            UUID adminUserId,
+            UUID submissionId,
+            DocumentStatusUpdateRequest request) {
+        if (request == null || request.status() == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "A target status is required.");
+        }
+        if (request.reason() == null || request.reason().isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "A reason for the status change is required.");
+        }
+        DocumentSubmission submission = submissionRepository.findByIdForUpdate(submissionId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document submission not found."));
+        Document document = documentRepository.findByIdForUpdate(submission.getDocument().getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document not found."));
+        UUID latestSubmissionId = submissionRepository
+                .findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(document.getId())
+                .map(DocumentSubmission::getId)
+                .orElse(submissionId);
+        if (!latestSubmissionId.equals(submissionId)) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "Only the latest submission of a document can change status.");
+        }
+
+        DocumentAdminStatus target = request.status();
+        String previousLabel = adminStatusLabel(submission, document);
+        if (isCurrentAdminStatus(submission, document, target)) {
+            throw new ApiException(HttpStatus.CONFLICT, "The document already has this status.");
+        }
+        if ((target == DocumentAdminStatus.APPROVED || target == DocumentAdminStatus.PENDING_REVIEW)
+                && submission.getMedia().getStatus() != MediaStatus.READY) {
+            throw new ApiException(HttpStatus.CONFLICT, "The document file has not passed verification yet.");
+        }
+        if (target == DocumentAdminStatus.APPROVED && document.getDocumentCollections().isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Assign at least one collection before approval.");
+        }
+
+        String reason = request.reason().strip();
+        Instant changedAt = Instant.now();
+        UserAccount admin = userAccountRepository.getReferenceById(adminUserId);
+        if (target == DocumentAdminStatus.REMOVED) {
+            document.setVisibilityStatus(DocumentVisibilityStatus.REMOVED);
+            document.setRemovedBy(admin);
+            document.setRemovedAt(changedAt);
+            document.setRemovalReason(reason);
+        } else {
+            applyReviewStatus(submission, document, target, reason, changedAt);
+            submission.setReviewedBy(admin);
+            submission.setReviewedAt(changedAt);
+        }
+        documentRepository.saveAndFlush(document);
+        submissionRepository.saveAndFlush(submission);
+        recordAudit(adminUserId, "DOCUMENT_STATUS_CHANGED", "DOCUMENT_SUBMISSION", submissionId,
+                "Change document status to " + target.name());
+
+        if (submission.getSubmittedBy() != null) {
+            notificationService.createDocumentStatusChangedNotification(
+                    admin,
+                    submission.getSubmittedBy(),
+                    submissionId,
+                    document.getTitle(),
+                    previousLabel,
+                    adminStatusLabel(submission, document),
+                    target == DocumentAdminStatus.REJECTED,
+                    reason);
+        }
+        return toSubmissionResponse(submission);
+    }
+
+    private static void applyReviewStatus(
+            DocumentSubmission submission,
+            Document document,
+            DocumentAdminStatus target,
+            String reason,
+            Instant changedAt) {
+        document.setVisibilityStatus(target == DocumentAdminStatus.APPROVED
+                ? DocumentVisibilityStatus.PUBLIC
+                : DocumentVisibilityStatus.HIDDEN);
+        document.setRemovedBy(null);
+        document.setRemovedAt(null);
+        document.setRemovalReason(null);
+        submission.setStatus(switch (target) {
+            case APPROVED -> DocumentSubmissionStatus.APPROVED;
+            case REJECTED -> DocumentSubmissionStatus.REJECTED;
+            default -> DocumentSubmissionStatus.PENDING_REVIEW;
+        });
+        submission.setRejectionReason(target == DocumentAdminStatus.REJECTED ? reason : null);
+        submission.setPurgeAt(target == DocumentAdminStatus.REJECTED
+                ? changedAt.plus(Duration.ofDays(90))
+                : null);
+    }
+
+    private static boolean isCurrentAdminStatus(
+            DocumentSubmission submission,
+            Document document,
+            DocumentAdminStatus target) {
+        if (document.getVisibilityStatus() == DocumentVisibilityStatus.REMOVED) {
+            return target == DocumentAdminStatus.REMOVED;
+        }
+        return switch (target) {
+            case APPROVED -> submission.getStatus() == DocumentSubmissionStatus.APPROVED
+                    && document.getVisibilityStatus() == DocumentVisibilityStatus.PUBLIC;
+            case REJECTED -> submission.getStatus() == DocumentSubmissionStatus.REJECTED;
+            case PENDING_REVIEW -> submission.getStatus() == DocumentSubmissionStatus.PENDING_REVIEW;
+            case REMOVED -> false;
+        };
+    }
+
+    private static String adminStatusLabel(DocumentSubmission submission, Document document) {
+        if (document.getVisibilityStatus() == DocumentVisibilityStatus.REMOVED) {
+            return "Đã gỡ khỏi thư viện";
+        }
+        return switch (submission.getStatus()) {
+            case PENDING_PROCESSING -> "Đang xử lý";
+            case PENDING_REVIEW -> "Chờ duyệt";
+            case APPROVED -> "Đã duyệt và công khai";
+            case REJECTED -> "Bị từ chối";
+        };
     }
 
     private void recordAudit(

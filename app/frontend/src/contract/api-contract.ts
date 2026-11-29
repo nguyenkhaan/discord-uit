@@ -660,6 +660,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/documents/submissions/{submissionId}/classification/trigger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["triggerClassification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/documents/submissions/{submissionId}/classification/retry": {
         parameters: {
             query?: never;
@@ -670,6 +686,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["retryClassification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/documents/submissions/{submissionId}/classification/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelClassification"];
         delete?: never;
         options?: never;
         head?: never;
@@ -786,6 +818,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["updateTaxonomy"];
+        trace?: never;
+    };
+    "/admin/documents/submissions/{submissionId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateStatus_1"];
         trace?: never;
     };
     "/admin/collections/{id}": {
@@ -1709,7 +1757,7 @@ export interface components {
             /** Format: uuid */
             actorUserId?: string;
             /** @enum {string} */
-            kind?: "SERVER_INVITATION" | "ADMIN_MESSAGE" | "DOCUMENT_REJECTED" | "DOCUMENT_REPORTED" | "FORUM_POST_APPROVED";
+            kind?: "SERVER_INVITATION" | "ADMIN_MESSAGE" | "DOCUMENT_REJECTED" | "DOCUMENT_STATUS_CHANGED" | "DOCUMENT_REPORTED" | "FORUM_POST_APPROVED";
             content?: string;
             relatedEntityType?: string;
             /** Format: uuid */
@@ -1730,7 +1778,7 @@ export interface components {
         ClassificationRetryResponse: {
             classificationRunId?: string;
             /** @enum {string} */
-            status?: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "DEAD_LETTER";
+            status?: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "DEAD_LETTER" | "CANCELLED";
             /** Format: int32 */
             attemptCount?: number;
         };
@@ -1811,6 +1859,39 @@ export interface components {
             documentId?: string;
             collectionSlugs?: string[];
             tagSlugs?: string[];
+        };
+        DocumentStatusUpdateRequest: {
+            /** @enum {string} */
+            status: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REMOVED";
+            reason: string;
+        };
+        DocumentSubmissionResponse: {
+            /** Format: uuid */
+            documentId?: string;
+            /** Format: uuid */
+            submissionId?: string;
+            title?: string;
+            description?: string;
+            slug?: string;
+            fileName?: string;
+            mimeType?: string;
+            /** Format: int32 */
+            sizeBytes?: number;
+            collectionSlugs?: string[];
+            tagSlugs?: string[];
+            submittedBy?: string;
+            /** @enum {string} */
+            visibilityStatus?: "HIDDEN" | "PUBLIC" | "REMOVED";
+            /** @enum {string} */
+            mediaStatus?: "QUARANTINED" | "SCANNING" | "READY" | "REJECTED" | "DELETED";
+            /** @enum {string} */
+            submissionStatus?: "PENDING_PROCESSING" | "PENDING_REVIEW" | "APPROVED" | "REJECTED";
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: date-time */
+            reviewedAt?: string;
+            rejectionReason?: string;
+            removalReason?: string;
         };
         MyDirectInviteResponse: {
             /** Format: uuid */
@@ -2025,34 +2106,6 @@ export interface components {
             expiresAt?: string;
         };
         StreamingResponseBody: unknown;
-        DocumentSubmissionResponse: {
-            /** Format: uuid */
-            documentId?: string;
-            /** Format: uuid */
-            submissionId?: string;
-            title?: string;
-            description?: string;
-            slug?: string;
-            fileName?: string;
-            mimeType?: string;
-            /** Format: int32 */
-            sizeBytes?: number;
-            collectionSlugs?: string[];
-            tagSlugs?: string[];
-            submittedBy?: string;
-            /** @enum {string} */
-            visibilityStatus?: "HIDDEN" | "PUBLIC" | "REMOVED";
-            /** @enum {string} */
-            mediaStatus?: "QUARANTINED" | "SCANNING" | "READY" | "REJECTED" | "DELETED";
-            /** @enum {string} */
-            submissionStatus?: "PENDING_PROCESSING" | "PENDING_REVIEW" | "APPROVED" | "REJECTED";
-            /** Format: date-time */
-            submittedAt?: string;
-            /** Format: date-time */
-            reviewedAt?: string;
-            rejectionReason?: string;
-            removalReason?: string;
-        };
         TaxonomyListResponseCollectionResponse: {
             items?: components["schemas"]["CollectionResponse"][];
             /** Format: int32 */
@@ -2082,7 +2135,7 @@ export interface components {
         ClassificationReviewResponse: {
             classificationRunId?: string;
             /** @enum {string} */
-            status?: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "DEAD_LETTER";
+            status?: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "DEAD_LETTER" | "CANCELLED";
             /** Format: int32 */
             attemptCount?: number;
             modelId?: string;
@@ -2484,9 +2537,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                serverId: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -2504,9 +2555,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                serverId: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -2524,10 +2573,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                serverId: string;
-                targetUserId: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -2545,10 +2591,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                serverId: string;
-                targetUserId: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -2814,7 +2857,7 @@ export interface operations {
     search: {
         parameters: {
             query: {
-                request: components["schemas"]["ForumPostListRequest"];
+                arg1: components["schemas"]["ForumPostListRequest"];
             };
             header?: never;
             path?: never;
@@ -3291,7 +3334,51 @@ export interface operations {
             };
         };
     };
+    triggerClassification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClassificationRetryResponse"];
+                };
+            };
+        };
+    };
     retryClassification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClassificationRetryResponse"];
+                };
+            };
+        };
+    };
+    cancelClassification: {
         parameters: {
             query?: never;
             header?: never;
@@ -3599,6 +3686,32 @@ export interface operations {
             };
         };
     };
+    updateStatus_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentStatusUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DocumentSubmissionResponse"];
+                };
+            };
+        };
+    };
     getCollection: {
         parameters: {
             query?: never;
@@ -3871,7 +3984,7 @@ export interface operations {
     listNotifications: {
         parameters: {
             query: {
-                request: components["schemas"]["NotificationListRequest"];
+                arg1: components["schemas"]["NotificationListRequest"];
             };
             header?: never;
             path?: never;
@@ -4079,7 +4192,7 @@ export interface operations {
     listMine_1: {
         parameters: {
             query: {
-                request: components["schemas"]["ForumPostListRequest"];
+                arg1: components["schemas"]["ForumPostListRequest"];
             };
             header?: never;
             path?: never;

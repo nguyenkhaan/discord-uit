@@ -13,6 +13,8 @@ public interface AgentClassificationTagRepository
 
     List<AgentClassificationTag> findAllByAgentClassification_Id(UUID agentClassificationId);
 
+    void deleteAllByAgentClassification_Id(UUID agentClassificationId);
+
     boolean existsByTag_Id(UUID tagId);
 
     long countByTag_Id(UUID tagId);

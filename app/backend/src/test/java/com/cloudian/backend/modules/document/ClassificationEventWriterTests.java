@@ -1,6 +1,7 @@
 package com.cloudian.backend.modules.document;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -26,12 +27,16 @@ import com.cloudian.backend.models.ClassificationRun;
 import com.cloudian.backend.models.Collection;
 import com.cloudian.backend.models.Document;
 import com.cloudian.backend.models.DocumentSubmission;
+import com.cloudian.backend.commons.enums.ClassificationRunStatus;
+import com.cloudian.backend.exceptions.ApiException;
 import com.cloudian.backend.models.Media;
 import com.cloudian.backend.models.OutboxEvent;
 import com.cloudian.backend.models.Tag;
 import com.cloudian.backend.modules.document.messaging.ClassificationEventWriter;
+import com.cloudian.backend.repositories.ClassificationJobRepository;
 import com.cloudian.backend.repositories.ClassificationRunRepository;
 import com.cloudian.backend.repositories.CollectionRepository;
+import com.cloudian.backend.repositories.DocumentSubmissionRepository;
 import com.cloudian.backend.repositories.OutboxEventRepository;
 import com.cloudian.backend.repositories.TagRepository;
 import com.cloudian.backend.services.StorageService;
@@ -49,6 +54,12 @@ class ClassificationEventWriterTests {
 
     @Mock
     private ClassificationRunRepository classificationRunRepository;
+
+    @Mock
+    private ClassificationJobRepository classificationJobRepository;
+
+    @Mock
+    private DocumentSubmissionRepository documentSubmissionRepository;
 
     @Mock
     private OutboxEventRepository outboxEventRepository;
@@ -126,9 +137,65 @@ class ClassificationEventWriterTests {
         verifyNoInteractions(outboxEventRepository, collectionRepository, tagRepository, storageService);
     }
 
+    @Test
+    void triggersFirstRunForAnAlreadyApprovedSubmission() {
+        DocumentSubmission submission = readySubmission();
+        submission.setStatus(DocumentSubmissionStatus.APPROVED);
+        when(classificationRunRepository.findByDocumentSubmission_IdForUpdate(SUBMISSION_ID))
+                .thenReturn(Optional.empty());
+        when(documentSubmissionRepository.findByIdForUpdate(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+        when(classificationRunRepository.save(any(ClassificationRun.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        when(storageService.presignedGetUrl("documents/course.pdf")).thenReturn("https://storage.example/signed");
+        when(storageService.presignedGetUrlExpiresAt()).thenReturn(EXPIRES_AT);
+        ClassificationRun run = writer(JsonMapper.builder().build()).trigger(SUBMISSION_ID);
+
+        assertThat(run.getStatus()).isEqualTo(ClassificationRunStatus.QUEUED);
+        assertThat(run.getAttemptCount()).isEqualTo(1);
+        verify(outboxEventRepository).save(any(OutboxEvent.class));
+    }
+
+    @Test
+    void rerunsASucceededClassificationAsANewAttempt() {
+        DocumentSubmission submission = readySubmission();
+        submission.setStatus(DocumentSubmissionStatus.PENDING_REVIEW);
+        ClassificationRun succeeded = ClassificationRun.queued(
+                "existing-run", submission, submission.getMedia(), Instant.parse("2026-11-24T08:00:00Z"));
+        succeeded.incrementAttempt();
+        succeeded.transitionTo(ClassificationRunStatus.RUNNING, Instant.parse("2026-11-24T08:01:00Z"));
+        succeeded.transitionTo(ClassificationRunStatus.SUCCEEDED, Instant.parse("2026-11-24T08:02:00Z"));
+        when(classificationRunRepository.findByDocumentSubmission_IdForUpdate(SUBMISSION_ID))
+                .thenReturn(Optional.of(succeeded));
+
+        when(storageService.presignedGetUrl("documents/course.pdf")).thenReturn("https://storage.example/signed");
+        when(storageService.presignedGetUrlExpiresAt()).thenReturn(EXPIRES_AT);
+        ClassificationRun run = writer(JsonMapper.builder().build()).trigger(SUBMISSION_ID);
+
+        assertThat(run.getStatus()).isEqualTo(ClassificationRunStatus.QUEUED);
+        assertThat(run.getAttemptCount()).isEqualTo(2);
+        assertThat(submission.getStatus()).isEqualTo(DocumentSubmissionStatus.PENDING_REVIEW);
+        verify(outboxEventRepository).save(any(OutboxEvent.class));
+    }
+
+    @Test
+    void refusesToTriggerWhileTheFileIsNotVerified() {
+        DocumentSubmission submission = readySubmission();
+        submission.getMedia().setStatus(MediaStatus.SCANNING);
+        when(classificationRunRepository.findByDocumentSubmission_IdForUpdate(SUBMISSION_ID))
+                .thenReturn(Optional.empty());
+        when(documentSubmissionRepository.findByIdForUpdate(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+
+        assertThatThrownBy(() -> writer(JsonMapper.builder().build()).trigger(SUBMISSION_ID))
+                .isInstanceOf(ApiException.class);
+        verifyNoInteractions(outboxEventRepository);
+    }
+
     private ClassificationEventWriter writer(JsonMapper jsonMapper) {
         return new ClassificationEventWriter(
                 classificationRunRepository,
+                classificationJobRepository,
+                documentSubmissionRepository,
                 outboxEventRepository,
                 collectionRepository,
                 tagRepository,
@@ -153,6 +220,7 @@ class ClassificationEventWriterTests {
         DocumentSubmission submission = new DocumentSubmission();
         submission.setId(SUBMISSION_ID);
         submission.setDocument(document);
+        submission.setMedia(media);
         submission.setStatus(DocumentSubmissionStatus.PENDING_PROCESSING);
         submission.setSubmittedAt(Instant.parse("2026-11-24T08:00:00Z"));
         return submission;

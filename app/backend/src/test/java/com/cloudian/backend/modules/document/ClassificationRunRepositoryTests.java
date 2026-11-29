@@ -164,6 +164,8 @@ class ClassificationRunRepositoryTests {
         DocumentSubmission submission = new DocumentSubmission();
         submission.setId(SUBMISSION_ID);
         submission.setDocument(document);
+        submission.setMedia(media);
+        submission.setStatus(com.cloudian.backend.commons.enums.DocumentSubmissionStatus.PENDING_PROCESSING);
         return submission;
     }
 

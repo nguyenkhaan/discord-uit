@@ -13,7 +13,8 @@ export type ClassificationRunStatus =
     | 'RUNNING'
     | 'SUCCEEDED'
     | 'FAILED'
-    | 'DEAD_LETTER';
+    | 'DEAD_LETTER'
+    | 'CANCELLED';
 
 export interface ClassificationSuggestion {
     slug: string;
@@ -96,6 +97,18 @@ export interface DocumentPreview {
     downloadUrl: string;
 }
 
+export type DocumentAdminStatus =
+    | 'PENDING_REVIEW'
+    | 'APPROVED'
+    | 'REJECTED'
+    | 'REMOVED';
+
+export interface DocumentStatusUpdateInput {
+    submissionId: string;
+    status: DocumentAdminStatus;
+    reason: string;
+}
+
 export interface DocumentTaxonomyUpdateInput {
     documentId: string;
     collectionSlugs: string[];
@@ -113,7 +126,7 @@ export interface UploadDocumentInput {
     description?: string;
     slug?: string;
     file: File;
-    tagSlugs: string[];
+    tagSlugs?: string[];
     resubmitDocumentId?: string;
 }
 

@@ -173,7 +173,7 @@ export default function DocumentsPage() {
     return (
         <div className="p-4 sm:p-6 lg:p-8">
             <div className="mx-auto max-w-[1600px] space-y-6 pb-10">
-                <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
                     <div>
                         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand">
                             Thư viện UIT Connect
@@ -188,13 +188,6 @@ export default function DocumentsPage() {
                     </div>
                     <div className="flex flex-wrap gap-3">
                         <Link
-                            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-brand bg-surface px-4 text-sm font-bold text-brand transition-colors hover:bg-brand-subtle focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
-                            to="/documents/upload#my-submissions-heading"
-                        >
-                            <FileText aria-hidden="true" className="size-4" />
-                            Tài liệu của tôi
-                        </Link>
-                        <Link
                             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-bold text-on-brand shadow-auth-action transition-colors hover:bg-brand-active focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
                             to="/documents/upload"
                         >
@@ -206,7 +199,7 @@ export default function DocumentsPage() {
 
                 <nav
                     aria-label="Danh mục collection"
-                    className="-mx-1 flex gap-1 overflow-x-auto border-b border-line-subtle px-1"
+                    className="-mx-1 flex flex-wrap gap-1 border-b border-line-subtle px-1"
                 >
                     <button
                         aria-current={filters.collectionSlugs.length === 0}
@@ -238,8 +231,8 @@ export default function DocumentsPage() {
                     ))}
                 </nav>
 
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-                    <main className="min-w-0 space-y-6">
+                <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+                    <main className="row-start-2 min-w-0 space-y-6 xl:col-start-1 xl:row-start-1">
                         <CatalogBanner />
                         <section
                             aria-labelledby="public-documents-heading"
@@ -279,7 +272,7 @@ export default function DocumentsPage() {
                                 value={filters.search}
                             />
                             {publicDocumentsQuery.isLoading ? (
-                                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                                <div className="mt-4 grid gap-3 xl:grid-cols-2">
                                     {[0, 1, 2, 3].map((item) => (
                                         <Skeleton className="h-28 rounded-xl" key={item} />
                                     ))}
@@ -289,7 +282,7 @@ export default function DocumentsPage() {
                                     Không tải được tài liệu công khai.
                                 </p>
                             ) : publicDocuments.length > 0 ? (
-                                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                                <ul className="mt-4 grid gap-3 xl:grid-cols-2">
                                     {publicDocuments.map((document) => (
                                         <li key={document.documentId}>
                                             <Link
@@ -351,7 +344,7 @@ export default function DocumentsPage() {
                             {isCollectionsLoading ? (
                                 <FeaturedCollectionsSkeleton />
                             ) : featuredCollections.length > 0 ? (
-                                <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                                <div className="mt-4 grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
                                     {featuredCollections.map(
                                         (collection, index) => (
                                             <FeaturedCollectionCard
@@ -422,7 +415,7 @@ export default function DocumentsPage() {
                         </section>
                     </main>
 
-                    <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+                    <aside className="row-start-1 min-w-0 xl:col-start-2 xl:row-start-1 xl:sticky xl:top-24 xl:self-start">
                         <DocumentFilter
                             collections={collections}
                             isCollectionsLoading={isCollectionsLoading}
@@ -440,7 +433,7 @@ export default function DocumentsPage() {
 
 function categoryClass(isActive: boolean): string {
     return [
-        'min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus',
+        'min-h-11 max-w-full shrink-0 border-b-2 px-3 text-left text-sm font-semibold whitespace-normal transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus',
         isActive
             ? 'border-brand text-brand'
             : 'border-transparent text-muted hover:border-line-brand-hover hover:text-brand',
@@ -458,8 +451,8 @@ function CatalogBanner() {
                 aria-hidden="true"
                 className="absolute -bottom-20 left-1/3 size-52 rounded-full bg-info-accent/25 blur-3xl"
             />
-            <div className="relative max-w-xl">
-                <h2 className="mt-4 text-2xl font-bold leading-tight sm:text-3xl">
+            <div className="relative max-w-xl xl:pr-64">
+                <h2 className="text-2xl font-bold leading-tight sm:text-3xl">
                     Hàng nghìn tài liệu học tập từ sinh viên UIT
                 </h2>
                 <p className="mt-2 max-w-lg text-sm leading-6 text-on-brand/80 sm:text-base">
@@ -469,7 +462,7 @@ function CatalogBanner() {
             </div>
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute right-5 top-5 hidden h-32 w-64 sm:block"
+                className="pointer-events-none absolute right-5 top-5 hidden h-32 w-64 xl:block"
             >
                 <div className="absolute right-1 top-5 grid size-20 -rotate-6 place-items-center rounded-2xl bg-surface p-2 text-brand shadow-card">
                     <FileText className="size-8" />

@@ -64,6 +64,21 @@ class JobStore:
                     attempt=row["attempt"],
                 )
 
+            if row["status"] == "CANCELLED":
+                if attempt > row["attempt"]:
+                    await connection.execute(
+                        text("""
+                            UPDATE classification_job
+                            SET status = 'PROCESSING', attempt = :attempt,
+                                lease_until = :lease_until, result_topic = NULL,
+                                result_payload = NULL, completed_at = NULL, updated_at = now()
+                            WHERE classification_run_id = :run_id
+                        """),
+                        {"run_id": run_id, "attempt": attempt, "lease_until": new_lease_until},
+                    )
+                    return Claim(should_process=True, attempt=attempt, lease_until=new_lease_until)
+                return Claim(should_process=False)
+
             if row["status"] == "PROCESSING":
                 current_lease_until = row["lease_until"]
                 if current_lease_until is not None and current_lease_until > now:

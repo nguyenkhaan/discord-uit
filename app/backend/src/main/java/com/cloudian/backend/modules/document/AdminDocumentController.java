@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cloudian.backend.modules.document.dto.DocumentPreviewResponse;
 import com.cloudian.backend.modules.document.dto.DocumentReviewRequest;
+import com.cloudian.backend.modules.document.dto.DocumentStatusUpdateRequest;
 import com.cloudian.backend.modules.document.dto.DocumentSubmissionResponse;
 import com.cloudian.backend.modules.document.dto.DocumentTaxonomyResponse;
 import com.cloudian.backend.modules.document.dto.DocumentTaxonomyUpdateRequest;
@@ -63,12 +64,32 @@ public class AdminDocumentController {
         return ClassificationRetryResponse.from(classificationEventWriter.retry(submissionId));
     }
 
+    @PostMapping("/submissions/{submissionId}/classification/trigger")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public ClassificationRetryResponse triggerClassification(@PathVariable("submissionId") UUID submissionId) {
+        return ClassificationRetryResponse.from(classificationEventWriter.trigger(submissionId));
+    }
+
+    @PostMapping("/submissions/{submissionId}/classification/cancel")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public ClassificationRetryResponse cancelClassification(@PathVariable("submissionId") UUID submissionId) {
+        return ClassificationRetryResponse.from(classificationEventWriter.cancel(submissionId));
+    }
+
     @PostMapping("/submissions/{submissionId}/review")
     public DocumentUploadResponse review(
             @AuthenticationPrincipal CustomUserDetails principal,
             @PathVariable("submissionId") UUID submissionId,
             @Valid @RequestBody DocumentReviewRequest request) {
         return documentService.review(principal.getUserId(), submissionId, request);
+    }
+
+    @PatchMapping("/submissions/{submissionId}/status")
+    public DocumentSubmissionResponse updateStatus(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @PathVariable("submissionId") UUID submissionId,
+            @Valid @RequestBody DocumentStatusUpdateRequest request) {
+        return documentService.updateStatus(principal.getUserId(), submissionId, request);
     }
 
     @PatchMapping("/{documentId}/taxonomy")

@@ -5,5 +5,6 @@ public enum ClassificationRunStatus {
     RUNNING,
     SUCCEEDED,
     FAILED,
-    DEAD_LETTER
+    DEAD_LETTER,
+    CANCELLED
 }

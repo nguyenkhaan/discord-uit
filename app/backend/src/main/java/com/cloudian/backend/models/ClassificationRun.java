@@ -5,7 +5,6 @@ import java.util.Objects;
 import java.util.UUID;
 
 import com.cloudian.backend.commons.enums.ClassificationRunStatus;
-import com.cloudian.backend.commons.enums.DocumentSubmissionStatus;
 import com.cloudian.backend.commons.enums.MediaStatus;
 
 import jakarta.persistence.Column;
@@ -98,9 +97,6 @@ public class ClassificationRun {
         if (submission == null || submission.getDocument() == null || submission.getMedia() == null) {
             throw new IllegalArgumentException("A submission with a media record is required.");
         }
-        if (submission.getStatus() != DocumentSubmissionStatus.PENDING_PROCESSING) {
-            throw new IllegalStateException("Only PENDING_PROCESSING submissions can be queued.");
-        }
         if (media == null || media.getStatus() != MediaStatus.READY) {
             throw new IllegalStateException("Only READY media can be queued.");
         }
@@ -134,7 +130,8 @@ public class ClassificationRun {
         }
         if (nextStatus == ClassificationRunStatus.SUCCEEDED
                 || nextStatus == ClassificationRunStatus.FAILED
-                || nextStatus == ClassificationRunStatus.DEAD_LETTER) {
+                || nextStatus == ClassificationRunStatus.DEAD_LETTER
+                || nextStatus == ClassificationRunStatus.CANCELLED) {
             completedAt = changedAt;
         }
         if (nextStatus == ClassificationRunStatus.QUEUED) {
@@ -171,14 +168,17 @@ public class ClassificationRun {
         return switch (current) {
             case QUEUED -> next == ClassificationRunStatus.RUNNING
                     || next == ClassificationRunStatus.FAILED
-                    || next == ClassificationRunStatus.DEAD_LETTER;
+                    || next == ClassificationRunStatus.DEAD_LETTER
+                    || next == ClassificationRunStatus.CANCELLED;
             case RUNNING -> next == ClassificationRunStatus.SUCCEEDED
                     || next == ClassificationRunStatus.FAILED
-                    || next == ClassificationRunStatus.DEAD_LETTER;
+                    || next == ClassificationRunStatus.DEAD_LETTER
+                    || next == ClassificationRunStatus.CANCELLED;
             case FAILED -> next == ClassificationRunStatus.QUEUED
                     || next == ClassificationRunStatus.DEAD_LETTER;
-            case SUCCEEDED -> false;
+            case SUCCEEDED -> next == ClassificationRunStatus.QUEUED;
             case DEAD_LETTER -> next == ClassificationRunStatus.QUEUED;
+            case CANCELLED -> next == ClassificationRunStatus.QUEUED;
         };
     }
 

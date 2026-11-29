@@ -284,7 +284,7 @@ class ClassificationWorker:
     ) -> None:
         assert self._job_store is not None
 
-        renewal_interval = max(1, min(10, self._settings.job_lease_seconds // 3))
+        renewal_interval = 1
         while True:
             await asyncio.sleep(renewal_interval)
             renewed_token = await self._job_store.renew_lease(run_id, lease_token[0])

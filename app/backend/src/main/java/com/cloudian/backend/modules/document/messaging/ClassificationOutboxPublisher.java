@@ -81,6 +81,9 @@ public class ClassificationOutboxPublisher {
                     : OutboxStatus.PENDING);
             if (event.getStatus() == OutboxStatus.DEAD_LETTER) {
                 classificationRunRepository.findById(event.getEntityId()).ifPresent(run -> {
+                    if (run.getStatus() == ClassificationRunStatus.CANCELLED) {
+                        return;
+                    }
                     run.setFailure("OUTBOX_DEAD_LETTER", "Classification request could not be published.");
                     run.transitionTo(ClassificationRunStatus.DEAD_LETTER, Instant.now());
                     classificationRunRepository.save(run);

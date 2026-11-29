@@ -21,6 +21,7 @@ const NOTIFICATION_TITLES: Record<NotificationKind, string> = {
     SERVER_INVITATION: 'Lời mời máy chủ',
     ADMIN_MESSAGE: 'Thông báo từ quản trị viên',
     DOCUMENT_REJECTED: 'Tài liệu bị từ chối',
+    DOCUMENT_STATUS_CHANGED: 'Trạng thái tài liệu đã thay đổi',
     DOCUMENT_REPORTED: 'Tài liệu bị báo cáo',
     FORUM_POST_APPROVED: 'Bài viết được duyệt',
 };
@@ -97,7 +98,7 @@ export function NotificationCard({
                     {notification.kind === 'DOCUMENT_REJECTED' && (
                         <Link
                             className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-brand hover:text-brand-active focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
-                            to="/documents/upload#my-submissions-heading"
+                            to="/documents/upload"
                         >
                             Xem lý do và gửi lại tài liệu
                         </Link>

@@ -22,6 +22,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import com.cloudian.backend.commons.enums.ClassificationRunStatus;
 import com.cloudian.backend.commons.enums.DocumentSubmissionStatus;
 import com.cloudian.backend.commons.enums.MediaStatus;
+import com.cloudian.backend.models.AgentClassification;
 import com.cloudian.backend.models.ClassificationRun;
 import com.cloudian.backend.models.Collection;
 import com.cloudian.backend.models.Document;
@@ -115,14 +116,38 @@ class ClassificationResultServiceTests {
     }
 
     @Test
-    void staleSubmissionIsIgnoredWithoutChangingItsStatus() {
+    void manualRunForReviewedSubmissionStoresSuggestionsWithoutChangingItsStatus() {
         submission.setStatus(DocumentSubmissionStatus.APPROVED);
+        when(collectionRepository.findBySlug("cloud-computing"))
+                .thenReturn(Optional.of(collection("cloud-computing")));
+        when(tagRepository.findBySlug("java")).thenReturn(Optional.of(tag("java")));
 
         ClassificationResultService.Disposition result = service.handleCompleted(completedEvent());
 
-        assertThat(result).isEqualTo(ClassificationResultService.Disposition.IGNORED);
+        assertThat(result).isEqualTo(ClassificationResultService.Disposition.APPLIED);
+        assertThat(run.getStatus()).isEqualTo(ClassificationRunStatus.SUCCEEDED);
         assertThat(submission.getStatus()).isEqualTo(DocumentSubmissionStatus.APPROVED);
-        verify(agentClassificationRepository, never()).save(any());
+        verify(agentClassificationRepository).save(any());
+    }
+
+    @Test
+    void rerunReplacesThePreviousResultOfTheSameRun() {
+        AgentClassification previous = new AgentClassification();
+        UUID previousId = UUID.randomUUID();
+        ReflectionTestUtils.setField(previous, "id", previousId);
+        when(agentClassificationRepository.findByClassificationRunId("run-6101"))
+                .thenReturn(Optional.of(previous));
+        when(collectionRepository.findBySlug("cloud-computing"))
+                .thenReturn(Optional.of(collection("cloud-computing")));
+        when(tagRepository.findBySlug("java")).thenReturn(Optional.of(tag("java")));
+
+        ClassificationResultService.Disposition result = service.handleCompleted(completedEvent());
+
+        assertThat(result).isEqualTo(ClassificationResultService.Disposition.APPLIED);
+        verify(collectionLinkRepository).deleteAllByAgentClassification_Id(previousId);
+        verify(tagLinkRepository).deleteAllByAgentClassification_Id(previousId);
+        verify(agentClassificationRepository).delete(previous);
+        verify(agentClassificationRepository).save(any());
     }
 
     @Test
@@ -229,6 +254,7 @@ class ClassificationResultServiceTests {
         DocumentSubmission submission = new DocumentSubmission();
         submission.setId(SUBMISSION_ID);
         submission.setDocument(document);
+        submission.setMedia(media);
         submission.setStatus(DocumentSubmissionStatus.PENDING_PROCESSING);
         return submission;
     }

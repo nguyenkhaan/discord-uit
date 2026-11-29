@@ -31,10 +31,10 @@ public class PublicDocumentController {
 
     @GetMapping
     public List<PublicDocumentResponse> search(
-            @RequestParam(required = false) String query,
-            @RequestParam(required = false) String collectionSlug,
-            @RequestParam(required = false) String tagSlug,
-            @RequestParam(required = false) Integer limit) {
+            @RequestParam(name = "query", required = false) String query,
+            @RequestParam(name = "collectionSlug", required = false) String collectionSlug,
+            @RequestParam(name = "tagSlug", required = false) String tagSlug,
+            @RequestParam(name = "limit", required = false) Integer limit) {
         return publicDocumentService.search(query, collectionSlug, tagSlug, limit);
     }
 

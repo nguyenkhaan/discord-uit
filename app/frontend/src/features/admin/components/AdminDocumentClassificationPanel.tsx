@@ -1,4 +1,11 @@
-import { AlertTriangle, Brain, RefreshCw, Sparkles } from 'lucide-react';
+import {
+    AlertTriangle,
+    Brain,
+    LoaderCircle,
+    Play,
+    RefreshCw,
+    Square,
+} from 'lucide-react';
 
 import { Button } from '@/components/common/Button';
 import { Skeleton } from '@/components/common/Skeleton';
@@ -7,11 +14,13 @@ import {
     getClassificationStatusLabel,
     getClassificationStatusTone,
 } from '@/features/admin/admin-document-classification.utils';
-import { useRetryAdminDocumentClassificationMutation } from '@/features/documents/document.hooks';
+import {
+    useCancelAdminDocumentClassificationMutation,
+    useTriggerAdminDocumentClassificationMutation,
+} from '@/features/documents/document.hooks';
 import type {
     AdminDocumentClassification,
     ClassificationSuggestion,
-    DocumentSubmissionStatus,
     MediaStatus,
 } from '@/features/documents/document.type';
 import { showToast } from '@/lib/toast';
@@ -51,9 +60,82 @@ function SuggestionList({
     );
 }
 
+function ClassificationActionButton({
+    submissionId,
+    hasPreviousRun,
+    isInProgress,
+    canStart,
+}: {
+    submissionId: string;
+    hasPreviousRun: boolean;
+    isInProgress: boolean;
+    canStart: boolean;
+}) {
+    const triggerMutation = useTriggerAdminDocumentClassificationMutation();
+    const cancelMutation = useCancelAdminDocumentClassificationMutation();
+
+    if (isInProgress) {
+        return (
+            <Button
+                disabled={cancelMutation.isPending}
+                onClick={() =>
+                    cancelMutation.mutate(submissionId, {
+                        onSuccess: () => showToast('Đã dừng tác vụ phân loại.'),
+                        onError: () =>
+                            showToast('Không thể dừng tác vụ phân loại.'),
+                    })
+                }
+                size="compact"
+                variant="danger"
+            >
+                {cancelMutation.isPending ? (
+                    <LoaderCircle
+                        aria-hidden="true"
+                        className="size-4 animate-spin motion-reduce:animate-none"
+                    />
+                ) : (
+                    <Square aria-hidden="true" className="size-3.5" />
+                )}
+                {cancelMutation.isPending ? 'Đang dừng...' : 'Dừng'}
+            </Button>
+        );
+    }
+
+    const StartIcon = hasPreviousRun ? RefreshCw : Play;
+    return (
+        <Button
+            disabled={!canStart || triggerMutation.isPending}
+            onClick={() =>
+                triggerMutation.mutate(submissionId, {
+                    onSuccess: () => showToast('Đã bắt đầu phân loại bằng AI.'),
+                    onError: () =>
+                        showToast(
+                            'Không thể bắt đầu phân loại. Hãy tải lại trạng thái rồi thử lại.'
+                        ),
+                })
+            }
+            size="compact"
+            variant="primary"
+        >
+            {triggerMutation.isPending ? (
+                <LoaderCircle
+                    aria-hidden="true"
+                    className="size-4 animate-spin motion-reduce:animate-none"
+                />
+            ) : (
+                <StartIcon aria-hidden="true" className="size-4" />
+            )}
+            {triggerMutation.isPending
+                ? 'Đang bắt đầu...'
+                : hasPreviousRun
+                  ? 'Phân loại lại'
+                  : 'Phân loại'}
+        </Button>
+    );
+}
+
 export function AdminDocumentClassificationPanel({
     submissionId,
-    submissionStatus,
     mediaStatus,
     classification,
     isLoading,
@@ -61,15 +143,12 @@ export function AdminDocumentClassificationPanel({
     onRetryLoad,
 }: {
     submissionId: string;
-    submissionStatus: DocumentSubmissionStatus;
     mediaStatus: MediaStatus;
     classification: AdminDocumentClassification | undefined;
     isLoading: boolean;
     isError: boolean;
     onRetryLoad: () => void;
 }) {
-    const retryMutation = useRetryAdminDocumentClassificationMutation();
-
     if (isLoading) {
         return (
             <section
@@ -106,11 +185,10 @@ export function AdminDocumentClassificationPanel({
         );
     }
 
-    const canRetry =
-        (classification.status === 'FAILED' ||
-            classification.status === 'DEAD_LETTER') &&
-        submissionStatus === 'PENDING_PROCESSING' &&
-        mediaStatus === 'READY';
+    const isClassificationInProgress =
+        classification.status === 'QUEUED' ||
+        classification.status === 'RUNNING';
+    const isFileReady = mediaStatus === 'READY';
 
     return (
         <section className="rounded-2xl border border-line-subtle bg-surface p-5">
@@ -124,18 +202,42 @@ export function AdminDocumentClassificationPanel({
                         <h2 className="font-bold text-heading">
                             Đề xuất phân loại AI
                         </h2>
-                        <p className="mt-1 text-xs text-muted">
-                            Gợi ý chỉ để tham khảo; admin vẫn chọn taxonomy cuối cùng.
-                        </p>
                     </div>
                 </div>
-                <AdminBadge
-                    tone={getClassificationStatusTone(classification.status)}
-                    withDot
-                >
-                    {getClassificationStatusLabel(classification.status)}
-                </AdminBadge>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                    <AdminBadge
+                        tone={getClassificationStatusTone(classification.status)}
+                        withDot={!isClassificationInProgress}
+                    >
+                        {isClassificationInProgress && (
+                            <LoaderCircle
+                                aria-hidden="true"
+                                className="size-3.5 animate-spin motion-reduce:animate-none"
+                            />
+                        )}
+                        {getClassificationStatusLabel(classification.status)}
+                    </AdminBadge>
+                    <ClassificationActionButton
+                        canStart={isFileReady}
+                        hasPreviousRun={classification.status !== null}
+                        isInProgress={isClassificationInProgress}
+                        submissionId={submissionId}
+                    />
+                </div>
             </div>
+
+            {!isFileReady && !isClassificationInProgress && (
+                <p className="mt-3 text-sm text-foreground-secondary">
+                    File chưa qua kiểm tra nên chưa thể phân loại.
+                </p>
+            )}
+
+            {classification.status === 'CANCELLED' && (
+                <p className="mt-3 text-sm text-foreground-secondary">
+                    Tác vụ phân loại đã được dừng. Bấm “Phân loại lại” để chạy
+                    lại.
+                </p>
+            )}
 
             {isError && (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-feedback-danger/30 bg-feedback-danger/5 px-3 py-2">
@@ -185,35 +287,7 @@ export function AdminDocumentClassificationPanel({
                             </p>
                         </div>
                     </div>
-                    {canRetry && (
-                        <Button
-                            className="mt-3"
-                            disabled={retryMutation.isPending}
-                            onClick={() =>
-                                retryMutation.mutate(submissionId, {
-                                    onSuccess: () =>
-                                        showToast('Đã xếp lại tác vụ phân loại.'),
-                                })
-                            }
-                            size="compact"
-                            variant="secondary"
-                        >
-                            <RefreshCw
-                                aria-hidden="true"
-                                className="size-4"
-                            />
-                            {retryMutation.isPending
-                                ? 'Đang xếp lại...'
-                                : 'Thử phân loại lại'}
-                        </Button>
-                    )}
                 </div>
-            )}
-
-            {retryMutation.isError && (
-                <p className="mt-3 text-sm text-feedback-danger" role="alert">
-                    Không thể xếp lại tác vụ. Hãy tải trạng thái mới rồi thử lại.
-                </p>
             )}
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -227,26 +301,6 @@ export function AdminDocumentClassificationPanel({
                 />
             </div>
 
-            <div className="mt-4 border-t border-line-subtle pt-4">
-                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
-                    <Sparkles aria-hidden="true" className="size-3.5" />
-                    Nội dung trích xuất
-                    {classification.ocrNeeded && (
-                        <span className="font-normal normal-case tracking-normal">
-                            · có OCR
-                        </span>
-                    )}
-                </h3>
-                {classification.ocrText ? (
-                    <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-surface-subtle p-3 text-xs leading-5 text-foreground-secondary">
-                        {classification.ocrText}
-                    </pre>
-                ) : (
-                    <p className="mt-2 text-sm text-muted">
-                        Nội dung chưa được trích xuất.
-                    </p>
-                )}
-            </div>
         </section>
     );
 }

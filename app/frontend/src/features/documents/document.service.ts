@@ -5,6 +5,7 @@ import type {
     AdminDocumentClassification,
     ClassificationRetryResult,
     DocumentPreview,
+    DocumentStatusUpdateInput,
     PublicDocument,
     PublicDocumentFilters,
     DocumentSubmission,
@@ -96,7 +97,7 @@ export async function uploadDocument(
             fileName: input.file.name,
             mimeType: input.file.type,
             sizeBytes: input.file.size,
-            tagSlugs: input.tagSlugs,
+            tagSlugs: input.tagSlugs ?? [],
     };
     const init = input.resubmitDocumentId
         ? await privateClient.post<UploadInitResponse>(
@@ -147,11 +148,20 @@ export async function getAdminDocumentClassification(
     return response.data;
 }
 
-export async function retryAdminDocumentClassification(
+export async function triggerAdminDocumentClassification(
     submissionId: string
 ): Promise<ClassificationRetryResult> {
     const response = await privateClient.post<ClassificationRetryResult>(
-        `/admin/documents/submissions/${submissionId}/classification/retry`
+        `/admin/documents/submissions/${submissionId}/classification/trigger`
+    );
+    return response.data;
+}
+
+export async function cancelAdminDocumentClassification(
+    submissionId: string
+): Promise<ClassificationRetryResult> {
+    const response = await privateClient.post<ClassificationRetryResult>(
+        `/admin/documents/submissions/${submissionId}/classification/cancel`
     );
     return response.data;
 }
@@ -167,32 +177,17 @@ export async function updateAdminDocumentTaxonomy(
     return response.data;
 }
 
-export async function reviewAdminDocument({
+
+export async function updateAdminDocumentStatus({
     submissionId,
-    decision,
-    rejectionReason,
-}: {
-    submissionId: string;
-    decision: 'APPROVED' | 'REJECTED';
-    rejectionReason?: string;
-}): Promise<DocumentUploadResult> {
-    const response = await privateClient.post<DocumentUploadResult>(
-        `/admin/documents/submissions/${submissionId}/review`,
-        { decision, rejectionReason: rejectionReason || undefined }
+    status,
+    reason,
+}: DocumentStatusUpdateInput): Promise<DocumentSubmission> {
+    const response = await privateClient.patch<DocumentSubmission>(
+        `/admin/documents/submissions/${submissionId}/status`,
+        { status, reason }
     );
     return response.data;
-}
-
-export async function removeAdminDocument({
-    documentId,
-    reason,
-}: {
-    documentId: string;
-    reason: string;
-}): Promise<void> {
-    await privateClient.post<void>(`/admin/documents/${documentId}/remove`, {
-        reason,
-    });
 }
 
 export async function searchPublicDocuments(
@@ -216,4 +211,13 @@ export async function getPublicDocumentDownloadUrl(slug: string): Promise<string
         `/documents/public/${encodeURIComponent(slug)}/download-url`
     );
     return response.data.downloadUrl;
+}
+
+export async function fetchDocumentFile(url: string): Promise<Blob> {
+    const response = await axios.get<Blob>(url, { responseType: 'blob' });
+    return response.data;
+}
+
+export async function getPublicDocumentFile(slug: string): Promise<Blob> {
+    return fetchDocumentFile(await getPublicDocumentDownloadUrl(slug));
 }

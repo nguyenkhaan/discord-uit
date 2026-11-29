@@ -5,12 +5,13 @@ import {
     getAdminDocumentPreview,
     getPublicDocument,
     getPublicDocumentDownloadUrl,
+    getPublicDocumentFile,
     listAdminSubmissions,
     listMySubmissions,
-    removeAdminDocument,
+    cancelAdminDocumentClassification,
     searchPublicDocuments,
-    reviewAdminDocument,
-    retryAdminDocumentClassification,
+    triggerAdminDocumentClassification,
+    updateAdminDocumentStatus,
     updateAdminDocumentTaxonomy,
     uploadDocument,
 } from '@/features/documents/document.service';
@@ -35,6 +36,8 @@ export const documentKeys = {
         [...documentKeys.all, 'public-search', filters] as const,
     publicDocument: (slug: string) =>
         [...documentKeys.all, 'public-detail', slug] as const,
+    publicDocumentFile: (slug: string) =>
+        [...documentKeys.all, 'public-file', slug] as const,
 };
 
 export function useMySubmissionsQuery() {
@@ -60,6 +63,16 @@ export function usePublicDocumentQuery(slug: string | undefined) {
         enabled: Boolean(slug),
         queryKey: documentKeys.publicDocument(slug ?? ''),
         queryFn: () => getPublicDocument(slug ?? ''),
+    });
+}
+
+export function usePublicDocumentFileQuery(slug: string | undefined) {
+    return useQuery({
+        enabled: Boolean(slug),
+        queryKey: documentKeys.publicDocumentFile(slug ?? ''),
+        queryFn: () => getPublicDocumentFile(slug ?? ''),
+        staleTime: 5 * 60 * 1000,
+        retry: 1,
     });
 }
 
@@ -120,10 +133,10 @@ export function useUploadDocumentMutation(
     });
 }
 
-export function useReviewAdminDocumentMutation() {
+export function useUpdateAdminDocumentStatusMutation() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: reviewAdminDocument,
+        mutationFn: updateAdminDocumentStatus,
         onSuccess: (_, variables) => {
             void queryClient.invalidateQueries({
                 queryKey: documentKeys.adminSubmissions(),
@@ -131,27 +144,30 @@ export function useReviewAdminDocumentMutation() {
             void queryClient.invalidateQueries({
                 queryKey: documentKeys.adminPreview(variables.submissionId),
             });
-        },
-    });
-}
-
-export function useRemoveAdminDocumentMutation() {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: removeAdminDocument,
-        onSuccess: () => {
-            void queryClient.invalidateQueries({
-                queryKey: documentKeys.adminSubmissions(),
-            });
             void queryClient.invalidateQueries({ queryKey: taxonomyKeys.all });
         },
     });
 }
 
-export function useRetryAdminDocumentClassificationMutation() {
+export function useTriggerAdminDocumentClassificationMutation() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: retryAdminDocumentClassification,
+        mutationFn: triggerAdminDocumentClassification,
+        onSuccess: (_, submissionId) => {
+            void queryClient.invalidateQueries({
+                queryKey: documentKeys.adminClassification(submissionId),
+            });
+            void queryClient.invalidateQueries({
+                queryKey: documentKeys.adminSubmissions(),
+            });
+        },
+    });
+}
+
+export function useCancelAdminDocumentClassificationMutation() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: cancelAdminDocumentClassification,
         onSuccess: (_, submissionId) => {
             void queryClient.invalidateQueries({
                 queryKey: documentKeys.adminClassification(submissionId),

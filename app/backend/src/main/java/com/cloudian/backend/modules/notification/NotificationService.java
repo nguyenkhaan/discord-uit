@@ -169,6 +169,29 @@ public class NotificationService {
         saveWithOutbox(notification);
     }
 
+    @Transactional
+    public void createDocumentStatusChangedNotification(
+            UserAccount admin,
+            UserAccount recipient,
+            UUID submissionId,
+            String documentTitle,
+            String previousStatusLabel,
+            String newStatusLabel,
+            boolean rejected,
+            String reason) {
+        Notification notification = new Notification();
+        notification.setActor(admin);
+        notification.setRecipient(recipient);
+        // Rejections keep their dedicated kind so clients can offer the resubmission action.
+        notification.setKind(rejected ? NotificationKind.DOCUMENT_REJECTED : NotificationKind.DOCUMENT_STATUS_CHANGED);
+        notification.setContent("Tài liệu \"" + documentTitle + "\" đã được chuyển từ \""
+                + previousStatusLabel + "\" sang \"" + newStatusLabel + "\". Lý do: " + reason);
+        notification.setRelatedEntityType("DOCUMENT_SUBMISSION");
+        notification.setRelatedEntityId(submissionId);
+
+        saveWithOutbox(notification);
+    }
+
     private Notification saveWithOutbox(Notification notification) {
         Notification savedNotification = notificationRepository.save(notification);
         outboxEventRepository.save(toOutboxEvent(savedNotification));

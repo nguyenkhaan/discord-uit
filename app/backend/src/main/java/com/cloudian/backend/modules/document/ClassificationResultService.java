@@ -197,7 +197,6 @@ public class ClassificationResultService {
 
     private boolean isProcessable(ClassificationRun run, DocumentSubmission submission) {
         if (run == null || submission == null
-                || submission.getStatus() != DocumentSubmissionStatus.PENDING_PROCESSING
                 || (run.getStatus() != ClassificationRunStatus.QUEUED
                     && run.getStatus() != ClassificationRunStatus.RUNNING)) {
             return false;
@@ -269,6 +268,9 @@ public class ClassificationResultService {
             ClassificationCompletedEvent event,
             List<Collection> collections,
             List<Tag> tags) {
+        // A manual re-run reuses the run id (unique), so the previous result must be removed first.
+        agentClassificationRepository.findByClassificationRunId(run.getClassificationRunId())
+                .ifPresent(this::deletePreviousResult);
         AgentClassification classification = new AgentClassification();
         classification.setDocumentSubmission(submission);
         classification.setClassificationRunId(run.getClassificationRunId());
@@ -307,9 +309,20 @@ public class ClassificationResultService {
             run.transitionTo(ClassificationRunStatus.RUNNING, Instant.now());
         }
         run.transitionTo(ClassificationRunStatus.SUCCEEDED, Instant.now());
-        submission.setStatus(DocumentSubmissionStatus.PENDING_REVIEW);
+        if (submission.getStatus() == DocumentSubmissionStatus.PENDING_PROCESSING) {
+            submission.setStatus(DocumentSubmissionStatus.PENDING_REVIEW);
+        }
         classificationRunRepository.save(run);
         documentSubmissionRepository.save(submission);
+    }
+
+    private void deletePreviousResult(AgentClassification previous) {
+        collectionLinkRepository.deleteAllByAgentClassification_Id(previous.getId());
+        tagLinkRepository.deleteAllByAgentClassification_Id(previous.getId());
+        collectionLinkRepository.flush();
+        tagLinkRepository.flush();
+        agentClassificationRepository.delete(previous);
+        agentClassificationRepository.flush();
     }
 
     private void failInvalidResult(ClassificationRun run) {
