@@ -14,6 +14,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
+import { Input } from '@/components/common/Input';
 import { SelectBox } from '@/components/common/SelectBox';
 import type { SelectOption } from '@/components/common/select.types';
 import { Skeleton } from '@/components/common/Skeleton';
@@ -36,6 +37,7 @@ import type {
     TaxonomyCollection,
     TaxonomyTag,
 } from '@/features/taxonomy/taxonomy.type';
+import { usePublicDocumentsQuery } from '@/features/documents/document.hooks';
 
 const COLLECTION_PAGE_SIZE = 8;
 
@@ -60,6 +62,15 @@ export default function DocumentsPage() {
     );
     const [sort, setSort] = useState<DocumentCatalogSort>('newest');
     const [currentPage, setCurrentPage] = useState(1);
+    const publicDocumentsQuery = usePublicDocumentsQuery({
+        query: filters.search || undefined,
+        collectionSlug:
+            filters.collectionSlugs.length === 1
+                ? filters.collectionSlugs[0]
+                : undefined,
+        tagSlug: filters.tagSlugs.length === 1 ? filters.tagSlugs[0] : undefined,
+        limit: 100,
+    });
     const collections = useMemo(
         () => collectionsQuery.data?.items ?? [],
         [collectionsQuery.data?.items]
@@ -94,6 +105,15 @@ export default function DocumentsPage() {
     const isCollectionsLoading = collectionsQuery.isLoading;
     const isTagsLoading = tagsQuery.isLoading;
     const hasError = collectionsQuery.isError || tagsQuery.isError;
+    const publicDocuments = (publicDocumentsQuery.data ?? []).filter(
+        (document) =>
+            (filters.collectionSlugs.length === 0 ||
+                filters.collectionSlugs.some((slug) =>
+                    document.collectionSlugs.includes(slug)
+                )) &&
+            (filters.tagSlugs.length === 0 ||
+                filters.tagSlugs.some((slug) => document.tagSlugs.includes(slug)))
+    );
 
     function handleFiltersChange(nextFilters: DocumentFilterValue) {
         setFilters(nextFilters);
@@ -153,7 +173,7 @@ export default function DocumentsPage() {
     return (
         <div className="p-4 sm:p-6 lg:p-8">
             <div className="mx-auto max-w-[1600px] space-y-6 pb-10">
-                <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
                     <div>
                         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand">
                             Thư viện UIT Connect
@@ -168,13 +188,6 @@ export default function DocumentsPage() {
                     </div>
                     <div className="flex flex-wrap gap-3">
                         <Link
-                            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-brand bg-surface px-4 text-sm font-bold text-brand transition-colors hover:bg-brand-subtle focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
-                            to="/documents/upload#my-submissions-heading"
-                        >
-                            <FileText aria-hidden="true" className="size-4" />
-                            Tài liệu của tôi
-                        </Link>
-                        <Link
                             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-bold text-on-brand shadow-auth-action transition-colors hover:bg-brand-active focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
                             to="/documents/upload"
                         >
@@ -186,7 +199,7 @@ export default function DocumentsPage() {
 
                 <nav
                     aria-label="Danh mục collection"
-                    className="-mx-1 flex gap-1 overflow-x-auto border-b border-line-subtle px-1"
+                    className="-mx-1 flex flex-wrap gap-1 border-b border-line-subtle px-1"
                 >
                     <button
                         aria-current={filters.collectionSlugs.length === 0}
@@ -218,9 +231,91 @@ export default function DocumentsPage() {
                     ))}
                 </nav>
 
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-                    <main className="min-w-0 space-y-6">
+                <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+                    <main className="row-start-2 min-w-0 space-y-6 xl:col-start-1 xl:row-start-1">
                         <CatalogBanner />
+                        <section
+                            aria-labelledby="public-documents-heading"
+                            className="rounded-2xl border border-line-subtle bg-surface p-5 shadow-soft sm:p-6"
+                        >
+                            <div className="flex flex-wrap items-end justify-between gap-3">
+                                <div>
+                                    <p className="text-sm font-semibold uppercase tracking-[0.12em] text-brand">
+                                        Đã duyệt và công khai
+                                    </p>
+                                    <h2
+                                        className="mt-1 text-xl font-bold text-heading"
+                                        id="public-documents-heading"
+                                    >
+                                        Tài liệu
+                                    </h2>
+                                </div>
+                                <span className="text-sm text-muted">
+                                    {publicDocuments.length} kết quả
+                                </span>
+                            </div>
+                            <label className="sr-only" htmlFor="public-document-search">
+                                Tìm tài liệu theo tiêu đề hoặc nội dung OCR
+                            </label>
+                            <Input
+                                className="mt-4"
+                                id="public-document-search"
+                                onChange={(event) =>
+                                    handleFiltersChange({
+                                        ...filters,
+                                        search: event.target.value,
+                                    })
+                                }
+                                placeholder="Tìm theo tiêu đề hoặc nội dung tài liệu..."
+                                startIcon={<BookOpen aria-hidden="true" className="size-4" />}
+                                type="search"
+                                value={filters.search}
+                            />
+                            {publicDocumentsQuery.isLoading ? (
+                                <div className="mt-4 grid gap-3 xl:grid-cols-2">
+                                    {[0, 1, 2, 3].map((item) => (
+                                        <Skeleton className="h-28 rounded-xl" key={item} />
+                                    ))}
+                                </div>
+                            ) : publicDocumentsQuery.isError ? (
+                                <p className="mt-4 text-sm text-feedback-danger">
+                                    Không tải được tài liệu công khai.
+                                </p>
+                            ) : publicDocuments.length > 0 ? (
+                                <ul className="mt-4 grid gap-3 xl:grid-cols-2">
+                                    {publicDocuments.map((document) => (
+                                        <li key={document.documentId}>
+                                            <Link
+                                                className="block h-full rounded-xl border border-line-subtle p-4 transition-colors hover:border-line-brand-hover hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
+                                                to={`/documents/${document.slug}`}
+                                            >
+                                                <span className="flex items-start gap-3">
+                                                    <FileText aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand" />
+                                                    <span className="min-w-0">
+                                                        <span className="block font-semibold text-heading">{document.title}</span>
+                                                        <span className="mt-1 line-clamp-2 block text-sm text-foreground-secondary">
+                                                            {document.description || document.fileName}
+                                                        </span>
+                                                    </span>
+                                                </span>
+                                                <span className="mt-3 flex flex-wrap gap-1.5">
+                                                    {document.collectionSlugs.map((slug) => (
+                                                        <span className="rounded-full bg-brand-subtle px-2 py-1 text-xs text-brand" key={slug}>{slug}</span>
+                                                    ))}
+                                                    {document.tagSlugs.slice(0, 3).map((slug) => (
+                                                        <span className="rounded-full bg-surface-subtle px-2 py-1 text-xs text-muted" key={slug}>{slug}</span>
+                                                    ))}
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className="mt-4 rounded-xl border border-dashed border-line-brand p-5 text-center text-sm text-muted">
+                                    Chưa có tài liệu công khai phù hợp với bộ lọc.
+                                </p>
+                            )}
+                        </section>
                         <section aria-labelledby="featured-collections-heading">
                             <div className="flex items-end justify-between gap-3">
                                 <div>
@@ -249,7 +344,7 @@ export default function DocumentsPage() {
                             {isCollectionsLoading ? (
                                 <FeaturedCollectionsSkeleton />
                             ) : featuredCollections.length > 0 ? (
-                                <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                                <div className="mt-4 grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
                                     {featuredCollections.map(
                                         (collection, index) => (
                                             <FeaturedCollectionCard
@@ -320,7 +415,7 @@ export default function DocumentsPage() {
                         </section>
                     </main>
 
-                    <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+                    <aside className="row-start-1 min-w-0 xl:col-start-2 xl:row-start-1 xl:sticky xl:top-24 xl:self-start">
                         <DocumentFilter
                             collections={collections}
                             isCollectionsLoading={isCollectionsLoading}
@@ -338,7 +433,7 @@ export default function DocumentsPage() {
 
 function categoryClass(isActive: boolean): string {
     return [
-        'min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus',
+        'min-h-11 max-w-full shrink-0 border-b-2 px-3 text-left text-sm font-semibold whitespace-normal transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus',
         isActive
             ? 'border-brand text-brand'
             : 'border-transparent text-muted hover:border-line-brand-hover hover:text-brand',
@@ -356,8 +451,8 @@ function CatalogBanner() {
                 aria-hidden="true"
                 className="absolute -bottom-20 left-1/3 size-52 rounded-full bg-info-accent/25 blur-3xl"
             />
-            <div className="relative max-w-xl">
-                <h2 className="mt-4 text-2xl font-bold leading-tight sm:text-3xl">
+            <div className="relative max-w-xl xl:pr-64">
+                <h2 className="text-2xl font-bold leading-tight sm:text-3xl">
                     Hàng nghìn tài liệu học tập từ sinh viên UIT
                 </h2>
                 <p className="mt-2 max-w-lg text-sm leading-6 text-on-brand/80 sm:text-base">
@@ -367,7 +462,7 @@ function CatalogBanner() {
             </div>
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute right-5 top-5 hidden h-32 w-64 sm:block"
+                className="pointer-events-none absolute right-5 top-5 hidden h-32 w-64 xl:block"
             >
                 <div className="absolute right-1 top-5 grid size-20 -rotate-6 place-items-center rounded-2xl bg-surface p-2 text-brand shadow-card">
                     <FileText className="size-8" />

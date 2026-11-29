@@ -1,76 +1,89 @@
 import {
     AlertTriangle,
     CheckCircle2,
-    Clock3,
+    Eye,
     FileUp,
     LoaderCircle,
-    RotateCcw,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
-import { Skeleton } from '@/components/common/Skeleton';
-import {
-    useMySubmissionsQuery,
-    useUploadDocumentMutation,
-} from '@/features/documents/document.hooks';
+import { DocumentFileViewer } from '@/features/documents/components/DocumentFileViewer';
+import { formatFileSize } from '@/features/documents/document.format';
+import { useUploadDocumentMutation } from '@/features/documents/document.hooks';
 import { validateDocumentFile } from '@/features/documents/document.service';
-import type { DocumentSubmission } from '@/features/documents/document.type';
-import { usePublicTagsQuery } from '@/features/taxonomy/taxonomy.hooks';
 
-function formatBytes(value: number): string {
-    if (value < 1024) return `${value} B`;
-    return `${(value / 1024 / 1024).toFixed(1)} MB`;
-}
-
-function statusLabel(status: DocumentSubmission['submissionStatus']): string {
-    if (status === 'PENDING_PROCESSING') return 'Đang hoàn tất upload';
-    if (status === 'PENDING_REVIEW') return 'Chờ admin duyệt';
-    if (status === 'APPROVED') return 'Đã duyệt và public';
-    return 'Đã bị từ chối';
-}
-
-function statusClass(status: DocumentSubmission['submissionStatus']): string {
-    if (status === 'APPROVED') return 'bg-success-subtle text-feedback-success';
-    if (status === 'REJECTED') return 'bg-danger-subtle text-feedback-danger';
-    return 'bg-warning-subtle text-feedback-warning';
-}
-
-function SubmissionRow({ submission }: { submission: DocumentSubmission }) {
+function PreviewPanel({
+    file,
+    uploaded,
+}: {
+    file: File | null;
+    uploaded: boolean;
+}) {
     return (
-        <li className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle py-4 last:border-b-0">
-            <div className="min-w-0">
-                <p className="truncate font-semibold text-heading">
-                    {submission.title}
-                </p>
-                <p className="mt-1 truncate text-sm text-muted">
-                    {submission.fileName} · {formatBytes(submission.sizeBytes)}
-                </p>
-                {submission.rejectionReason && (
-                    <p className="mt-1 text-sm text-feedback-danger">
-                        Lý do: {submission.rejectionReason}
-                    </p>
+        <section
+            aria-labelledby="document-preview-heading"
+            className="flex flex-col overflow-hidden rounded-2xl bg-surface shadow-soft xl:sticky xl:top-6"
+        >
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle px-5 py-4">
+                <div className="flex min-w-0 items-center gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-subtle text-brand">
+                        <Eye aria-hidden="true" className="size-5" />
+                    </span>
+                    <div className="min-w-0">
+                        <h2
+                            className="font-bold text-heading"
+                            id="document-preview-heading"
+                        >
+                            Xem trước tài liệu
+                        </h2>
+                        <p className="truncate text-xs text-muted">
+                            {file
+                                ? `${file.name} · ${formatFileSize(file.size)}`
+                                : 'Chưa chọn file'}
+                        </p>
+                    </div>
+                </div>
+                {file && uploaded && (
+                    <span className="rounded-full bg-success-subtle px-3 py-1.5 text-xs font-semibold text-feedback-success">
+                        Đã gửi
+                    </span>
                 )}
             </div>
-            <span
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusClass(submission.submissionStatus)}`}
-            >
-                {statusLabel(submission.submissionStatus)}
-            </span>
-        </li>
+            <div className="h-[clamp(28rem,70vh,52rem)] bg-surface-subtle p-4">
+                {file ? (
+                    <DocumentFileViewer file={file} fileName={file.name} />
+                ) : (
+                    <div className="grid h-full place-items-center rounded-xl border border-dashed border-line-brand bg-surface p-8 text-center">
+                        <div>
+                            <FileUp
+                                aria-hidden="true"
+                                className="mx-auto size-10 text-placeholder"
+                            />
+                            <p className="mt-4 font-semibold text-heading">
+                                Chọn file để xem trước
+                            </p>
+                            <p className="mt-1 text-sm text-foreground-secondary">
+                                PDF, DOCX và TXT được hiển thị trực tiếp tại
+                                đây.
+                            </p>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </section>
     );
 }
 
 export default function DocumentUploadPage() {
-    const tagsQuery = usePublicTagsQuery();
-    const submissionsQuery = useMySubmissionsQuery();
     const [title, setTitle] = useState('');
     const [slug, setSlug] = useState('');
     const [description, setDescription] = useState('');
     const [file, setFile] = useState<File | null>(null);
-    const [selectedTags, setSelectedTags] = useState<string[]>([]);
+    const [previewFile, setPreviewFile] = useState<File | null>(null);
+    const [fileInputKey, setFileInputKey] = useState(0);
     const [error, setError] = useState('');
     const [progress, setProgress] = useState(0);
     const [completed, setCompleted] = useState(false);
@@ -83,23 +96,18 @@ export default function DocumentUploadPage() {
         setCompleted(false);
         if (!nextFile) {
             setFile(null);
+            setPreviewFile(null);
             return;
         }
         const fileError = validateDocumentFile(nextFile);
         if (fileError) {
             setFile(null);
+            setPreviewFile(null);
             setError(fileError);
             return;
         }
         setFile(nextFile);
-    }
-
-    function toggleTag(slugValue: string) {
-        setSelectedTags((current) =>
-            current.includes(slugValue)
-                ? current.filter((value) => value !== slugValue)
-                : [...current, slugValue]
-        );
+        setPreviewFile(nextFile);
     }
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -116,7 +124,6 @@ export default function DocumentUploadPage() {
                 slug,
                 description,
                 file,
-                tagSlugs: selectedTags,
             });
             setCompleted(true);
             setProgress(100);
@@ -124,7 +131,7 @@ export default function DocumentUploadPage() {
             setSlug('');
             setDescription('');
             setFile(null);
-            setSelectedTags([]);
+            setFileInputKey((value) => value + 1);
         } catch (uploadError) {
             setError(
                 uploadError instanceof Error
@@ -137,35 +144,37 @@ export default function DocumentUploadPage() {
     return (
         <div className="p-4 sm:p-6 lg:p-8">
             <div className="space-y-8 pb-10">
-                <header className="flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                        <Link
-                            className="text-sm font-semibold text-brand hover:text-brand-active"
-                            to="/documents"
-                        >
-                            ← Quay lại thư viện
-                        </Link>
-                        <h1 className="mt-4 text-3xl font-bold tracking-tight text-heading">
-                            Gửi tài liệu
-                        </h1>
-                        <p className="mt-2 text-foreground-secondary">
-                            File sẽ được giữ riêng tư để admin xem trước và
-                            duyệt.
-                        </p>
-                    </div>
+                <header>
+                    <Link
+                        className="text-sm font-semibold text-brand hover:text-brand-active focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
+                        to="/documents"
+                    >
+                        ← Quay lại thư viện
+                    </Link>
+                    <h1 className="mt-4 text-3xl font-bold tracking-tight text-heading">
+                        Gửi tài liệu
+                    </h1>
+                    <p className="mt-2 text-foreground-secondary">
+                        File sẽ được giữ riêng tư để admin xem trước, phân loại
+                        collection, tag và duyệt.
+                    </p>
                 </header>
 
-                <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]">
+                <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
                     <form
                         className="rounded-2xl bg-surface p-6 shadow-soft sm:p-8"
                         onSubmit={(event) => void handleSubmit(event)}
                     >
-                        <div className="grid gap-5 sm:grid-cols-2">
-                            <label className="sm:col-span-2">
-                                <span className="mb-2 block text-sm font-semibold text-heading">
+                        <div className="grid gap-5">
+                            <div>
+                                <label
+                                    className="mb-2 block text-sm font-semibold text-heading"
+                                    htmlFor="document-title"
+                                >
                                     Tiêu đề
-                                </span>
+                                </label>
                                 <Input
+                                    id="document-title"
                                     maxLength={200}
                                     onChange={(event) =>
                                         setTitle(event.target.value)
@@ -174,15 +183,19 @@ export default function DocumentUploadPage() {
                                     required
                                     value={title}
                                 />
-                            </label>
-                            <label className="sm:col-span-2">
-                                <span className="mb-2 block text-sm font-semibold text-heading">
+                            </div>
+                            <div>
+                                <label
+                                    className="mb-2 block text-sm font-semibold text-heading"
+                                    htmlFor="document-slug"
+                                >
                                     Slug{' '}
                                     <span className="font-normal text-muted">
                                         (tùy chọn)
                                     </span>
-                                </span>
+                                </label>
                                 <Input
+                                    id="document-slug"
                                     maxLength={255}
                                     onChange={(event) =>
                                         setSlug(event.target.value)
@@ -190,16 +203,20 @@ export default function DocumentUploadPage() {
                                     placeholder="nhap-mon-hoc-may"
                                     value={slug}
                                 />
-                            </label>
-                            <label className="sm:col-span-2">
-                                <span className="mb-2 block text-sm font-semibold text-heading">
+                            </div>
+                            <div>
+                                <label
+                                    className="mb-2 block text-sm font-semibold text-heading"
+                                    htmlFor="document-description"
+                                >
                                     Mô tả{' '}
                                     <span className="font-normal text-muted">
                                         (tùy chọn)
                                     </span>
-                                </span>
+                                </label>
                                 <textarea
                                     className="min-h-28 w-full rounded-lg border border-line bg-surface px-3 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-placeholder focus:border-brand focus:ring-3 focus:ring-focus/20"
+                                    id="document-description"
                                     maxLength={2000}
                                     onChange={(event) =>
                                         setDescription(event.target.value)
@@ -207,47 +224,19 @@ export default function DocumentUploadPage() {
                                     placeholder="Mô tả ngắn nội dung tài liệu"
                                     value={description}
                                 />
-                            </label>
-                            <div className="sm:col-span-2">
-                                <span className="mb-2 block text-sm font-semibold text-heading">
-                                    Tags
-                                </span>
-                                <div className="flex flex-wrap gap-2">
-                                    {(tagsQuery.data?.items ?? []).map(
-                                        (tag) => {
-                                            const selected =
-                                                selectedTags.includes(tag.slug);
-                                            return (
-                                                <button
-                                                    aria-pressed={selected}
-                                                    className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${selected ? 'border-brand bg-brand-subtle font-semibold text-brand' : 'border-line text-foreground-secondary hover:border-line-brand-hover'}`}
-                                                    key={tag.id}
-                                                    onClick={() =>
-                                                        toggleTag(tag.slug)
-                                                    }
-                                                    type="button"
-                                                >
-                                                    {tag.name}
-                                                </button>
-                                            );
-                                        }
-                                    )}
-                                    {!tagsQuery.isLoading &&
-                                        (tagsQuery.data?.items.length ?? 0) ===
-                                            0 && (
-                                            <span className="text-sm text-muted">
-                                                Chưa có tag.
-                                            </span>
-                                        )}
-                                </div>
                             </div>
-                            <label className="sm:col-span-2">
-                                <span className="mb-2 block text-sm font-semibold text-heading">
+                            <div>
+                                <label
+                                    className="mb-2 block text-sm font-semibold text-heading"
+                                    htmlFor="document-file"
+                                >
                                     File tài liệu
-                                </span>
+                                </label>
                                 <input
                                     accept=".pdf,.docx,.pptx,.txt"
-                                    className="block w-full cursor-pointer rounded-lg border border-line bg-surface-subtle p-3 text-sm text-foreground file:mr-3 file:rounded-md file:border-0 file:bg-brand file:px-3 file:py-2 file:font-semibold file:text-on-brand"
+                                    className="block w-full cursor-pointer rounded-lg border border-line bg-surface-subtle p-3 text-sm text-foreground file:mr-3 file:rounded-md file:border-0 file:bg-brand file:px-3 file:py-2 file:font-semibold file:text-on-brand focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
+                                    id="document-file"
+                                    key={fileInputKey}
                                     onChange={(event) =>
                                         handleFileChange(
                                             event.target.files?.[0]
@@ -258,27 +247,13 @@ export default function DocumentUploadPage() {
                                 <p className="mt-2 text-xs text-muted">
                                     PDF, DOCX, PPTX hoặc TXT · tối đa 5 MB.
                                 </p>
-                            </label>
-                        </div>
-
-                        {file && (
-                            <div className="mt-5 flex items-center gap-3 rounded-xl bg-surface-subtle p-3 text-sm">
-                                <FileUp
-                                    aria-hidden="true"
-                                    className="size-5 text-brand"
-                                />
-                                <span className="truncate text-foreground">
-                                    {file.name}
-                                </span>
-                                <span className="ml-auto shrink-0 text-muted">
-                                    {formatBytes(file.size)}
-                                </span>
                             </div>
-                        )}
+                        </div>
 
                         {uploadMutation.isPending && (
                             <div aria-live="polite" className="mt-5">
                                 <div className="mb-2 flex justify-between text-sm text-muted">
+                                    <span>Đang upload</span>
                                     <span>{progress}%</span>
                                 </div>
                                 <div className="h-2 overflow-hidden rounded-full bg-surface-subtle">
@@ -335,69 +310,7 @@ export default function DocumentUploadPage() {
                         </Button>
                     </form>
 
-                    <section
-                        className="rounded-2xl bg-surface p-6 shadow-soft sm:p-8"
-                        aria-labelledby="my-submissions-heading"
-                    >
-                        <div className="flex items-center justify-between gap-3">
-                            <div>
-                                <p className="text-sm font-semibold uppercase tracking-[0.12em] text-brand">
-                                    Theo dõi
-                                </p>
-                                <h2
-                                    className="mt-1 text-xl font-bold text-heading"
-                                    id="my-submissions-heading"
-                                >
-                                    Tài liệu đã gửi
-                                </h2>
-                            </div>
-                            <Clock3
-                                aria-hidden="true"
-                                className="size-5 text-brand"
-                            />
-                        </div>
-                        {submissionsQuery.isLoading ? (
-                            <div className="mt-5 space-y-4">
-                                {[0, 1, 2].map((item) => (
-                                    <Skeleton
-                                        className="h-16 w-full"
-                                        key={item}
-                                    />
-                                ))}
-                            </div>
-                        ) : submissionsQuery.isError ? (
-                            <div className="mt-5 text-sm text-feedback-danger">
-                                <p>Không tải được danh sách tài liệu đã gửi.</p>
-                                <Button
-                                    className="mt-3"
-                                    onClick={() =>
-                                        void submissionsQuery.refetch()
-                                    }
-                                    size="compact"
-                                    variant="secondary"
-                                >
-                                    <RotateCcw
-                                        aria-hidden="true"
-                                        className="size-4"
-                                    />{' '}
-                                    Thử lại
-                                </Button>
-                            </div>
-                        ) : submissionsQuery.data?.length ? (
-                            <ul className="mt-3">
-                                {submissionsQuery.data.map((submission) => (
-                                    <SubmissionRow
-                                        key={submission.submissionId}
-                                        submission={submission}
-                                    />
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className="mt-5 text-sm text-muted">
-                                Bạn chưa gửi tài liệu nào.
-                            </p>
-                        )}
-                    </section>
+                    <PreviewPanel file={previewFile} uploaded={completed} />
                 </div>
             </div>
         </div>

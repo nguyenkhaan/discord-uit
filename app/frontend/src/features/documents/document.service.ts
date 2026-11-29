@@ -1,11 +1,14 @@
 import axios from 'axios';
 
-import { privateClient } from '@/api/client';
+import { privateClient, publicClient } from '@/api/client';
 import type {
+    AdminDocumentClassification,
+    ClassificationRetryResult,
+    DocumentAdminUpdateInput,
     DocumentPreview,
+    PublicDocument,
+    PublicDocumentFilters,
     DocumentSubmission,
-    DocumentTaxonomyResponse,
-    DocumentTaxonomyUpdateInput,
     DocumentUploadResult,
     UploadDocumentInput,
     UploadProgress,
@@ -23,6 +26,11 @@ interface UploadInitResponse {
     visibilityStatus: DocumentUploadResult['visibilityStatus'];
     mediaStatus: DocumentUploadResult['mediaStatus'];
     submissionStatus: DocumentUploadResult['submissionStatus'];
+}
+
+interface PublicDownloadUrlResponse {
+    downloadUrl: string;
+    expiresAt: string;
 }
 
 const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024;
@@ -80,18 +88,24 @@ export async function uploadDocument(
     const fileError = validateDocumentFile(input.file);
     if (fileError) throw new Error(fileError);
 
-    const init = await privateClient.post<UploadInitResponse>(
-        '/documents/upload-init',
-        {
+    const uploadMetadata = {
             title: input.title,
             description: input.description || undefined,
             slug: input.slug || undefined,
             fileName: input.file.name,
             mimeType: input.file.type,
             sizeBytes: input.file.size,
-            tagSlugs: input.tagSlugs,
-        }
-    );
+            tagSlugs: input.tagSlugs ?? [],
+    };
+    const init = input.resubmitDocumentId
+        ? await privateClient.post<UploadInitResponse>(
+              `/documents/${input.resubmitDocumentId}/resubmit-init`,
+              uploadMetadata
+          )
+        : await privateClient.post<UploadInitResponse>(
+              '/documents/upload-init',
+              uploadMetadata
+          );
 
     await putWithRetry(init.data.uploadUrl, input.file, onProgress);
     const complete = await privateClient.post<DocumentUploadResult>(
@@ -123,29 +137,73 @@ export async function getAdminDocumentPreview(
     return response.data;
 }
 
-export async function updateAdminDocumentTaxonomy(
-    documentId: string,
-    input: Omit<DocumentTaxonomyUpdateInput, 'documentId'>
-): Promise<DocumentTaxonomyResponse> {
-    const response = await privateClient.patch<DocumentTaxonomyResponse>(
-        `/admin/documents/${documentId}/taxonomy`,
-        input
+export async function getAdminDocumentClassification(
+    submissionId: string
+): Promise<AdminDocumentClassification> {
+    const response = await privateClient.get<AdminDocumentClassification>(
+        `/admin/documents/submissions/${submissionId}/classification`
     );
     return response.data;
 }
 
-export async function reviewAdminDocument({
-    submissionId,
-    decision,
-    rejectionReason,
-}: {
-    submissionId: string;
-    decision: 'APPROVED' | 'REJECTED';
-    rejectionReason?: string;
-}): Promise<DocumentUploadResult> {
-    const response = await privateClient.post<DocumentUploadResult>(
-        `/admin/documents/submissions/${submissionId}/review`,
-        { decision, rejectionReason: rejectionReason || undefined }
+export async function triggerAdminDocumentClassification(
+    submissionId: string
+): Promise<ClassificationRetryResult> {
+    const response = await privateClient.post<ClassificationRetryResult>(
+        `/admin/documents/submissions/${submissionId}/classification/trigger`
     );
     return response.data;
+}
+
+export async function cancelAdminDocumentClassification(
+    submissionId: string
+): Promise<ClassificationRetryResult> {
+    const response = await privateClient.post<ClassificationRetryResult>(
+        `/admin/documents/submissions/${submissionId}/classification/cancel`
+    );
+    return response.data;
+}
+
+export async function updateAdminDocument({
+    submissionId,
+    taxonomy,
+    statusChange,
+}: DocumentAdminUpdateInput): Promise<DocumentSubmission> {
+    const response = await privateClient.patch<DocumentSubmission>(
+        `/admin/documents/submissions/${submissionId}`,
+        { ...taxonomy, ...statusChange }
+    );
+    return response.data;
+}
+
+export async function searchPublicDocuments(
+    filters: PublicDocumentFilters
+): Promise<PublicDocument[]> {
+    const response = await publicClient.get<PublicDocument[]>('/documents/public', {
+        params: filters,
+    });
+    return response.data;
+}
+
+export async function getPublicDocument(slug: string): Promise<PublicDocument> {
+    const response = await publicClient.get<PublicDocument>(
+        `/documents/public/${encodeURIComponent(slug)}`
+    );
+    return response.data;
+}
+
+export async function getPublicDocumentDownloadUrl(slug: string): Promise<string> {
+    const response = await publicClient.get<PublicDownloadUrlResponse>(
+        `/documents/public/${encodeURIComponent(slug)}/download-url`
+    );
+    return response.data.downloadUrl;
+}
+
+export async function fetchDocumentFile(url: string): Promise<Blob> {
+    const response = await axios.get<Blob>(url, { responseType: 'blob' });
+    return response.data;
+}
+
+export async function getPublicDocumentFile(slug: string): Promise<Blob> {
+    return fetchDocumentFile(await getPublicDocumentDownloadUrl(slug));
 }

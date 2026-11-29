@@ -4,6 +4,7 @@ import com.cloudian.backend.filters.RateLimitFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -77,6 +78,7 @@ public class SecurityConfig {
                                 "/auth/reset-password")
                         .permitAll()
                         .requestMatchers("/health/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/documents/public/**").permitAll()
                         .requestMatchers("/collections/**", "/tags/**").permitAll()
                         .requestMatchers("/.well-known/jwks.json").permitAll()
                         .requestMatchers("/internal/realtime/health").permitAll()

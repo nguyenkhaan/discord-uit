@@ -48,8 +48,17 @@ public class Media {
     @Column(name = "size_bytes", nullable = false, updatable = false)
     private Integer sizeBytes;
 
-    @Column(name = "object_key", nullable = false, unique = true, updatable = false)
+    @Column(name = "object_key", nullable = false, unique = true)
     private String objectKey;
+
+    @Column(name = "upload_object_key", length = 1024)
+    private String uploadObjectKey;
+
+    @Column(name = "verified_etag", length = 128)
+    private String verifiedEtag;
+
+    @Column(name = "validation_retry_at")
+    private Instant validationRetryAt;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -24,7 +25,12 @@ import com.cloudian.backend.commons.enums.DocumentSubmissionStatus;
 import com.cloudian.backend.commons.enums.DocumentVisibilityStatus;
 import com.cloudian.backend.commons.enums.MediaStatus;
 import com.cloudian.backend.exceptions.ApiException;
+import com.cloudian.backend.exceptions.StorageException;
 import com.cloudian.backend.models.Collection;
+import com.cloudian.backend.modules.document.dto.DocumentSubmissionResponse;
+import com.cloudian.backend.modules.document.dto.DocumentAdminUpdateRequest;
+import com.cloudian.backend.modules.document.dto.DocumentAdminStatus;
+import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.models.Document;
 import com.cloudian.backend.models.DocumentCollection;
 import com.cloudian.backend.models.DocumentSubmission;
@@ -47,6 +53,9 @@ import com.cloudian.backend.modules.document.dto.DocumentUploadResponse;
 import com.cloudian.backend.modules.document.dto.DocumentReviewRequest;
 import com.cloudian.backend.modules.document.dto.DocumentUploadInitRequest;
 import com.cloudian.backend.modules.document.dto.UploadDocumentRequest;
+import com.cloudian.backend.modules.document.messaging.ClassificationEventWriter;
+import com.cloudian.backend.modules.notification.NotificationService;
+import com.cloudian.backend.repositories.AuditLogRepository;
 
 @ExtendWith(MockitoExtension.class)
 class DocumentServiceTest {
@@ -86,6 +95,16 @@ class DocumentServiceTest {
 
     @Mock
     private DocumentTagRepository documentTagRepository;
+
+    @Mock
+    private ClassificationEventWriter classificationEventWriter;
+
+    @Mock
+    private NotificationService notificationService;
+
+    @Mock
+    private AuditLogRepository auditLogRepository;
+
 
     @Test
     void rejectsUnsupportedExtensionBeforeStorageOrDatabase() {
@@ -266,25 +285,65 @@ class DocumentServiceTest {
         DocumentSubmission submission = new DocumentSubmission();
         submission.setId(SUBMISSION_ID);
         submission.setDocument(document);
+        submission.setMedia(media);
         submission.setStatus(DocumentSubmissionStatus.PENDING_PROCESSING);
         submission.setSubmittedAt(java.time.Instant.now());
 
         when(submissionRepository.findById(SUBMISSION_ID)).thenReturn(Optional.of(submission));
         when(storageService.statObject("documents/object.pdf"))
                 .thenReturn(new StorageObjectMetadata(7L, "application/pdf", "etag", new byte[] {'%', 'P', 'D', 'F', '-'}));
+        when(mediaRepository.transitionIfStatus(
+                org.mockito.ArgumentMatchers.eq(MEDIA_ID),
+                org.mockito.ArgumentMatchers.eq(MediaStatus.QUARANTINED),
+                org.mockito.ArgumentMatchers.eq(MediaStatus.SCANNING),
+                org.mockito.ArgumentMatchers.eq("etag")))
+                .thenReturn(1);
         when(mediaRepository.saveAndFlush(any(Media.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(submissionRepository.saveAndFlush(any(DocumentSubmission.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         DocumentUploadResponse response = service().completeUpload(USER_ID, SUBMISSION_ID);
 
-        assertThat(response.mediaStatus()).isEqualTo(MediaStatus.READY);
-        assertThat(response.submissionStatus()).isEqualTo(DocumentSubmissionStatus.PENDING_REVIEW);
+        assertThat(response.mediaStatus()).isEqualTo(MediaStatus.SCANNING);
+        assertThat(response.submissionStatus()).isEqualTo(DocumentSubmissionStatus.PENDING_PROCESSING);
         assertThat(response.visibilityStatus()).isEqualTo(DocumentVisibilityStatus.HIDDEN);
+        verify(classificationEventWriter, org.mockito.Mockito.never()).enqueue(any(DocumentSubmission.class));
+    }
+
+    @Test
+    void enqueuesReadyMediaOnRepeatedCompletionWithoutCreatingASecondRunHere() {
+        Document document = pendingDocument();
+        DocumentSubmission submission = pendingSubmission(document);
+        submission.setStatus(DocumentSubmissionStatus.PENDING_PROCESSING);
+        when(submissionRepository.findById(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+
+        service().completeUpload(USER_ID, SUBMISSION_ID);
+        DocumentUploadResponse duplicateResponse = service().completeUpload(USER_ID, SUBMISSION_ID);
+
+        assertThat(duplicateResponse.mediaStatus()).isEqualTo(MediaStatus.READY);
+        assertThat(duplicateResponse.submissionStatus()).isEqualTo(DocumentSubmissionStatus.PENDING_PROCESSING);
+        verify(classificationEventWriter, org.mockito.Mockito.times(2)).enqueue(submission);
+        verifyNoInteractions(storageService);
+    }
+
+    @Test
+    void rejectsCompletionWhenMediaWasRejectedByScanning() {
+        Document document = pendingDocument();
+        document.getMedia().setStatus(MediaStatus.REJECTED);
+        DocumentSubmission submission = pendingSubmission(document);
+        submission.setStatus(DocumentSubmissionStatus.PENDING_PROCESSING);
+        when(submissionRepository.findById(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+
+        assertThatThrownBy(() -> service().completeUpload(USER_ID, SUBMISSION_ID))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("scan");
+
+        verifyNoInteractions(storageService, classificationEventWriter);
     }
 
     @Test
     void rejectsCompletionWhenStorageMetadataDoesNotMatchDeclaration() {
         Document document = pendingDocument();
+        document.getMedia().setStatus(MediaStatus.QUARANTINED);
         DocumentSubmission submission = pendingSubmission(document);
         submission.setStatus(DocumentSubmissionStatus.PENDING_PROCESSING);
         when(submissionRepository.findById(SUBMISSION_ID)).thenReturn(Optional.of(submission));
@@ -300,10 +359,31 @@ class DocumentServiceTest {
     }
 
     @Test
+    void reportsTemporaryStorageFailureAsRetryableAndKeepsUploadQuarantined() {
+        Document document = pendingDocument();
+        document.getMedia().setStatus(MediaStatus.QUARANTINED);
+        DocumentSubmission submission = pendingSubmission(document);
+        submission.setStatus(DocumentSubmissionStatus.PENDING_PROCESSING);
+        when(submissionRepository.findById(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+        when(storageService.statObject("documents/object.pdf"))
+                .thenThrow(new StorageException("MinIO is unavailable"));
+
+        assertThatThrownBy(() -> service().completeUpload(USER_ID, SUBMISSION_ID))
+                .isInstanceOf(ApiException.class)
+                .satisfies(exception -> assertThat(((ApiException) exception).getStatus())
+                        .isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
+
+        assertThat(document.getMedia().getStatus()).isEqualTo(MediaStatus.QUARANTINED);
+        verify(mediaRepository, org.mockito.Mockito.never()).saveAndFlush(any(Media.class));
+        verify(classificationEventWriter, org.mockito.Mockito.never()).enqueue(any(DocumentSubmission.class));
+    }
+
+    @Test
     void approvesPendingSubmissionAndPublishesDocument() {
         Document document = pendingDocument();
+        document.getDocumentCollections().add(documentCollection(document, collection("course", COLLECTION_ONE_ID)));
         DocumentSubmission submission = pendingSubmission(document);
-        when(submissionRepository.findById(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+        when(submissionRepository.findByIdForUpdate(SUBMISSION_ID)).thenReturn(Optional.of(submission));
         when(userAccountRepository.getReferenceById(USER_ID)).thenReturn(null);
         when(submissionRepository.saveAndFlush(any(DocumentSubmission.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(documentRepository.saveAndFlush(any(Document.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -319,7 +399,7 @@ class DocumentServiceTest {
     void rejectsPendingSubmissionAndKeepsDocumentHidden() {
         Document document = pendingDocument();
         DocumentSubmission submission = pendingSubmission(document);
-        when(submissionRepository.findById(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+        when(submissionRepository.findByIdForUpdate(SUBMISSION_ID)).thenReturn(Optional.of(submission));
         when(userAccountRepository.getReferenceById(USER_ID)).thenReturn(null);
         when(submissionRepository.saveAndFlush(any(DocumentSubmission.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(documentRepository.saveAndFlush(any(Document.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -332,39 +412,196 @@ class DocumentServiceTest {
     }
 
     @Test
-    void canRejectAnAlreadyApprovedSubmission() {
+    void canRejectAnAlreadyApprovedSubmissionAndNotifiesOwner() {
         Document document = pendingDocument();
         document.setVisibilityStatus(DocumentVisibilityStatus.PUBLIC);
         DocumentSubmission submission = pendingSubmission(document);
         submission.setStatus(DocumentSubmissionStatus.APPROVED);
-        when(submissionRepository.findById(SUBMISSION_ID)).thenReturn(Optional.of(submission));
-        when(userAccountRepository.getReferenceById(USER_ID)).thenReturn(null);
-        when(submissionRepository.saveAndFlush(any(DocumentSubmission.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(documentRepository.saveAndFlush(any(Document.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        UserAccount owner = new UserAccount();
+        submission.setSubmittedBy(owner);
+        stubStatusChange(document, submission);
 
-        DocumentUploadResponse response = service().review(USER_ID, SUBMISSION_ID,
-                new DocumentReviewRequest(com.cloudian.backend.modules.document.dto.DocumentReviewDecision.REJECTED, "Cần kiểm tra lại"));
+        DocumentSubmissionResponse response = service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.REJECTED, "  Nội dung trùng lặp  "));
 
         assertThat(response.submissionStatus()).isEqualTo(DocumentSubmissionStatus.REJECTED);
         assertThat(response.visibilityStatus()).isEqualTo(DocumentVisibilityStatus.HIDDEN);
+        assertThat(response.rejectionReason()).isEqualTo("Nội dung trùng lặp");
+        assertThat(submission.getPurgeAt()).isNotNull();
+        verify(notificationService).createDocumentStatusChangedNotification(
+                any(), org.mockito.ArgumentMatchers.eq(owner), org.mockito.ArgumentMatchers.eq(SUBMISSION_ID),
+                org.mockito.ArgumentMatchers.eq("My document"),
+                org.mockito.ArgumentMatchers.eq("Đã duyệt và công khai"),
+                org.mockito.ArgumentMatchers.eq("Bị từ chối"),
+                org.mockito.ArgumentMatchers.eq(true),
+                org.mockito.ArgumentMatchers.eq("Nội dung trùng lặp"));
     }
 
     @Test
-    void canApproveAnAlreadyRejectedSubmission() {
+    void canApproveAnAlreadyRejectedSubmissionAndClearsRejection() {
         Document document = pendingDocument();
+        document.getDocumentCollections().add(documentCollection(document, collection("course", COLLECTION_ONE_ID)));
         DocumentSubmission submission = pendingSubmission(document);
         submission.setStatus(DocumentSubmissionStatus.REJECTED);
         submission.setRejectionReason("Cần bổ sung thông tin");
-        when(submissionRepository.findById(SUBMISSION_ID)).thenReturn(Optional.of(submission));
-        when(userAccountRepository.getReferenceById(USER_ID)).thenReturn(null);
-        when(submissionRepository.saveAndFlush(any(DocumentSubmission.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(documentRepository.saveAndFlush(any(Document.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        submission.setPurgeAt(java.time.Instant.now());
+        stubStatusChange(document, submission);
 
-        DocumentUploadResponse response = service().review(USER_ID, SUBMISSION_ID,
-                new DocumentReviewRequest(com.cloudian.backend.modules.document.dto.DocumentReviewDecision.APPROVED, null));
+        DocumentSubmissionResponse response = service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.APPROVED, "Đã bổ sung đủ"));
 
         assertThat(response.submissionStatus()).isEqualTo(DocumentSubmissionStatus.APPROVED);
         assertThat(response.visibilityStatus()).isEqualTo(DocumentVisibilityStatus.PUBLIC);
+        assertThat(response.rejectionReason()).isNull();
+        assertThat(submission.getPurgeAt()).isNull();
+    }
+
+    @Test
+    void removesDocumentFromLibraryAndRestoresItOnApproval() {
+        Document document = pendingDocument();
+        document.setVisibilityStatus(DocumentVisibilityStatus.PUBLIC);
+        document.getDocumentCollections().add(documentCollection(document, collection("course", COLLECTION_ONE_ID)));
+        DocumentSubmission submission = pendingSubmission(document);
+        submission.setStatus(DocumentSubmissionStatus.APPROVED);
+        stubStatusChange(document, submission);
+
+        DocumentSubmissionResponse removed = service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.REMOVED, "Vi phạm bản quyền"));
+
+        assertThat(removed.visibilityStatus()).isEqualTo(DocumentVisibilityStatus.REMOVED);
+        assertThat(removed.removalReason()).isEqualTo("Vi phạm bản quyền");
+
+        DocumentSubmissionResponse restored = service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.APPROVED, "Đã xác minh bản quyền"));
+
+        assertThat(restored.visibilityStatus()).isEqualTo(DocumentVisibilityStatus.PUBLIC);
+        assertThat(restored.removalReason()).isNull();
+        assertThat(document.getRemovedAt()).isNull();
+    }
+
+    @Test
+    void statusChangeRequiresAReason() {
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.REJECTED, "   ")))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("reason");
+        verify(submissionRepository, org.mockito.Mockito.never()).findByIdForUpdate(any());
+    }
+
+    @Test
+    void approvalRequiresACollection() {
+        Document document = pendingDocument();
+        DocumentSubmission submission = pendingSubmission(document);
+        when(submissionRepository.findByIdForUpdate(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+        when(documentRepository.findByIdForUpdate(DOCUMENT_ID)).thenReturn(Optional.of(document));
+        when(submissionRepository.findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(DOCUMENT_ID))
+                .thenReturn(Optional.of(submission));
+
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.APPROVED, "Tốt")))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("collection");
+        verify(notificationService, org.mockito.Mockito.never())
+                .createDocumentStatusChangedNotification(any(), any(), any(), any(), any(), any(),
+                        org.mockito.ArgumentMatchers.anyBoolean(), any());
+    }
+
+    @Test
+    void onlyTheLatestSubmissionCanChangeStatus() {
+        Document document = pendingDocument();
+        DocumentSubmission submission = pendingSubmission(document);
+        DocumentSubmission newer = pendingSubmission(document);
+        newer.setId(UUID.randomUUID());
+        when(submissionRepository.findByIdForUpdate(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+        when(documentRepository.findByIdForUpdate(DOCUMENT_ID)).thenReturn(Optional.of(document));
+        when(submissionRepository.findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(DOCUMENT_ID))
+                .thenReturn(Optional.of(newer));
+
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.REJECTED, "Sai")))
+                .isInstanceOf(ApiException.class)
+                .satisfies(exception -> assertThat(((ApiException) exception).getStatus())
+                        .isEqualTo(HttpStatus.CONFLICT));
+    }
+
+    @Test
+    void rejectsChangeToTheCurrentStatus() {
+        Document document = pendingDocument();
+        DocumentSubmission submission = pendingSubmission(document);
+        when(submissionRepository.findByIdForUpdate(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+        when(documentRepository.findByIdForUpdate(DOCUMENT_ID)).thenReturn(Optional.of(document));
+        when(submissionRepository.findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(DOCUMENT_ID))
+                .thenReturn(Optional.of(submission));
+
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                statusChange(DocumentAdminStatus.PENDING_REVIEW, "Không đổi")))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("already");
+    }
+
+    @Test
+    void assignsCollectionsAndApprovesInOneSave() {
+        Document document = pendingDocument();
+        DocumentSubmission submission = pendingSubmission(document);
+        stubStatusChange(document, submission);
+        when(collectionRepository.findBySlug("course")).thenReturn(Optional.of(collection("course", COLLECTION_ONE_ID)));
+        when(tagRepository.findBySlug("java")).thenReturn(Optional.of(tag("java", TAG_ONE_ID)));
+
+        DocumentSubmissionResponse response = service().updateSubmission(USER_ID, SUBMISSION_ID,
+                new DocumentAdminUpdateRequest(List.of("course"), List.of("java"),
+                        DocumentAdminStatus.APPROVED, "Đạt yêu cầu"));
+
+        assertThat(response.collectionSlugs()).containsExactly("course");
+        assertThat(response.tagSlugs()).containsExactly("java");
+        assertThat(response.submissionStatus()).isEqualTo(DocumentSubmissionStatus.APPROVED);
+        assertThat(response.visibilityStatus()).isEqualTo(DocumentVisibilityStatus.PUBLIC);
+    }
+
+    @Test
+    void taxonomyOnlyChangeNeedsNoReasonAndSendsNoNotification() {
+        Document document = pendingDocument();
+        DocumentSubmission submission = pendingSubmission(document);
+        submission.setSubmittedBy(new UserAccount());
+        when(submissionRepository.findByIdForUpdate(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+        when(documentRepository.findByIdForUpdate(DOCUMENT_ID)).thenReturn(Optional.of(document));
+        when(tagRepository.findBySlug("java")).thenReturn(Optional.of(tag("java", TAG_ONE_ID)));
+
+        DocumentSubmissionResponse response = service().updateSubmission(USER_ID, SUBMISSION_ID,
+                new DocumentAdminUpdateRequest(List.of(), List.of("java"), null, null));
+
+        assertThat(response.tagSlugs()).containsExactly("java");
+        assertThat(response.submissionStatus()).isEqualTo(DocumentSubmissionStatus.PENDING_REVIEW);
+        verify(notificationService, org.mockito.Mockito.never())
+                .createDocumentStatusChangedNotification(any(), any(), any(), any(), any(), any(),
+                        org.mockito.ArgumentMatchers.anyBoolean(), any());
+    }
+
+    @Test
+    void publicDocumentCannotLoseAllCollections() {
+        Document document = pendingDocument();
+        document.setVisibilityStatus(DocumentVisibilityStatus.PUBLIC);
+        document.getDocumentCollections().add(documentCollection(document, collection("course", COLLECTION_ONE_ID)));
+        DocumentSubmission submission = pendingSubmission(document);
+        submission.setStatus(DocumentSubmissionStatus.APPROVED);
+        when(submissionRepository.findByIdForUpdate(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+        when(documentRepository.findByIdForUpdate(DOCUMENT_ID)).thenReturn(Optional.of(document));
+
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                new DocumentAdminUpdateRequest(List.of(), List.of(), null, null)))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("public document");
+    }
+
+    @Test
+    void rejectsEmptyOrPartialChanges() {
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                new DocumentAdminUpdateRequest(null, null, null, null)))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("No document changes");
+        assertThatThrownBy(() -> service().updateSubmission(USER_ID, SUBMISSION_ID,
+                new DocumentAdminUpdateRequest(List.of("course"), null, null, null)))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("together");
     }
 
     @Test
@@ -480,9 +717,27 @@ class DocumentServiceTest {
         DocumentSubmission submission = new DocumentSubmission();
         submission.setId(SUBMISSION_ID);
         submission.setDocument(document);
+        submission.setMedia(document.getMedia());
+        submission.setSubmissionTitle(document.getTitle());
+        submission.setSubmissionDescription(document.getDescription());
+        submission.setSubmissionSlug(document.getSlug());
         submission.setStatus(DocumentSubmissionStatus.PENDING_REVIEW);
         submission.setSubmittedAt(java.time.Instant.now());
         return submission;
+    }
+
+    private static DocumentAdminUpdateRequest statusChange(DocumentAdminStatus status, String reason) {
+        return new DocumentAdminUpdateRequest(null, null, status, reason);
+    }
+
+    private void stubStatusChange(Document document, DocumentSubmission submission) {
+        when(submissionRepository.findByIdForUpdate(SUBMISSION_ID)).thenReturn(Optional.of(submission));
+        when(documentRepository.findByIdForUpdate(DOCUMENT_ID)).thenReturn(Optional.of(document));
+        when(submissionRepository.findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(DOCUMENT_ID))
+                .thenReturn(Optional.of(submission));
+        when(submissionRepository.saveAndFlush(any(DocumentSubmission.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(documentRepository.saveAndFlush(any(Document.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     private DocumentService service() {
@@ -496,6 +751,9 @@ class DocumentServiceTest {
                 userAccountRepository,
                 tagRepository,
                 documentTagRepository,
+                classificationEventWriter,
+                notificationService,
+                auditLogRepository,
                 "pdf,docx,pptx,txt",
                 5_242_880L);
     }

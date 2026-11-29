@@ -41,6 +41,19 @@ public class DocumentSubmission {
     @JoinColumn(name = "submitted_by_user_id", nullable = false, updatable = false)
     private UserAccount submittedBy;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "media_id", nullable = false, updatable = false)
+    private Media media;
+
+    @Column(name = "submission_title", nullable = false, updatable = false)
+    private String submissionTitle;
+
+    @Column(name = "submission_description", updatable = false)
+    private String submissionDescription;
+
+    @Column(name = "submission_slug", nullable = false, updatable = false)
+    private String submissionSlug;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private DocumentSubmissionStatus status = DocumentSubmissionStatus.PENDING_PROCESSING;

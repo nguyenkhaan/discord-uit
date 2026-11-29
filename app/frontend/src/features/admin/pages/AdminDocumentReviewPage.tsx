@@ -1,8 +1,6 @@
 import {
     AlertTriangle,
     ArrowLeft,
-    CheckCircle2,
-    Clock3,
     Download,
     FileCode2,
     FileText,
@@ -12,43 +10,28 @@ import { Link, useParams } from 'react-router-dom';
 import { renderAsync } from 'docx-preview';
 
 import { Button } from '@/components/common/Button';
-import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { Skeleton } from '@/components/common/Skeleton';
 import { AdminBadge } from '@/features/admin/components/AdminBadge';
-import { AdminDocumentTaxonomyEditor } from '@/features/admin/components/AdminDocumentTaxonomyEditor';
+import { AdminDocumentClassificationPanel } from '@/features/admin/components/AdminDocumentClassificationPanel';
+import { AdminDocumentEditPanel } from '@/features/admin/components/AdminDocumentEditPanel';
 import { AdminPageHeader } from '@/features/admin/components/AdminPageHeader';
 import { formatAdminDate, formatAdminTime } from '@/features/admin/admin.utils';
-import { hasTaxonomySelectionChanged } from '@/features/admin/admin-document-taxonomy.utils';
-import type { AdminTone } from '@/features/admin/admin.type';
+import {
+    DOCUMENT_STATUS_LABELS,
+    getCurrentDocumentStatus,
+    getDocumentStatusTone,
+} from '@/features/admin/admin-document-status.utils';
 import { formatFileSize } from '@/features/documents/document.format';
 import {
+    useAdminDocumentClassificationQuery,
     useAdminDocumentPreviewQuery,
-    useUpdateAdminDocumentTaxonomyMutation,
     useAdminSubmissionsQuery,
-    useReviewAdminDocumentMutation,
 } from '@/features/documents/document.hooks';
 import {
     useAdminCollectionsQuery,
     useAdminTagsQuery,
 } from '@/features/taxonomy/taxonomy.hooks';
-import type {
-    DocumentPreview,
-    DocumentSubmissionStatus,
-} from '@/features/documents/document.type';
-import { showToast } from '@/lib/toast';
-
-function statusLabel(status: DocumentSubmissionStatus): string {
-    if (status === 'PENDING_REVIEW') return 'Chờ duyệt';
-    if (status === 'APPROVED') return 'Đã duyệt';
-    if (status === 'REJECTED') return 'Đã từ chối';
-    return 'Đang xử lý';
-}
-
-function statusTone(status: DocumentSubmissionStatus): AdminTone {
-    if (status === 'APPROVED') return 'success';
-    if (status === 'REJECTED') return 'danger';
-    return 'warning';
-}
+import type { DocumentPreview } from '@/features/documents/document.type';
 
 function MetadataRow({ label, value }: { label: string; value: string }) {
     return (
@@ -209,12 +192,6 @@ function DetailSkeleton() {
     );
 }
 
-interface TaxonomyDraft {
-    submissionId: string;
-    collectionSlugs: string[];
-    tagSlugs: string[];
-}
-
 function NotFound() {
     return (
         <section className="rounded-2xl border border-dashed border-line-brand bg-surface p-12 text-center">
@@ -245,16 +222,16 @@ export default function AdminDocumentReviewPage() {
         (item) =>
             item.submissionId === documentId || item.documentId === documentId
     );
-    const previewQuery = useAdminDocumentPreviewQuery(submission?.submissionId);
-    const reviewMutation = useReviewAdminDocumentMutation();
-    const taxonomyMutation = useUpdateAdminDocumentTaxonomyMutation();
-    const [decision, setDecision] = useState<'APPROVED' | 'REJECTED' | ''>('');
-    const [rejectionReason, setRejectionReason] = useState('');
-    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-    const [isRecoveringTaxonomy, setIsRecoveringTaxonomy] = useState(false);
-    const [taxonomyDraft, setTaxonomyDraft] = useState<TaxonomyDraft | null>(
-        null
+    const classificationQuery = useAdminDocumentClassificationQuery(
+        submission?.submissionId,
+        submission?.submissionStatus === 'PENDING_PROCESSING'
     );
+    const classificationStatus = classificationQuery.data?.status;
+    const refreshAdminQueue = submissionsQuery.refetch;
+    useEffect(() => {
+        if (classificationStatus !== undefined) void refreshAdminQueue();
+    }, [classificationStatus, refreshAdminQueue]);
+    const previewQuery = useAdminDocumentPreviewQuery(submission?.submissionId);
 
     if (submissionsQuery.isLoading) {
         return (
@@ -295,142 +272,8 @@ export default function AdminDocumentReviewPage() {
     if (!submission) return <NotFound />;
 
     const currentSubmission = submission;
-    const isPending = currentSubmission.submissionStatus === 'PENDING_REVIEW';
-    const canConfirm =
-        decision !== '' &&
-        (decision !== 'REJECTED' || rejectionReason.trim() !== '');
+    const currentStatus = getCurrentDocumentStatus(currentSubmission);
     const submissionId = currentSubmission.submissionId;
-    const currentDraft =
-        taxonomyDraft?.submissionId === submissionId
-            ? taxonomyDraft
-            : {
-                  submissionId,
-                  collectionSlugs: currentSubmission.collectionSlugs,
-                  tagSlugs: currentSubmission.tagSlugs,
-              };
-    const selectedCollectionSlugs = currentDraft.collectionSlugs;
-    const selectedTagSlugs = currentDraft.tagSlugs;
-    const hasUnsavedTaxonomyChanges = hasTaxonomySelectionChanged(
-        {
-            collectionSlugs: selectedCollectionSlugs,
-            tagSlugs: selectedTagSlugs,
-        },
-        {
-            collectionSlugs: currentSubmission.collectionSlugs,
-            tagSlugs: currentSubmission.tagSlugs,
-        }
-    );
-    const currentDocumentId = currentSubmission.documentId;
-
-    function updateTaxonomyDraft(
-        changes: Partial<Pick<TaxonomyDraft, 'collectionSlugs' | 'tagSlugs'>>
-    ) {
-        setTaxonomyDraft((current) => {
-            const nextDraft = {
-                submissionId,
-                collectionSlugs:
-                    current?.submissionId === submissionId
-                        ? current.collectionSlugs
-                        : currentSubmission.collectionSlugs,
-                tagSlugs:
-                    current?.submissionId === submissionId
-                        ? current.tagSlugs
-                        : currentSubmission.tagSlugs,
-                ...changes,
-            };
-
-            if (
-                !taxonomyMutation.isPending &&
-                !isRecoveringTaxonomy &&
-                !hasTaxonomySelectionChanged(nextDraft, {
-                    collectionSlugs: currentSubmission.collectionSlugs,
-                    tagSlugs: currentSubmission.tagSlugs,
-                })
-            ) {
-                return null;
-            }
-
-            return nextDraft;
-        });
-    }
-
-    async function confirmReview() {
-        if (!decision || !canConfirm) return;
-        try {
-            await reviewMutation.mutateAsync({
-                submissionId,
-                decision,
-                rejectionReason,
-            });
-            setIsConfirmOpen(false);
-            showToast(
-                decision === 'APPROVED'
-                    ? 'Tài liệu đã được duyệt và public.'
-                    : 'Tài liệu đã bị từ chối và giữ ở chế độ ẩn.'
-            );
-            setDecision('');
-        } catch {
-            showToast('Không thể lưu quyết định. Vui lòng thử lại.');
-        }
-    }
-
-    async function saveTaxonomy() {
-        if (
-            !hasUnsavedTaxonomyChanges ||
-            taxonomyMutation.isPending ||
-            isRecoveringTaxonomy
-        ) {
-            return;
-        }
-        const submittedTaxonomy = {
-            collectionSlugs: [...selectedCollectionSlugs],
-            tagSlugs: [...selectedTagSlugs],
-        };
-        try {
-            await taxonomyMutation.mutateAsync({
-                documentId: currentDocumentId,
-                ...submittedTaxonomy,
-            });
-            setTaxonomyDraft((current) => {
-                if (current?.submissionId !== submissionId) return current;
-
-                const hasNewerChanges = hasTaxonomySelectionChanged(
-                    current,
-                    submittedTaxonomy
-                );
-                return hasNewerChanges ? current : null;
-            });
-            showToast('Đã cập nhật collection và tag cho tài liệu.');
-        } catch {
-            setIsRecoveringTaxonomy(true);
-            try {
-                const refreshedSubmissions = await submissionsQuery.refetch();
-                const refreshedSubmission =
-                    refreshedSubmissions.isSuccess &&
-                    refreshedSubmissions.data?.find(
-                        (item) => item.submissionId === submissionId
-                    );
-                if (refreshedSubmission) {
-                    setTaxonomyDraft((current) => {
-                        if (current?.submissionId !== submissionId)
-                            return current;
-
-                        const matchesPersistedTaxonomy =
-                            !hasTaxonomySelectionChanged(current, {
-                                collectionSlugs:
-                                    refreshedSubmission.collectionSlugs,
-                                tagSlugs: refreshedSubmission.tagSlugs,
-                            });
-                        return matchesPersistedTaxonomy ? null : current;
-                    });
-                }
-            } finally {
-                setIsRecoveringTaxonomy(false);
-            }
-            showToast('Không thể lưu taxonomy. Vui lòng thử lại.');
-        }
-    }
-
     return (
         <div className="space-y-6 pb-10">
             <Link
@@ -440,54 +283,7 @@ export default function AdminDocumentReviewPage() {
                 <ArrowLeft aria-hidden="true" className="size-4" /> Quay lại
                 danh sách tài liệu
             </Link>
-            <AdminPageHeader
-                action={
-                    <div className="w-full space-y-2 sm:w-auto">
-                        <div className="flex flex-wrap gap-2">
-                            <select
-                                aria-label="Quyết định duyệt tài liệu"
-                                className="h-11 rounded-lg border border-line bg-surface px-3 text-sm text-foreground"
-                                onChange={(event) =>
-                                    setDecision(
-                                        event.target.value as
-                                            'APPROVED' | 'REJECTED' | ''
-                                    )
-                                }
-                                value={decision}
-                            >
-                                <option value="">Chọn quyết định</option>
-                                <option value="APPROVED">
-                                    Duyệt và public
-                                </option>
-                                <option value="REJECTED">Từ chối</option>
-                            </select>
-                            <Button
-                                disabled={!canConfirm}
-                                onClick={() => setIsConfirmOpen(true)}
-                                size="compact"
-                            >
-                                <CheckCircle2
-                                    aria-hidden="true"
-                                    className="size-4"
-                                />{' '}
-                                Lưu quyết định
-                            </Button>
-                        </div>
-                        {decision === 'REJECTED' && (
-                            <textarea
-                                aria-label="Lý do từ chối"
-                                className="min-h-20 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm"
-                                onChange={(event) =>
-                                    setRejectionReason(event.target.value)
-                                }
-                                placeholder="Nhập lý do từ chối"
-                                value={rejectionReason}
-                            />
-                        )}
-                    </div>
-                }
-                title="Chi tiết tài liệu"
-            />
+            <AdminPageHeader title="Chi tiết tài liệu" />
             <div className="grid gap-6 xl:grid-cols-[minmax(19rem,0.72fr)_minmax(0,1.28fr)]">
                 <aside className="space-y-5">
                     <section className="rounded-2xl bg-surface p-5 shadow-soft">
@@ -500,12 +296,10 @@ export default function AdminDocumentReviewPage() {
                             </span>
                             <div className="min-w-0">
                                 <AdminBadge
-                                    tone={statusTone(
-                                        submission.submissionStatus
-                                    )}
+                                    tone={getDocumentStatusTone(currentStatus)}
                                     withDot
                                 >
-                                    {statusLabel(submission.submissionStatus)}
+                                    {DOCUMENT_STATUS_LABELS[currentStatus]}
                                 </AdminBadge>
                                 <h2 className="mt-3 text-lg font-bold text-heading">
                                     {submission.title}
@@ -519,6 +313,29 @@ export default function AdminDocumentReviewPage() {
                             {submission.description ?? 'Chưa có mô tả.'}
                         </p>
                     </section>
+                    <AdminDocumentClassificationPanel
+                        classification={classificationQuery.data}
+                        isError={classificationQuery.isError}
+                        isLoading={classificationQuery.isLoading}
+                        mediaStatus={currentSubmission.mediaStatus}
+                        onRetryLoad={() => void classificationQuery.refetch()}
+                        submissionId={submissionId}
+                    />
+                    <AdminDocumentEditPanel
+                        collections={collectionsQuery.data?.items ?? []}
+                        isTaxonomyError={
+                            collectionsQuery.isError || tagsQuery.isError
+                        }
+                        isTaxonomyLoading={
+                            collectionsQuery.isLoading || tagsQuery.isLoading
+                        }
+                        onRetryTaxonomy={() => {
+                            void collectionsQuery.refetch();
+                            void tagsQuery.refetch();
+                        }}
+                        submission={currentSubmission}
+                        tags={tagsQuery.data?.items ?? []}
+                    />
                     <section className="rounded-2xl bg-surface p-5 shadow-soft">
                         <h2 className="font-bold text-heading">Metadata</h2>
                         <dl className="mt-2">
@@ -546,48 +363,6 @@ export default function AdminDocumentReviewPage() {
                             />
                         </dl>
                     </section>
-                    <AdminDocumentTaxonomyEditor
-                        collections={collectionsQuery.data?.items ?? []}
-                        hasUnsavedChanges={hasUnsavedTaxonomyChanges}
-                        isError={collectionsQuery.isError || tagsQuery.isError}
-                        isLoading={
-                            collectionsQuery.isLoading || tagsQuery.isLoading
-                        }
-                        isSaving={
-                            taxonomyMutation.isPending || isRecoveringTaxonomy
-                        }
-                        onCollectionChange={(values) =>
-                            updateTaxonomyDraft({ collectionSlugs: values })
-                        }
-                        onRetry={() => {
-                            void collectionsQuery.refetch();
-                            void tagsQuery.refetch();
-                        }}
-                        onSave={() => void saveTaxonomy()}
-                        onTagChange={(values) =>
-                            updateTaxonomyDraft({ tagSlugs: values })
-                        }
-                        assignedCollectionSlugs={
-                            currentSubmission.collectionSlugs
-                        }
-                        assignedTagSlugs={currentSubmission.tagSlugs}
-                        selectedCollectionSlugs={selectedCollectionSlugs}
-                        selectedTagSlugs={selectedTagSlugs}
-                        tags={tagsQuery.data?.items ?? []}
-                    />
-                    <section className="rounded-2xl bg-surface p-5 shadow-soft">
-                        <div className="flex items-start gap-3">
-                            <Clock3
-                                aria-hidden="true"
-                                className="mt-0.5 size-5 shrink-0 text-brand"
-                            />
-                            <p className="text-sm leading-6 text-foreground-secondary">
-                                {isPending
-                                    ? 'Admin có thể xem trước file trước khi quyết định. Chỉ tài liệu được duyệt mới chuyển sang PUBLIC.'
-                                    : 'Quyết định đã được lưu; tài liệu không còn ở hàng chờ duyệt.'}
-                            </p>
-                        </div>
-                    </section>
                 </aside>
                 <div>
                     {previewQuery.isLoading ? (
@@ -603,26 +378,6 @@ export default function AdminDocumentReviewPage() {
                     )}
                 </div>
             </div>
-            <ConfirmDialog
-                confirmLabel={
-                    decision === 'REJECTED' ? 'Từ chối' : 'Duyệt và public'
-                }
-                description={
-                    decision === 'REJECTED'
-                        ? `Tài liệu sẽ bị từ chối và giữ ở chế độ ẩn. Lý do: ${rejectionReason}`
-                        : 'Tài liệu sẽ được chuyển sang PUBLIC và hiển thị cho người dùng.'
-                }
-                isOpen={isConfirmOpen}
-                isPending={reviewMutation.isPending}
-                onClose={() => setIsConfirmOpen(false)}
-                onConfirm={() => void confirmReview()}
-                title={
-                    decision === 'REJECTED'
-                        ? 'Xác nhận từ chối tài liệu?'
-                        : 'Xác nhận duyệt tài liệu?'
-                }
-                tone={decision === 'REJECTED' ? 'danger' : 'primary'}
-            />
         </div>
     );
 }

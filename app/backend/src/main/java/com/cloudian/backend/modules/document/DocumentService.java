@@ -3,6 +3,7 @@ package com.cloudian.backend.modules.document;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.Normalizer;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Collections;
@@ -27,15 +28,21 @@ import com.cloudian.backend.commons.enums.DocumentVisibilityStatus;
 import com.cloudian.backend.commons.enums.MediaStatus;
 import com.cloudian.backend.exceptions.ApiException;
 import com.cloudian.backend.exceptions.StorageException;
+import com.cloudian.backend.exceptions.StorageObjectNotFoundException;
 import com.cloudian.backend.models.Document;
+import com.cloudian.backend.models.AuditLog;
 import com.cloudian.backend.models.Collection;
 import com.cloudian.backend.models.DocumentCollection;
 import com.cloudian.backend.models.DocumentSubmission;
 import com.cloudian.backend.models.DocumentTag;
 import com.cloudian.backend.models.Media;
 import com.cloudian.backend.models.Tag;
+import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.models.ids.DocumentCollectionId;
+import com.cloudian.backend.modules.document.dto.DocumentAdminStatus;
+import com.cloudian.backend.modules.document.dto.DocumentAdminUpdateRequest;
 import com.cloudian.backend.modules.document.dto.DocumentPreviewResponse;
+import com.cloudian.backend.modules.document.dto.DocumentRemovalRequest;
 import com.cloudian.backend.modules.document.dto.DocumentReviewDecision;
 import com.cloudian.backend.modules.document.dto.DocumentReviewRequest;
 import com.cloudian.backend.modules.document.dto.DocumentSubmissionResponse;
@@ -45,7 +52,9 @@ import com.cloudian.backend.modules.document.dto.DocumentUploadInitRequest;
 import com.cloudian.backend.modules.document.dto.DocumentUploadInitResponse;
 import com.cloudian.backend.modules.document.dto.DocumentUploadResponse;
 import com.cloudian.backend.modules.document.dto.UploadDocumentRequest;
+import com.cloudian.backend.modules.document.messaging.ClassificationEventWriter;
 import com.cloudian.backend.repositories.DocumentTagRepository;
+import com.cloudian.backend.repositories.AuditLogRepository;
 import com.cloudian.backend.repositories.DocumentRepository;
 import com.cloudian.backend.repositories.DocumentSubmissionRepository;
 import com.cloudian.backend.repositories.CollectionRepository;
@@ -55,6 +64,7 @@ import com.cloudian.backend.repositories.TagRepository;
 import com.cloudian.backend.repositories.UserAccountRepository;
 import com.cloudian.backend.services.StorageService;
 import com.cloudian.backend.services.StorageService.StorageObjectMetadata;
+import com.cloudian.backend.modules.notification.NotificationService;
 
 @Service
 public class DocumentService {
@@ -78,6 +88,9 @@ public class DocumentService {
     private final UserAccountRepository userAccountRepository;
     private final TagRepository tagRepository;
     private final DocumentTagRepository documentTagRepository;
+    private final ClassificationEventWriter classificationEventWriter;
+    private final NotificationService notificationService;
+    private final AuditLogRepository auditLogRepository;
     private final Set<String> allowedExtensions;
     private final long maxUploadSizeBytes;
 
@@ -91,6 +104,9 @@ public class DocumentService {
             UserAccountRepository userAccountRepository,
             TagRepository tagRepository,
             DocumentTagRepository documentTagRepository,
+            ClassificationEventWriter classificationEventWriter,
+            NotificationService notificationService,
+            AuditLogRepository auditLogRepository,
             @Value("${app.agent.classfication.allowed:pdf,docx,pptx,txt}") String allowedExtensions,
             @Value("${app.storage.max-upload-size-bytes:5242880}") long maxUploadSizeBytes) {
         this.storageService = storageService;
@@ -102,10 +118,12 @@ public class DocumentService {
         this.userAccountRepository = userAccountRepository;
         this.tagRepository = tagRepository;
         this.documentTagRepository = documentTagRepository;
+        this.classificationEventWriter = classificationEventWriter;
+        this.notificationService = notificationService;
+        this.auditLogRepository = auditLogRepository;
         this.allowedExtensions = parseAllowedExtensions(allowedExtensions);
         this.maxUploadSizeBytes = maxUploadSizeBytes;
-    }
-
+}
     @Transactional
     public DocumentUploadInitResponse initUpload(UUID uploaderUserId, DocumentUploadInitRequest request) {
         if (request == null) {
@@ -140,6 +158,7 @@ public class DocumentService {
         media.setMimeType(declaredMimeType);
         media.setSizeBytes(Math.toIntExact(sizeBytes));
         media.setObjectKey(objectKey);
+        media.setUploadObjectKey(objectKey);
         media.setStatus(MediaStatus.QUARANTINED);
         Media savedMedia = mediaRepository.saveAndFlush(media);
 
@@ -162,6 +181,10 @@ public class DocumentService {
         DocumentSubmission submission = new DocumentSubmission();
         submission.setDocument(savedDocument);
         submission.setSubmittedBy(uploader);
+        submission.setMedia(savedMedia);
+        submission.setSubmissionTitle(title);
+        submission.setSubmissionDescription(description);
+        submission.setSubmissionSlug(slug);
         submission.setStatus(DocumentSubmissionStatus.PENDING_PROCESSING);
         submission.setSubmittedAt(Instant.now());
         DocumentSubmission savedSubmission = submissionRepository.saveAndFlush(submission);
@@ -193,24 +216,36 @@ public class DocumentService {
             return toUploadResponse(submission);
         }
 
-        Media media = submission.getDocument().getMedia();
+        Media media = submission.getMedia();
+        if (media.getStatus() == MediaStatus.READY) {
+            classificationEventWriter.enqueue(submission);
+            return toUploadResponse(submission);
+        }
+        if (media.getStatus() != MediaStatus.QUARANTINED) {
+            throw new ApiException(HttpStatus.CONFLICT, "The document scan is not ready for completion.");
+        }
         StorageObjectMetadata metadata;
         try {
             metadata = storageService.statObject(media.getObjectKey());
-        } catch (StorageException exception) {
+        } catch (StorageObjectNotFoundException exception) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "The uploaded object was not found in storage.");
+        } catch (StorageException exception) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Storage is temporarily unavailable. Please retry upload completion.");
         }
 
-        if (metadata.size() != media.getSizeBytes()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "The uploaded object size does not match the declaration.");
-        }
-        if (!media.getMimeType().equalsIgnoreCase(metadata.contentType())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "The uploaded object MIME type does not match the declaration.");
-        }
-        validateContentSignature(media.getFileName(), metadata.prefix());
+        DocumentUploadIntegrityValidator.findMetadataFailure(media, metadata)
+                .ifPresent(reason -> {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, reason);
+                });
 
-        media.setStatus(MediaStatus.READY);
-        submission.setStatus(DocumentSubmissionStatus.PENDING_REVIEW);
+        if (mediaRepository.transitionIfStatus(
+                media.getId(), MediaStatus.QUARANTINED, MediaStatus.SCANNING, metadata.etag()) == 0) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "The upload state changed during verification. Refresh the submission and try again.");
+        }
+        media.setVerifiedEtag(metadata.etag());
+        media.setStatus(MediaStatus.SCANNING);
         mediaRepository.saveAndFlush(media);
         submissionRepository.saveAndFlush(submission);
         return toUploadResponse(submission);
@@ -270,20 +305,25 @@ public class DocumentService {
         if (request == null || request.decision() == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "A review decision is required.");
         }
-        DocumentSubmission submission = findSubmission(submissionId);
+        DocumentSubmission submission = submissionRepository.findByIdForUpdate(submissionId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document submission not found."));
         DocumentReviewDecision decision = request.decision();
-        if (submission.getStatus() == DocumentSubmissionStatus.PENDING_PROCESSING) {
-            throw new ApiException(HttpStatus.CONFLICT, "The document is still processing and cannot be reviewed.");
+        if (submission.getStatus() != DocumentSubmissionStatus.PENDING_REVIEW) {
+            throw new ApiException(HttpStatus.CONFLICT, "Only a document awaiting review can be decided.");
         }
         if (decision == DocumentReviewDecision.REJECTED
                 && (request.rejectionReason() == null || request.rejectionReason().isBlank())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "A rejection reason is required.");
         }
-        if (submission.getDocument().getMedia().getStatus() != MediaStatus.READY) {
+        if (submission.getMedia().getStatus() != MediaStatus.READY) {
             throw new ApiException(HttpStatus.CONFLICT, "The document is not ready for review.");
         }
 
         Document document = submission.getDocument();
+        if (decision == DocumentReviewDecision.APPROVED && document.getDocumentCollections().isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Assign at least one collection before approval.");
+        }
+        Instant reviewedAt = Instant.now();
         document.setVisibilityStatus(decision == DocumentReviewDecision.APPROVED
                 ? DocumentVisibilityStatus.PUBLIC
                 : DocumentVisibilityStatus.HIDDEN);
@@ -293,10 +333,27 @@ public class DocumentService {
         submission.setRejectionReason(decision == DocumentReviewDecision.REJECTED
                 ? request.rejectionReason().strip()
                 : null);
+        submission.setPurgeAt(decision == DocumentReviewDecision.REJECTED
+                ? reviewedAt.plus(Duration.ofDays(90))
+                : null);
         submission.setReviewedBy(userAccountRepository.getReferenceById(reviewerUserId));
-        submission.setReviewedAt(Instant.now());
+        submission.setReviewedAt(reviewedAt);
         documentRepository.saveAndFlush(document);
         submissionRepository.saveAndFlush(submission);
+        recordAudit(
+                reviewerUserId,
+                decision == DocumentReviewDecision.APPROVED ? "DOCUMENT_APPROVED" : "DOCUMENT_REJECTED",
+                "DOCUMENT_SUBMISSION",
+                submissionId,
+                "Review document submission");
+        if (decision == DocumentReviewDecision.REJECTED && submission.getSubmittedBy() != null) {
+            notificationService.createDocumentRejectedNotification(
+                    userAccountRepository.getReferenceById(reviewerUserId),
+                    submission.getSubmittedBy(),
+                    submissionId,
+                    document.getTitle(),
+                    submission.getRejectionReason());
+        }
         return toUploadResponse(submission);
     }
 
@@ -314,11 +371,13 @@ public class DocumentService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
-    public DocumentPreviewResponse previewSubmission(UUID submissionId) {
+    @Transactional
+    public DocumentPreviewResponse previewSubmission(UUID adminUserId, UUID submissionId) {
         DocumentSubmission submission = findSubmission(submissionId);
-        String url = storageService.presignedGetUrl(submission.getDocument().getMedia().getObjectKey());
-        Media media = submission.getDocument().getMedia();
+        String url = storageService.presignedGetUrl(submission.getMedia().getObjectKey());
+        Media media = submission.getMedia();
+        recordAudit(adminUserId, "DOCUMENT_PREVIEWED", "DOCUMENT", submission.getDocument().getId(),
+                "Review document submission");
         return new DocumentPreviewResponse(
                 submission.getDocument().getId(),
                 submission.getId(),
@@ -331,6 +390,191 @@ public class DocumentService {
                 url);
     }
 
+    @Transactional
+    public void remove(UUID adminUserId, UUID documentId, DocumentRemovalRequest request) {
+        if (request == null || request.reason() == null || request.reason().isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "A removal reason is required.");
+        }
+        Document document = documentRepository.findByIdForUpdate(documentId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document not found."));
+        if (document.getVisibilityStatus() != DocumentVisibilityStatus.PUBLIC) {
+            throw new ApiException(HttpStatus.CONFLICT, "Only a public document can be removed.");
+        }
+
+        Instant removedAt = Instant.now();
+        document.setVisibilityStatus(DocumentVisibilityStatus.REMOVED);
+        document.setRemovedBy(userAccountRepository.getReferenceById(adminUserId));
+        document.setRemovedAt(removedAt);
+        document.setRemovalReason(request.reason().strip());
+        documentRepository.saveAndFlush(document);
+        recordAudit(adminUserId, "DOCUMENT_REMOVED", "DOCUMENT", documentId, "Remove public document");
+    }
+
+    @Transactional
+    public DocumentSubmissionResponse updateSubmission(
+            UUID adminUserId,
+            UUID submissionId,
+            DocumentAdminUpdateRequest request) {
+        if (request == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Document changes are required.");
+        }
+        boolean changesTaxonomy = request.collectionSlugs() != null || request.tagSlugs() != null;
+        if (changesTaxonomy && (request.collectionSlugs() == null || request.tagSlugs() == null)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Collections and tags must be updated together.");
+        }
+        if (!changesTaxonomy && request.status() == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "No document changes were provided.");
+        }
+        if (request.status() != null && (request.reason() == null || request.reason().isBlank())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "A reason for the status change is required.");
+        }
+        DocumentSubmission submission = submissionRepository.findByIdForUpdate(submissionId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document submission not found."));
+        Document document = documentRepository.findByIdForUpdate(submission.getDocument().getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document not found."));
+
+        if (changesTaxonomy) {
+            updateTaxonomy(document.getId(),
+                    new DocumentTaxonomyUpdateRequest(request.collectionSlugs(), request.tagSlugs()));
+        }
+        if (request.status() != null) {
+            changeStatus(adminUserId, submission, document, request.status(), request.reason().strip());
+        }
+        // Checked after both changes so admins can assign collections and approve in one save.
+        if (document.getVisibilityStatus() == DocumentVisibilityStatus.PUBLIC
+                && document.getDocumentCollections().isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "A public document needs at least one collection.");
+        }
+        return toSubmissionResponse(submission);
+    }
+
+    private void changeStatus(
+            UUID adminUserId,
+            DocumentSubmission submission,
+            Document document,
+            DocumentAdminStatus target,
+            String reason) {
+        UUID submissionId = submission.getId();
+        UUID latestSubmissionId = submissionRepository
+                .findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(document.getId())
+                .map(DocumentSubmission::getId)
+                .orElse(submissionId);
+        if (!latestSubmissionId.equals(submissionId)) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "Only the latest submission of a document can change status.");
+        }
+
+        String previousLabel = adminStatusLabel(submission, document);
+        if (isCurrentAdminStatus(submission, document, target)) {
+            throw new ApiException(HttpStatus.CONFLICT, "The document already has this status.");
+        }
+        if ((target == DocumentAdminStatus.APPROVED || target == DocumentAdminStatus.PENDING_REVIEW)
+                && submission.getMedia().getStatus() != MediaStatus.READY) {
+            throw new ApiException(HttpStatus.CONFLICT, "The document file has not passed verification yet.");
+        }
+        if (target == DocumentAdminStatus.APPROVED && document.getDocumentCollections().isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Assign at least one collection before approval.");
+        }
+
+        Instant changedAt = Instant.now();
+        UserAccount admin = userAccountRepository.getReferenceById(adminUserId);
+        if (target == DocumentAdminStatus.REMOVED) {
+            document.setVisibilityStatus(DocumentVisibilityStatus.REMOVED);
+            document.setRemovedBy(admin);
+            document.setRemovedAt(changedAt);
+            document.setRemovalReason(reason);
+        } else {
+            applyReviewStatus(submission, document, target, reason, changedAt);
+            submission.setReviewedBy(admin);
+            submission.setReviewedAt(changedAt);
+        }
+        documentRepository.saveAndFlush(document);
+        submissionRepository.saveAndFlush(submission);
+        recordAudit(adminUserId, "DOCUMENT_STATUS_CHANGED", "DOCUMENT_SUBMISSION", submissionId,
+                "Change document status to " + target.name());
+
+        if (submission.getSubmittedBy() != null) {
+            notificationService.createDocumentStatusChangedNotification(
+                    admin,
+                    submission.getSubmittedBy(),
+                    submissionId,
+                    document.getTitle(),
+                    previousLabel,
+                    adminStatusLabel(submission, document),
+                    target == DocumentAdminStatus.REJECTED,
+                    reason);
+        }
+    }
+
+    private static void applyReviewStatus(
+            DocumentSubmission submission,
+            Document document,
+            DocumentAdminStatus target,
+            String reason,
+            Instant changedAt) {
+        document.setVisibilityStatus(target == DocumentAdminStatus.APPROVED
+                ? DocumentVisibilityStatus.PUBLIC
+                : DocumentVisibilityStatus.HIDDEN);
+        document.setRemovedBy(null);
+        document.setRemovedAt(null);
+        document.setRemovalReason(null);
+        submission.setStatus(switch (target) {
+            case APPROVED -> DocumentSubmissionStatus.APPROVED;
+            case REJECTED -> DocumentSubmissionStatus.REJECTED;
+            default -> DocumentSubmissionStatus.PENDING_REVIEW;
+        });
+        submission.setRejectionReason(target == DocumentAdminStatus.REJECTED ? reason : null);
+        submission.setPurgeAt(target == DocumentAdminStatus.REJECTED
+                ? changedAt.plus(Duration.ofDays(90))
+                : null);
+    }
+
+    private static boolean isCurrentAdminStatus(
+            DocumentSubmission submission,
+            Document document,
+            DocumentAdminStatus target) {
+        if (document.getVisibilityStatus() == DocumentVisibilityStatus.REMOVED) {
+            return target == DocumentAdminStatus.REMOVED;
+        }
+        return switch (target) {
+            case APPROVED -> submission.getStatus() == DocumentSubmissionStatus.APPROVED
+                    && document.getVisibilityStatus() == DocumentVisibilityStatus.PUBLIC;
+            case REJECTED -> submission.getStatus() == DocumentSubmissionStatus.REJECTED;
+            case PENDING_REVIEW -> submission.getStatus() == DocumentSubmissionStatus.PENDING_REVIEW;
+            case REMOVED -> false;
+        };
+    }
+
+    private static String adminStatusLabel(DocumentSubmission submission, Document document) {
+        if (document.getVisibilityStatus() == DocumentVisibilityStatus.REMOVED) {
+            return "Đã gỡ khỏi thư viện";
+        }
+        return switch (submission.getStatus()) {
+            case PENDING_PROCESSING -> "Đang xử lý";
+            case PENDING_REVIEW -> "Chờ duyệt";
+            case APPROVED -> "Đã duyệt và công khai";
+            case REJECTED -> "Bị từ chối";
+        };
+    }
+
+    private void recordAudit(
+            UUID adminUserId,
+            String action,
+            String targetType,
+            UUID targetId,
+            String purpose) {
+        Instant occurredAt = Instant.now();
+        AuditLog audit = new AuditLog();
+        audit.setActorAdmin(userAccountRepository.getReferenceById(adminUserId));
+        audit.setAction(action);
+        audit.setTargetType(targetType);
+        audit.setTargetId(targetId);
+        audit.setPurpose(purpose);
+        audit.setOccurredAt(occurredAt);
+        audit.setRetainUntil(occurredAt.plus(Duration.ofDays(365)));
+        auditLogRepository.save(audit);
+    }
+
     private DocumentSubmission findSubmission(UUID submissionId) {
         return submissionRepository.findById(submissionId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document submission not found."));
@@ -338,14 +582,14 @@ public class DocumentService {
 
     private DocumentUploadResponse toUploadResponse(DocumentSubmission submission) {
         Document document = submission.getDocument();
-        Media media = document.getMedia();
+        Media media = submission.getMedia();
         return new DocumentUploadResponse(
                 document.getId(),
                 submission.getId(),
                 media.getId(),
-                document.getTitle(),
-                document.getSlug(),
-                document.getDescription(),
+                submission.getSubmissionTitle(),
+                submission.getSubmissionSlug(),
+                submission.getSubmissionDescription(),
                 media.getFileName(),
                 media.getMimeType(),
                 media.getSizeBytes(),
@@ -357,13 +601,13 @@ public class DocumentService {
 
     private DocumentSubmissionResponse toSubmissionResponse(DocumentSubmission submission) {
         Document document = submission.getDocument();
-        Media media = document.getMedia();
+        Media media = submission.getMedia();
         return new DocumentSubmissionResponse(
                 document.getId(),
                 submission.getId(),
-                document.getTitle(),
-                document.getDescription(),
-                document.getSlug(),
+                submission.getSubmissionTitle(),
+                submission.getSubmissionDescription(),
+                submission.getSubmissionSlug(),
                 media.getFileName(),
                 media.getMimeType(),
                 media.getSizeBytes(),
@@ -381,7 +625,8 @@ public class DocumentService {
                 submission.getStatus(),
                 submission.getSubmittedAt(),
                 submission.getReviewedAt(),
-                submission.getRejectionReason());
+                submission.getRejectionReason(),
+                document.getRemovalReason());
     }
 
     private void saveTags(Document document, List<String> tagSlugs) {
@@ -440,29 +685,6 @@ public class DocumentService {
         return mimeType.strip().toLowerCase(Locale.ROOT);
     }
 
-    private static void validateContentSignature(String fileName, byte[] prefix) {
-        String extension = extensionOf(fileName);
-        if ("pdf".equals(extension) && !startsWith(prefix, new byte[] {'%', 'P', 'D', 'F', '-'})) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "The uploaded PDF signature is invalid.");
-        }
-        if (("docx".equals(extension) || "pptx".equals(extension))
-                && !startsWith(prefix, new byte[] {'P', 'K', 3, 4})) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "The uploaded Office document signature is invalid.");
-        }
-    }
-
-    private static boolean startsWith(byte[] value, byte[] prefix) {
-        if (value == null || value.length < prefix.length) {
-            return false;
-        }
-        for (int index = 0; index < prefix.length; index++) {
-            if (value[index] != prefix[index]) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     @Transactional
     public DocumentUploadResponse upload(UUID uploaderUserId, UploadDocumentRequest request) {
         if (request == null || request.file() == null || request.file().isEmpty()) {
@@ -499,6 +721,7 @@ public class DocumentService {
         media.setMimeType(mimeTypeOf(extension));
         media.setSizeBytes(Math.toIntExact(file.getSize()));
         media.setObjectKey(objectKey);
+        media.setUploadObjectKey(objectKey);
         media.setStatus(MediaStatus.QUARANTINED);
         Media savedMedia = mediaRepository.saveAndFlush(media);
 
@@ -519,6 +742,10 @@ public class DocumentService {
         DocumentSubmission submission = new DocumentSubmission();
         submission.setDocument(savedDocument);
         submission.setSubmittedBy(uploader);
+        submission.setMedia(savedMedia);
+        submission.setSubmissionTitle(title);
+        submission.setSubmissionDescription(description);
+        submission.setSubmissionSlug(slug);
         submission.setStatus(DocumentSubmissionStatus.PENDING_PROCESSING);
         submission.setSubmittedAt(Instant.now());
         DocumentSubmission savedSubmission = submissionRepository.saveAndFlush(submission);
@@ -650,4 +877,5 @@ public class DocumentService {
         }
         return base + "-" + UUID.randomUUID().toString().replace("-", "").substring(0, 10);
     }
+
 }

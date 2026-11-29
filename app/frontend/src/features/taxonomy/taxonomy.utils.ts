@@ -15,3 +15,15 @@ export function getTaxonomyErrorMessage(error: unknown, fallback: string): strin
     }
     return fallback;
 }
+
+/** Chuyển tên tiếng Việt thành slug hợp lệ với backend (`[a-z0-9]+(-[a-z0-9]+)*`). */
+export function slugify(value: string): string {
+    return value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+}

@@ -1,7 +1,47 @@
 export type DocumentSubmissionStatus =
     'PENDING_PROCESSING' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
 
-export type MediaStatus = 'QUARANTINED' | 'READY' | 'REJECTED' | 'DELETED';
+export type MediaStatus =
+    | 'QUARANTINED'
+    | 'SCANNING'
+    | 'READY'
+    | 'REJECTED'
+    | 'DELETED';
+
+export type ClassificationRunStatus =
+    | 'QUEUED'
+    | 'RUNNING'
+    | 'SUCCEEDED'
+    | 'FAILED'
+    | 'DEAD_LETTER'
+    | 'CANCELLED';
+
+export interface ClassificationSuggestion {
+    slug: string;
+    confidence: number;
+}
+
+export interface AdminDocumentClassification {
+    classificationRunId: string | null;
+    status: ClassificationRunStatus | null;
+    attemptCount: number;
+    modelId: string | null;
+    ocrNeeded: boolean;
+    failureCode: string | null;
+    failureMessage: string | null;
+    queuedAt: string | null;
+    startedAt: string | null;
+    completedAt: string | null;
+    createdAt: string | null;
+    collectionSuggestions: ClassificationSuggestion[];
+    tagSuggestions: ClassificationSuggestion[];
+}
+
+export interface ClassificationRetryResult {
+    classificationRunId: string;
+    status: ClassificationRunStatus;
+    attemptCount: number;
+}
 
 export interface DocumentSubmission {
     documentId: string;
@@ -21,6 +61,27 @@ export interface DocumentSubmission {
     submittedAt: string;
     reviewedAt: string | null;
     rejectionReason: string | null;
+    removalReason: string | null;
+}
+
+export interface PublicDocument {
+    documentId: string;
+    title: string;
+    description: string | null;
+    slug: string;
+    fileName: string;
+    mimeType: string;
+    sizeBytes: number;
+    collectionSlugs: string[];
+    tagSlugs: string[];
+    publishedAt: string | null;
+}
+
+export interface PublicDocumentFilters {
+    query?: string;
+    collectionSlug?: string;
+    tagSlug?: string;
+    limit?: number;
 }
 
 export interface DocumentPreview {
@@ -35,16 +96,16 @@ export interface DocumentPreview {
     downloadUrl: string;
 }
 
-export interface DocumentTaxonomyUpdateInput {
-    documentId: string;
-    collectionSlugs: string[];
-    tagSlugs: string[];
-}
+export type DocumentAdminStatus =
+    | 'PENDING_REVIEW'
+    | 'APPROVED'
+    | 'REJECTED'
+    | 'REMOVED';
 
-export interface DocumentTaxonomyResponse {
-    documentId: string;
-    collectionSlugs: string[];
-    tagSlugs: string[];
+export interface DocumentAdminUpdateInput {
+    submissionId: string;
+    taxonomy?: { collectionSlugs: string[]; tagSlugs: string[] };
+    statusChange?: { status: DocumentAdminStatus; reason: string };
 }
 
 export interface UploadDocumentInput {
@@ -52,7 +113,8 @@ export interface UploadDocumentInput {
     description?: string;
     slug?: string;
     file: File;
-    tagSlugs: string[];
+    tagSlugs?: string[];
+    resubmitDocumentId?: string;
 }
 
 export interface UploadProgress {

@@ -25,6 +25,7 @@ public record DocumentSubmissionResponse(
         DocumentSubmissionStatus submissionStatus,
         Instant submittedAt,
         Instant reviewedAt,
-        String rejectionReason
+        String rejectionReason,
+        String removalReason
 ) {
 }

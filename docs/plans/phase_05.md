@@ -29,7 +29,7 @@
 
 - Tích hợp private S3-compatible object storage.
 - Tạo upload-init endpoint để validate file name, `mime_type` đã khai báo, `size_bytes`, title, description và tag; tạo `media.status = QUARANTINED`, `document.visibility_status = HIDDEN` và `document_submission.status = PENDING_PROCESSING`.
-- Trả về signed upload URL short-lived bằng `media.object_key` opaque; khi hoàn tất, verify size/signature và queue malware scanning.
+- Trả về signed upload URL short-lived bằng `media.object_key` opaque; khi hoàn tất, verify size/signature và queue upload-integrity validation. Theo scope người dùng chọn cho iteration này, bước này chưa quét malware.
 - Set `media.status = SCANNING`, sau đó chuyển thành `READY` kèm `scan_completed_at` hoặc `REJECTED`; file bị reject tuyệt đối không được chuyển sang OCR hoặc public download.
 
 #### Step 5.2.2 — FE
@@ -63,6 +63,12 @@
 - Kết nối Kafka job, retry, idempotent callback và admin queue refresh.
 - Acceptance: duplicate worker completion chỉ tạo một classification run, confidence luôn trong giới hạn và không AI result nào trực tiếp publish document.
 
+#### Implementation checkpoint — 2026-11-28
+
+- Backend outbox/result handling and the admin-only review panel are implemented; the AI worker performs bounded extraction/OCR and publishes schema-validated suggestions.
+- Local Kafka and MinIO are running; broker integration checks cover duplicate request handling, successful result delivery, expired signed URLs, malformed-event DLQ sanitization and backend result-handler dispatch. Frontend and focused backend/AI suites are tracked in `docs/superpowers/plans/2026-11-22-document-ai-classification.md`.
+- Full upload-to-database end-to-end verification remains pending a disposable local PostgreSQL database with project migrations. Do not use the machine-local ignored `application.properties` connection for this check if it targets a shared database.
+
 ### Feature 5.4 — Human document review, publication, rejection, and removal
 
 **User stories:** DOC-06, DOC-07, DOC-08, DOC-09, DOC-10.
@@ -86,6 +92,12 @@
 - Kết nối decision action và realtime notification; verify public visibility chỉ thay đổi sau commit.
 - Acceptance: admin—not agent—set final status; item bị reject/remove không xuất hiện trong public API; uploader nhận notification được chỉ định mà không có reporter identity.
 
+#### Implementation checkpoint — 2026-11-28
+
+- Backend review is transactional and limited to `PENDING_REVIEW`; approval requires a saved collection assignment, rejection records a 90-day purge deadline and creates the uploader notification/outbox event, and removal records the required reason without deleting stored objects or report evidence.
+- Admin review/removal controls, contributor removal status/reason, and the rejected-submission notification link are connected.
+- Public signed download links are handled by the backend so current visibility is checked when the link is used; removal blocks previously issued links immediately.
+
 ### Feature 5.5 — Public search, secure download, and rejected resubmission
 
 **User stories:** DOC-01, DOC-02, DOC-04.
@@ -107,6 +119,15 @@
 
 - Verify search result và signed URL bị invalidate sau removal, đồng thời resubmission được tách biệt với lần thử bị reject.
 - Acceptance: chỉ document đã approve/public mới có thể search/download, OCR search dùng submission đã approve và resubmission tạo một row `document_submission` mới.
+
+#### Implementation checkpoint — 2026-11-28
+
+- Public full-text search, collection/tag filters, detail and download endpoints are connected to the library and collection pages. PostgreSQL GIN indexes cover title and OCR text; search uses only the latest approved submission while the document remains public.
+- Rejected resubmission keeps the document id, creates an append-only submission with its own media and metadata snapshot, hides the document, and reuses the existing upload/scan/classification path.
+- Contributor history shows each attempt and its rejection reason. The TypeScript API contract was regenerated from the backend OpenAPI endpoint.
+- A scheduled backend worker rechecks object size, MIME type, ETag, and supported file signatures, conditionally snapshots verified bytes to a server-only key, then moves media from `SCANNING` to `READY` and enqueues classification. It does not scan for malware.
+- The original upload key remains recorded for phase 8 retention; transient storage errors receive a retry time, and contributor history polls while media is `SCANNING`.
+- Verification rejection records a 90-day purge deadline. Manual end-to-end review remains for the user, including confirmation that the worker, MinIO, and classification worker cooperate in the running Docker environment.
 
 ### Checkpoint — Documents
 

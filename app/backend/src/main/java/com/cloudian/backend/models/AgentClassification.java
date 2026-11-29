@@ -47,9 +47,6 @@ public class AgentClassification {
     @Column(name = "classification_run_id", nullable = false, unique = true, updatable = false)
     private String classificationRunId;
 
-    @Column(name = "ocr_text", updatable = false)
-    private String ocrText;
-
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

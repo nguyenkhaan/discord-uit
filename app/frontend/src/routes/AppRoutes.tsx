@@ -32,6 +32,7 @@ import AdminDocumentListPage from '@/features/admin/pages/AdminDocumentListPage'
 import CollectionDetailPage from '@/features/documents/pages/CollectionDetailPage';
 import DocumentsPage from '@/features/documents/pages/DocumentsPage';
 import DocumentUploadPage from '@/features/documents/pages/DocumentUploadPage';
+import PublicDocumentDetailPage from '@/features/documents/pages/PublicDocumentDetailPage';
 import AdminComingSoonPage from '@/pages/AdminComingSoonPage';
 
 export default function AppRoutes() {
@@ -97,6 +98,10 @@ export default function AppRoutes() {
                         <Route
                             path="/documents/upload"
                             element={<DocumentUploadPage />}
+                        />
+                        <Route
+                            path="/documents/:slug"
+                            element={<PublicDocumentDetailPage />}
                         />
                         <Route
                             path="/documents/collections/:slug"

@@ -15,6 +15,49 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
 
     boolean existsBySlug(String slug);
 
+    boolean existsBySlugAndIdNot(String slug, UUID documentId);
+
+    java.util.Optional<Document> findBySlug(String slug);
+
+    @Query(value = """
+            select d.id
+            from public.document d
+            join public.document_submission s
+              on s.document_id = d.id and s.status = 'APPROVED'
+            join public.media m
+              on m.id = s.media_id and m.status = 'READY'
+            where d.visibility_status = 'PUBLIC'
+              and s.id = (
+                  select latest.id
+                  from public.document_submission latest
+                  where latest.document_id = d.id
+                  order by latest.submitted_at desc, latest.id desc
+                  limit 1
+              )
+              and (:collectionSlug is null or exists (
+                  select 1
+                  from public.document_collection dc
+                  join public.collection c on c.id = dc.collection_id
+                  where dc.document_id = d.id and c.slug = :collectionSlug
+              ))
+              and (:tagSlug is null or exists (
+                  select 1
+                  from public.document_tag dt
+                  join public.tag t on t.id = dt.tag_id
+                  where dt.document_id = d.id and t.slug = :tagSlug
+              ))
+              and (:query is null or btrim(:query) = ''
+                   or to_tsvector('simple', coalesce(d.title, ''))
+                      @@ websearch_to_tsquery('simple', :query))
+            order by d.updated_at desc, d.id
+            limit :resultLimit
+            """, nativeQuery = true)
+    java.util.List<UUID> searchPublicDocumentIds(
+            @Param("query") String query,
+            @Param("collectionSlug") String collectionSlug,
+            @Param("tagSlug") String tagSlug,
+            @Param("resultLimit") int resultLimit);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select document from Document document where document.id = :documentId")
     java.util.Optional<Document> findByIdForUpdate(@Param("documentId") UUID documentId);

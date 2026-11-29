@@ -1,6 +1,7 @@
 import {
     AlertTriangle,
     ArrowLeft,
+    FileText,
     FolderOpen,
     Hash,
     Library,
@@ -8,6 +9,7 @@ import {
 import { Link, useParams } from 'react-router-dom';
 
 import { Skeleton } from '@/components/common/Skeleton';
+import { usePublicDocumentsQuery } from '@/features/documents/document.hooks';
 import {
     usePublicCollectionQuery,
     usePublicTagsQuery,
@@ -17,6 +19,10 @@ export default function CollectionDetailPage() {
     const { slug } = useParams<{ slug: string }>();
     const collectionQuery = usePublicCollectionQuery(slug);
     const tagsQuery = usePublicTagsQuery();
+    const documentsQuery = usePublicDocumentsQuery({
+        collectionSlug: slug,
+        limit: 100,
+    });
     const collection = collectionQuery.data;
 
     if (collectionQuery.isLoading) {
@@ -34,7 +40,7 @@ export default function CollectionDetailPage() {
         );
     }
 
-    if (collectionQuery.isError || tagsQuery.isError) {
+    if (collectionQuery.isError || tagsQuery.isError || documentsQuery.isError) {
         return (
             <div
                 aria-live="assertive"
@@ -139,15 +145,36 @@ export default function CollectionDetailPage() {
                             </p>
                         </div>
                     </div>
-                    <div className="mt-6 rounded-xl border border-dashed border-line-brand bg-page p-6 text-center">
-                        <p className="text-sm font-medium text-foreground">
-                            Danh sách tài liệu sẽ được kết nối ở Task 5.5.
-                        </p>
-                        <p className="mt-1 text-xs leading-5 text-muted">
-                            Trang này hiện chỉ hiển thị taxonomy public và
-                            metadata của collection.
-                        </p>
-                    </div>
+                    {documentsQuery.isLoading ? (
+                        <div className="mt-6 space-y-3">
+                            {[0, 1, 2].map((item) => <Skeleton className="h-20 rounded-xl" key={item} />)}
+                        </div>
+                    ) : documentsQuery.data?.length ? (
+                        <ul className="mt-6 space-y-3">
+                            {documentsQuery.data.map((document) => (
+                                <li key={document.documentId}>
+                                    <Link
+                                        className="flex items-start gap-3 rounded-xl border border-line-subtle p-4 transition-colors hover:border-line-brand-hover hover:bg-surface-subtle"
+                                        to={`/documents/${document.slug}`}
+                                    >
+                                        <FileText aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand" />
+                                        <span className="min-w-0">
+                                            <span className="block font-semibold text-heading">{document.title}</span>
+                                            <span className="mt-1 line-clamp-2 block text-sm text-foreground-secondary">
+                                                {document.description || document.fileName}
+                                            </span>
+                                        </span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <div className="mt-6 rounded-xl border border-dashed border-line-brand bg-page p-6 text-center">
+                            <p className="text-sm font-medium text-foreground">
+                                Collection này chưa có tài liệu công khai.
+                            </p>
+                        </div>
+                    )}
                 </div>
 
                 <aside className="rounded-2xl border border-line-subtle bg-surface p-6 shadow-soft">

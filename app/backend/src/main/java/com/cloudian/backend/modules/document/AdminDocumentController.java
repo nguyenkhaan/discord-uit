@@ -17,10 +17,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cloudian.backend.modules.document.dto.DocumentPreviewResponse;
 import com.cloudian.backend.modules.document.dto.DocumentReviewRequest;
+import com.cloudian.backend.modules.document.dto.DocumentAdminUpdateRequest;
 import com.cloudian.backend.modules.document.dto.DocumentSubmissionResponse;
 import com.cloudian.backend.modules.document.dto.DocumentTaxonomyResponse;
 import com.cloudian.backend.modules.document.dto.DocumentTaxonomyUpdateRequest;
 import com.cloudian.backend.modules.document.dto.DocumentUploadResponse;
+import com.cloudian.backend.modules.document.dto.DocumentRemovalRequest;
+import com.cloudian.backend.modules.document.dto.ClassificationReviewResponse;
+import com.cloudian.backend.modules.document.dto.ClassificationRetryResponse;
+import com.cloudian.backend.modules.document.messaging.ClassificationEventWriter;
 import com.cloudian.backend.security.CustomUserDetails;
 
 import jakarta.validation.Valid;
@@ -33,6 +38,8 @@ import lombok.RequiredArgsConstructor;
 public class AdminDocumentController {
 
     private final DocumentService documentService;
+    private final ClassificationResultService classificationResultService;
+    private final ClassificationEventWriter classificationEventWriter;
 
     @GetMapping("/submissions")
     public List<DocumentSubmissionResponse> listSubmissions() {
@@ -40,8 +47,33 @@ public class AdminDocumentController {
     }
 
     @GetMapping("/submissions/{submissionId}/preview-url")
-    public DocumentPreviewResponse preview(@PathVariable("submissionId") UUID submissionId) {
-        return documentService.previewSubmission(submissionId);
+    public DocumentPreviewResponse preview(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @PathVariable("submissionId") UUID submissionId) {
+        return documentService.previewSubmission(principal.getUserId(), submissionId);
+    }
+
+    @GetMapping("/submissions/{submissionId}/classification")
+    public ClassificationReviewResponse classification(@PathVariable("submissionId") UUID submissionId) {
+        return classificationResultService.getAdminClassification(submissionId);
+    }
+
+    @PostMapping("/submissions/{submissionId}/classification/retry")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public ClassificationRetryResponse retryClassification(@PathVariable("submissionId") UUID submissionId) {
+        return ClassificationRetryResponse.from(classificationEventWriter.retry(submissionId));
+    }
+
+    @PostMapping("/submissions/{submissionId}/classification/trigger")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public ClassificationRetryResponse triggerClassification(@PathVariable("submissionId") UUID submissionId) {
+        return ClassificationRetryResponse.from(classificationEventWriter.trigger(submissionId));
+    }
+
+    @PostMapping("/submissions/{submissionId}/classification/cancel")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public ClassificationRetryResponse cancelClassification(@PathVariable("submissionId") UUID submissionId) {
+        return ClassificationRetryResponse.from(classificationEventWriter.cancel(submissionId));
     }
 
     @PostMapping("/submissions/{submissionId}/review")
@@ -52,10 +84,27 @@ public class AdminDocumentController {
         return documentService.review(principal.getUserId(), submissionId, request);
     }
 
+    @PatchMapping("/submissions/{submissionId}")
+    public DocumentSubmissionResponse updateSubmission(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @PathVariable("submissionId") UUID submissionId,
+            @Valid @RequestBody DocumentAdminUpdateRequest request) {
+        return documentService.updateSubmission(principal.getUserId(), submissionId, request);
+    }
+
     @PatchMapping("/{documentId}/taxonomy")
     public DocumentTaxonomyResponse updateTaxonomy(
             @PathVariable("documentId") UUID documentId,
             @Valid @RequestBody DocumentTaxonomyUpdateRequest request) {
         return documentService.updateTaxonomy(documentId, request);
+    }
+
+    @PostMapping("/{documentId}/remove")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remove(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @PathVariable("documentId") UUID documentId,
+            @Valid @RequestBody DocumentRemovalRequest request) {
+        documentService.remove(principal.getUserId(), documentId, request);
     }
 }
