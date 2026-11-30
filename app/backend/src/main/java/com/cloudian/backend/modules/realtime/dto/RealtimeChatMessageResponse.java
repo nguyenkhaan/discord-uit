@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import com.cloudian.backend.models.ChatMessage;
 import com.cloudian.backend.modules.chat.dto.ChatAttachmentResponse;
+import com.cloudian.backend.modules.chat.dto.ChatLinkedContentPreview;
 import com.cloudian.backend.modules.chat.dto.ChatMessageReplyPreview;
 
 public record RealtimeChatMessageResponse(
@@ -16,7 +17,21 @@ public record RealtimeChatMessageResponse(
         String contentText,
         Instant createdAt,
         ChatMessageReplyPreview replyTo,
-        List<ChatAttachmentResponse> attachments) {
+        List<ChatAttachmentResponse> attachments,
+        ChatLinkedContentPreview linkedContent) {
+
+    /** Tin không chia sẻ nội dung */
+    public RealtimeChatMessageResponse(
+            UUID messageId,
+            UUID serverId,
+            UUID senderUserId,
+            UUID clientRequestId,
+            String contentText,
+            Instant createdAt,
+            ChatMessageReplyPreview replyTo,
+            List<ChatAttachmentResponse> attachments) {
+        this(messageId, serverId, senderUserId, clientRequestId, contentText, createdAt, replyTo, attachments, null);
+    }
 
     /** Tin không reply, không ảnh */
     public RealtimeChatMessageResponse(
@@ -48,6 +63,14 @@ public record RealtimeChatMessageResponse(
     public static RealtimeChatMessageResponse from(
             ChatMessage message,
             List<ChatAttachmentResponse> attachments) {
+        return from(message, attachments, null);
+    }
+
+    /** Tin kèm xem trước nội dung được chia sẻ */
+    public static RealtimeChatMessageResponse from(
+            ChatMessage message,
+            List<ChatAttachmentResponse> attachments,
+            ChatLinkedContentPreview linkedContent) {
         return new RealtimeChatMessageResponse(
                 message.getId(),
                 message.getServer().getId(),
@@ -56,6 +79,7 @@ public record RealtimeChatMessageResponse(
                 message.getContentText(),
                 message.getCreatedAt(),
                 ChatMessageReplyPreview.of(message.getReplyTo()),
-                attachments);
+                attachments,
+                linkedContent);
     }
 }

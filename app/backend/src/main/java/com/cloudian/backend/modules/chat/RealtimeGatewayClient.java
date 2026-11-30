@@ -12,6 +12,8 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import com.cloudian.backend.modules.realtime.dto.RealtimeChatMessageResponse;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -60,6 +62,22 @@ public class RealtimeGatewayClient {
                 "Sent message reaction update to Gateway. serverId={}, messageId={}",
                 serverId,
                 messageId);
+    }
+
+    /** Nhờ gateway phát tin mới (vd: tin chia sẻ tạo qua REST) cho phòng chat của server */
+    public void notifyChatCreated(RealtimeChatMessageResponse message) {
+        restClient.post()
+                .uri("/internal/realtime/events/chat-created")
+                .header("X-Gateway-Token", gatewayServiceToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(message)
+                .retrieve()
+                .toBodilessEntity();
+
+        log.info(
+                "Sent chat created event to Gateway. serverId={}, messageId={}",
+                message.serverId(),
+                message.messageId());
     }
 
     public record MessageReactionUpdatedPayload(
