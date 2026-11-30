@@ -64,7 +64,9 @@
 - [x] Đã từng ẩn danh trong bài (kể cả tác giả bài ẩn danh) thì các bình luận sau trong bài bắt buộc `is_anonymous = true`.
 - [x] Tác giả sửa/xoá mềm bình luận của mình; bình luận đã xoá/gỡ chỉ còn khung để giữ mạch trả lời.
 - [x] FE: bình luận 2 tầng (trả lời sâu hơn hiện kèm "Trả lời X"), sửa/xoá, lựa chọn ẩn danh và thông báo bắt buộc ẩn danh, timeline dính bên phải (vị trí đang đọc, đầu bài, bình luận mới nhất).
-- [ ] Admin identity-reveal endpoint có purpose và `audit_log` — thuộc phần admin, chưa làm.
+- [x] Admin xem danh tính tác giả ẩn danh: `POST /admin/forum/identity-reveals` (bài hoặc bình luận) bắt buộc nhập mục đích; Spring ghi `audit_log` (`FORUM_IDENTITY_REVEAL`, giữ 365 ngày) và flush trước khi trả tên thật; response `Cache-Control: no-store`.
+- [x] FE `/admin/forum`: nút "Xem danh tính" cho bài ẩn danh và từng bình luận ẩn danh, dialog bắt buộc nhập mục đích; kết quả chỉ nằm trong state của dialog, không lưu query cache.
+- [x] Test: alias ổn định cùng người/cùng bài, độc lập giữa các bài, trùng alias thì thử lại; ép ẩn danh khi bình luận; audit ghi trước khi trả, thiếu mục đích hoặc nội dung không ẩn danh thì không ghi và không trả danh tính.
 - [ ] Mỗi bài tải tối đa 500 bình luận một lần, chưa phân trang bình luận.
 
 ### Feature 6.3 — Forum reactions, comment removal, and cross-module chat sharing

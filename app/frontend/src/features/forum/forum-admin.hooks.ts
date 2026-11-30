@@ -10,6 +10,7 @@ import {
     getAdminForumPostStatusCounts,
     listAdminForumPosts,
     moderateForumPost,
+    revealForumIdentity,
 } from '@/features/forum/forum-admin.service';
 import { forumKeys } from '@/features/forum/forum.keys';
 import type {
@@ -66,5 +67,13 @@ export function useModerateForumPostMutation() {
                     queryKey: forumKeys.popularTopics(),
                 }),
             ]),
+    });
+}
+
+/** Xem danh tính: chỉ là mutation, không lưu query cache, xoá ngay khi không dùng */
+export function useRevealForumIdentityMutation() {
+    return useMutation({
+        mutationFn: revealForumIdentity,
+        gcTime: 0,
     });
 }

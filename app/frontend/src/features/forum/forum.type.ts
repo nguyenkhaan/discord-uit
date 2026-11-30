@@ -39,6 +39,18 @@ export type AdminForumPostPage = Schemas['AdminForumPostPageResponse'];
 export type ForumPostStatusCount = Schemas['ForumPostStatusCountResponse'];
 export type ModerateForumPostRequest = Schemas['ModerateForumPostRequest'];
 
+/** Xem danh tính tác giả ẩn danh (admin); kết quả không lưu vào cache */
+export type ForumIdentityRevealRequest = Schemas['ForumIdentityRevealRequest'];
+export type ForumIdentityReveal = Schemas['ForumIdentityRevealResponse'];
+export type ForumIdentityTargetType = ForumIdentityRevealRequest['targetType'];
+
+/** Nội dung ẩn danh admin chọn để xem danh tính */
+export interface ForumIdentityTarget {
+    type: ForumIdentityTargetType;
+    id: string;
+    label: string;
+}
+
 /** Thao tác kiểm duyệt; từ chối và gỡ cần lý do */
 export type ForumModerationAction = 'approve' | 'reject' | 'remove';
 

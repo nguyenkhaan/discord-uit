@@ -708,6 +708,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/forum/identity-reveals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reveal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/documents/{documentId}/remove": {
         parameters: {
             query?: never;
@@ -1960,6 +1976,28 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+        };
+        ForumIdentityRevealRequest: {
+            /** @enum {string} */
+            targetType: "FORUM_POST" | "COMMENT";
+            /** Format: uuid */
+            targetId: string;
+            purpose: string;
+        };
+        ForumIdentityRevealResponse: {
+            /** @enum {string} */
+            targetType?: "FORUM_POST" | "COMMENT";
+            /** Format: uuid */
+            targetId?: string;
+            /** Format: uuid */
+            postId?: string;
+            alias?: string;
+            /** Format: uuid */
+            userId?: string;
+            fullName?: string;
+            email?: string;
+            /** Format: date-time */
+            revealedAt?: string;
         };
         DocumentRemovalRequest: {
             reason: string;
@@ -3696,6 +3734,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AdminForumPostDetailResponse"];
+                };
+            };
+        };
+    };
+    reveal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForumIdentityRevealRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumIdentityRevealResponse"];
                 };
             };
         };

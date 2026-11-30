@@ -3,12 +3,15 @@ import type {
     AdminForumPostDetail,
     AdminForumPostFilter,
     AdminForumPostPage,
+    ForumIdentityReveal,
+    ForumIdentityRevealRequest,
     ForumModerationAction,
     ForumPostStatusCount,
     ModerateForumPostRequest,
 } from '@/features/forum/forum.type';
 
 const ADMIN_FORUM_POSTS_ENDPOINT = '/admin/forum/posts';
+const ADMIN_FORUM_IDENTITY_ENDPOINT = '/admin/forum/identity-reveals';
 
 export const ADMIN_FORUM_PAGE_SIZE = 10;
 
@@ -58,6 +61,17 @@ export async function moderateForumPost(
     const response = await privateClient.post<AdminForumPostDetail>(
         `${ADMIN_FORUM_POSTS_ENDPOINT}/${postId}/${action}`,
         body
+    );
+    return response.data;
+}
+
+/** POST /admin/forum/identity-reveals — BE ghi nhật ký kiểm toán trước khi trả */
+export async function revealForumIdentity(
+    request: ForumIdentityRevealRequest
+): Promise<ForumIdentityReveal> {
+    const response = await privateClient.post<ForumIdentityReveal>(
+        ADMIN_FORUM_IDENTITY_ENDPOINT,
+        request
     );
     return response.data;
 }
