@@ -22,6 +22,16 @@
 - Kết nối author → AI job → admin decision → public feed/notification → edit/re-review.
 - Acceptance: post pending/rejected/removed không bao giờ public, AI không thể quyết định status và việc edit post đã approve sẽ ẩn post cho đến khi reapproval.
 
+#### Implementation checkpoint — 2026-11-29
+
+- [x] BE: đăng/sửa/xoá mềm bài, `content` là JSON Tiptap được kiểm tra node/mark/link (chỉ `http`, `https`, `mailto`), `topics` tự do được chuẩn hoá (tối đa 5, mỗi chủ đề ≤ 30 ký tự).
+- [x] Bài mới luôn `PENDING_REVIEW`; tác giả sửa bài sẽ reset về `PENDING_REVIEW`, xoá `ai_*` và `moderated_*` cũ, bài bị ẩn khỏi danh sách công khai.
+- [x] Danh sách công khai chỉ gồm `status = APPROVED` và `deleted_at IS NULL`; tìm theo tiêu đề và một hoặc nhiều `topics`; sắp xếp Mới nhất / Hoạt động gần đây / Nhiều bình luận; có số bình luận, hoạt động gần nhất và API chủ đề phổ biến (`GET /forum/topics/popular`).
+- [x] Người khác mở bài chưa duyệt nhận 404; chỉ tác giả thấy `status` và `moderation_reason`.
+- [x] FE: trang diễn đàn bố cục rộng có cột tìm kiếm/lọc bên phải, trang đọc bài, trình soạn Tiptap, ô tìm kiếm trên Header đổi thành tìm bài khi ở trang diễn đàn.
+- [ ] Admin moderation queue (duyệt/từ chối/gỡ), notification `FORUM_POST_APPROVED` và AI recommendation — thuộc phần admin, chưa làm.
+- [ ] Danh sách "Bài viết của bạn" (`GET /forum/posts/mine`, component `MyForumPostItem`) đã có sẵn, chờ gắn vào trang Profile.
+
 ### Feature 6.2 — Comments and thread-scoped anonymous aliases
 
 **User stories:** FORUM-05, FORUM-07, FORUM-08.
@@ -44,6 +54,16 @@
 
 - Test độ ổn định của alias với same-user/same-thread, khả năng không liên kết giữa different thread, forced continued anonymity và reveal audit.
 - Acceptance: public response không thể suy ra `author_user_id`; duplicate alias bị ngăn chặn; mỗi lần reveal đều có một row `audit_log`.
+
+#### Implementation checkpoint — 2026-11-29
+
+- [x] BE: `GET/POST /forum/posts/{id}/comments`, `PUT/DELETE /forum/comments/{id}`; chỉ bình luận được khi bài `APPROVED` và chưa xoá; `parent_id` phải cùng `forum_post_id` và còn hiện.
+- [x] Bình luận/bài ẩn danh dùng `anonymous_alias` riêng cho mỗi `(forum_post_id, user_id)`; alias khác nhau giữa các bài; response không có `author_user_id`.
+- [x] Đã từng ẩn danh trong bài (kể cả tác giả bài ẩn danh) thì các bình luận sau trong bài bắt buộc `is_anonymous = true`.
+- [x] Tác giả sửa/xoá mềm bình luận của mình; bình luận đã xoá/gỡ chỉ còn khung để giữ mạch trả lời.
+- [x] FE: bình luận 2 tầng (trả lời sâu hơn hiện kèm "Trả lời X"), sửa/xoá, lựa chọn ẩn danh và thông báo bắt buộc ẩn danh, timeline dính bên phải (vị trí đang đọc, đầu bài, bình luận mới nhất).
+- [ ] Admin identity-reveal endpoint có purpose và `audit_log` — thuộc phần admin, chưa làm.
+- [ ] Mỗi bài tải tối đa 500 bình luận một lần, chưa phân trang bình luận.
 
 ### Feature 6.3 — Forum reactions, comment removal, and cross-module chat sharing
 
