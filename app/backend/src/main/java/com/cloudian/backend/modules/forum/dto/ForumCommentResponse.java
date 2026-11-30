@@ -17,5 +17,6 @@ public record ForumCommentResponse(
         boolean mine,
         boolean deleted,
         boolean edited,
-        Instant createdAt) {
+        Instant createdAt,
+        ForumReactionSummaryResponse reactions) {
 }

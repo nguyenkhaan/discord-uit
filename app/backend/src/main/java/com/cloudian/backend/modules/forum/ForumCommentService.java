@@ -22,6 +22,7 @@ import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.modules.forum.dto.CreateForumCommentRequest;
 import com.cloudian.backend.modules.forum.dto.ForumCommentListResponse;
 import com.cloudian.backend.modules.forum.dto.ForumCommentResponse;
+import com.cloudian.backend.modules.forum.dto.ForumReactionSummaryResponse;
 import com.cloudian.backend.modules.forum.dto.UpdateForumCommentRequest;
 import com.cloudian.backend.repositories.CommentRepository;
 import com.cloudian.backend.repositories.ForumPostRepository;
@@ -49,6 +50,7 @@ public class ForumCommentService {
     private final CommentRepository commentRepository;
     private final UserAccountRepository userAccountRepository;
     private final AnonymousAliasService aliasService;
+    private final ForumReactionService reactionService;
 
     @Transactional(readOnly = true)
     public ForumCommentListResponse list(UUID postId, UUID viewerId) {
@@ -56,8 +58,11 @@ public class ForumCommentService {
         List<Comment> comments = commentRepository.findThread(postId, PageRequest.of(0, MAX_THREAD_SIZE));
 
         AuthorNames names = authorNames(post, comments);
+        Map<UUID, ForumReactionSummaryResponse> reactions = reactionService.commentSummaries(
+                comments.stream().filter(ForumCommentService::isVisible).map(Comment::getId).toList(), viewerId);
         List<ForumCommentResponse> items = comments.stream()
-                .map(comment -> toResponse(comment, post, viewerId, names))
+                .map(comment -> toResponse(comment, post, viewerId, names,
+                        reactions.getOrDefault(comment.getId(), ForumReactionSummaryResponse.EMPTY)))
                 .toList();
         long visibleCount = items.stream().filter(item -> !item.deleted()).count();
 
@@ -80,7 +85,8 @@ public class ForumCommentService {
         comment.setStatus(CommentStatus.VISIBLE);
         Comment saved = commentRepository.saveAndFlush(comment);
 
-        return toResponse(saved, post, viewerId, namesOf(postId, viewerId, anonymous));
+        return toResponse(saved, post, viewerId, namesOf(postId, viewerId, anonymous),
+                ForumReactionSummaryResponse.EMPTY);
     }
 
     /** Chỉ tác giả sửa bình luận còn hiện */
@@ -91,7 +97,8 @@ public class ForumCommentService {
         Comment saved = commentRepository.saveAndFlush(comment);
 
         ForumPost post = saved.getForumPost();
-        return toResponse(saved, post, viewerId, namesOf(post.getId(), viewerId, saved.isAnonymous()));
+        return toResponse(saved, post, viewerId, namesOf(post.getId(), viewerId, saved.isAnonymous()),
+                reactionService.commentSummaries(List.of(commentId), viewerId).get(commentId));
     }
 
     /** Chỉ tác giả xoá; xoá mềm, các trả lời vẫn giữ */
@@ -165,12 +172,14 @@ public class ForumCommentService {
     }
 
     private ForumCommentResponse toResponse(
-            Comment comment, ForumPost post, UUID viewerId, AuthorNames names) {
+            Comment comment, ForumPost post, UUID viewerId, AuthorNames names,
+            ForumReactionSummaryResponse reactions) {
         UUID authorId = comment.getAuthor().getId();
         UUID parentId = comment.getParent() == null ? null : comment.getParent().getId();
         if (!isVisible(comment)) {
             return new ForumCommentResponse(
-                    comment.getId(), parentId, null, false, null, false, false, true, false, comment.getCreatedAt());
+                    comment.getId(), parentId, null, false, null, false, false, true, false, comment.getCreatedAt(),
+                    ForumReactionSummaryResponse.EMPTY);
         }
         String authorName = comment.isAnonymous()
                 ? names.aliases().getOrDefault(authorId, ForumPostService.ANONYMOUS_NAME)
@@ -187,7 +196,8 @@ public class ForumCommentService {
                 authorId.equals(viewerId),
                 false,
                 edited,
-                comment.getCreatedAt());
+                comment.getCreatedAt(),
+                reactions);
     }
 
     private static boolean isVisible(Comment comment) {

@@ -22,6 +22,7 @@ import com.cloudian.backend.modules.forum.dto.CreateForumPostRequest;
 import com.cloudian.backend.modules.forum.dto.ForumPostListRequest;
 import com.cloudian.backend.modules.forum.dto.ForumPostPageResponse;
 import com.cloudian.backend.modules.forum.dto.ForumPostResponse;
+import com.cloudian.backend.modules.forum.dto.ForumReactionSummaryResponse;
 import com.cloudian.backend.modules.forum.dto.ForumPostSummaryResponse;
 import com.cloudian.backend.modules.forum.dto.ForumTopicCountResponse;
 import com.cloudian.backend.modules.forum.dto.MyForumPostPageResponse;
@@ -49,6 +50,7 @@ public class ForumPostService {
     private final UserAccountRepository userAccountRepository;
     private final CommentRepository commentRepository;
     private final AnonymousAliasService aliasService;
+    private final ForumReactionService reactionService;
 
     private static final int MAX_POPULAR_TOPICS = 20;
 
@@ -69,7 +71,7 @@ public class ForumPostService {
         String authorName = saved.isAnonymous()
                 ? aliasService.createForNewPost(saved.getId(), authorUserId)
                 : authorName(saved);
-        return toDetail(saved, authorUserId, authorName);
+        return toDetail(saved, authorUserId, authorName, ForumReactionSummaryResponse.EMPTY);
     }
 
     /** Chỉ tác giả sửa; sửa xong quay lại chờ duyệt và ẩn khỏi trang công khai */
@@ -86,7 +88,7 @@ public class ForumPostService {
         resetReview(post);
 
         ForumPost saved = postRepository.saveAndFlush(post);
-        return toDetail(saved, currentUserId, authorName(saved));
+        return toDetail(saved, currentUserId, authorName(saved), reactionService.postSummary(postId, currentUserId));
     }
 
     /** Chỉ tác giả xoá; xoá mềm */
@@ -105,7 +107,7 @@ public class ForumPostService {
         if (!mine && post.getStatus() != ForumPostStatus.APPROVED) {
             throw notFound();
         }
-        return toDetail(post, currentUserId, authorName(post));
+        return toDetail(post, currentUserId, authorName(post), reactionService.postSummary(postId, currentUserId));
     }
 
     /** Danh sách công khai theo cách sắp xếp đã chọn */
@@ -200,7 +202,8 @@ public class ForumPostService {
         post.setModerationReason(null);
     }
 
-    private static ForumPostResponse toDetail(ForumPost post, UUID currentUserId, String authorName) {
+    private static ForumPostResponse toDetail(
+            ForumPost post, UUID currentUserId, String authorName, ForumReactionSummaryResponse reactions) {
         boolean mine = isAuthor(post, currentUserId);
         return new ForumPostResponse(
                 post.getId(),
@@ -213,7 +216,8 @@ public class ForumPostService {
                 mine ? post.getStatus() : null,
                 mine ? post.getModerationReason() : null,
                 post.getCreatedAt(),
-                post.getUpdatedAt());
+                post.getUpdatedAt(),
+                reactions);
     }
 
     /** Bài ẩn danh trả biệt danh trong bài, không bao giờ trả tên thật */
