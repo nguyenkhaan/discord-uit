@@ -23,9 +23,12 @@ import com.cloudian.backend.modules.forum.dto.ForumPostListRequest;
 import com.cloudian.backend.modules.forum.dto.ForumPostPageResponse;
 import com.cloudian.backend.modules.forum.dto.ForumPostResponse;
 import com.cloudian.backend.modules.forum.dto.ForumPostSummaryResponse;
+import com.cloudian.backend.modules.forum.dto.ForumTopicCountResponse;
 import com.cloudian.backend.modules.forum.dto.MyForumPostPageResponse;
 import com.cloudian.backend.modules.forum.dto.MyForumPostResponse;
 import com.cloudian.backend.modules.forum.dto.UpdateForumPostRequest;
+import com.cloudian.backend.repositories.CommentRepository;
+import com.cloudian.backend.repositories.CommentRepository.PostCommentStats;
 import com.cloudian.backend.repositories.ForumPostRepository;
 import com.cloudian.backend.repositories.UserAccountRepository;
 
@@ -44,6 +47,10 @@ public class ForumPostService {
 
     private final ForumPostRepository postRepository;
     private final UserAccountRepository userAccountRepository;
+    private final CommentRepository commentRepository;
+    private final AnonymousAliasService aliasService;
+
+    private static final int MAX_POPULAR_TOPICS = 20;
 
     /** Bài mới luôn chờ duyệt */
     @Transactional
@@ -58,7 +65,11 @@ public class ForumPostService {
         post.setStatus(ForumPostStatus.PENDING_REVIEW);
 
         ForumPost saved = postRepository.saveAndFlush(post);
-        return toDetail(saved, authorUserId, authorName(saved));
+        // Bài ẩn danh: tác giả có biệt danh riêng trong bài, dùng chung cho bình luận sau này
+        String authorName = saved.isAnonymous()
+                ? aliasService.createForNewPost(saved.getId(), authorUserId)
+                : authorName(saved);
+        return toDetail(saved, authorUserId, authorName);
     }
 
     /** Chỉ tác giả sửa; sửa xong quay lại chờ duyệt và ẩn khỏi trang công khai */
@@ -97,30 +108,49 @@ public class ForumPostService {
         return toDetail(post, currentUserId, authorName(post));
     }
 
-    /** Danh sách công khai, mới nhất trước */
+    /** Danh sách công khai theo cách sắp xếp đã chọn */
     @Transactional(readOnly = true)
     public ForumPostPageResponse search(UUID currentUserId, ForumPostListRequest request) {
         List<String> topics = ForumTopicNormalizer.normalizeForSearch(request.topics());
         Page<ForumPost> page = postRepository.searchApproved(
                 escapeLike(request.q()),
                 ForumTopicNormalizer.toPostgresArray(topics),
+                request.sort().name(),
                 PageRequest.of(request.page(), request.size()));
 
         Map<UUID, String> names = authorNames(page.getContent());
+        Map<UUID, String> aliases = aliasService.postAuthorAliases(page.getContent());
+        Map<UUID, PostCommentStats> stats = commentStats(page.getContent());
         List<ForumPostSummaryResponse> items = page.getContent().stream()
-                .map(post -> new ForumPostSummaryResponse(
-                        post.getId(),
-                        post.getTitle(),
-                        ForumContent.excerpt(post.getContent()),
-                        post.getTopics(),
-                        post.isAnonymous(),
-                        post.isAnonymous() ? ANONYMOUS_NAME : names.get(post.getAuthor().getId()),
-                        isAuthor(post, currentUserId),
-                        post.getCreatedAt()))
+                .map(post -> {
+                    PostCommentStats postStats = stats.get(post.getId());
+                    return new ForumPostSummaryResponse(
+                            post.getId(),
+                            post.getTitle(),
+                            ForumContent.excerpt(post.getContent()),
+                            post.getTopics(),
+                            post.isAnonymous(),
+                            post.isAnonymous()
+                                    ? aliases.getOrDefault(post.getId(), ANONYMOUS_NAME)
+                                    : names.get(post.getAuthor().getId()),
+                            isAuthor(post, currentUserId),
+                            postStats == null ? 0 : postStats.getCommentCount(),
+                            lastActivity(post.getCreatedAt(), postStats),
+                            post.getCreatedAt());
+                })
                 .toList();
 
         return new ForumPostPageResponse(
                 items, page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
+    }
+
+    /** Chủ đề phổ biến, nhiều bài nhất trước */
+    @Transactional(readOnly = true)
+    public List<ForumTopicCountResponse> popularTopics(int limit) {
+        int safeLimit = Math.max(1, Math.min(limit, MAX_POPULAR_TOPICS));
+        return postRepository.findPopularTopics(safeLimit).stream()
+                .map(topic -> new ForumTopicCountResponse(topic.getTopic(), topic.getPostCount()))
+                .toList();
     }
 
     /** Bài của tôi ở mọi trạng thái, sửa gần nhất trước */
@@ -186,10 +216,10 @@ public class ForumPostService {
                 post.getUpdatedAt());
     }
 
-    /** Bài ẩn danh không bao giờ trả tên thật */
+    /** Bài ẩn danh trả biệt danh trong bài, không bao giờ trả tên thật */
     private String authorName(ForumPost post) {
         if (post.isAnonymous()) {
-            return ANONYMOUS_NAME;
+            return aliasService.postAuthorAliases(List.of(post)).getOrDefault(post.getId(), ANONYMOUS_NAME);
         }
         return userAccountRepository.findById(post.getAuthor().getId())
                 .map(UserAccount::getFullName)
@@ -207,6 +237,22 @@ public class ForumPostService {
         }
         return userAccountRepository.findAllById(authorIds).stream()
                 .collect(Collectors.toMap(UserAccount::getId, user -> nullToEmpty(user.getFullName()), (a, b) -> a));
+    }
+
+    /** Số bình luận và lúc bình luận gần nhất của cả trang trong 1 query */
+    private Map<UUID, PostCommentStats> commentStats(List<ForumPost> posts) {
+        if (posts.isEmpty()) {
+            return Map.of();
+        }
+        return commentRepository.findStats(posts.stream().map(ForumPost::getId).toList()).stream()
+                .collect(Collectors.toMap(PostCommentStats::getPostId, stat -> stat));
+    }
+
+    private static Instant lastActivity(Instant createdAt, PostCommentStats stats) {
+        if (stats == null || stats.getLastCommentAt() == null || createdAt == null) {
+            return createdAt;
+        }
+        return stats.getLastCommentAt().isAfter(createdAt) ? stats.getLastCommentAt() : createdAt;
     }
 
     private static boolean isAuthor(ForumPost post, UUID currentUserId) {

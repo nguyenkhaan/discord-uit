@@ -4,7 +4,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** Bài trong danh sách công khai; bài ẩn danh không có thông tin tác giả */
+/**
+ * Bài trong danh sách công khai; bài ẩn danh chỉ có biệt danh, không có thông tin tác giả.
+ * lastActivityAt là lúc đăng hoặc lúc có bình luận gần nhất.
+ */
 public record ForumPostSummaryResponse(
         UUID id,
         String title,
@@ -13,5 +16,7 @@ public record ForumPostSummaryResponse(
         boolean anonymous,
         String authorName,
         boolean mine,
+        long commentCount,
+        Instant lastActivityAt,
         Instant createdAt) {
 }
