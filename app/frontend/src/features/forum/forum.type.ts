@@ -26,6 +26,10 @@ export type ForumPostSort = NonNullable<
 /** Chủ đề và số bài đã duyệt */
 export type ForumTopicCount = Schemas['ForumTopicCountResponse'];
 
+/** Số like/dislike và reaction của mình; không có danh sách ai đã react */
+export type ForumReactionSummary = Schemas['ForumReactionSummaryResponse'];
+export type ForumReactionType = Schemas['ForumReactionRequest']['reaction'];
+
 /** Bình luận; bình luận ẩn danh chỉ có biệt danh */
 export type ForumComment = Schemas['ForumCommentResponse'];
 export type ForumCommentList = Schemas['ForumCommentListResponse'];

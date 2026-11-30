@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/common/Modal';
 import { AdminBadge } from '@/features/admin/components/AdminBadge';
-import { AdminForumAnonymousComments } from '@/features/admin/components/AdminForumAnonymousComments';
+import { AdminForumPostComments } from '@/features/admin/components/AdminForumPostComments';
 import { AdminForumIdentityRevealDialog } from '@/features/admin/components/AdminForumIdentityRevealDialog';
 import { formatAdminDate, formatAdminTime } from '@/features/admin/admin.utils';
 import { ForumContentView } from '@/features/forum/components/ForumContentView';
@@ -191,7 +191,7 @@ export function AdminForumPostDetailModal({
                         <div className="rounded-lg border border-line-subtle p-4">
                             <ForumContentView content={data.content} />
                         </div>
-                        <AdminForumAnonymousComments
+                        <AdminForumPostComments
                             enabled={status === 'APPROVED'}
                             onReveal={(commentId, alias) =>
                                 setRevealTarget({

@@ -1,6 +1,11 @@
 import type { JSONContent } from '@tiptap/react';
 
-import type { ForumComment, ForumPostSort } from '@/features/forum/forum.type';
+import type {
+    ForumComment,
+    ForumPostSort,
+    ForumReactionSummary,
+    ForumReactionType,
+} from '@/features/forum/forum.type';
 
 /** Khớp ForumTopicNormalizer và ForumContent ở BE */
 export const MAX_FORUM_TOPICS = 5;
@@ -175,3 +180,27 @@ export function forumCommentElementId(commentId: string | undefined): string {
 /** Kiểu chữ cho nội dung bài, dùng chung cho trình soạn và trang đọc */
 export const FORUM_PROSE_CLASS =
     'break-words text-body text-foreground [&_a]:text-brand [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-line [&_blockquote]:pl-4 [&_blockquote]:text-foreground-secondary [&_code]:rounded [&_code]:bg-surface-subtle [&_code]:px-1 [&_code]:font-mono [&_code]:text-sm [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-heading [&_h3]:mt-3 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-heading [&_hr]:my-4 [&_hr]:border-line [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-heading [&_pre]:p-3 [&_pre]:text-sm [&_pre]:text-on-brand [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:list-disc [&_ul]:pl-6';
+
+export const EMPTY_FORUM_REACTIONS: ForumReactionSummary = {
+    likeCount: 0,
+    dislikeCount: 0,
+};
+
+/** Số đếm sau khi đổi reaction của mình (null là bỏ reaction), dùng để cập nhật ngay trên giao diện */
+export function applyForumReaction(
+    summary: ForumReactionSummary | undefined,
+    next: ForumReactionType | null
+): ForumReactionSummary {
+    const current = summary ?? EMPTY_FORUM_REACTIONS;
+    let likeCount = current.likeCount ?? 0;
+    let dislikeCount = current.dislikeCount ?? 0;
+    if (current.myReaction === 'LIKE') likeCount -= 1;
+    if (current.myReaction === 'DISLIKE') dislikeCount -= 1;
+    if (next === 'LIKE') likeCount += 1;
+    if (next === 'DISLIKE') dislikeCount += 1;
+    return {
+        likeCount: Math.max(0, likeCount),
+        dislikeCount: Math.max(0, dislikeCount),
+        myReaction: next ?? undefined,
+    };
+}

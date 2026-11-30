@@ -6,8 +6,11 @@ import type { ForumModerationAction } from '@/features/forum/forum.type';
 
 const MAX_REASON_LENGTH = 1_000;
 
+/** Thao tác trên bài, hoặc gỡ một bình luận */
+export type AdminForumDecisionKind = ForumModerationAction | 'removeComment';
+
 const ACTION_COPY: Record<
-    ForumModerationAction,
+    AdminForumDecisionKind,
     {
         title: string;
         description: string;
@@ -36,10 +39,17 @@ const ACTION_COPY: Record<
         confirm: 'Gỡ bài',
         tone: 'danger',
     },
+    removeComment: {
+        title: 'Gỡ bình luận?',
+        description:
+            'Bình luận sẽ hiện là “Bình luận đã bị xoá”, các trả lời bên dưới vẫn giữ lại. Lý do được ghi vào nhật ký kiểm toán.',
+        confirm: 'Gỡ bình luận',
+        tone: 'danger',
+    },
 };
 
 interface AdminForumDecisionDialogProps {
-    action: ForumModerationAction | null;
+    action: AdminForumDecisionKind | null;
     postTitle?: string;
     isPending: boolean;
     errorMessage?: string;
@@ -59,7 +69,7 @@ export function AdminForumDecisionDialog({
     const reasonId = useId();
     const [reason, setReason] = useState('');
     const [submitted, setSubmitted] = useState(false);
-    const needsReason = action === 'reject' || action === 'remove';
+    const needsReason = action !== null && action !== 'approve';
     const reasonError =
         submitted && needsReason && !reason.trim()
             ? 'Vui lòng nhập lý do.'
@@ -134,7 +144,11 @@ export function AdminForumDecisionDialog({
                             id={reasonId}
                             maxLength={MAX_REASON_LENGTH}
                             onChange={(event) => setReason(event.target.value)}
-                            placeholder="Lý do sẽ được hiển thị cho tác giả"
+                            placeholder={
+                                action === 'removeComment'
+                                    ? 'Lý do được ghi vào nhật ký kiểm toán'
+                                    : 'Lý do sẽ được hiển thị cho tác giả'
+                            }
                             value={reason}
                         />
                         {reasonError && (

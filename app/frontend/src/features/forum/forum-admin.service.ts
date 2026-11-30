@@ -12,6 +12,7 @@ import type {
 
 const ADMIN_FORUM_POSTS_ENDPOINT = '/admin/forum/posts';
 const ADMIN_FORUM_IDENTITY_ENDPOINT = '/admin/forum/identity-reveals';
+const ADMIN_FORUM_COMMENTS_ENDPOINT = '/admin/forum/comments';
 
 export const ADMIN_FORUM_PAGE_SIZE = 10;
 
@@ -74,4 +75,16 @@ export async function revealForumIdentity(
         request
     );
     return response.data;
+}
+
+/** POST /admin/forum/comments/{id}/remove — lý do bắt buộc */
+export async function removeForumComment(
+    commentId: string,
+    reason: string
+): Promise<void> {
+    const body: ModerateForumPostRequest = { reason };
+    await privateClient.post(
+        `${ADMIN_FORUM_COMMENTS_ENDPOINT}/${commentId}/remove`,
+        body
+    );
 }

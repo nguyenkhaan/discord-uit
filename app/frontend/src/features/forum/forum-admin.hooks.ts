@@ -10,6 +10,7 @@ import {
     getAdminForumPostStatusCounts,
     listAdminForumPosts,
     moderateForumPost,
+    removeForumComment,
     revealForumIdentity,
 } from '@/features/forum/forum-admin.service';
 import { forumKeys } from '@/features/forum/forum.keys';
@@ -75,5 +76,26 @@ export function useRevealForumIdentityMutation() {
     return useMutation({
         mutationFn: revealForumIdentity,
         gcTime: 0,
+    });
+}
+
+/** Admin gỡ bình luận; xong thì tải lại bình luận và số bình luận ở danh sách */
+export function useRemoveForumCommentMutation(postId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({
+            commentId,
+            reason,
+        }: {
+            commentId: string;
+            reason: string;
+        }) => removeForumComment(commentId, reason),
+        onSuccess: () =>
+            Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: forumKeys.comments(postId),
+                }),
+                queryClient.invalidateQueries({ queryKey: forumKeys.lists() }),
+            ]),
     });
 }

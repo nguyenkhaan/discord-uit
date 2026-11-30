@@ -11,10 +11,12 @@ import { Button } from '@/components/common/Button';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { ForumCommentForm } from '@/features/forum/components/ForumCommentForm';
+import { ForumReactionButtons } from '@/features/forum/components/ForumReactionButtons';
 import {
     useDeleteForumCommentMutation,
     useUpdateForumCommentMutation,
 } from '@/features/forum/forum-comment.hooks';
+import { useCommentReactionMutation } from '@/features/forum/forum-reaction.hooks';
 import type { ForumComment } from '@/features/forum/forum.type';
 import {
     formatForumTime,
@@ -45,6 +47,10 @@ export function ForumCommentItem({
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const updateMutation = useUpdateForumCommentMutation(postId);
     const deleteMutation = useDeleteForumCommentMutation(postId);
+    const reactionMutation = useCommentReactionMutation(
+        postId,
+        comment.id ?? ''
+    );
     const name = comment.authorName || 'Thành viên';
 
     async function saveEdit(content: string): Promise<boolean> {
@@ -178,7 +184,14 @@ export function ForumCommentItem({
                         )}
 
                         {!isEditing && (
-                            <div className="mt-1 flex flex-wrap gap-1">
+                            <div className="mt-1 flex flex-wrap items-center gap-1">
+                                <ForumReactionButtons
+                                    onChange={(next) =>
+                                        reactionMutation.mutate(next)
+                                    }
+                                    size="sm"
+                                    summary={comment.reactions}
+                                />
                                 <Button
                                     className="min-h-8 px-2 text-caption"
                                     onClick={() => onReply(comment)}

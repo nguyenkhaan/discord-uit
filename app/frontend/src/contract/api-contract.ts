@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/forum/posts/{postId}/reaction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reactToPost"];
+        post?: never;
+        delete: operations["removePostReaction"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/forum/comments/{commentId}": {
         parameters: {
             query?: never;
@@ -31,6 +47,22 @@ export interface paths {
         put: operations["update_1"];
         post?: never;
         delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/forum/comments/{commentId}/reaction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reactToComment"];
+        post?: never;
+        delete: operations["removeCommentReaction"];
         options?: never;
         head?: never;
         patch?: never;
@@ -79,6 +111,22 @@ export interface paths {
         put?: never;
         post: operations["addReaction"];
         delete: operations["removeReaction"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{serverId}/messages/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["share"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -724,7 +772,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/documents/{documentId}/remove": {
+    "/admin/forum/comments/{commentId}/remove": {
         parameters: {
             query?: never;
             header?: never;
@@ -734,6 +782,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["remove_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/documents/{documentId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["remove_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1597,6 +1661,19 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+            reactions?: components["schemas"]["ForumReactionSummaryResponse"];
+        };
+        ForumReactionSummaryResponse: {
+            /** Format: int64 */
+            likeCount?: number;
+            /** Format: int64 */
+            dislikeCount?: number;
+            /** @enum {string} */
+            myReaction?: "LIKE" | "DISLIKE";
+        };
+        ForumReactionRequest: {
+            /** @enum {string} */
+            reaction: "LIKE" | "DISLIKE";
         };
         UpdateForumCommentRequest: {
             content: string;
@@ -1615,6 +1692,7 @@ export interface components {
             edited?: boolean;
             /** Format: date-time */
             createdAt?: string;
+            reactions?: components["schemas"]["ForumReactionSummaryResponse"];
         };
         CreateServerRequest: {
             name: string;
@@ -1654,6 +1732,58 @@ export interface components {
             /** Format: uuid */
             messageId?: string;
             reactions?: components["schemas"]["MessageReactionItemResponse"][];
+        };
+        ChatShareRequest: {
+            /** Format: uuid */
+            clientRequestId: string;
+            /** @enum {string} */
+            contentType: "DOCUMENT" | "FORUM_POST";
+            /** Format: uuid */
+            contentId: string;
+            contentText?: string;
+        };
+        ChatAttachmentResponse: {
+            /** Format: uuid */
+            mediaId?: string;
+            url?: string;
+            fileName?: string;
+            mimeType?: string;
+            /** Format: int32 */
+            sizeBytes?: number;
+        };
+        ChatLinkedContentPreview: {
+            /** @enum {string} */
+            type?: "DOCUMENT" | "FORUM_POST";
+            /** Format: uuid */
+            id?: string;
+            slug?: string;
+            title?: string;
+            excerpt?: string;
+            available?: boolean;
+        };
+        ChatMessageReplyPreview: {
+            /** Format: uuid */
+            messageId?: string;
+            /** Format: uuid */
+            senderUserId?: string;
+            contentText?: string;
+            deleted?: boolean;
+        };
+        RealtimeChatMessageResponse: {
+            /** Format: uuid */
+            messageId?: string;
+            /** Format: uuid */
+            serverId?: string;
+            /** Format: uuid */
+            senderUserId?: string;
+            /** Format: uuid */
+            clientRequestId?: string;
+            contentText?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            replyTo?: components["schemas"]["ChatMessageReplyPreview"];
+            attachments?: components["schemas"]["ChatAttachmentResponse"][];
+            linkedContent?: components["schemas"]["ChatLinkedContentPreview"];
         };
         CreateDirectInviteRequest: {
             /** Format: uuid */
@@ -1708,15 +1838,6 @@ export interface components {
             /** Format: uuid */
             coordinatorUserId?: string;
         };
-        ChatAttachmentResponse: {
-            /** Format: uuid */
-            mediaId?: string;
-            url?: string;
-            fileName?: string;
-            mimeType?: string;
-            /** Format: int32 */
-            sizeBytes?: number;
-        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
@@ -1769,29 +1890,6 @@ export interface components {
             /** Format: uuid */
             replyToMessageId?: string;
             attachmentMediaIds?: string[];
-        };
-        ChatMessageReplyPreview: {
-            /** Format: uuid */
-            messageId?: string;
-            /** Format: uuid */
-            senderUserId?: string;
-            contentText?: string;
-            deleted?: boolean;
-        };
-        RealtimeChatMessageResponse: {
-            /** Format: uuid */
-            messageId?: string;
-            /** Format: uuid */
-            serverId?: string;
-            /** Format: uuid */
-            senderUserId?: string;
-            /** Format: uuid */
-            clientRequestId?: string;
-            contentText?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            replyTo?: components["schemas"]["ChatMessageReplyPreview"];
-            attachments?: components["schemas"]["ChatAttachmentResponse"][];
         };
         RealtimeServerAuthorizationResponse: {
             /** Format: uuid */
@@ -2169,6 +2267,7 @@ export interface components {
             deleted?: boolean;
             replyTo?: components["schemas"]["ChatMessageReplyPreview"];
             attachments?: components["schemas"]["ChatAttachmentResponse"][];
+            linkedContent?: components["schemas"]["ChatLinkedContentPreview"];
         };
         ChatMessageHistoryResponse: {
             messages?: components["schemas"]["ChatMessageHistoryItem"][];
@@ -2529,6 +2628,54 @@ export interface operations {
             };
         };
     };
+    reactToPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForumReactionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumReactionSummaryResponse"];
+                };
+            };
+        };
+    };
+    removePostReaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumReactionSummaryResponse"];
+                };
+            };
+        };
+    };
     update_1: {
         parameters: {
             query?: never;
@@ -2572,6 +2719,54 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    reactToComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForumReactionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumReactionSummaryResponse"];
+                };
+            };
+        };
+    };
+    removeCommentReaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumReactionSummaryResponse"];
+                };
             };
         };
     };
@@ -2714,6 +2909,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MessageReactionListResponse"];
+                };
+            };
+        };
+    };
+    share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatShareRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RealtimeChatMessageResponse"];
                 };
             };
         };
@@ -3763,6 +3984,30 @@ export interface operations {
         };
     };
     remove_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModerateForumPostRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_2: {
         parameters: {
             query?: never;
             header?: never;
