@@ -1236,6 +1236,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/home/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -2357,6 +2373,23 @@ export interface components {
             maxUses?: number;
             /** Format: int32 */
             useCount?: number;
+        };
+        HomeActivityResponse: {
+            /** Format: uuid */
+            messageId?: string;
+            /** Format: uuid */
+            serverId?: string;
+            serverName?: string;
+            actorName?: string;
+            /** @enum {string} */
+            kind?: "TEXT" | "IMAGE" | "SHARED_POST" | "SHARED_DOCUMENT";
+            preview?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        HomeOverviewResponse: {
+            callingServerIds?: string[];
+            recentActivities?: components["schemas"]["HomeActivityResponse"][];
         };
         HealthResponse: {
             message?: string;
@@ -4828,6 +4861,26 @@ export interface operations {
                     "*/*": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HomeOverviewResponse"];
                 };
             };
         };
