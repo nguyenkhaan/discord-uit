@@ -244,8 +244,8 @@ export function ForumCommentItem({
                 confirmLabel="Xoá bình luận"
                 description={
                     <>
-                        Bình luận sẽ hiện là “Bình luận đã bị xoá”, các trả lời
-                        bên dưới vẫn giữ lại.
+                        Bình luận sẽ bị ẩn. Nếu đã có người trả lời, chỗ này hiện
+                        “Bình luận đã bị xoá” để giữ mạch trả lời.
                         {deleteMutation.isError && (
                             <span
                                 className="mt-2 block text-feedback-danger"

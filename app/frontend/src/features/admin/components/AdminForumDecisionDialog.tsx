@@ -42,7 +42,7 @@ const ACTION_COPY: Record<
     removeComment: {
         title: 'Gỡ bình luận?',
         description:
-            'Bình luận sẽ hiện là “Bình luận đã bị xoá”, các trả lời bên dưới vẫn giữ lại. Lý do được ghi vào nhật ký kiểm toán.',
+            'Bình luận sẽ bị ẩn; nếu đã có người trả lời, chỗ này hiện “Bình luận đã bị xoá” để giữ mạch trả lời. Lý do được ghi vào nhật ký kiểm toán.',
         confirm: 'Gỡ bình luận',
         tone: 'danger',
     },
