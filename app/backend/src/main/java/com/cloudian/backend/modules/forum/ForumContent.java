@@ -8,6 +8,8 @@ import com.cloudian.backend.exceptions.ApiException;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -19,6 +21,7 @@ public final class ForumContent {
     public static final int MAX_JSON_LENGTH = 200_000;
     public static final int MAX_TEXT_LENGTH = 20_000;
     public static final int EXCERPT_LENGTH = 200;
+    public static final int MAX_COMMENT_LENGTH = 5_000;
 
     private static final int MAX_DEPTH = 20;
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -70,6 +73,39 @@ public final class ForumContent {
         return collapsed.length() > EXCERPT_LENGTH
                 ? collapsed.substring(0, EXCERPT_LENGTH).stripTrailing() + "…"
                 : collapsed;
+    }
+
+    /** Bình luận là chữ thuần; lưu thành doc Tiptap, mỗi dòng một đoạn */
+    public static String commentDocument(String text) {
+        String value = text == null ? "" : text.replace("\r\n", "\n").strip();
+        if (value.isEmpty() || value.length() > MAX_COMMENT_LENGTH) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid comment content.");
+        }
+        ObjectNode doc = JSON.createObjectNode();
+        doc.put("type", "doc");
+        ArrayNode paragraphs = doc.putArray("content");
+        for (String line : value.split("\n", -1)) {
+            ObjectNode paragraph = paragraphs.addObject();
+            paragraph.put("type", "paragraph");
+            if (!line.isEmpty()) {
+                paragraph.putArray("content").addObject().put("type", "text").put("text", line);
+            }
+        }
+        return doc.toString();
+    }
+
+    /** Chữ thuần của bình luận, mỗi đoạn một dòng; đọc được cả dữ liệu cũ dạng {"text": "..."} */
+    public static String commentText(String json) {
+        try {
+            JsonNode root = parse(json);
+            if (root == null) {
+                return "";
+            }
+            String text = root.has("type") ? plainText(root) : root.path("text").asString("");
+            return text.stripTrailing();
+        } catch (ApiException exception) {
+            return "";
+        }
     }
 
     private static void validateNode(JsonNode node, int depth) {
