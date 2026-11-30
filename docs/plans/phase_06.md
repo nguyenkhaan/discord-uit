@@ -91,6 +91,15 @@
 - Kết nối reaction update và cả hai sharing path tới `chat_message(linked_content_type, linked_content_id)` bằng `DOCUMENT` hoặc `FORUM_POST`.
 - Acceptance: một reaction trên mỗi user/resource, content private/pending không thể được link và shared preview ngừng render source data sau khi document/post bị remove.
 
+#### Implementation checkpoint — 2026-11-30
+
+- [x] Like/Dislike cho bài và bình luận: `PUT`/`DELETE /forum/posts/{id}/reaction` và `/forum/comments/{id}/reaction`; upsert `INSERT … ON CONFLICT` theo khoá `(resource, user_id)` nên mỗi người chỉ có một reaction, đổi hoặc bỏ trong một câu lệnh. Chỉ bài đã duyệt và bình luận còn hiện mới react được.
+- [x] Chi tiết bài và danh sách bình luận trả `reactions { likeCount, dislikeCount, myReaction }`, không trả danh sách người đã react; FE có nút 👍/👎 cập nhật ngay, lỗi thì quay lại.
+- [x] Admin gỡ bình luận: `POST /admin/forum/comments/{id}/remove` bắt buộc lý do, đặt `comment.status = REMOVED` và `deleted_at`, ghi `audit_log` (`FORUM_COMMENT_REMOVE`); bình luận hiện "Bình luận đã bị xoá", trả lời vẫn giữ. Trang `/admin/forum` liệt kê bình luận của bài có nút "Gỡ".
+- [x] Chia sẻ vào server: `POST /servers/{serverId}/messages/shares` yêu cầu là thành viên đang hoạt động; chỉ bài `APPROVED` chưa xoá hoặc tài liệu `PUBLIC` mới link được; lưu `chat_message.linked_content_type/id`, Spring báo gateway (`/internal/realtime/events/chat-created`) phát `chat-created`.
+- [x] Xem trước nội dung chia sẻ được lấy lại mỗi lần đọc lịch sử; nguồn bị gỡ thì chỉ còn "không còn khả dụng", không trả tiêu đề, nội dung hay tác giả. FE có nút "Chia sẻ vào server" ở trang bài viết và trang tài liệu, thẻ xem trước trong chat.
+- [ ] Chia sẻ ngay trong ô chat (qua socket `chat-send`) chưa hỗ trợ; hiện chỉ chia sẻ từ trang bài viết / tài liệu.
+
 ### Checkpoint — Forum
 
 - FORUM-01 đến FORUM-10 chạy thành công; FORUM-11 hoàn tất cùng report resolution ở Phase 7.

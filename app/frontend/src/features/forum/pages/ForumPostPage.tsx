@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { buttonVariants } from '@/components/common/buttonVariants';
+import { ShareToServerButton } from '@/features/chat/components/ShareToServerButton';
 import { ForumAuthor } from '@/features/forum/components/ForumAuthor';
 import { ForumCommentSection } from '@/features/forum/components/ForumCommentSection';
 import { ForumContentView } from '@/features/forum/components/ForumContentView';
@@ -10,8 +11,10 @@ import { ForumDeletePostButton } from '@/features/forum/components/ForumDeletePo
 import { ForumPageMessage } from '@/features/forum/components/ForumPageMessage';
 import { ForumPostStatusBadge } from '@/features/forum/components/ForumPostStatusBadge';
 import { ForumPostTimeline } from '@/features/forum/components/ForumPostTimeline';
+import { ForumReactionButtons } from '@/features/forum/components/ForumReactionButtons';
 import { ForumTopicTags } from '@/features/forum/components/ForumTopicTags';
 import { useForumComments } from '@/features/forum/forum-comment.hooks';
+import { usePostReactionMutation } from '@/features/forum/forum-reaction.hooks';
 import { useForumPost } from '@/features/forum/forum.hooks';
 import { FORUM_POST_STATUS_META } from '@/features/forum/forum.status';
 import { getApiErrorStatus } from '@/lib/api-error';
@@ -27,6 +30,7 @@ export default function ForumPostPage() {
     const isPublic =
         Boolean(post) && (status === undefined || status === 'APPROVED');
     const commentsQuery = useForumComments(postId, isPublic);
+    const reactionMutation = usePostReactionMutation(postId);
 
     // Bình luận còn hiện theo thời gian, dùng cho timeline
     const timelineComments = useMemo(
@@ -155,6 +159,25 @@ export default function ForumPostPage() {
                         <div className="mt-5 border-t border-line-subtle pt-4">
                             <ForumContentView content={post.content} />
                         </div>
+                        {isPublic && (
+                            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line-subtle pt-4">
+                                <ForumReactionButtons
+                                    onChange={(next) =>
+                                        reactionMutation.mutate(next)
+                                    }
+                                    summary={post.reactions}
+                                />
+                                {post.id && (
+                                    <div className="ml-auto">
+                                        <ShareToServerButton
+                                            contentId={post.id}
+                                            contentType="FORUM_POST"
+                                            title={post.title ?? ''}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </article>
 
                     {isPublic ? (
