@@ -8,10 +8,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.cloudian.backend.models.ForumPost;
+
+import jakarta.persistence.LockModeType;
 
 public interface ForumPostRepository extends JpaRepository<ForumPost, UUID> {
 
@@ -80,6 +83,48 @@ public interface ForumPostRepository extends JpaRepository<ForumPost, UUID> {
             LIMIT :limit
             """, nativeQuery = true)
     List<TopicCount> findPopularTopics(@Param("limit") int limit);
+
+    /** Trạng thái và số bài chưa xoá */
+    interface StatusCount {
+        String getStatus();
+
+        long getPostCount();
+    }
+
+    /** Danh sách cho admin: mọi trạng thái (status rỗng là tất cả), mới nhất trước */
+    @Query(value = """
+            SELECT p.*
+            FROM forum_post p
+            WHERE p.deleted_at IS NULL
+              AND (CAST(:status AS text) = '' OR CAST(p.status AS text) = CAST(:status AS text))
+              AND (CAST(:keyword AS text) = ''
+                   OR p.title ILIKE CONCAT('%', CAST(:keyword AS text), '%') ESCAPE '\\')
+            ORDER BY p.created_at DESC, p.id DESC
+            """, countQuery = """
+            SELECT count(*)
+            FROM forum_post p
+            WHERE p.deleted_at IS NULL
+              AND (CAST(:status AS text) = '' OR CAST(p.status AS text) = CAST(:status AS text))
+              AND (CAST(:keyword AS text) = ''
+                   OR p.title ILIKE CONCAT('%', CAST(:keyword AS text), '%') ESCAPE '\\')
+            """, nativeQuery = true)
+    Page<ForumPost> searchForAdmin(
+            @Param("status") String status,
+            @Param("keyword") String keyword,
+            Pageable pageable);
+
+    @Query(value = """
+            SELECT CAST(p.status AS text) AS "status", count(*) AS "postCount"
+            FROM forum_post p
+            WHERE p.deleted_at IS NULL
+            GROUP BY p.status
+            """, nativeQuery = true)
+    List<StatusCount> countByStatus();
+
+    /** Khoá bài khi admin duyệt/từ chối/gỡ để hai admin không ghi đè nhau */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM ForumPost p WHERE p.id = :postId AND p.deletedAt IS NULL")
+    Optional<ForumPost> findForUpdate(@Param("postId") UUID postId);
 
     /** Bài của tác giả, chưa xoá */
     Page<ForumPost> findByAuthor_IdAndDeletedAtIsNull(UUID authorUserId, Pageable pageable);

@@ -192,6 +192,23 @@ public class NotificationService {
         saveWithOutbox(notification);
     }
 
+    /** Báo cho tác giả khi bài diễn đàn được duyệt */
+    public void createForumPostApprovedNotification(
+            UserAccount admin,
+            UserAccount recipient,
+            UUID postId,
+            String postTitle) {
+        Notification notification = new Notification();
+        notification.setActor(admin);
+        notification.setRecipient(recipient);
+        notification.setKind(NotificationKind.FORUM_POST_APPROVED);
+        notification.setContent("Bài viết \"" + postTitle + "\" của bạn đã được duyệt và hiển thị trên diễn đàn.");
+        notification.setRelatedEntityType("FORUM_POST");
+        notification.setRelatedEntityId(postId);
+
+        saveWithOutbox(notification);
+    }
+
     private Notification saveWithOutbox(Notification notification) {
         Notification savedNotification = notificationRepository.save(notification);
         outboxEventRepository.save(toOutboxEvent(savedNotification));
