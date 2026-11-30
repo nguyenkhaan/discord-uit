@@ -1,4 +1,7 @@
-import type { ForumPostFilter } from '@/features/forum/forum.type';
+import type {
+    AdminForumPostFilter,
+    ForumPostFilter,
+} from '@/features/forum/forum.type';
 
 export const forumKeys = {
     all: ['forum'] as const,
@@ -9,4 +12,10 @@ export const forumKeys = {
     comments: (postId: string) =>
         [...forumKeys.all, 'comments', postId] as const,
     popularTopics: () => [...forumKeys.all, 'popular-topics'] as const,
+    admin: () => [...forumKeys.all, 'admin'] as const,
+    adminList: (filter: AdminForumPostFilter) =>
+        [...forumKeys.admin(), 'list', filter] as const,
+    adminCounts: () => [...forumKeys.admin(), 'counts'] as const,
+    adminDetail: (postId: string) =>
+        [...forumKeys.admin(), 'detail', postId] as const,
 };

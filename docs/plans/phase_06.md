@@ -29,7 +29,9 @@
 - [x] Danh sách công khai chỉ gồm `status = APPROVED` và `deleted_at IS NULL`; tìm theo tiêu đề và một hoặc nhiều `topics`; sắp xếp Mới nhất / Hoạt động gần đây / Nhiều bình luận; có số bình luận, hoạt động gần nhất và API chủ đề phổ biến (`GET /forum/topics/popular`).
 - [x] Người khác mở bài chưa duyệt nhận 404; chỉ tác giả thấy `status` và `moderation_reason`.
 - [x] FE: trang diễn đàn bố cục rộng có cột tìm kiếm/lọc bên phải, trang đọc bài, trình soạn Tiptap, ô tìm kiếm trên Header đổi thành tìm bài khi ở trang diễn đàn.
-- [ ] Admin moderation queue (duyệt/từ chối/gỡ), notification `FORUM_POST_APPROVED` và AI recommendation — thuộc phần admin, chưa làm.
+- [x] Admin moderation (`/admin/forum`, API `/admin/forum/posts`): danh sách theo trạng thái và tiêu đề, số bài theo trạng thái, xem toàn bộ bài; duyệt chỉ từ `PENDING_REVIEW`, từ chối (bắt buộc lý do) chỉ từ `PENDING_REVIEW`, gỡ (bắt buộc lý do) từ `PENDING_REVIEW`/`APPROVED`; ghi `moderated_by_user_id`, `moderated_at`, `moderation_reason`; khoá dòng khi ghi, thao tác sai trạng thái trả 409.
+- [x] Duyệt bài tạo notification `FORUM_POST_APPROVED` (kèm outbox) cho tác giả; thẻ thông báo có link tới bài.
+- [ ] AI recommendation (`ai_recommendation`, `ai_confidence`) và AI job — tạm bỏ qua theo yêu cầu của leader vì model AI chưa train xong; cột trong database được giữ nguyên, tác giả sửa bài vẫn reset các cột này.
 - [ ] Danh sách "Bài viết của bạn" (`GET /forum/posts/mine`, component `MyForumPostItem`) đã có sẵn, chờ gắn vào trang Profile.
 
 ### Feature 6.2 — Comments and thread-scoped anonymous aliases

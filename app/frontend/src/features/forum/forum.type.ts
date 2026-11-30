@@ -32,6 +32,23 @@ export type ForumCommentList = Schemas['ForumCommentListResponse'];
 export type CreateForumCommentRequest = Schemas['CreateForumCommentRequest'];
 export type UpdateForumCommentRequest = Schemas['UpdateForumCommentRequest'];
 
+/** Kiểm duyệt (admin); bài ẩn danh chỉ có biệt danh */
+export type AdminForumPost = Schemas['AdminForumPostResponse'];
+export type AdminForumPostDetail = Schemas['AdminForumPostDetailResponse'];
+export type AdminForumPostPage = Schemas['AdminForumPostPageResponse'];
+export type ForumPostStatusCount = Schemas['ForumPostStatusCountResponse'];
+export type ModerateForumPostRequest = Schemas['ModerateForumPostRequest'];
+
+/** Thao tác kiểm duyệt; từ chối và gỡ cần lý do */
+export type ForumModerationAction = 'approve' | 'reject' | 'remove';
+
+/** Bộ lọc bảng kiểm duyệt; page bắt đầu từ 1 */
+export interface AdminForumPostFilter {
+    q: string;
+    status: ForumPostStatus | 'ALL';
+    page: number;
+}
+
 /** Bộ lọc danh sách công khai */
 export interface ForumPostFilter {
     q: string;
