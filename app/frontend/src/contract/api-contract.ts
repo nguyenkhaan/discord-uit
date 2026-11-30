@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/forum/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_1"];
+        post?: never;
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/webhooks/livekit": {
         parameters: {
             query?: never;
@@ -388,6 +404,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/forum/posts/{postId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/documents": {
         parameters: {
             query?: never;
@@ -750,7 +782,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_1"];
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         patch: operations["edit"];
@@ -1140,6 +1172,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/forum/topics/popular": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["popularTopics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/forum/posts/mine": {
         parameters: {
             query?: never;
@@ -1438,6 +1486,24 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        UpdateForumCommentRequest: {
+            content: string;
+        };
+        ForumCommentResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            parentId?: string;
+            content?: string;
+            anonymous?: boolean;
+            authorName?: string;
+            byPostAuthor?: boolean;
+            mine?: boolean;
+            deleted?: boolean;
+            edited?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         CreateServerRequest: {
             name: string;
             description?: string;
@@ -1626,6 +1692,12 @@ export interface components {
             content: string;
             topics?: string[];
             anonymous: boolean;
+        };
+        CreateForumCommentRequest: {
+            content: string;
+            /** Format: uuid */
+            parentId?: string;
+            anonymous?: boolean;
         };
         UploadDocumentRequest: {
             title: string;
@@ -2030,6 +2102,11 @@ export interface components {
         HealthResponse: {
             message?: string;
         };
+        ForumTopicCountResponse: {
+            topic?: string;
+            /** Format: int64 */
+            postCount?: number;
+        };
         ForumPostListRequest: {
             /** Format: int32 */
             page?: number;
@@ -2037,6 +2114,8 @@ export interface components {
             size?: number;
             q?: string;
             topics?: string[];
+            /** @enum {string} */
+            sort?: "NEWEST" | "ACTIVE" | "TOP";
         };
         ForumPostPageResponse: {
             items?: components["schemas"]["ForumPostSummaryResponse"][];
@@ -2058,8 +2137,18 @@ export interface components {
             anonymous?: boolean;
             authorName?: string;
             mine?: boolean;
+            /** Format: int64 */
+            commentCount?: number;
+            /** Format: date-time */
+            lastActivityAt?: string;
             /** Format: date-time */
             createdAt?: string;
+        };
+        ForumCommentListResponse: {
+            comments?: components["schemas"]["ForumCommentResponse"][];
+            /** Format: int64 */
+            visibleCount?: number;
+            mustCommentAnonymously?: boolean;
         };
         MyForumPostPageResponse: {
             items?: components["schemas"]["MyForumPostResponse"][];
@@ -2240,6 +2329,52 @@ export interface operations {
             header?: never;
             path: {
                 postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateForumCommentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumCommentResponse"];
+                };
+            };
+        };
+    };
+    delete_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commentId: string;
             };
             cookie?: never;
         };
@@ -2538,7 +2673,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                serverId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2556,7 +2693,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                serverId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2574,7 +2713,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                serverId: string;
+                targetUserId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2592,7 +2734,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                serverId: string;
+                targetUserId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2858,7 +3003,7 @@ export interface operations {
     search: {
         parameters: {
             query: {
-                arg1: components["schemas"]["ForumPostListRequest"];
+                request: components["schemas"]["ForumPostListRequest"];
             };
             header?: never;
             path?: never;
@@ -2897,6 +3042,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ForumPostResponse"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumCommentListResponse"];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateForumCommentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumCommentResponse"];
                 };
             };
         };
@@ -3475,7 +3668,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -3985,7 +4178,7 @@ export interface operations {
     listNotifications: {
         parameters: {
             query: {
-                arg1: components["schemas"]["NotificationListRequest"];
+                request: components["schemas"]["NotificationListRequest"];
             };
             header?: never;
             path?: never;
@@ -4190,10 +4383,32 @@ export interface operations {
             };
         };
     };
+    popularTopics: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumTopicCountResponse"][];
+                };
+            };
+        };
+    };
     listMine_1: {
         parameters: {
             query: {
-                arg1: components["schemas"]["ForumPostListRequest"];
+                request: components["schemas"]["ForumPostListRequest"];
             };
             header?: never;
             path?: never;

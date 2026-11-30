@@ -1,5 +1,7 @@
 import type { JSONContent } from '@tiptap/react';
 
+import type { ForumComment, ForumPostSort } from '@/features/forum/forum.type';
+
 /** Khớp ForumTopicNormalizer và ForumContent ở BE */
 export const MAX_FORUM_TOPICS = 5;
 export const MAX_FORUM_TOPIC_LENGTH = 30;
@@ -91,6 +93,83 @@ export function formatForumTime(
         }
     }
     return relativeFormatter.format(Math.round(seconds / size), unit);
+}
+
+export const MAX_FORUM_COMMENT_LENGTH = 5_000;
+
+export const FORUM_SORT_OPTIONS: { value: ForumPostSort; label: string }[] = [
+    { value: 'NEWEST', label: 'Mới nhất' },
+    { value: 'ACTIVE', label: 'Hoạt động gần đây' },
+    { value: 'TOP', label: 'Nhiều bình luận' },
+];
+
+export function isForumPostSort(value: string | null): value is ForumPostSort {
+    return FORUM_SORT_OPTIONS.some((option) => option.value === value);
+}
+
+export interface ForumCommentReply {
+    comment: ForumComment;
+    /** Tên người được trả lời khi không phải bình luận gốc */
+    replyToName?: string;
+}
+
+export interface ForumCommentThread {
+    comment: ForumComment;
+    replies: ForumCommentReply[];
+}
+
+/**
+ * Gom bình luận thành 2 tầng: bình luận gốc và mọi trả lời bên dưới (theo thời gian).
+ * Trả lời của trả lời vẫn ở tầng 2, kèm tên người được trả lời.
+ * Bình luận đã xoá chỉ giữ lại khi còn trả lời bên dưới.
+ */
+export function buildCommentThreads(
+    comments: ForumComment[]
+): ForumCommentThread[] {
+    const byId = new Map(comments.map((comment) => [comment.id, comment]));
+    const hasChildren = new Set(comments.map((comment) => comment.parentId));
+
+    function rootOf(comment: ForumComment): ForumComment {
+        let current = comment;
+        const seen = new Set<string | undefined>();
+        while (current.parentId && byId.has(current.parentId)) {
+            if (seen.has(current.id)) break;
+            seen.add(current.id);
+            current = byId.get(current.parentId) as ForumComment;
+        }
+        return current;
+    }
+
+    const threads = new Map<string | undefined, ForumCommentThread>();
+    for (const comment of comments) {
+        if (comment.deleted && !hasChildren.has(comment.id)) continue;
+        const root = rootOf(comment);
+        if (root === comment) {
+            threads.set(comment.id, { comment, replies: [] });
+            continue;
+        }
+        let thread = threads.get(root.id);
+        if (!thread) {
+            thread = { comment: root, replies: [] };
+            threads.set(root.id, thread);
+        }
+        const parent = comment.parentId
+            ? byId.get(comment.parentId)
+            : undefined;
+        thread.replies.push({
+            comment,
+            replyToName:
+                parent && parent.id !== root.id
+                    ? (parent.authorName ?? 'bình luận đã xoá')
+                    : undefined,
+        });
+    }
+    return [...threads.values()];
+}
+
+/** Id của bình luận trên trang, dùng để cuộn tới */
+export function forumCommentElementId(commentId: string | undefined): string {
+    return `forum-comment-${commentId}`;
 }
 
 /** Kiểu chữ cho nội dung bài, dùng chung cho trình soạn và trang đọc */

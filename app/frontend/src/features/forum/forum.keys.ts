@@ -6,4 +6,7 @@ export const forumKeys = {
     list: (filter: ForumPostFilter) => [...forumKeys.lists(), filter] as const,
     mine: () => [...forumKeys.all, 'mine'] as const,
     detail: (postId: string) => [...forumKeys.all, 'detail', postId] as const,
+    comments: (postId: string) =>
+        [...forumKeys.all, 'comments', postId] as const,
+    popularTopics: () => [...forumKeys.all, 'popular-topics'] as const,
 };
