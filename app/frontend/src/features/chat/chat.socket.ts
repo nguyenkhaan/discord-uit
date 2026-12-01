@@ -14,6 +14,8 @@ export const CHAT_EVENTS = {
     serverLeave: 'server-leave',
     chatSend: 'chat-send',
     chatCreated: 'chat-created',
+    chatEdited: 'chat-edited',
+    chatDeleted: 'chat-deleted',
     messageReactionUpdated: 'message-reaction-updated',
 } as const;
 

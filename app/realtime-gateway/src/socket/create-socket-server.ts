@@ -3,7 +3,11 @@ import { createServer } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { Server } from "socket.io";
 
-import { MessageReactionUpdatedEventSchema } from "../contracts/realtime";
+import { z } from "zod";
+import {
+    ChatMessageChangedEventSchema,
+    MessageReactionUpdatedEventSchema,
+} from "../contracts/realtime";
 import { createHealthRouter, ReadinessState } from "../health/health-router";
 import { serverRoomName } from "./room-name";
 
@@ -84,6 +88,45 @@ export function createSocketServer(config: SocketServerConfig) {
                 status: "ACCEPTED",
             });
         },
+    );
+
+    // Nhận event nội bộ từ Spring rồi phát vào room của server
+    const forwardToServerRoom = <T extends { serverId: string }>(
+        path: string,
+        schema: z.ZodType<T>,
+        socketEvent: string,
+    ) => {
+        app.post(path, express.json({ limit: "32kb" }), (request, response) => {
+            if (
+                !isValidGatewayToken(
+                    request.header("X-Gateway-Token"),
+                    config.gatewayServiceToken,
+                )
+            ) {
+                response.status(401).json({ error: "UNAUTHORIZED" });
+                return;
+            }
+
+            const parsed = schema.safeParse(request.body);
+            if (!parsed.success) {
+                response.status(400).json({ error: "INVALID_PAYLOAD" });
+                return;
+            }
+
+            io.to(serverRoomName(parsed.data.serverId)).emit(socketEvent, parsed.data);
+            response.status(200).json({ status: "ACCEPTED" });
+        });
+    };
+
+    forwardToServerRoom(
+        "/internal/realtime/events/chat-message-updated",
+        ChatMessageChangedEventSchema,
+        "chat-edited",
+    );
+    forwardToServerRoom(
+        "/internal/realtime/events/chat-message-deleted",
+        ChatMessageChangedEventSchema,
+        "chat-deleted",
     );
 
     return {
