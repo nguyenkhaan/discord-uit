@@ -3,7 +3,10 @@ import { createServer } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { Server } from "socket.io";
 
-import { MessageReactionUpdatedEventSchema } from "../contracts/realtime";
+import {
+    ChatMessageDtoSchema,
+    MessageReactionUpdatedEventSchema,
+} from "../contracts/realtime";
 import { createHealthRouter, ReadinessState } from "../health/health-router";
 import { serverRoomName } from "./room-name";
 
@@ -78,6 +81,44 @@ export function createSocketServer(config: SocketServerConfig) {
             io.to(serverRoomName(event.serverId)).emit(
                 "message-reaction-updated",
                 event,
+            );
+
+            response.status(200).json({
+                status: "ACCEPTED",
+            });
+        },
+    );
+
+    // Spring báo tin mới tạo qua REST (vd: chia sẻ bài viết / tài liệu), gateway phát cho phòng chat
+    app.post(
+        "/internal/realtime/events/chat-created",
+        express.json({ limit: "32kb" }),
+        (request, response) => {
+            const receivedToken = request.header("X-Gateway-Token");
+
+            if (
+                !isValidGatewayToken(receivedToken, config.gatewayServiceToken)
+            ) {
+                response.status(401).json({
+                    error: "UNAUTHORIZED",
+                });
+                return;
+            }
+
+            const parsed = ChatMessageDtoSchema.safeParse(request.body);
+
+            if (!parsed.success) {
+                response.status(400).json({
+                    error: "INVALID_PAYLOAD",
+                });
+                return;
+            }
+
+            const message = parsed.data;
+
+            io.to(serverRoomName(message.serverId)).emit(
+                "chat-created",
+                message,
             );
 
             response.status(200).json({

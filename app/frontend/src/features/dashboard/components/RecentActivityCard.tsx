@@ -1,40 +1,46 @@
-import { Bell } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-import type { ActivityItem } from '../dashboard.type';
-import { PersonAvatar, RichTextView, SectionCard } from './shared';
+import type { ActivityView, DashboardQueryState } from '@/features/dashboard/dashboard.type';
 
-export function RecentActivityCard({ activities }: { activities: ActivityItem[] }) {
+import { DashboardCardState, PersonAvatar, RichTextView, SectionCard } from './shared';
+
+interface RecentActivityCardProps extends DashboardQueryState {
+    activities: ActivityView[];
+}
+
+/** Tin nhắn mới nhất của mọi người trong các server của tôi */
+export function RecentActivityCard({ activities, isPending, isError }: RecentActivityCardProps) {
     return (
-        <SectionCard title="Hoạt động gần đây" viewAllTo="/notifications">
-            <ul className="divide-y divide-line-subtle">
-                {activities.map(({ id, actor, message, time, unread }) => (
-                    <li key={id} className="flex items-start gap-3 py-3 first:pt-1 last:pb-0">
-                        {actor ? (
-                            <PersonAvatar name={actor.name} src={actor.avatarUrl} />
-                        ) : (
-                            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-subtle text-brand">
-                                <Bell aria-hidden="true" className="size-5" />
-                            </span>
-                        )}
-
-                        <div className="min-w-0 flex-1">
-                            <p
-                                className="line-clamp-2 break-words text-sm text-foreground"
-                                title={message.map((part) => part.text).join('')}
+        <SectionCard title="Hoạt động gần đây" viewAllTo="/servers">
+            <DashboardCardState
+                emptyText="Chưa có hoạt động nào trong các server của bạn."
+                isEmpty={activities.length === 0}
+                isError={isError}
+                isPending={isPending}
+                rows={4}
+            >
+                <ul className="divide-y divide-line-subtle">
+                    {activities.map(({ id, actorName, message, time, to }) => (
+                        <li key={id} className="py-1 first:pt-0 last:pb-0">
+                            <Link
+                                to={to}
+                                className="flex items-start gap-3 rounded-lg px-1 py-2 transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
                             >
-                                <RichTextView parts={message} />
-                            </p>
-                            <p className="mt-1 text-xs text-muted">{time}</p>
-                        </div>
-
-                        {unread && (
-                            <span className="mt-2 size-2 shrink-0 rounded-full bg-brand">
-                                <span className="sr-only">Chưa đọc</span>
-                            </span>
-                        )}
-                    </li>
-                ))}
-            </ul>
+                                <PersonAvatar name={actorName} />
+                                <div className="min-w-0 flex-1">
+                                    <p
+                                        className="line-clamp-2 break-words text-sm text-foreground"
+                                        title={message.map((part) => part.text).join('')}
+                                    >
+                                        <RichTextView parts={message} />
+                                    </p>
+                                    <p className="mt-1 text-xs text-muted">{time}</p>
+                                </div>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </DashboardCardState>
         </SectionCard>
     );
 }

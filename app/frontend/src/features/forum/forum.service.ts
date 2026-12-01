@@ -4,6 +4,7 @@ import type {
     ForumPost,
     ForumPostFilter,
     ForumPostPage,
+    ForumTopicCount,
     MyForumPostPage,
     UpdateForumPostRequest,
 } from '@/features/forum/forum.type';
@@ -26,6 +27,7 @@ export async function searchForumPosts(
             params: {
                 q: filter.q || undefined,
                 topics: filter.topics.length > 0 ? filter.topics : undefined,
+                sort: filter.sort,
                 page,
                 size: FORUM_PAGE_SIZE,
             },
@@ -40,6 +42,17 @@ export async function listMyForumPosts(page: number): Promise<MyForumPostPage> {
     const response = await privateClient.get<MyForumPostPage>(
         `${FORUM_POSTS_ENDPOINT}/mine`,
         { params: { page, size: FORUM_PAGE_SIZE } }
+    );
+    return response.data;
+}
+
+/** GET /forum/topics/popular — chủ đề có nhiều bài nhất */
+export async function getPopularForumTopics(
+    limit: number = 10
+): Promise<ForumTopicCount[]> {
+    const response = await privateClient.get<ForumTopicCount[]>(
+        '/forum/topics/popular',
+        { params: { limit } }
     );
     return response.data;
 }

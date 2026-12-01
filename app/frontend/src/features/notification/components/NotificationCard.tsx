@@ -103,6 +103,15 @@ export function NotificationCard({
                             Xem lý do và gửi lại tài liệu
                         </Link>
                     )}
+                    {notification.kind === 'FORUM_POST_APPROVED' &&
+                        notification.relatedEntityId && (
+                            <Link
+                                className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-brand hover:text-brand-active focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
+                                to={`/forum/${notification.relatedEntityId}`}
+                            >
+                                Xem bài viết
+                            </Link>
+                        )}
                 </div>
 
                 {notificationId && (
