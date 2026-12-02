@@ -4,39 +4,39 @@
  */
 
 export interface paths {
-    "/servers": {
+    '/servers': {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["listMine"];
+        get: operations['listMine'];
         put?: never;
-        post: operations["create"];
+        post: operations['create'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/servers/{serverId}/messages/{messageId}/reactions": {
+    '/servers/{serverId}/messages/{messageId}/reactions': {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["getReactions"];
+        get: operations['getReactions'];
         put?: never;
-        post: operations["addReaction"];
-        delete: operations["removeReaction"];
+        post: operations['addReaction'];
+        delete: operations['removeReaction'];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/servers/{serverId}/members/{userId}/promote": {
+    '/servers/{serverId}/members/{userId}/promote': {
         parameters: {
             query?: never;
             header?: never;
@@ -45,14 +45,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["promoteMember"];
+        post: operations['promoteMember'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/servers/{serverId}/leave": {
+    '/servers/{serverId}/leave': {
         parameters: {
             query?: never;
             header?: never;
@@ -61,14 +61,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["leaveServer"];
+        post: operations['leaveServer'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/servers/{serverId}/invites": {
+    '/servers/{serverId}/invites': {
         parameters: {
             query?: never;
             header?: never;
@@ -77,30 +77,30 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["createDirectInvite"];
+        post: operations['createDirectInvite'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/servers/{serverId}/invites/links": {
+    '/servers/{serverId}/invites/links': {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["getInviteLinks"];
+        get: operations['getInviteLinks'];
         put?: never;
-        post: operations["createInviteLink"];
+        post: operations['createInviteLink'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/servers/{serverId}/attachments": {
+    '/servers/{serverId}/attachments': {
         parameters: {
             query?: never;
             header?: never;
@@ -109,14 +109,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["upload"];
+        post: operations['upload'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/me/password-change": {
+    '/me/password-change': {
         parameters: {
             query?: never;
             header?: never;
@@ -125,14 +125,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["changePassword"];
+        post: operations['changePassword'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/me/email-change": {
+    '/me/email-change': {
         parameters: {
             query?: never;
             header?: never;
@@ -141,14 +141,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["requestEmailChange"];
+        post: operations['requestEmailChange'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/invites/{token}/join": {
+    '/invites/{token}/join': {
         parameters: {
             query?: never;
             header?: never;
@@ -157,14 +157,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["joinServerByInviteLink"];
+        post: operations['joinServerByInviteLink'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/invites/{inviteId}/decline": {
+    '/invites/{inviteId}/decline': {
         parameters: {
             query?: never;
             header?: never;
@@ -173,14 +173,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["declineDirectInvite"];
+        post: operations['declineDirectInvite'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/invites/{inviteId}/accept": {
+    '/invites/{inviteId}/accept': {
         parameters: {
             query?: never;
             header?: never;
@@ -189,14 +189,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["acceptDirectInvite"];
+        post: operations['acceptDirectInvite'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/internal/realtime/session/validate": {
+    '/internal/realtime/session/validate': {
         parameters: {
             query?: never;
             header?: never;
@@ -205,14 +205,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["validateSession"];
+        post: operations['validateSession'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/internal/realtime/servers/{serverId}/messages": {
+    '/internal/realtime/servers/{serverId}/messages': {
         parameters: {
             query?: never;
             header?: never;
@@ -221,14 +221,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["createChatMessage"];
+        post: operations['createChatMessage'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/internal/realtime/servers/{serverId}/authorize": {
+    '/internal/realtime/servers/{serverId}/authorize': {
         parameters: {
             query?: never;
             header?: never;
@@ -237,14 +237,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["authorizeServer"];
+        post: operations['authorizeServer'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/verify-email": {
+    '/auth/verify-email': {
         parameters: {
             query?: never;
             header?: never;
@@ -253,14 +253,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["verifyEmail"];
+        post: operations['verifyEmail'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/reset-password": {
+    '/auth/reset-password': {
         parameters: {
             query?: never;
             header?: never;
@@ -269,14 +269,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["resetPassword"];
+        post: operations['resetPassword'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/register": {
+    '/auth/register': {
         parameters: {
             query?: never;
             header?: never;
@@ -285,14 +285,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["register"];
+        post: operations['register'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/refresh": {
+    '/auth/refresh': {
         parameters: {
             query?: never;
             header?: never;
@@ -301,14 +301,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["refresh"];
+        post: operations['refresh'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/logout": {
+    '/auth/logout': {
         parameters: {
             query?: never;
             header?: never;
@@ -317,14 +317,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["logout"];
+        post: operations['logout'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/logout-all": {
+    '/auth/logout-all': {
         parameters: {
             query?: never;
             header?: never;
@@ -333,14 +333,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["logoutAll"];
+        post: operations['logoutAll'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/login": {
+    '/auth/login': {
         parameters: {
             query?: never;
             header?: never;
@@ -349,14 +349,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["login"];
+        post: operations['login'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/forgot-password": {
+    '/auth/forgot-password': {
         parameters: {
             query?: never;
             header?: never;
@@ -365,14 +365,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["forgotPassword"];
+        post: operations['forgotPassword'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/confirm-email-change": {
+    '/auth/confirm-email-change': {
         parameters: {
             query?: never;
             header?: never;
@@ -381,14 +381,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["confirmEmailChange"];
+        post: operations['confirmEmailChange'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/admin/notifications/messages": {
+    '/admin/notifications/messages': {
         parameters: {
             query?: never;
             header?: never;
@@ -397,46 +397,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["sendMessage"];
+        post: operations['sendMessage'];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/servers/{serverId}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["updateStatus"];
-        trace?: never;
-    };
-    "/servers/{serverId}/messages/{messageId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["delete"];
-        options?: never;
-        head?: never;
-        patch: operations["edit"];
-        trace?: never;
-    };
-    "/notifications/{notificationId}/read": {
+    '/servers/{serverId}/status': {
         parameters: {
             query?: never;
             header?: never;
@@ -449,298 +417,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["markAsRead"];
+        patch: operations['updateStatus'];
         trace?: never;
     };
-    "/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getMe"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["updateMe"];
-        trace?: never;
-    };
-    "/users/me/invites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getMyInvites"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/users/lookup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["lookupByEmail"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/servers/{serverId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/servers/{serverId}/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getMessageHistory"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/servers/{serverId}/members": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listMembers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/servers/status-counts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["countMineByStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/notifications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listNotifications"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/notifications/{notificationId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getNotification"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteNotification"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/notifications/unread-count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getUnreadCount"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/invites/{token}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getInviteLinkDetails"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/realtime/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["health"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["liveness"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/health/message": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["readness"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/health/error": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["HealthError"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/health/database": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["TestingHealth"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/test-authentication": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["testingAuthentication"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/.well-known/jwks.json": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getKeys"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/servers/{serverId}/members/{userId}": {
+    '/servers/{serverId}/messages/{messageId}': {
         parameters: {
             query?: never;
             header?: never;
@@ -750,13 +430,13 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["kickMember"];
+        delete: operations['delete'];
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations['edit'];
         trace?: never;
     };
-    "/servers/{serverId}/invites/links/{inviteId}": {
+    '/notifications/{notificationId}/read': {
         parameters: {
             query?: never;
             header?: never;
@@ -766,13 +446,301 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["revokeInviteLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations['markAsRead'];
+        trace?: never;
+    };
+    '/me': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['getMe'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations['updateMe'];
+        trace?: never;
+    };
+    '/users/me/invites': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['getMyInvites'];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/admin/servers/{serverId}": {
+    '/users/lookup': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['lookupByEmail'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/servers/{serverId}': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['get'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/servers/{serverId}/messages': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['getMessageHistory'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/servers/{serverId}/members': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['listMembers'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/servers/status-counts': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['countMineByStatus'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/notifications': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['listNotifications'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/notifications/{notificationId}': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['getNotification'];
+        put?: never;
+        post?: never;
+        delete: operations['deleteNotification'];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/notifications/unread-count': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['getUnreadCount'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/invites/{token}': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['getInviteLinkDetails'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/internal/realtime/health': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['health'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/health': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['liveness'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/health/message': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['readness'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/health/error': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['HealthError'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/health/database': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['TestingHealth'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/auth/test-authentication': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['testingAuthentication'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/.well-known/jwks.json': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations['getKeys'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/servers/{serverId}/members/{userId}': {
         parameters: {
             query?: never;
             header?: never;
@@ -782,13 +750,13 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["deleteServer"];
+        delete: operations['kickMember'];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/admin/servers/{serverId}/members/{userId}": {
+    '/servers/{serverId}/invites/links/{inviteId}': {
         parameters: {
             query?: never;
             header?: never;
@@ -798,7 +766,39 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["kickMember_1"];
+        delete: operations['revokeInviteLink'];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/admin/servers/{serverId}': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations['deleteServer'];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/admin/servers/{serverId}/members/{userId}': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations['kickMember_1'];
         options?: never;
         head?: never;
         patch?: never;
@@ -821,9 +821,9 @@ export interface components {
             description?: string;
             groupImageUrl?: string;
             /** @enum {string} */
-            myRole?: "OWNER" | "MEMBER";
+            myRole?: 'OWNER' | 'MEMBER';
             /** @enum {string} */
-            status?: "ACTIVE" | "LOCKED" | "CLOSED";
+            status?: 'ACTIVE' | 'LOCKED' | 'CLOSED';
             /** Format: int64 */
             memberCount?: number;
             /** Format: date-time */
@@ -845,7 +845,7 @@ export interface components {
         MessageReactionListResponse: {
             /** Format: uuid */
             messageId?: string;
-            reactions?: components["schemas"]["MessageReactionItemResponse"][];
+            reactions?: components['schemas']['MessageReactionItemResponse'][];
         };
         CreateDirectInviteRequest: {
             /** Format: uuid */
@@ -859,7 +859,8 @@ export interface components {
             /** Format: uuid */
             recipientId?: string;
             /** @enum {string} */
-            status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
+            status?:
+                'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED' | 'EXPIRED';
             /** Format: date-time */
             createdAt?: string;
         };
@@ -880,7 +881,8 @@ export interface components {
             /** Format: date-time */
             expiresAt?: string;
             /** @enum {string} */
-            status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
+            status?:
+                'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED' | 'EXPIRED';
         };
         ChatAttachmentResponse: {
             /** Format: uuid */
@@ -895,6 +897,12 @@ export interface components {
             currentPassword: string;
             newPassword: string;
             logoutAllDevices?: boolean;
+        };
+        RequestPasswordChangeOtpRequest: {
+            newPassword: string;
+        };
+        ConfirmPasswordChangeOtpRequest: {
+            otp: string;
         };
         EmailChangeRequest: {
             /** Format: email */
@@ -911,7 +919,8 @@ export interface components {
             /** Format: uuid */
             inviteId?: string;
             /** @enum {string} */
-            status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
+            status?:
+                'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED' | 'EXPIRED';
             /** Format: date-time */
             declinedAt?: string;
             message?: string;
@@ -923,7 +932,8 @@ export interface components {
             serverId?: string;
             serverName?: string;
             /** @enum {string} */
-            status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
+            status?:
+                'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED' | 'EXPIRED';
             /** Format: date-time */
             acceptedAt?: string;
             message?: string;
@@ -934,7 +944,7 @@ export interface components {
             /** Format: uuid */
             sessionId?: string;
             /** @enum {string} */
-            accountStatus?: "UNVERIFIED" | "ACTIVE" | "BANNED";
+            accountStatus?: 'UNVERIFIED' | 'ACTIVE' | 'BANNED';
         };
         RealtimeChatMessageRequest: {
             /** Format: uuid */
@@ -964,14 +974,14 @@ export interface components {
             contentText?: string;
             /** Format: date-time */
             createdAt?: string;
-            replyTo?: components["schemas"]["ChatMessageReplyPreview"];
-            attachments?: components["schemas"]["ChatAttachmentResponse"][];
+            replyTo?: components['schemas']['ChatMessageReplyPreview'];
+            attachments?: components['schemas']['ChatAttachmentResponse'][];
         };
         RealtimeServerAuthorizationResponse: {
             /** Format: uuid */
             serverId?: string;
             /** @enum {string} */
-            role?: "OWNER" | "MEMBER";
+            role?: 'OWNER' | 'MEMBER';
         };
         VerifyEmailRequest: {
             token: string;
@@ -992,7 +1002,7 @@ export interface components {
             email?: string;
             fullName?: string;
             /** @enum {string} */
-            accountStatus?: "UNVERIFIED" | "ACTIVE" | "BANNED";
+            accountStatus?: 'UNVERIFIED' | 'ACTIVE' | 'BANNED';
         };
         RefreshRequest: {
             refreshToken: string;
@@ -1026,7 +1036,12 @@ export interface components {
             /** Format: uuid */
             actorUserId?: string;
             /** @enum {string} */
-            kind?: "SERVER_INVITATION" | "ADMIN_MESSAGE" | "DOCUMENT_REJECTED" | "DOCUMENT_REPORTED" | "FORUM_POST_APPROVED";
+            kind?:
+                | 'SERVER_INVITATION'
+                | 'ADMIN_MESSAGE'
+                | 'DOCUMENT_REJECTED'
+                | 'DOCUMENT_REPORTED'
+                | 'FORUM_POST_APPROVED';
             content?: string;
             relatedEntityType?: string;
             /** Format: uuid */
@@ -1038,7 +1053,7 @@ export interface components {
         };
         UpdateServerStatusRequest: {
             /** @enum {string} */
-            status: "ACTIVE" | "LOCKED" | "CLOSED";
+            status: 'ACTIVE' | 'LOCKED' | 'CLOSED';
         };
         EditChatMessageRequest: {
             contentText: string;
@@ -1062,20 +1077,31 @@ export interface components {
         };
         UpdateMeRequest: {
             fullName?: string;
+            displayName?: string;
+            phoneNumber?: string;
+            faculty?: string;
+            cohort?: string;
+            bio?: string;
         };
         MeResponse: {
             /** Format: uuid */
             id?: string;
             email?: string;
             fullName?: string;
+            displayName?: string | null;
+            phoneNumber?: string | null;
+            faculty?: string | null;
+            cohort?: string | null;
+            bio?: string | null;
+            avatarUrl?: string | null;
             /** @enum {string} */
-            accountType?: "PERSONAL" | "UIT";
+            accountType?: 'PERSONAL' | 'UIT';
             /** @enum {string} */
-            accountStatus?: "UNVERIFIED" | "ACTIVE" | "BANNED";
+            accountStatus?: 'UNVERIFIED' | 'ACTIVE' | 'BANNED';
             /** @enum {string} */
-            systemRole?: "USER" | "ADMIN";
+            systemRole?: 'USER' | 'ADMIN';
             /** Format: date-time */
-            emailVerifiedAt?: string;
+            emailVerifiedAt?: string | null;
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -1089,7 +1115,8 @@ export interface components {
             serverName?: string;
             invitedBy?: string;
             /** @enum {string} */
-            status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
+            status?:
+                'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED' | 'EXPIRED';
             /** Format: date-time */
             createdAt?: string;
         };
@@ -1110,11 +1137,11 @@ export interface components {
             /** Format: date-time */
             editedAt?: string;
             deleted?: boolean;
-            replyTo?: components["schemas"]["ChatMessageReplyPreview"];
-            attachments?: components["schemas"]["ChatAttachmentResponse"][];
+            replyTo?: components['schemas']['ChatMessageReplyPreview'];
+            attachments?: components['schemas']['ChatAttachmentResponse'][];
         };
         ChatMessageHistoryResponse: {
-            messages?: components["schemas"]["ChatMessageHistoryItem"][];
+            messages?: components['schemas']['ChatMessageHistoryItem'][];
             nextCursor?: string;
             hasMore?: boolean;
         };
@@ -1123,7 +1150,7 @@ export interface components {
             userId?: string;
             fullName?: string;
             /** @enum {string} */
-            role?: "OWNER" | "MEMBER";
+            role?: 'OWNER' | 'MEMBER';
             isOwner?: boolean;
             /** Format: date-time */
             joinedAt?: string;
@@ -1138,11 +1165,12 @@ export interface components {
             /** Format: date-time */
             expiresAt?: string;
             /** @enum {string} */
-            status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
+            status?:
+                'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED' | 'EXPIRED';
         };
         ServerStatusCountResponse: {
             /** @enum {string} */
-            status?: "ACTIVE" | "LOCKED" | "CLOSED";
+            status?: 'ACTIVE' | 'LOCKED' | 'CLOSED';
             /** Format: int64 */
             serverCount?: number;
         };
@@ -1153,7 +1181,7 @@ export interface components {
             size?: number;
         };
         NotificationListResponse: {
-            notifications?: components["schemas"]["NotificationResponse"][];
+            notifications?: components['schemas']['NotificationResponse'][];
             /** Format: int32 */
             page?: number;
             /** Format: int32 */
@@ -1173,7 +1201,8 @@ export interface components {
             serverName?: string;
             groupImageUrl?: string;
             /** @enum {string} */
-            status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
+            status?:
+                'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED' | 'EXPIRED';
             /** Format: date-time */
             expiresAt?: string;
             /** Format: int32 */
@@ -1193,7 +1222,7 @@ export interface components {
             e?: string;
         };
         JwkSetResponse: {
-            keys?: components["schemas"]["JsonWebKey"][];
+            keys?: components['schemas']['JsonWebKey'][];
         };
         DeleteChatMessageRequest: {
             reason?: string;
@@ -1213,7 +1242,7 @@ export interface operations {
     listMine: {
         parameters: {
             query?: {
-                status?: ("ACTIVE" | "LOCKED" | "CLOSED")[];
+                status?: ('ACTIVE' | 'LOCKED' | 'CLOSED')[];
             };
             header?: never;
             path?: never;
@@ -1227,7 +1256,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ServerResponse"][];
+                    '*/*': components['schemas']['ServerResponse'][];
                 };
             };
         };
@@ -1241,7 +1270,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "multipart/form-data": components["schemas"]["CreateServerRequest"];
+                'multipart/form-data': components['schemas']['CreateServerRequest'];
             };
         };
         responses: {
@@ -1251,7 +1280,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ServerResponse"];
+                    '*/*': components['schemas']['ServerResponse'];
                 };
             };
         };
@@ -1274,7 +1303,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["MessageReactionListResponse"];
+                    '*/*': components['schemas']['MessageReactionListResponse'];
                 };
             };
         };
@@ -1291,7 +1320,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddMessageReactionRequest"];
+                'application/json': components['schemas']['AddMessageReactionRequest'];
             };
         };
         responses: {
@@ -1301,7 +1330,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["MessageReactionListResponse"];
+                    '*/*': components['schemas']['MessageReactionListResponse'];
                 };
             };
         };
@@ -1324,7 +1353,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["MessageReactionListResponse"];
+                    '*/*': components['schemas']['MessageReactionListResponse'];
                 };
             };
         };
@@ -1381,7 +1410,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateDirectInviteRequest"];
+                'application/json': components['schemas']['CreateDirectInviteRequest'];
             };
         };
         responses: {
@@ -1391,7 +1420,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["DirectInviteResponse"];
+                    '*/*': components['schemas']['DirectInviteResponse'];
                 };
             };
         };
@@ -1413,7 +1442,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["InviteLinkResponse"][];
+                    '*/*': components['schemas']['InviteLinkResponse'][];
                 };
             };
         };
@@ -1429,7 +1458,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateInviteLinkRequest"];
+                'application/json': components['schemas']['CreateInviteLinkRequest'];
             };
         };
         responses: {
@@ -1439,7 +1468,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["CreateInviteLinkResponse"];
+                    '*/*': components['schemas']['CreateInviteLinkResponse'];
                 };
             };
         };
@@ -1455,7 +1484,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "multipart/form-data": {
+                'multipart/form-data': {
                     /** Format: binary */
                     file: string;
                 };
@@ -1468,7 +1497,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ChatAttachmentResponse"];
+                    '*/*': components['schemas']['ChatAttachmentResponse'];
                 };
             };
         };
@@ -1482,7 +1511,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ChangePasswordRequest"];
+                'application/json': components['schemas']['ChangePasswordRequest'];
             };
         };
         responses: {
@@ -1504,7 +1533,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EmailChangeRequest"];
+                'application/json': components['schemas']['EmailChangeRequest'];
             };
         };
         responses: {
@@ -1534,7 +1563,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["JoinServerInviteResponse"];
+                    '*/*': components['schemas']['JoinServerInviteResponse'];
                 };
             };
         };
@@ -1556,7 +1585,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["DeclineInviteResponse"];
+                    '*/*': components['schemas']['DeclineInviteResponse'];
                 };
             };
         };
@@ -1578,7 +1607,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["AcceptInviteResponse"];
+                    '*/*': components['schemas']['AcceptInviteResponse'];
                 };
             };
         };
@@ -1598,7 +1627,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RealtimeSessionResponse"];
+                    '*/*': components['schemas']['RealtimeSessionResponse'];
                 };
             };
         };
@@ -1614,7 +1643,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RealtimeChatMessageRequest"];
+                'application/json': components['schemas']['RealtimeChatMessageRequest'];
             };
         };
         responses: {
@@ -1624,7 +1653,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RealtimeChatMessageResponse"];
+                    '*/*': components['schemas']['RealtimeChatMessageResponse'];
                 };
             };
         };
@@ -1646,7 +1675,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RealtimeServerAuthorizationResponse"];
+                    '*/*': components['schemas']['RealtimeServerAuthorizationResponse'];
                 };
             };
         };
@@ -1660,7 +1689,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["VerifyEmailRequest"];
+                'application/json': components['schemas']['VerifyEmailRequest'];
             };
         };
         responses: {
@@ -1670,7 +1699,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
+                    '*/*': {
                         [key: string]: string;
                     };
                 };
@@ -1686,7 +1715,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ResetPasswordRequest"];
+                'application/json': components['schemas']['ResetPasswordRequest'];
             };
         };
         responses: {
@@ -1696,7 +1725,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
+                    '*/*': {
                         [key: string]: string;
                     };
                 };
@@ -1712,7 +1741,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RegisterRequest"];
+                'application/json': components['schemas']['RegisterRequest'];
             };
         };
         responses: {
@@ -1722,7 +1751,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RegisterResponse"];
+                    '*/*': components['schemas']['RegisterResponse'];
                 };
             };
         };
@@ -1736,7 +1765,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["RefreshRequest"];
+                'application/json': components['schemas']['RefreshRequest'];
             };
         };
         responses: {
@@ -1746,7 +1775,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["LoginResponse"];
+                    '*/*': components['schemas']['LoginResponse'];
                 };
             };
         };
@@ -1760,7 +1789,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["LogoutRequest"];
+                'application/json': components['schemas']['LogoutRequest'];
             };
         };
         responses: {
@@ -1800,7 +1829,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LoginRequest"];
+                'application/json': components['schemas']['LoginRequest'];
             };
         };
         responses: {
@@ -1810,7 +1839,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["LoginResponse"];
+                    '*/*': components['schemas']['LoginResponse'];
                 };
             };
         };
@@ -1824,7 +1853,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ForgotPasswordRequest"];
+                'application/json': components['schemas']['ForgotPasswordRequest'];
             };
         };
         responses: {
@@ -1834,7 +1863,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
+                    '*/*': {
                         [key: string]: string;
                     };
                 };
@@ -1850,7 +1879,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ConfirmEmailChangeRequest"];
+                'application/json': components['schemas']['ConfirmEmailChangeRequest'];
             };
         };
         responses: {
@@ -1860,7 +1889,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
+                    '*/*': {
                         [key: string]: string;
                     };
                 };
@@ -1876,7 +1905,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SendAdminMessageRequest"];
+                'application/json': components['schemas']['SendAdminMessageRequest'];
             };
         };
         responses: {
@@ -1886,7 +1915,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["NotificationResponse"];
+                    '*/*': components['schemas']['NotificationResponse'];
                 };
             };
         };
@@ -1902,7 +1931,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateServerStatusRequest"];
+                'application/json': components['schemas']['UpdateServerStatusRequest'];
             };
         };
         responses: {
@@ -1912,7 +1941,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ServerResponse"];
+                    '*/*': components['schemas']['ServerResponse'];
                 };
             };
         };
@@ -1929,7 +1958,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["DeleteChatMessageRequest"];
+                'application/json': components['schemas']['DeleteChatMessageRequest'];
             };
         };
         responses: {
@@ -1939,7 +1968,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ChatMessageResponse"];
+                    '*/*': components['schemas']['ChatMessageResponse'];
                 };
             };
         };
@@ -1956,7 +1985,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EditChatMessageRequest"];
+                'application/json': components['schemas']['EditChatMessageRequest'];
             };
         };
         responses: {
@@ -1966,7 +1995,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ChatMessageResponse"];
+                    '*/*': components['schemas']['ChatMessageResponse'];
                 };
             };
         };
@@ -2006,7 +2035,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["MeResponse"];
+                    '*/*': components['schemas']['MeResponse'];
                 };
             };
         };
@@ -2020,7 +2049,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateMeRequest"];
+                'application/json': components['schemas']['UpdateMeRequest'];
             };
         };
         responses: {
@@ -2030,7 +2059,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["MeResponse"];
+                    '*/*': components['schemas']['MeResponse'];
                 };
             };
         };
@@ -2050,7 +2079,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["MyDirectInviteResponse"][];
+                    '*/*': components['schemas']['MyDirectInviteResponse'][];
                 };
             };
         };
@@ -2072,7 +2101,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["UserLookupResponse"];
+                    '*/*': components['schemas']['UserLookupResponse'];
                 };
             };
         };
@@ -2094,7 +2123,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ServerResponse"];
+                    '*/*': components['schemas']['ServerResponse'];
                 };
             };
         };
@@ -2119,7 +2148,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ChatMessageHistoryResponse"];
+                    '*/*': components['schemas']['ChatMessageHistoryResponse'];
                 };
             };
         };
@@ -2141,7 +2170,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ServerMemberResponse"][];
+                    '*/*': components['schemas']['ServerMemberResponse'][];
                 };
             };
         };
@@ -2149,7 +2178,7 @@ export interface operations {
     countMineByStatus: {
         parameters: {
             query?: {
-                status?: ("ACTIVE" | "LOCKED" | "CLOSED")[];
+                status?: ('ACTIVE' | 'LOCKED' | 'CLOSED')[];
             };
             header?: never;
             path?: never;
@@ -2163,7 +2192,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ServerStatusCountResponse"][];
+                    '*/*': components['schemas']['ServerStatusCountResponse'][];
                 };
             };
         };
@@ -2171,7 +2200,7 @@ export interface operations {
     listNotifications: {
         parameters: {
             query: {
-                request: components["schemas"]["NotificationListRequest"];
+                request: components['schemas']['NotificationListRequest'];
             };
             header?: never;
             path?: never;
@@ -2185,7 +2214,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["NotificationListResponse"];
+                    '*/*': components['schemas']['NotificationListResponse'];
                 };
             };
         };
@@ -2207,7 +2236,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["NotificationResponse"];
+                    '*/*': components['schemas']['NotificationResponse'];
                 };
             };
         };
@@ -2247,7 +2276,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["UnreadNotificationCountResponse"];
+                    '*/*': components['schemas']['UnreadNotificationCountResponse'];
                 };
             };
         };
@@ -2269,7 +2298,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["InviteLinkDetailsResponse"];
+                    '*/*': components['schemas']['InviteLinkDetailsResponse'];
                 };
             };
         };
@@ -2289,7 +2318,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
+                    '*/*': {
                         [key: string]: string;
                     };
                 };
@@ -2311,7 +2340,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": string;
+                    '*/*': string;
                 };
             };
         };
@@ -2331,7 +2360,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["HealthResponse"];
+                    '*/*': components['schemas']['HealthResponse'];
                 };
             };
         };
@@ -2369,7 +2398,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
+                    '*/*': {
                         [key: string]: unknown;
                     };
                 };
@@ -2391,7 +2420,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": string;
+                    '*/*': string;
                 };
             };
         };
@@ -2411,7 +2440,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["JwkSetResponse"];
+                    '*/*': components['schemas']['JwkSetResponse'];
                 };
             };
         };
@@ -2469,7 +2498,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DeleteServerRequest"];
+                'application/json': components['schemas']['DeleteServerRequest'];
             };
         };
         responses: {

@@ -55,6 +55,21 @@ public class UserService {
         if (request.fullName() != null) {
             user.setFullName(request.fullName().strip());
         }
+        if (request.displayName() != null) {
+            user.setDisplayName(normalizeOptional(request.displayName()));
+        }
+        if (request.phoneNumber() != null) {
+            user.setPhoneNumber(normalizeOptional(request.phoneNumber()));
+        }
+        if (request.faculty() != null) {
+            user.setFaculty(normalizeOptional(request.faculty()));
+        }
+        if (request.cohort() != null) {
+            user.setCohort(normalizeOptional(request.cohort()));
+        }
+        if (request.bio() != null) {
+            user.setBio(normalizeOptional(request.bio()));
+        }
 
         // Flush so auditing fills updated_at before the response is built.
         return toMeResponse(userAccountRepository.saveAndFlush(user));
@@ -132,5 +147,10 @@ public class UserService {
     private UserAccount findUser(UUID userId) {
         return userAccountRepository.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found."));
+    }
+
+    private String normalizeOptional(String value) {
+        String normalized = value.strip();
+        return normalized.isEmpty() ? null : normalized;
     }
 }

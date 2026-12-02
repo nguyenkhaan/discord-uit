@@ -16,7 +16,8 @@ export default function Avatar() {
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
-    const displayName = user?.fullName?.trim() || 'Cloudian';
+    const displayName =
+        user?.displayName?.trim() || user?.fullName?.trim() || 'Cloudian';
     const initial = displayName.charAt(0).toUpperCase();
 
     useEffect(() => {

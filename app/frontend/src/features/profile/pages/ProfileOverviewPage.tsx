@@ -1,4 +1,10 @@
-import { Camera, FileText, MessageSquareText, Users } from 'lucide-react';
+import {
+    Camera,
+    FileText,
+    MessageSquareText,
+    Users,
+    type LucideIcon,
+} from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { toast } from 'react-toastify';
 
@@ -23,7 +29,7 @@ function getInitials(name: string): string {
 }
 
 interface StatCardProps {
-    icon: typeof FileText;
+    icon: LucideIcon;
     label: string;
     value: string | number;
     hint?: string;
@@ -55,7 +61,8 @@ export default function ProfileOverviewPage() {
     const serverCountsQuery = useServerStatusCounts();
     const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
-    const displayName = user?.fullName?.trim() || 'Người dùng';
+    const displayName =
+        user?.displayName?.trim() || user?.fullName?.trim() || 'Người dùng';
     const serverCount = serverCountsQuery.data
         ? Object.values(serverCountsQuery.data).reduce(
               (total, count) => total + count,
@@ -143,6 +150,13 @@ export default function ProfileOverviewPage() {
                             {user.email}
                         </p>
                     )}
+                    {(user?.faculty || user?.cohort) && (
+                        <p className="mt-1 text-sm text-foreground-secondary">
+                            {[user.faculty, user.cohort]
+                                .filter(Boolean)
+                                .join(' · ')}
+                        </p>
+                    )}
                     <p className="mt-2 text-xs text-muted">
                         JPG, PNG hoặc WEBP · Tối đa 5MB
                     </p>
@@ -182,7 +196,7 @@ export default function ProfileOverviewPage() {
             <section className="rounded-2xl border border-line-subtle bg-surface p-4 sm:p-5">
                 <h3 className="text-base font-bold text-heading">Giới thiệu</h3>
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-foreground-secondary">
-                    Chưa có thông tin giới thiệu.
+                    {user?.bio?.trim() || 'Chưa có thông tin giới thiệu.'}
                 </p>
             </section>
         </div>
