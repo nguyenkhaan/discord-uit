@@ -100,7 +100,10 @@ export default function Avatar() {
             >
                 <button
                     className="flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2 text-left text-sm text-foreground transition-colors hover:bg-surface-subtle focus-visible:bg-surface-subtle focus-visible:outline-none"
-                    onClick={() => setIsOpen(false)}
+                    onClick={() => {
+                        setIsOpen(false);
+                        navigate('/profile');
+                    }}
                     role="menuitem"
                     type="button"
                 >

@@ -25,6 +25,11 @@ import AdminAccountsPage from '@/features/admin/pages/AdminAccountsPage';
 import AdminReportsPage from '@/features/admin/pages/AdminReportsPage';
 import AdminServersPage from '@/features/admin/pages/AdminServersPage';
 import AdminComingSoonPage from '@/pages/AdminComingSoonPage';
+import ProfileLayout from '@/features/profile/layouts/ProfileLayout';
+import ProfileOverviewPage from '@/features/profile/pages/ProfileOverviewPage';
+import ProfilePersonalInfoPage from '@/features/profile/pages/ProfilePersonalInfoPage';
+import ProfileMyDocumentsPage from '@/features/profile/pages/ProfileMyDocumentsPage';
+import ProfileMyPostsPage from '@/features/profile/pages/ProfileMyPostsPage';
 
 export default function AppRoutes() {
     return (
@@ -79,6 +84,22 @@ export default function AppRoutes() {
                         }
                     >
                         <Route path="/home" element={<HomePage />} />
+
+                        <Route path="/profile" element={<ProfileLayout />}>
+                            <Route index element={<ProfileOverviewPage />} />
+                            <Route
+                                path="personal"
+                                element={<ProfilePersonalInfoPage />}
+                            />
+                            <Route
+                                path="documents"
+                                element={<ProfileMyDocumentsPage />}
+                            />
+                            <Route
+                                path="posts"
+                                element={<ProfileMyPostsPage />}
+                            />
+                        </Route>
                         <Route path="/servers" element={<ServerListPage />} />
 
                         <Route
