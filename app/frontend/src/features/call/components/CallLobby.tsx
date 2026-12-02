@@ -1,6 +1,8 @@
 import { LoaderCircle, Mic, MicOff, Video, VideoOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { AudioLevelBars } from '@/features/call/components/AudioLevelBars';
+import { useAudioLevel } from '@/features/call/hooks/useAudioLevel';
 import LogoImage from '@/assets/images/Logo.webp';
 import type { ActiveCallResponse } from '@/features/call/call.type';
 
@@ -88,6 +90,7 @@ export function CallLobby({
     const videoRef = useRef<HTMLVideoElement>(null);
     const video = usePreviewStream('video', camera);
     const audio = usePreviewStream('audio', microphone);
+    const micLevel = useAudioLevel(audio.stream?.getAudioTracks()[0], microphone);
 
     useEffect(() => {
         if (videoRef.current) {
@@ -195,7 +198,10 @@ export function CallLobby({
                             type="button"
                         >
                             {microphone ? (
-                                <Mic className="size-5" />
+                                <span className="flex flex-col items-center gap-1">
+                                    <Mic className="size-5" />
+                                    <AudioLevelBars className="h-2" level={micLevel} />
+                                </span>
                             ) : (
                                 <MicOff className="size-5" />
                             )}
