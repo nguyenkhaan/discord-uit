@@ -33,10 +33,10 @@ export async function uploadChatAttachment(
     const formData = new FormData();
     formData.append('file', file);
 
-    // Để Axios tự thiết lập multipart boundary
     const response = await privateClient.post<ChatAttachmentDto>(
         `/servers/${serverId}/attachments`,
-        formData
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } }
     );
 
     return response.data;
