@@ -1,5 +1,6 @@
 package com.cloudian.backend.modules.forum;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,6 +21,7 @@ import com.cloudian.backend.modules.forum.dto.CreateForumPostRequest;
 import com.cloudian.backend.modules.forum.dto.ForumPostListRequest;
 import com.cloudian.backend.modules.forum.dto.ForumPostPageResponse;
 import com.cloudian.backend.modules.forum.dto.ForumPostResponse;
+import com.cloudian.backend.modules.forum.dto.ForumTopicCountResponse;
 import com.cloudian.backend.modules.forum.dto.MyForumPostPageResponse;
 import com.cloudian.backend.modules.forum.dto.UpdateForumPostRequest;
 import com.cloudian.backend.security.CustomUserDetails;
@@ -27,14 +30,14 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/forum/posts")
+@RequestMapping("/forum")
 @RequiredArgsConstructor
 public class ForumPostController {
 
     private final ForumPostService postService;
 
-    /** Bài đã duyệt, tìm theo tiêu đề (q) và chủ đề (topics) */
-    @GetMapping
+    /** Bài đã duyệt, tìm theo tiêu đề (q), chủ đề (topics), sắp xếp (sort) */
+    @GetMapping("/posts")
     public ForumPostPageResponse search(
             @AuthenticationPrincipal CustomUserDetails principal,
             @Valid @ModelAttribute ForumPostListRequest request) {
@@ -42,14 +45,14 @@ public class ForumPostController {
     }
 
     /** Bài của tôi ở mọi trạng thái */
-    @GetMapping("/mine")
+    @GetMapping("/posts/mine")
     public MyForumPostPageResponse listMine(
             @AuthenticationPrincipal CustomUserDetails principal,
             @Valid @ModelAttribute ForumPostListRequest request) {
         return postService.listMine(principal.getUserId(), request);
     }
 
-    @GetMapping("/{postId}")
+    @GetMapping("/posts/{postId}")
     public ForumPostResponse get(
             @AuthenticationPrincipal CustomUserDetails principal,
             @PathVariable("postId") UUID postId) {
@@ -57,7 +60,7 @@ public class ForumPostController {
     }
 
     /** Đăng bài, bài chờ duyệt */
-    @PostMapping
+    @PostMapping("/posts")
     @ResponseStatus(HttpStatus.CREATED)
     public ForumPostResponse create(
             @AuthenticationPrincipal CustomUserDetails principal,
@@ -66,7 +69,7 @@ public class ForumPostController {
     }
 
     /** Sửa bài, bài quay lại chờ duyệt */
-    @PutMapping("/{postId}")
+    @PutMapping("/posts/{postId}")
     public ForumPostResponse update(
             @AuthenticationPrincipal CustomUserDetails principal,
             @PathVariable("postId") UUID postId,
@@ -74,11 +77,18 @@ public class ForumPostController {
         return postService.update(postId, principal.getUserId(), request);
     }
 
-    @DeleteMapping("/{postId}")
+    @DeleteMapping("/posts/{postId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(
             @AuthenticationPrincipal CustomUserDetails principal,
             @PathVariable("postId") UUID postId) {
         postService.delete(postId, principal.getUserId());
+    }
+
+    /** Chủ đề phổ biến trong các bài đã duyệt */
+    @GetMapping("/topics/popular")
+    public List<ForumTopicCountResponse> popularTopics(
+            @RequestParam(name = "limit", defaultValue = "10") int limit) {
+        return postService.popularTopics(limit);
     }
 }

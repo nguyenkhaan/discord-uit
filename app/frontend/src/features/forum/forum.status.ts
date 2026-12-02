@@ -1,4 +1,8 @@
-import type { ForumPostStatus } from '@/features/forum/forum.type';
+import type { AdminTone } from '@/features/admin/admin.type';
+import type {
+    ForumModerationAction,
+    ForumPostStatus,
+} from '@/features/forum/forum.type';
 
 interface ForumPostStatusMeta {
     label: string;
@@ -31,4 +35,23 @@ export const FORUM_POST_STATUS_META: Record<
         badgeClass: 'bg-gray-100 text-gray-600 ring-gray-500/20',
         hint: 'Bài đã bị quản trị viên gỡ và không thể sửa.',
     },
+};
+
+/** Màu badge trạng thái trong trang admin */
+export const FORUM_POST_ADMIN_TONE: Record<ForumPostStatus, AdminTone> = {
+    PENDING_REVIEW: 'warning',
+    APPROVED: 'success',
+    REJECTED: 'danger',
+    REMOVED: 'neutral',
+};
+
+/** Thao tác kiểm duyệt được phép theo trạng thái, khớp ForumModerationService */
+export const FORUM_POST_ALLOWED_ACTIONS: Record<
+    ForumPostStatus,
+    ForumModerationAction[]
+> = {
+    PENDING_REVIEW: ['approve', 'reject', 'remove'],
+    APPROVED: ['remove'],
+    REJECTED: [],
+    REMOVED: [],
 };

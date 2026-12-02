@@ -1,19 +1,10 @@
 import { ArrowRight } from 'lucide-react';
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 import { cn } from '@/lib/utils';
 
-import type { RichText, Tone } from '../dashboard.type';
-
-export const toneClasses: Record<Tone, string> = {
-    blue: 'bg-blue-50 text-blue-600',
-    green: 'bg-emerald-50 text-emerald-600',
-    orange: 'bg-amber-50 text-amber-500',
-    purple: 'bg-violet-50 text-violet-600',
-    red: 'bg-red-50 text-red-500',
-    teal: 'bg-teal-50 text-teal-600',
-};
+import type { RichText } from '../dashboard.type';
 
 /** Khung card có tiêu đề + link "Xem tất cả" — dùng cho mọi khối trên trang chủ */
 interface SectionCardProps extends PropsWithChildren {
@@ -78,8 +69,43 @@ export function PersonAvatar({ name, src, className }: { name: string; src?: str
     );
 }
 
-/** 1200 → "1.2k", 856 → "856" */
-export function formatCount(value: number) {
-    if (value < 1000) return String(value);
-    return `${(value / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+/** Trạng thái chung của một khối: đang tải (skeleton), lỗi, trống; còn lại hiện nội dung */
+interface DashboardCardStateProps {
+    isPending: boolean;
+    isError: boolean;
+    isEmpty: boolean;
+    emptyText: string;
+    /** Số dòng skeleton khi đang tải */
+    rows?: number;
+    children: ReactNode;
+}
+
+export function DashboardCardState({
+    isPending,
+    isError,
+    isEmpty,
+    emptyText,
+    rows = 3,
+    children,
+}: DashboardCardStateProps) {
+    if (isPending) {
+        return (
+            <div aria-busy="true" className="space-y-2">
+                {Array.from({ length: rows }, (_, index) => (
+                    <div key={index} className="h-14 animate-pulse rounded-xl bg-surface-subtle" />
+                ))}
+            </div>
+        );
+    }
+    if (isError) {
+        return (
+            <p className="rounded-xl bg-danger-subtle px-3 py-3 text-sm text-feedback-danger" role="alert">
+                Không tải được dữ liệu. Vui lòng thử lại sau.
+            </p>
+        );
+    }
+    if (isEmpty) {
+        return <p className="rounded-xl bg-surface-subtle px-3 py-6 text-center text-sm text-muted">{emptyText}</p>;
+    }
+    return <>{children}</>;
 }

@@ -4,9 +4,10 @@ import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
 import type { QuickLink } from '../dashboard.type';
-import { toneClasses } from './shared';
+import { toneClasses } from '../dashboard.utils';
 
-export function QuickLinkCard({ title, description, to, icon: Icon, tone }: QuickLink) {
+/** Ô truy cập nhanh; đang tải thì mô tả hiện skeleton */
+export function QuickLinkCard({ title, description, to, icon: Icon, tone, isPending = false }: QuickLink) {
     return (
         <Link
             to={to}
@@ -17,9 +18,15 @@ export function QuickLinkCard({ title, description, to, icon: Icon, tone }: Quic
             </span>
             <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold text-heading" title={title}>{title}</p>
-                <p className="mt-1 line-clamp-2 break-words text-sm text-foreground-secondary">{description}</p>
+                {isPending ? (
+                    <span aria-hidden="true" className="mt-2 block h-4 w-3/4 animate-pulse rounded bg-surface-subtle" />
+                ) : (
+                    <p className="mt-1 line-clamp-2 break-words text-sm text-foreground-secondary" title={description}>
+                        {description}
+                    </p>
+                )}
             </div>
             <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted" />
         </Link>
     );
-}
+}

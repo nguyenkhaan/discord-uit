@@ -39,7 +39,7 @@ export default function ForumPostEditorPage() {
         return (
             <div
                 aria-busy="true"
-                className="mx-auto h-96 w-full max-w-3xl animate-pulse px-4 py-6"
+                className="mx-auto h-96 w-full max-w-5xl animate-pulse px-4 py-6"
             />
         );
     }
@@ -124,7 +124,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
     }
 
     return (
-        <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
+        <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
             <nav aria-label="Đường dẫn" className="mb-3 text-sm text-muted">
                 <Link className="hover:text-brand" to="/forum">
                     Diễn đàn
@@ -213,7 +213,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                         <span className="block text-body-sm text-muted">
                             {isEdit
                                 ? 'Không đổi được chế độ ẩn danh sau khi đã đăng.'
-                                : 'Khi bật, tên của bạn được ẩn với mọi thành viên, bài hiển thị là “Ẩn danh”.'}
+                                : 'Khi bật, tên của bạn được ẩn với mọi thành viên. Bài và bình luận của bạn trong bài này hiện bằng một biệt danh riêng.'}
                         </span>
                     </span>
                     <input

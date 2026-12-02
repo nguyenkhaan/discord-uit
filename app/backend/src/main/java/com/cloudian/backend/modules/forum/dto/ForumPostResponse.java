@@ -21,5 +21,6 @@ public record ForumPostResponse(
         ForumPostStatus status,
         String moderationReason,
         Instant createdAt,
-        Instant updatedAt) {
+        Instant updatedAt,
+        ForumReactionSummaryResponse reactions) {
 }

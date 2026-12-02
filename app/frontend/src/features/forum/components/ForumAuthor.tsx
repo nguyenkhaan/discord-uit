@@ -9,7 +9,7 @@ interface ForumAuthorProps {
     createdAt: string | undefined;
 }
 
-/** Tác giả và thời gian đăng; bài ẩn danh hiện biểu tượng mặt nạ */
+/** Tác giả và thời gian đăng; ẩn danh hiện mặt nạ và biệt danh trong bài */
 export function ForumAuthor({ name, anonymous, createdAt }: ForumAuthorProps) {
     const displayName = name || 'Thành viên';
 
@@ -28,6 +28,11 @@ export function ForumAuthor({ name, anonymous, createdAt }: ForumAuthorProps) {
             <span className="truncate font-semibold text-foreground-secondary">
                 {displayName}
             </span>
+            {anonymous && (
+                <span className="shrink-0 rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-muted">
+                    Ẩn danh
+                </span>
+            )}
             {createdAt && (
                 <>
                     <span aria-hidden="true">·</span>

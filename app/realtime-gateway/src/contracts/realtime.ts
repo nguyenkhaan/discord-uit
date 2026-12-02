@@ -74,6 +74,18 @@ export const ChatAttachmentSchema = z
     })
     .strict();
 
+// Xem trước bài diễn đàn / tài liệu được chia sẻ; available = false khi nguồn đã bị gỡ
+export const ChatLinkedContentSchema = z
+    .object({
+        type: z.enum(["DOCUMENT", "FORUM_POST"]),
+        id: UuidSchema,
+        slug: z.string().nullable(),
+        title: z.string().nullable(),
+        excerpt: z.string().nullable(),
+        available: z.boolean(),
+    })
+    .strict();
+
 export const ChatMessageDtoSchema = z
     .object({
         messageId: UuidSchema,
@@ -88,6 +100,8 @@ export const ChatMessageDtoSchema = z
             .array(ChatAttachmentSchema)
             .max(MAX_CHAT_ATTACHMENTS)
             .optional(),
+        // Có khi tin chia sẻ bài diễn đàn / tài liệu
+        linkedContent: ChatLinkedContentSchema.nullable().optional(),
     })
     .strict();
 

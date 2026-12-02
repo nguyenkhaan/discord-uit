@@ -10,6 +10,7 @@ import { Link, useParams } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
 import { Skeleton } from '@/components/common/Skeleton';
+import { ShareToServerButton } from '@/features/chat/components/ShareToServerButton';
 import { DocumentFileViewer } from '@/features/documents/components/DocumentFileViewer';
 import { formatFileSize } from '@/features/documents/document.format';
 import {
@@ -244,6 +245,15 @@ export default function PublicDocumentDetailPage() {
                                 Không thể tải tài liệu. Tài liệu có thể vừa bị
                                 gỡ khỏi thư viện.
                             </p>
+                        )}
+                        {document.documentId && (
+                            <div className="mt-3 flex justify-center">
+                                <ShareToServerButton
+                                    contentId={document.documentId}
+                                    contentType="DOCUMENT"
+                                    title={document.title}
+                                />
+                            </div>
                         )}
                     </article>
 

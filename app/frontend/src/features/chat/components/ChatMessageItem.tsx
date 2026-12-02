@@ -3,6 +3,7 @@ import { CircleAlert, CornerUpLeft, Pencil, RotateCw, Undo2 } from 'lucide-react
 import { Button } from '@/components/common/Button';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { chatBubbleVariants } from '@/features/chat/components/chatBubbleVariants';
+import { ChatLinkedContentCard } from '@/features/chat/components/ChatLinkedContentCard';
 import { ChatMessageAttachments } from '@/features/chat/components/ChatMessageAttachments';
 import { ChatMessageContent } from '@/features/chat/components/ChatMessageContent';
 import { ChatReactionBar } from '@/features/chat/components/ChatReactionBar';
@@ -70,6 +71,7 @@ export function ChatMessageItem({
         : []),
 ];
     const attachments = message.isDeleted ? [] : (message.attachments ?? []);
+    const linkedContent = message.isDeleted ? undefined : message.linkedContent;
     // Tin chỉ có ảnh thì không hiện bong bóng chữ rỗng
     const hasBubble = message.isDeleted || message.contentText.trim() !== '';
 
@@ -163,6 +165,9 @@ export function ChatMessageItem({
                                     />
                                 )}
                             </div>
+                        )}
+                        {linkedContent && (
+                            <ChatLinkedContentCard content={linkedContent} />
                         )}
                     </div>
 

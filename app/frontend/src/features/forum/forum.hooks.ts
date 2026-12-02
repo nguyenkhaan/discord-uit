@@ -10,6 +10,7 @@ import {
     createForumPost,
     deleteForumPost,
     getForumPost,
+    getPopularForumTopics,
     listMyForumPosts,
     searchForumPosts,
     updateForumPost,
@@ -36,7 +37,16 @@ export function useForumFeed(filter: ForumPostFilter) {
     });
 }
 
-/** Bài của tôi */
+/** Chủ đề phổ biến cho cột lọc */
+export function usePopularForumTopics() {
+    return useQuery({
+        queryKey: forumKeys.popularTopics(),
+        queryFn: () => getPopularForumTopics(),
+        staleTime: 5 * 60 * 1000,
+    });
+}
+
+/** Bài của tôi (dùng cho trang Profile sau này) */
 export function useMyForumPosts(enabled: boolean) {
     return useInfiniteQuery({
         enabled,

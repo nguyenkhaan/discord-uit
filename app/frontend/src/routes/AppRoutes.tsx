@@ -29,6 +29,7 @@ import AdminServersPage from '@/features/admin/pages/AdminServersPage';
 import AdminDocumentsPage from '@/features/admin/pages/AdminDocumentsPage';
 import AdminDocumentReviewPage from '@/features/admin/pages/AdminDocumentReviewPage';
 import AdminDocumentListPage from '@/features/admin/pages/AdminDocumentListPage';
+import AdminForumModerationPage from '@/features/admin/pages/AdminForumModerationPage';
 import CollectionDetailPage from '@/features/documents/pages/CollectionDetailPage';
 import DocumentsPage from '@/features/documents/pages/DocumentsPage';
 import DocumentUploadPage from '@/features/documents/pages/DocumentUploadPage';
@@ -169,9 +170,7 @@ export default function AppRoutes() {
                         />
                         <Route
                             path="forum"
-                            element={
-                                <AdminComingSoonPage title="Quản lý diễn đàn" />
-                            }
+                            element={<AdminForumModerationPage />}
                         />
                         <Route path="reports" element={<AdminReportsPage />} />
                         <Route
