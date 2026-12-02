@@ -19,6 +19,8 @@ import com.cloudian.backend.commons.enums.AccountStatus;
 import com.cloudian.backend.exceptions.ApiException;
 import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.repositories.UserAccountRepository;
+import com.cloudian.backend.services.ImageUploadService;
+import com.cloudian.backend.services.StorageService;
 
 class UserLookupServiceTests {
 
@@ -28,7 +30,10 @@ class UserLookupServiceTests {
     @BeforeEach
     void setUp() {
         userAccountRepository = mock(UserAccountRepository.class);
-        userService = new UserService(userAccountRepository);
+        userService = new UserService(
+                userAccountRepository,
+                mock(ImageUploadService.class),
+                mock(StorageService.class));
     }
 
     @Test

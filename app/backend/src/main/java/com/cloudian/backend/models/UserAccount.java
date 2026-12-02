@@ -59,6 +59,10 @@ public class UserAccount {
     @Column(name = "full_name", nullable = false)
     private String fullName;
 
+    /** MinIO object key for the user avatar; never expose this key to clients. */
+    @Column(name = "avatar_object_key", length = 500)
+    private String avatarObjectKey;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "system_role", nullable = false)
     private SystemRole systemRole = SystemRole.USER;

@@ -4,6 +4,8 @@ import com.cloudian.backend.modules.user.dto.ChangePasswordRequest;
 import com.cloudian.backend.modules.user.dto.EmailChangeRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,6 +33,14 @@ public class UserController {
     public MeResponse getMe(@AuthenticationPrincipal CustomUserDetails principal) {
         System.out.println("Hello world");
         return userService.getMe(principal.getUserId());
+    }
+
+    @PostMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public MeResponse updateAvatar(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @RequestParam("file") MultipartFile file
+    ) {
+        return userService.updateAvatar(principal.getUserId(), file);
     }
 
     @PatchMapping
