@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import type { Participant } from 'livekit-client';
 
 import { useParticipantMedia } from '@/features/call/hooks/useParticipantMedia';
+import { AudioLevelBars } from '@/features/call/components/AudioLevelBars';
+import { SPEAKING_THRESHOLD, useAudioLevel } from '@/features/call/hooks/useAudioLevel';
 
 export type TileVariant = 'grid' | 'stage' | 'strip';
 
@@ -85,6 +87,8 @@ export function ParticipantTile({
     const hasVideo = Boolean(videoTrack) && !media.isCameraMuted;
     const audioTrack = isLocal ? undefined : media.microphoneTrack;
     const micIsEnabled = media.isMicrophoneEnabled;
+    const micLevel = useAudioLevel(media.microphoneTrack?.mediaStreamTrack, micIsEnabled);
+    const isSpeaking = micIsEnabled && micLevel >= SPEAKING_THRESHOLD;
     const initials = useMemo(() => getInitials(name), [name]);
 
     useEffect(() => {
@@ -109,7 +113,7 @@ export function ParticipantTile({
 
     return (
         <article
-            className={`relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl border bg-slate-900 shadow-lg ${isSharingScreen ? 'border-indigo-400/50' : 'border-white/10'} ${TILE_SIZE_CLASS[variant]}`}
+            className={`relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl border bg-slate-900 shadow-lg ${isSpeaking ? 'border-emerald-400 ring-2 ring-emerald-400/60' : isSharingScreen ? 'border-indigo-400/50' : 'border-white/10'} ${TILE_SIZE_CLASS[variant]}`}
         >
             {hasVideo ? (
                 <video
@@ -175,15 +179,14 @@ export function ParticipantTile({
                     {isLocal ? ' (Bạn)' : ''}
                 </div>
                 <div
-                    aria-label={
-                        micIsEnabled
-                            ? 'Microphone đang bật'
-                            : 'Microphone đang tắt'
-                    }
-                    className="grid size-8 shrink-0 place-items-center rounded-full bg-black/40"
+                    aria-label={micIsEnabled ? 'Microphone đang bật' : 'Microphone đang tắt'}
+                    className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-black/40 px-2.5"
                 >
                     {micIsEnabled ? (
-                        <Mic className="size-4" />
+                        <>
+                            <Mic className="size-4" />
+                            <AudioLevelBars level={micLevel} />
+                        </>
                     ) : (
                         <MicOff className="size-4 text-rose-300" />
                     )}

@@ -2,6 +2,7 @@
 package com.cloudian.backend.modules.chat;
 
 import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.UUID;
 import java.util.List;
 
@@ -30,11 +31,15 @@ public class RealtimeGatewayClient {
         // Gateway (Socket.IO) cắt kết nối khi client đòi nâng cấp HTTP/2, nên dùng HTTP/1.1
         HttpClient httpClient = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(Duration.ofSeconds(2))
                 .build();
+
+        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
+        requestFactory.setReadTimeout(Duration.ofSeconds(3));
 
         this.restClient = RestClient.builder()
                 .baseUrl(gatewayUrl)
-                .requestFactory(new JdkClientHttpRequestFactory(httpClient))
+                .requestFactory(requestFactory)
                 .build();
 
         this.gatewayServiceToken = gatewayServiceToken;
@@ -64,6 +69,16 @@ public class RealtimeGatewayClient {
                 messageId);
     }
 
+    public void forwardChatMessageEvent(String path, String jsonPayload) {
+        restClient.post()
+                .uri(path)
+                .header("X-Gateway-Token", gatewayServiceToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(jsonPayload)
+                .retrieve()
+                .toBodilessEntity();
+    }   
+
     /** Nhờ gateway phát tin mới (vd: tin chia sẻ tạo qua REST) cho phòng chat của server */
     public void notifyChatCreated(RealtimeChatMessageResponse message) {
         restClient.post()
@@ -78,7 +93,7 @@ public class RealtimeGatewayClient {
                 "Sent chat created event to Gateway. serverId={}, messageId={}",
                 message.serverId(),
                 message.messageId());
-    }
+    }   
 
     public record MessageReactionUpdatedPayload(
             UUID serverId,

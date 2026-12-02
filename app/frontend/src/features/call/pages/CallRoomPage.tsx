@@ -1,9 +1,6 @@
 import {
     ArrowLeft,
-    Camera,
-    CameraOff,
     LoaderCircle,
-    LogOut,
     Mic,
     MicOff,
     PhoneOff,
@@ -11,6 +8,7 @@ import {
     ScreenShareOff,
     Users,
     Video,
+    VideoOff,
     X,
 } from 'lucide-react';
 import { Track, type Participant } from 'livekit-client';
@@ -30,6 +28,8 @@ import { useActiveCall } from '@/features/call/hooks/useActiveCall';
 import { useLiveKitCall } from '@/features/call/hooks/useLiveKitCall';
 import { useServer } from '@/features/server/server.hooks';
 import { useServerMembers } from '@/features/server/server-member.hooks';
+import { ParticipantMicLevel } from '@/features/call/components/AudioLevelBars';
+import { LeaveCallButton } from '@/features/call/components/LeaveCallButton';
 
 interface StageItem {
     key: string;
@@ -340,7 +340,7 @@ export default function CallRoomPage() {
                     <div className="max-w-lg rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
                         <PhoneOff className="mx-auto mb-3 size-9 text-slate-300" />
                         <h2 className="text-lg font-bold">
-                            Bạn đã rời cuộc gọi
+                            {call.endedByCoordinator ? 'Cuộc gọi đã kết thúc' : 'Bạn đã rời cuộc gọi'}
                         </h2>
                         <p className="mt-2 text-sm text-slate-300">
                             {call.notice ||
@@ -457,7 +457,12 @@ export default function CallRoomPage() {
                         type="button"
                     >
                         {call.isMicrophoneEnabled ? (
-                            <Mic className="size-5" />
+                            <span className="flex flex-col items-center gap-1">
+                                <Mic className="size-5" />
+                                {call.room && (
+                                    <ParticipantMicLevel className="h-2" participant={call.room.localParticipant} />
+                                )}
+                            </span>
                         ) : (
                             <MicOff className="size-5" />
                         )}
@@ -472,9 +477,9 @@ export default function CallRoomPage() {
                         type="button"
                     >
                         {call.isCameraEnabled ? (
-                            <Camera className="size-5" />
+                            <Video className="size-5" />
                         ) : (
-                            <CameraOff className="size-5" />
+                            <VideoOff className="size-5" />
                         )}
                     </button>
                     {/* MỚI */}
@@ -511,29 +516,13 @@ export default function CallRoomPage() {
                             )}
                         </button>
                     )}
-                    <button
-                        aria-label="Rời cuộc gọi"
-                        className="grid size-14 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-50"
+                    <LeaveCallButton
+                        canEnd={isConnected}
                         disabled={!call.room || call.isBusy}
-                        onClick={() => void handleLeave()}
-                        title="Rời cuộc gọi (cuộc gọi vẫn tiếp tục)"
-                        type="button"
-                    >
-                        <LogOut className="size-5" />
-                    </button>
-                    {isCoordinator && (
-                        <button
-                            aria-label="Kết thúc cuộc gọi cho mọi người"
-                            className="flex h-14 items-center gap-2 rounded-full bg-rose-600 px-5 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50"
-                            disabled={!isConnected || call.isBusy}
-                            onClick={() => void handleEnd()}
-                            title="Kết thúc cuộc gọi cho mọi người"
-                            type="button"
-                        >
-                            <PhoneOff className="size-5" />
-                            Kết thúc
-                        </button>
-                    )}
+                        isCoordinator={isCoordinator}
+                        onEnd={() => void handleEnd()}
+                        onLeave={() => void handleLeave()}
+                    />
                 </div>
                 <div className="text-xs text-slate-500">
                     {isCoordinator

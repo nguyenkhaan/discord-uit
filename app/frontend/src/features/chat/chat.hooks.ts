@@ -43,6 +43,7 @@ import type {
     ChatConnectionStatus,
     ChatMessageDto,
     ChatMessageView,
+    ChatMessageResponse,
     ChatReactionView,
     ChatReplyView,
     MessageReactionUpdatedEvent,
@@ -244,6 +245,32 @@ export function useServerChat(
             );
         }
 
+        // Người khác sửa/thu hồi tin: dùng chung lớp patch với editMessage/recallMessage
+        // Người khác sửa/thu hồi tin: dùng chung lớp patch với editMessage/recallMessage
+        function handleMessageChanged(event: ChatMessageResponse) {
+            const messageId = event.messageId;
+            if (!messageId || event.serverId !== serverId) return;
+
+            setMessagePatches((patches) => {
+                const current = patches[messageId];
+                // Đã thu hồi thì không cho bản sửa đến muộn ghi đè
+                if (current?.isDeleted) return patches;
+                // Bỏ bản sửa cũ hơn bản đang hiển thị
+                if (
+                    !event.deletedAt &&
+                    current?.editedAt &&
+                    event.editedAt &&
+                    Date.parse(current.editedAt) > Date.parse(event.editedAt)
+                ) {
+                    return patches;
+                }
+                return { ...patches, [messageId]: toMessagePatch(event) };
+            });
+        }
+
+        socket.on(CHAT_EVENTS.chatEdited, handleMessageChanged);
+        socket.on(CHAT_EVENTS.chatDeleted, handleMessageChanged);
+
         socket.on(CHAT_EVENTS.chatCreated, handleChatCreated);
         socket.on(CHAT_EVENTS.messageReactionUpdated, handleReactionUpdated);
 
@@ -260,6 +287,8 @@ export function useServerChat(
             socket.off('disconnect', handleDisconnect);
             socket.off('connect_error', handleConnectError);
             socket.off(CHAT_EVENTS.chatCreated, handleChatCreated);
+            socket.off(CHAT_EVENTS.chatEdited, handleMessageChanged);
+            socket.off(CHAT_EVENTS.chatDeleted, handleMessageChanged);
             socket.off(
                 CHAT_EVENTS.messageReactionUpdated,
                 handleReactionUpdated

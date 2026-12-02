@@ -37,6 +37,22 @@ export const ChatSendCommandSchema = z
         { message: "Message must have text or images", path: ["contentText"] },
     );
 
+// Khớp với ChatMessageResponse bên Spring; contentText là null khi tin đã thu hồi
+export const ChatMessageChangedEventSchema = z
+    .object({
+        messageId: UuidSchema,
+        serverId: UuidSchema,
+        senderUserId: UuidSchema,
+        clientRequestId: UuidSchema.nullish(),
+        contentText: z.string().max(2000).nullish(),
+        createdAt: IsoTimestampSchema,
+        editedAt: IsoTimestampSchema.nullish(),
+        deletedAt: IsoTimestampSchema.nullish(),
+    })
+    .strict();
+
+export type ChatMessageChangedEvent = z.infer<typeof ChatMessageChangedEventSchema>;
+
 // Trích dẫn tin được trả lời; contentText là null khi tin gốc đã thu hồi
 export const ChatReplyPreviewSchema = z
     .object({

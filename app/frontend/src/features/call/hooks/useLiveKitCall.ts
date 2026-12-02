@@ -54,6 +54,7 @@ interface UseLiveKitCallResult {
     clearNotice: () => void;
     leave: () => Promise<void>;
     end: () => Promise<void>;
+    endedByCoordinator: boolean;
 }
 
 export interface UseLiveKitCallOptions {
@@ -151,6 +152,8 @@ export function useLiveKitCall(
     const [isScreenShareBusy, setIsScreenShareBusy] = useState(false);
     const [isControlBusy, setIsControlBusy] = useState(false);
     const [participantRevision, setParticipantRevision] = useState(0);
+    const selfEndingRef = useRef(false);
+    const [endedByCoordinator, setEndedByCoordinator] = useState(false);
 
     const refreshParticipants = useCallback(() => {
         setParticipantRevision((revision) => revision + 1);
@@ -165,6 +168,7 @@ export function useLiveKitCall(
             setStatus('connecting');
             setError(null);
             setNotice(null);
+            setEndedByCoordinator(false);
 
             try {
                 const connection = await joinOrStartCall(serverId);
@@ -266,7 +270,10 @@ export function useLiveKitCall(
                             'Bạn đã vào cuộc gọi này ở một tab khác nên tab này bị ngắt kết nối.'
                         );
                     } else if (reason === DisconnectReason.ROOM_DELETED) {
-                        setNotice('Cuộc gọi đã kết thúc.');
+                        if (!selfEndingRef.current) {
+                            setEndedByCoordinator(true);
+                            setNotice('Người chủ đã kết thúc cuộc gọi với tất cả mọi người.');
+                        }
                     }
                     refreshParticipants();
                 });
@@ -507,11 +514,13 @@ export function useLiveKitCall(
 
     const end = useCallback(async () => {
         setIsBusy(true);
+        selfEndingRef.current = true;
         try {
             await endCallRequest(serverId);
             await roomRef.current?.disconnect();
             setStatus('disconnected');
         } catch (endError) {
+            selfEndingRef.current = false;
             setError(getCallErrorMessage(endError));
             throw endError;
         } finally {
@@ -540,5 +549,6 @@ export function useLiveKitCall(
         clearNotice,
         leave,
         end,
+        endedByCoordinator,
     };
 }
