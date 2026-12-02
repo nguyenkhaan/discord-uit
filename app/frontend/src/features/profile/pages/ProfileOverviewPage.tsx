@@ -10,7 +10,10 @@ import { toast } from 'react-toastify';
 
 import { useAuth } from '@/context/useAuth';
 import { useServerStatusCounts } from '@/features/server/server.hooks';
-import { useUploadProfileAvatarMutation } from '@/features/profile/profile.hooks';
+import {
+    useMyDocumentsQuery,
+    useUploadProfileAvatarMutation,
+} from '@/features/profile/profile.hooks';
 
 const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -59,6 +62,7 @@ export default function ProfileOverviewPage() {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const uploadAvatarMutation = useUploadProfileAvatarMutation();
     const serverCountsQuery = useServerStatusCounts();
+    const myDocumentsQuery = useMyDocumentsQuery({ page: 0, size: 1 });
     const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
     const displayName =
@@ -168,10 +172,18 @@ export default function ProfileOverviewPage() {
                 className="grid grid-cols-1 divide-y divide-line-subtle overflow-hidden rounded-2xl border border-line-subtle bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0"
             >
                 <StatCard
-                    hint="Sắp có"
+                    hint={
+                        myDocumentsQuery.isError
+                            ? 'Không tải được số liệu'
+                            : undefined
+                    }
                     icon={FileText}
-                    label="Tài liệu đã đăng"
-                    value="—"
+                    label="Tài liệu đã đóng góp"
+                    value={
+                        myDocumentsQuery.isPending
+                            ? '…'
+                            : (myDocumentsQuery.data?.totalElements ?? '—')
+                    }
                 />
                 <StatCard
                     hint={

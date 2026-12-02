@@ -52,3 +52,71 @@ export async function confirmPasswordChangeOtp(
 ): Promise<void> {
     await privateClient.post('/me/password-change/confirm', request);
 }
+
+export type MyDocumentStatus =
+    'PENDING_PROCESSING' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
+
+export interface MyDocumentResponse {
+    id: string;
+    title: string;
+    description: string | null;
+    fileName: string | null;
+    categories: string[];
+    createdAt: string;
+    submittedAt: string;
+    status: MyDocumentStatus;
+    rejectionReason: string | null;
+}
+
+export interface MyDocumentPageResponse {
+    documents: MyDocumentResponse[];
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+}
+
+export interface MyDocumentListRequest {
+    page: number;
+    size: number;
+    keyword?: string;
+    status?: MyDocumentStatus;
+}
+
+export interface UpdateMyDocumentRequest {
+    title: string;
+    description: string;
+}
+
+export interface UpdateMyDocumentVariables {
+    documentId: string;
+    request: UpdateMyDocumentRequest;
+}
+
+/** GET /me/documents — list documents owned by the authenticated user. */
+export async function getMyDocuments(
+    request: MyDocumentListRequest
+): Promise<MyDocumentPageResponse> {
+    const response = await privateClient.get<MyDocumentPageResponse>(
+        '/me/documents',
+        { params: request }
+    );
+    return response.data;
+}
+
+/** PATCH /me/documents/{id} — update editable metadata of an owned document. */
+export async function updateMyDocument({
+    documentId,
+    request,
+}: UpdateMyDocumentVariables): Promise<MyDocumentResponse> {
+    const response = await privateClient.patch<MyDocumentResponse>(
+        `/me/documents/${documentId}`,
+        request
+    );
+    return response.data;
+}
+
+/** DELETE /me/documents/{id} — soft-delete an owned document. */
+export async function deleteMyDocument(documentId: string): Promise<void> {
+    await privateClient.delete(`/me/documents/${documentId}`);
+}
