@@ -1,17 +1,16 @@
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import { buttonVariants } from '@/components/common/buttonVariants';
-import { ShareToServerButton } from '@/features/chat/components/ShareToServerButton';
 import { ForumAuthor } from '@/features/forum/components/ForumAuthor';
 import { ForumCommentSection } from '@/features/forum/components/ForumCommentSection';
 import { ForumContentView } from '@/features/forum/components/ForumContentView';
-import { ForumDeletePostButton } from '@/features/forum/components/ForumDeletePostButton';
 import { ForumPageMessage } from '@/features/forum/components/ForumPageMessage';
+import { ForumPostActionsMenu } from '@/features/forum/components/ForumPostActionsMenu';
 import { ForumPostStatusBadge } from '@/features/forum/components/ForumPostStatusBadge';
 import { ForumPostTimeline } from '@/features/forum/components/ForumPostTimeline';
 import { ForumReactionButtons } from '@/features/forum/components/ForumReactionButtons';
+import { ForumShareMenu } from '@/features/forum/components/ForumShareMenu';
 import { ForumTopicTags } from '@/features/forum/components/ForumTopicTags';
 import { useForumComments } from '@/features/forum/forum-comment.hooks';
 import { usePostReactionMutation } from '@/features/forum/forum-reaction.hooks';
@@ -122,32 +121,14 @@ export default function ForumPostPage() {
                                 name={post.authorName}
                             />
                             {post.mine && post.id && (
-                                <div className="flex gap-1">
-                                    {status !== 'REMOVED' && (
-                                        <Link
-                                            className={buttonVariants({
-                                                size: 'compact',
-                                                variant: 'ghost',
-                                            })}
-                                            to={`/forum/${post.id}/edit`}
-                                        >
-                                            <Pencil
-                                                aria-hidden="true"
-                                                className="size-4"
-                                            />
-                                            Sửa
-                                        </Link>
-                                    )}
-                                    <ForumDeletePostButton
-                                        onDeleted={() =>
-                                            navigate('/forum', {
-                                                replace: true,
-                                            })
-                                        }
-                                        postId={post.id}
-                                        title={post.title}
-                                    />
-                                </div>
+                                <ForumPostActionsMenu
+                                    canEdit={status !== 'REMOVED'}
+                                    onDeleted={() =>
+                                        navigate('/forum', { replace: true })
+                                    }
+                                    postId={post.id}
+                                    title={post.title}
+                                />
                             )}
                         </div>
                         <div className="mt-3">
@@ -169,9 +150,8 @@ export default function ForumPostPage() {
                                 />
                                 {post.id && (
                                     <div className="ml-auto">
-                                        <ShareToServerButton
-                                            contentId={post.id}
-                                            contentType="FORUM_POST"
+                                        <ForumShareMenu
+                                            postId={post.id}
                                             title={post.title ?? ''}
                                         />
                                     </div>

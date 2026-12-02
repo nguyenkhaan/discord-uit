@@ -2,8 +2,7 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/common/Button';
-import { ConfirmDialog } from '@/components/common/ConfirmDialog';
-import { useDeleteForumPostMutation } from '@/features/forum/forum.hooks';
+import { ForumDeletePostDialog } from '@/features/forum/components/ForumDeletePostDialog';
 
 interface ForumDeletePostButtonProps {
     postId: string;
@@ -18,21 +17,6 @@ export function ForumDeletePostButton({
     onDeleted,
 }: ForumDeletePostButtonProps) {
     const [isOpen, setIsOpen] = useState(false);
-    const { mutate, isPending, isError, reset } = useDeleteForumPostMutation();
-
-    function close() {
-        setIsOpen(false);
-        reset();
-    }
-
-    function confirm() {
-        mutate(postId, {
-            onSuccess: () => {
-                setIsOpen(false);
-                onDeleted?.();
-            },
-        });
-    }
 
     return (
         <>
@@ -45,28 +29,12 @@ export function ForumDeletePostButton({
                 <Trash2 aria-hidden="true" className="size-4" />
                 Xoá
             </Button>
-            <ConfirmDialog
-                confirmLabel="Xoá bài"
-                description={
-                    <>
-                        Bài viết sẽ bị xoá khỏi diễn đàn và không khôi phục
-                        được.
-                        {isError && (
-                            <span
-                                className="mt-2 block text-feedback-danger"
-                                role="alert"
-                            >
-                                Không xoá được bài. Vui lòng thử lại.
-                            </span>
-                        )}
-                    </>
-                }
+            <ForumDeletePostDialog
                 isOpen={isOpen}
-                isPending={isPending}
-                onClose={close}
-                onConfirm={confirm}
-                title={`Xoá “${title ?? 'bài viết'}”?`}
-                tone="danger"
+                onClose={() => setIsOpen(false)}
+                onDeleted={onDeleted}
+                postId={postId}
+                title={title}
             />
         </>
     );

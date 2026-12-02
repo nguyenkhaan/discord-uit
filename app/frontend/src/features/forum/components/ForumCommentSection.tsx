@@ -2,6 +2,7 @@ import { MessageSquare } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/common/Button';
+import { useAuth } from '@/context/useAuth';
 import { ForumCommentForm } from '@/features/forum/components/ForumCommentForm';
 import { ForumCommentItem } from '@/features/forum/components/ForumCommentItem';
 import { useCreateForumCommentMutation } from '@/features/forum/forum-comment.hooks';
@@ -37,6 +38,7 @@ export function ForumCommentSection({
     onRetry,
     timelineIndexes,
 }: ForumCommentSectionProps) {
+    const { user } = useAuth();
     const createMutation = useCreateForumCommentMutation(postId);
     const [replyTarget, setReplyTarget] = useState<{
         threadId: string;
@@ -44,6 +46,12 @@ export function ForumCommentSection({
     } | null>(null);
     const mustBeAnonymous = Boolean(data?.mustCommentAnonymously);
     const threads = buildCommentThreads(data?.comments ?? []);
+    const authorName = user?.fullName || 'Bạn';
+    // Biệt danh đã có trong bài (từ bình luận ẩn danh trước đó của mình)
+    const anonymousName =
+        data?.comments?.find(
+            (comment) => comment.mine && comment.anonymous && !comment.deleted
+        )?.authorName ?? 'Ẩn danh';
     const createError = createMutation.isError
         ? getApiErrorMessage(
               createMutation.error,
@@ -86,12 +94,14 @@ export function ForumCommentSection({
                 <ForumCommentForm
                     errorMessage={replyTarget ? undefined : createError}
                     isPending={createMutation.isPending && !replyTarget}
+                    actionLabel="Bình luận"
+                    anonymousName={anonymousName}
+                    authorName={authorName}
                     label="Viết bình luận"
                     mustBeAnonymous={mustBeAnonymous}
                     onSubmit={(content, anonymous) => send(content, anonymous)}
-                    placeholder="Viết bình luận của bạn... (Ctrl + Enter để gửi)"
                     showAnonymousOption
-                    submitLabel="Bình luận"
+                    submitLabel="Gửi bình luận"
                 />
             </div>
 
@@ -168,6 +178,9 @@ export function ForumCommentSection({
                                         </span>
                                     </p>
                                     <ForumCommentForm
+                                        actionLabel="Trả lời"
+                                        anonymousName={anonymousName}
+                                        authorName={authorName}
                                         autoFocus
                                         errorMessage={createError}
                                         isPending={createMutation.isPending}
@@ -184,9 +197,8 @@ export function ForumCommentSection({
                                                 replyTarget.comment.id
                                             )
                                         }
-                                        placeholder="Viết trả lời... (Ctrl + Enter để gửi, Esc để huỷ)"
                                         showAnonymousOption
-                                        submitLabel="Trả lời"
+                                        submitLabel="Gửi trả lời"
                                     />
                                 </div>
                             )}
