@@ -120,3 +120,72 @@ export async function updateMyDocument({
 export async function deleteMyDocument(documentId: string): Promise<void> {
     await privateClient.delete(`/me/documents/${documentId}`);
 }
+
+export type MyForumPostStatus =
+    'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'REMOVED';
+
+export interface MyForumPostResponse {
+    id: string;
+    title: string;
+    content: string;
+    topics: string[];
+    anonymous: boolean;
+    createdAt: string;
+    updatedAt: string;
+    status: MyForumPostStatus;
+    moderationReason: string | null;
+}
+
+export interface MyForumPostPageResponse {
+    posts: MyForumPostResponse[];
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+}
+
+export interface MyForumPostListRequest {
+    page: number;
+    size: number;
+    keyword?: string;
+    status?: MyForumPostStatus;
+}
+
+export interface UpdateMyForumPostRequest {
+    title: string;
+    content: string;
+    topics: string[];
+}
+
+export interface UpdateMyForumPostVariables {
+    postId: string;
+    request: UpdateMyForumPostRequest;
+}
+
+/** GET /me/forum-posts — list posts owned by the authenticated user. */
+export async function getMyForumPosts(
+    request: MyForumPostListRequest
+): Promise<MyForumPostPageResponse> {
+    const response = await privateClient.get<MyForumPostPageResponse>(
+        '/me/forum-posts',
+        { params: request }
+    );
+    return response.data;
+}
+
+/** PATCH /me/forum-posts/{id} — edit an owned post and send it for review again. */
+export async function updateMyForumPost({
+    postId,
+    request,
+}: UpdateMyForumPostVariables): Promise<MyForumPostResponse> {
+    const response = await privateClient.patch<MyForumPostResponse>(
+        `/me/forum-posts/${postId}`,
+        request
+    );
+    return response.data;
+}
+
+/** DELETE /me/forum-posts/{id} — soft-delete an owned post from the user's list. */
+export async function deleteMyForumPost(postId: string): Promise<void> {
+    await privateClient.delete(`/me/forum-posts/${postId}`);
+}

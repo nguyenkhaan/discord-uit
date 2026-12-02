@@ -12,6 +12,7 @@ import { useAuth } from '@/context/useAuth';
 import { useServerStatusCounts } from '@/features/server/server.hooks';
 import {
     useMyDocumentsQuery,
+    useMyForumPostsQuery,
     useUploadProfileAvatarMutation,
 } from '@/features/profile/profile.hooks';
 
@@ -63,6 +64,7 @@ export default function ProfileOverviewPage() {
     const uploadAvatarMutation = useUploadProfileAvatarMutation();
     const serverCountsQuery = useServerStatusCounts();
     const myDocumentsQuery = useMyDocumentsQuery({ page: 0, size: 1 });
+    const myForumPostsQuery = useMyForumPostsQuery({ page: 0, size: 1 });
     const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
     const displayName =
@@ -198,10 +200,18 @@ export default function ProfileOverviewPage() {
                     }
                 />
                 <StatCard
-                    hint="Sắp có"
+                    hint={
+                        myForumPostsQuery.isError
+                            ? 'Không tải được số liệu'
+                            : undefined
+                    }
                     icon={MessageSquareText}
                     label="Bài viết"
-                    value="—"
+                    value={
+                        myForumPostsQuery.isPending
+                            ? '…'
+                            : (myForumPostsQuery.data?.totalElements ?? '—')
+                    }
                 />
             </section>
 
