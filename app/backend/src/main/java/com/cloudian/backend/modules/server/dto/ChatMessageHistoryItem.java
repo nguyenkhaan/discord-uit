@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import com.cloudian.backend.models.ChatMessage;
 import com.cloudian.backend.modules.chat.dto.ChatAttachmentResponse;
+import com.cloudian.backend.modules.chat.dto.ChatLinkedContentPreview;
 import com.cloudian.backend.modules.chat.dto.ChatMessageReplyPreview;
 
 public record ChatMessageHistoryItem(
@@ -16,7 +17,21 @@ public record ChatMessageHistoryItem(
         Instant editedAt,
         boolean deleted,
         ChatMessageReplyPreview replyTo,
-        List<ChatAttachmentResponse> attachments) {
+        List<ChatAttachmentResponse> attachments,
+        ChatLinkedContentPreview linkedContent) {
+
+    /** Tin không chia sẻ nội dung */
+    public ChatMessageHistoryItem(
+            UUID messageId,
+            UUID senderUserId,
+            String contentText,
+            Instant createdAt,
+            Instant editedAt,
+            boolean deleted,
+            ChatMessageReplyPreview replyTo,
+            List<ChatAttachmentResponse> attachments) {
+        this(messageId, senderUserId, contentText, createdAt, editedAt, deleted, replyTo, attachments, null);
+    }
 
     public static ChatMessageHistoryItem from(ChatMessage message) {
         return from(message, List.of());
@@ -26,6 +41,14 @@ public record ChatMessageHistoryItem(
     public static ChatMessageHistoryItem from(
             ChatMessage message,
             List<ChatAttachmentResponse> attachments) {
+        return from(message, attachments, null);
+    }
+
+    /** Tin đã thu hồi thì ẩn cả xem trước nội dung chia sẻ */
+    public static ChatMessageHistoryItem from(
+            ChatMessage message,
+            List<ChatAttachmentResponse> attachments,
+            ChatLinkedContentPreview linkedContent) {
         boolean deleted = message.getDeletedAt() != null;
 
         return new ChatMessageHistoryItem(
@@ -36,6 +59,7 @@ public record ChatMessageHistoryItem(
                 message.getEditedAt(),
                 deleted,
                 ChatMessageReplyPreview.of(message.getReplyTo()),
-                deleted ? List.of() : attachments);
+                deleted ? List.of() : attachments,
+                deleted ? null : linkedContent);
     }
 }

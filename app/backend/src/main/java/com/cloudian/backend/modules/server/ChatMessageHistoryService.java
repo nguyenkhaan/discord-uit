@@ -18,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.cloudian.backend.exceptions.ApiException;
 import com.cloudian.backend.models.ChatMessage;
 import com.cloudian.backend.modules.chat.ChatAttachmentService;
+import com.cloudian.backend.modules.chat.LinkedContentPreviewService;
 import com.cloudian.backend.modules.chat.dto.ChatAttachmentResponse;
+import com.cloudian.backend.modules.chat.dto.ChatLinkedContentPreview;
 import com.cloudian.backend.modules.server.dto.ChatMessageCursor;
 import com.cloudian.backend.modules.server.dto.ChatMessageHistoryItem;
 import com.cloudian.backend.modules.server.dto.ChatMessageHistoryResponse;
@@ -33,12 +35,15 @@ public class ChatMessageHistoryService {
 
     private final ChatMessageRepository chatMessageRepository;
     private final ChatAttachmentService attachmentService;
+    private final LinkedContentPreviewService linkedContentPreviewService;
 
     public ChatMessageHistoryService(
             ChatMessageRepository chatMessageRepository,
-            ChatAttachmentService attachmentService) {
+            ChatAttachmentService attachmentService,
+            LinkedContentPreviewService linkedContentPreviewService) {
         this.chatMessageRepository = chatMessageRepository;
         this.attachmentService = attachmentService;
+        this.linkedContentPreviewService = linkedContentPreviewService;
     }
 
     @Transactional(readOnly = true)
@@ -94,10 +99,15 @@ public class ChatMessageHistoryService {
                         .map(ChatMessage::getId)
                         .toList());
 
+        // Xem trước nội dung chia sẻ, lấy lại theo trạng thái hiện tại của nguồn
+        Map<UUID, ChatLinkedContentPreview> linkedContents =
+                linkedContentPreviewService.previewsFor(fetchedMessages);
+
         List<ChatMessageHistoryItem> items = fetchedMessages.stream()
                 .map(message -> ChatMessageHistoryItem.from(
                         message,
-                        attachments.getOrDefault(message.getId(), List.of())))
+                        attachments.getOrDefault(message.getId(), List.of()),
+                        linkedContents.get(message.getId())))
                 .toList();
 
         return new ChatMessageHistoryResponse(

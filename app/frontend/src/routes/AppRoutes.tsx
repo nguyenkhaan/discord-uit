@@ -14,16 +14,26 @@ import ServerListPage from '@/features/server/pages/ServerListPage';
 import InviteJoinPage from '@/features/server/pages/InviteJoinPage';
 import ServerDetailPage from '@/features/server/pages/ServerDetailPage';
 import CallRoomPage from '@/features/call/pages/CallRoomPage';
+import ForumFeedPage from '@/features/forum/pages/ForumFeedPage';
+import ForumPostPage from '@/features/forum/pages/ForumPostPage';
+import ForumPostEditorPage from '@/features/forum/pages/ForumPostEditorPage';
 import AuthGuard from '@/components/AuthGuard';
 import { Header } from '@/components/Header/Header';
 import { AuthGuardLayout } from '@/components/layout/AuthGuardLayout';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { AdminNotificationForm } from '@/features/admin/components/AdminNotificationForm';
-import { AdminGuard } from '@/features/admin/components/AdminGuard';
 import { AdminLayout } from '@/features/admin/components/AdminLayout';
 import AdminAccountsPage from '@/features/admin/pages/AdminAccountsPage';
 import AdminReportsPage from '@/features/admin/pages/AdminReportsPage';
 import AdminServersPage from '@/features/admin/pages/AdminServersPage';
+import AdminDocumentsPage from '@/features/admin/pages/AdminDocumentsPage';
+import AdminDocumentReviewPage from '@/features/admin/pages/AdminDocumentReviewPage';
+import AdminDocumentListPage from '@/features/admin/pages/AdminDocumentListPage';
+import AdminForumModerationPage from '@/features/admin/pages/AdminForumModerationPage';
+import CollectionDetailPage from '@/features/documents/pages/CollectionDetailPage';
+import DocumentsPage from '@/features/documents/pages/DocumentsPage';
+import DocumentUploadPage from '@/features/documents/pages/DocumentUploadPage';
+import PublicDocumentDetailPage from '@/features/documents/pages/PublicDocumentDetailPage';
 import AdminComingSoonPage from '@/pages/AdminComingSoonPage';
 import ProfileLayout from '@/features/profile/layouts/ProfileLayout';
 import ProfileOverviewPage from '@/features/profile/pages/ProfileOverviewPage';
@@ -106,13 +116,31 @@ export default function AppRoutes() {
                             path="/servers/:serverId"
                             element={<ServerDetailPage />}
                         />
+                        <Route path="/documents" element={<DocumentsPage />} />
                         <Route
-                            path="/documents"
-                            element={<ComingSoonPage title="Tài liệu" />}
+                            path="/documents/upload"
+                            element={<DocumentUploadPage />}
                         />
                         <Route
-                            path="/forum"
-                            element={<ComingSoonPage title="Diễn đàn" />}
+                            path="/documents/:slug"
+                            element={<PublicDocumentDetailPage />}
+                        />
+                        <Route
+                            path="/documents/collections/:slug"
+                            element={<CollectionDetailPage />}
+                        />
+                        <Route path="/forum" element={<ForumFeedPage />} />
+                        <Route
+                            path="/forum/new"
+                            element={<ForumPostEditorPage />}
+                        />
+                        <Route
+                            path="/forum/:postId"
+                            element={<ForumPostPage />}
+                        />
+                        <Route
+                            path="/forum/:postId/edit"
+                            element={<ForumPostEditorPage />}
                         />
                         <Route
                             path="/notifications"
@@ -136,9 +164,7 @@ export default function AppRoutes() {
                         path="/admin"
                         element={
                             <AuthGuard>
-                                <AdminGuard>
-                                    <AdminLayout />
-                                </AdminGuard>
+                                <AdminLayout />
                             </AuthGuard>
                         }
                     >
@@ -153,15 +179,19 @@ export default function AppRoutes() {
                         <Route path="servers" element={<AdminServersPage />} />
                         <Route
                             path="documents"
-                            element={
-                                <AdminComingSoonPage title="Quản lý tài liệu" />
-                            }
+                            element={<AdminDocumentsPage />}
+                        />
+                        <Route
+                            path="documents/list"
+                            element={<AdminDocumentListPage />}
+                        />
+                        <Route
+                            path="documents/:documentId"
+                            element={<AdminDocumentReviewPage />}
                         />
                         <Route
                             path="forum"
-                            element={
-                                <AdminComingSoonPage title="Quản lý diễn đàn" />
-                            }
+                            element={<AdminForumModerationPage />}
                         />
                         <Route path="reports" element={<AdminReportsPage />} />
                         <Route

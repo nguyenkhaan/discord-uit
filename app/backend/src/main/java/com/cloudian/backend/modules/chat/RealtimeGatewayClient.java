@@ -2,6 +2,7 @@
 package com.cloudian.backend.modules.chat;
 
 import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.UUID;
 import java.util.List;
 
@@ -11,6 +12,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+
+import com.cloudian.backend.modules.realtime.dto.RealtimeChatMessageResponse;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -28,11 +31,15 @@ public class RealtimeGatewayClient {
         // Gateway (Socket.IO) cắt kết nối khi client đòi nâng cấp HTTP/2, nên dùng HTTP/1.1
         HttpClient httpClient = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(Duration.ofSeconds(2))
                 .build();
+
+        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
+        requestFactory.setReadTimeout(Duration.ofSeconds(3));
 
         this.restClient = RestClient.builder()
                 .baseUrl(gatewayUrl)
-                .requestFactory(new JdkClientHttpRequestFactory(httpClient))
+                .requestFactory(requestFactory)
                 .build();
 
         this.gatewayServiceToken = gatewayServiceToken;
@@ -61,6 +68,32 @@ public class RealtimeGatewayClient {
                 serverId,
                 messageId);
     }
+
+    public void forwardChatMessageEvent(String path, String jsonPayload) {
+        restClient.post()
+                .uri(path)
+                .header("X-Gateway-Token", gatewayServiceToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(jsonPayload)
+                .retrieve()
+                .toBodilessEntity();
+    }   
+
+    /** Nhờ gateway phát tin mới (vd: tin chia sẻ tạo qua REST) cho phòng chat của server */
+    public void notifyChatCreated(RealtimeChatMessageResponse message) {
+        restClient.post()
+                .uri("/internal/realtime/events/chat-created")
+                .header("X-Gateway-Token", gatewayServiceToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(message)
+                .retrieve()
+                .toBodilessEntity();
+
+        log.info(
+                "Sent chat created event to Gateway. serverId={}, messageId={}",
+                message.serverId(),
+                message.messageId());
+    }   
 
     public record MessageReactionUpdatedPayload(
             UUID serverId,

@@ -25,6 +25,11 @@ export interface ChatReactionView {
     reactedByMe: boolean;
 }
 
+/** Xem trước bài diễn đàn / tài liệu được chia sẻ (từ BE); available = false khi nguồn đã bị gỡ */
+export type ChatLinkedContent = Schemas['ChatLinkedContentPreview'];
+export type ChatShareRequest = Schemas['ChatShareRequest'];
+export type ChatLinkedContentType = ChatShareRequest['contentType'];
+
 /** Ảnh đính kèm (từ BE) */
 export type ChatAttachmentDto = Schemas['ChatAttachmentResponse'];
 
@@ -107,6 +112,8 @@ export interface ChatMessageView {
     errorMessage?: string;
     replyTo?: ChatReplyView;
     attachments?: ChatAttachmentView[];
+    /** Bài diễn đàn / tài liệu được chia sẻ trong tin */
+    linkedContent?: ChatLinkedContent;
 }
 
 /** Trạng thái kết nối phòng chat */

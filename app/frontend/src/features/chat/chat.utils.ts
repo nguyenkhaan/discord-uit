@@ -71,6 +71,7 @@ function realtimeToView(dto: ChatMessageDto): ChatMessageView | null {
         isDeleted: false,
         replyTo: toReplyView(dto.replyTo),
         attachments: toAttachmentViews(dto.attachments),
+        linkedContent: dto.linkedContent ?? undefined,
     };
 }
 
@@ -149,6 +150,7 @@ function historyToView(item: ChatHistoryItem): ChatMessageView | null {
         isDeleted: Boolean(item.deleted),
         replyTo: toReplyView(item.replyTo),
         attachments: toAttachmentViews(item.attachments),
+        linkedContent: item.linkedContent ?? undefined,
     };
 }
 
