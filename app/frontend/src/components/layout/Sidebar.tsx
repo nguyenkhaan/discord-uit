@@ -1,11 +1,20 @@
 import type { LucideIcon } from 'lucide-react';
-import { Bell, FileText, Home, MessagesSquare, Server, X, Settings} from 'lucide-react';
+import {
+    Bell,
+    FileText,
+    Home,
+    MessagesSquare,
+    Server,
+    Settings,
+    UserRound,
+    X,
+} from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 
 import { Logo } from '@/components/Logo';
 import { cn } from '@/lib/utils';
-import Avatar from '@/components/Avatar'
+import Avatar from '@/components/Avatar';
 
 interface SidebarProps {
     isOpen: boolean;
@@ -24,6 +33,7 @@ const navigationItems: NavigationItem[] = [
     { icon: FileText, label: 'Tài liệu', to: '/documents' },
     { icon: MessagesSquare, label: 'Diễn đàn', to: '/forum' },
     { icon: Bell, label: 'Thông báo', to: '/notifications' },
+    { icon: UserRound, label: 'Hồ sơ cá nhân', to: '/profile' },
 ];
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
@@ -108,17 +118,20 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                         </NavLink>
                     ))}
                 </nav>
-                <div className="w-full flex items-center justify-between md:px-8 px-6 py-4 border-t border-line-subtle">
+                <div className="flex w-full items-center justify-between border-t border-line-subtle px-6 py-4 md:px-8">
                     <Avatar />
-                <button
-                    aria-label="Cài đặt"
-                    className="grid size-10 cursor-pointer place-items-center rounded-lg text-foreground-secondary transition-colors duration-300 ease-out hover:bg-brand-subtle hover:text-brand focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
-                    type="button"
-                >
-                    <Settings aria-hidden="true" size={24} strokeWidth={1.8} />
-                </button>
+                    <button
+                        aria-label="Cài đặt"
+                        className="grid size-10 cursor-pointer place-items-center rounded-lg text-foreground-secondary transition-colors duration-300 ease-out hover:bg-brand-subtle hover:text-brand focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
+                        type="button"
+                    >
+                        <Settings
+                            aria-hidden="true"
+                            size={24}
+                            strokeWidth={1.8}
+                        />
+                    </button>
                 </div>
-
             </aside>
         </>
     );

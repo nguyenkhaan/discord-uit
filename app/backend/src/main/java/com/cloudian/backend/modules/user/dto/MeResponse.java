@@ -13,6 +13,12 @@ public record MeResponse(
         UUID id,
         String email,
         String fullName,
+        String displayName,
+        String phoneNumber,
+        String faculty,
+        String cohort,
+        String bio,
+        String avatarUrl,
         AccountType accountType,
         AccountStatus accountStatus,
         SystemRole systemRole,
@@ -21,11 +27,17 @@ public record MeResponse(
         Instant updatedAt
 ) {
 
-    public static MeResponse from(UserAccount user) {
+    public static MeResponse from(UserAccount user, String avatarUrl) {
         return new MeResponse(
                 user.getId(),
                 user.getEmail(),
                 user.getFullName(),
+                user.getDisplayName(),
+                user.getPhoneNumber(),
+                user.getFaculty(),
+                user.getCohort(),
+                user.getBio(),
+                avatarUrl,
                 user.getAccountType(),
                 user.getAccountStatus(),
                 user.getSystemRole(),

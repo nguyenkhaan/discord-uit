@@ -14,8 +14,10 @@ export default function Avatar() {
     const triggerRef = useRef<HTMLButtonElement>(null);
     const [isOpen, setIsOpen] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
-    const displayName = user?.fullName?.trim() || 'Cloudian';
+    const displayName =
+        user?.displayName?.trim() || user?.fullName?.trim() || 'Cloudian';
     const initial = displayName.charAt(0).toUpperCase();
     const isAdmin = user?.systemRole === 'ADMIN';
 
@@ -69,13 +71,24 @@ export default function Avatar() {
                 size="compact"
                 variant="ghost"
             >
-                <span
-                    aria-label={`Ảnh đại diện ${displayName}`}
-                    className="grid size-10 place-items-center rounded-full bg-brand text-sm font-bold text-on-brand"
-                    role="img"
-                >
-                    {initial}
-                </span>
+                {user?.avatarUrl && failedAvatarUrl !== user.avatarUrl ? (
+                    <img
+                        alt={`Ảnh đại diện ${displayName}`}
+                        className="size-10 shrink-0 rounded-full object-cover"
+                        onError={() =>
+                            setFailedAvatarUrl(user.avatarUrl ?? null)
+                        }
+                        src={user.avatarUrl}
+                    />
+                ) : (
+                    <span
+                        aria-label={`Ảnh đại diện ${displayName}`}
+                        className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-on-brand"
+                        role="img"
+                    >
+                        {initial}
+                    </span>
+                )}
                 <span className="flex flex-col items-start justify-between">
                     <span className="hidden text-sm font-bold text-heading lg:block">
                         {displayName}
@@ -101,7 +114,10 @@ export default function Avatar() {
             >
                 <button
                     className="flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2 text-left text-sm text-foreground transition-colors hover:bg-surface-subtle focus-visible:bg-surface-subtle focus-visible:outline-none"
-                    onClick={() => setIsOpen(false)}
+                    onClick={() => {
+                        setIsOpen(false);
+                        navigate('/profile');
+                    }}
                     role="menuitem"
                     type="button"
                 >
