@@ -16,6 +16,7 @@ import type {
     ClassificationSuggestion,
     MediaStatus,
 } from '@/features/documents/document.type';
+import { getApiErrorMessage } from '@/lib/api-error';
 import { showToast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 
@@ -107,9 +108,15 @@ function ClassificationActionButton({
             onClick={() =>
                 triggerMutation.mutate(submissionId, {
                     onSuccess: () => showToast('Đã bắt đầu phân loại bằng AI.'),
-                    onError: () =>
+                    onError: (error) =>
                         showToast(
-                            'Không thể bắt đầu phân loại. Hãy tải lại trạng thái rồi thử lại.'
+                            getApiErrorMessage(
+                                error,
+                                {
+                                    409: 'Không thể phân loại lại: file chưa sẵn sàng hoặc đã hết số lần chạy cho phép.',
+                                },
+                                'Không thể bắt đầu phân loại. Hãy tải lại trạng thái rồi thử lại.'
+                            )
                         ),
                 })
             }
@@ -222,6 +229,12 @@ export function AdminDocumentClassificationPanel({
                         Áp dụng
                     </Button>
                 )}
+                <ClassificationActionButton
+                    canStart={isFileReady}
+                    hasPreviousRun={classification.status !== null}
+                    isInProgress={isInProgress}
+                    submissionId={submissionId}
+                />
             </div>
 
             <SuggestionRow
@@ -272,12 +285,6 @@ export function AdminDocumentClassificationPanel({
                             Không làm mới được trạng thái phân loại.
                         </p>
                     )}
-                    <ClassificationActionButton
-                        canStart={isFileReady}
-                        hasPreviousRun={classification.status !== null}
-                        isInProgress={isInProgress}
-                        submissionId={submissionId}
-                    />
                 </div>
             )}
         </section>

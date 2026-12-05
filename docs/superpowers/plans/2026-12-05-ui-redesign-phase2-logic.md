@@ -231,7 +231,7 @@
 - [x] **Step 2 (Backend Unit Test):** Viết unit test kiểm tra `DocumentService` trả đúng gợi ý AI mới nhất cho bài đã phân loại và rỗng cho bài chưa có kết quả AI (không dùng `collectionSlugs` đã gắn làm gợi ý AI). Chạy `./gradlew test --tests "*Document*Test*"`.
 - [x] **Step 3 (OpenAPI & Frontend M05):** Sinh lại `api-contract.ts`. Cập nhật `AdminDocumentRow.tsx` hiển thị cột `"Gợi ý phân loại"` từ `aiSuggestedCollectionNames` (hiện tên collection AI gợi ý + icon Sparkles; hiện `"Đang phân tích…"` khi `PENDING_PROCESSING`; hiện `"—"` khi chưa có gợi ý).
 - [x] **Step 4 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
-- [ ] **Step 5 (Commit):** `feat(phase2): expose latest AI classification suggestions on M05 list`.
+- [x] **Step 5 (Commit):** `feat(phase2): expose latest AI classification suggestions on M05 list`.
 
 ---
 
@@ -248,7 +248,7 @@
 - Test: `ForumMediaServiceTest.java`, `ForumContentTest*.java`, `ForumPostCard.test.tsx`, `ForumPostEditorPage.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Viết SQL Migration):** Tạo `docs/database/migration/20261205_03_add_forum_post_media.sql` thêm cột `cover_image_key TEXT` trên `forum_post` và bảng `forum_post_media` (`id`, `post_id` nullable khi đang soạn, `uploader_user_id`, `object_key`, `mime_type`, `size_bytes`, `created_at`).
+- [x] **Step 1 (Viết SQL Migration):** Tạo `docs/database/migration/20261205_03_add_forum_post_media.sql` thêm cột `cover_image_key TEXT` trên `forum_post` và bảng `forum_post_media` (`id`, `post_id` nullable khi đang soạn, `uploader_user_id`, `object_key`, `mime_type`, `size_bytes`, `created_at`).
 - [ ] **Step 2 (CHECKPOINT):**
   > [!IMPORTANT]
   > **DỪNG & CHỜ NGƯỜI DÙNG CHẠY TRƯỚC:** Yêu cầu người dùng chạy `docs/database/migration/20261205_03_add_forum_post_media.sql` lên database production/Supabase trước khi tiếp tục.

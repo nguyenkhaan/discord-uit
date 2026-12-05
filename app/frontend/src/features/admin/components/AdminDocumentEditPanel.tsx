@@ -1,17 +1,26 @@
 import { useId, useState } from 'react';
 
 import { Button } from '@/components/common/Button';
+import { SelectBox } from '@/components/common/SelectBox';
 import { Skeleton } from '@/components/common/Skeleton';
 import type { SelectOption } from '@/components/common/select.types';
 import { AdminDocumentClassificationPanel } from '@/features/admin/components/AdminDocumentClassificationPanel';
 import { AdminTaxonomyMultiSelect } from '@/features/admin/components/AdminTaxonomyMultiSelect';
 import { hasTaxonomySelectionChanged } from '@/features/admin/admin-document-taxonomy.utils';
 import {
+    DOCUMENT_STATUS_DESCRIPTIONS,
+    DOCUMENT_STATUS_LABELS,
+    getAssignableDocumentStatuses,
+    getCurrentDocumentStatus,
+    getDocumentEditBlocker,
+} from '@/features/admin/admin-document-status.utils';
+import {
     useReviewAdminSubmissionMutation,
     useUpdateAdminDocumentMutation,
 } from '@/features/documents/document.hooks';
 import type {
     AdminDocumentClassification,
+    DocumentAdminStatus,
     DocumentSubmission,
 } from '@/features/documents/document.type';
 import {
@@ -28,6 +37,8 @@ import {
 } from '@/features/taxonomy/taxonomy.utils';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { showToast } from '@/lib/toast';
+
+const KEEP_STATUS = 'KEEP';
 
 interface EditDraft {
     submissionId: string;
@@ -104,7 +115,11 @@ export function AdminDocumentEditPanel({
     const createTagMutation = useCreateTagMutation();
     const [draft, setDraft] = useState<EditDraft | null>(null);
     const [rejectionReason, setRejectionReason] = useState('');
+    const [targetStatus, setTargetStatus] =
+        useState<DocumentAdminStatus | null>(null);
+    const [statusReason, setStatusReason] = useState('');
     const reasonId = useId();
+    const statusReasonId = useId();
 
     const collectionNames = new Map(
         collections.map((collection) => [collection.slug, collection.name])
@@ -126,6 +141,26 @@ export function AdminDocumentEditPanel({
         submission.submissionStatus === 'PENDING_REVIEW' &&
         submission.visibilityStatus !== 'REMOVED';
     const isBusy = updateMutation.isPending || reviewMutation.isPending;
+    const currentStatus = getCurrentDocumentStatus(submission);
+    const statusOptions = [
+        {
+            value: KEEP_STATUS,
+            label: `Giữ nguyên · ${DOCUMENT_STATUS_LABELS[currentStatus]}`,
+        },
+        ...getAssignableDocumentStatuses(currentStatus).map((status) => ({
+            value: status,
+            label: DOCUMENT_STATUS_LABELS[status],
+            description: DOCUMENT_STATUS_DESCRIPTIONS[status],
+        })),
+    ];
+    const hasEdits = hasTaxonomyChanges || targetStatus !== null;
+    const editBlocker = getDocumentEditBlocker({
+        submission,
+        collectionSlugs: currentDraft.collectionSlugs,
+        hasTaxonomyChanges,
+        target: targetStatus,
+        reason: statusReason,
+    });
     const approveDisabledReason =
         submission.mediaStatus !== 'READY'
             ? 'Tệp đang xử lý, chưa thể duyệt và công khai.'
@@ -223,17 +258,40 @@ export function AdminDocumentEditPanel({
         });
     }
 
+    function discardChanges() {
+        setDraft(null);
+        setTargetStatus(null);
+        setStatusReason('');
+    }
+
     async function saveChanges() {
-        if (!hasTaxonomyChanges) return;
+        if (editBlocker) return;
         try {
-            await saveTaxonomy();
-            setDraft(null);
-            showToast('Đã lưu collection và tag.');
+            await updateMutation.mutateAsync({
+                submissionId: submission.submissionId,
+                taxonomy: hasTaxonomyChanges
+                    ? {
+                          collectionSlugs: currentDraft.collectionSlugs,
+                          tagSlugs: currentDraft.tagSlugs,
+                      }
+                    : undefined,
+                statusChange: targetStatus
+                    ? { status: targetStatus, reason: statusReason.trim() }
+                    : undefined,
+            });
+            showToast(
+                targetStatus
+                    ? `Đã chuyển trạng thái sang “${DOCUMENT_STATUS_LABELS[targetStatus]}”.`
+                    : 'Đã lưu collection và tag.'
+            );
+            discardChanges();
         } catch (error) {
             showToast(
                 getApiErrorMessage(
                     error,
-                    {},
+                    {
+                        409: 'Không thể đổi trạng thái: tài liệu đã thay đổi hoặc file chưa sẵn sàng.',
+                    },
                     'Không thể lưu thay đổi. Vui lòng thử lại.'
                 )
             );
@@ -384,11 +442,62 @@ export function AdminDocumentEditPanel({
                 </div>
             )}
 
+            {!isPendingReview && (
+                <section
+                    aria-labelledby="document-status"
+                    className="flex flex-col gap-3"
+                >
+                    <h2 className="text-caption text-faint" id="document-status">
+                        Trạng thái tài liệu
+                    </h2>
+                    <SelectBox
+                        aria-label="Đổi trạng thái tài liệu"
+                        disabled={isBusy}
+                        onChange={(value) =>
+                            setTargetStatus(
+                                !value || value === KEEP_STATUS
+                                    ? null
+                                    : (value as DocumentAdminStatus)
+                            )
+                        }
+                        options={statusOptions}
+                        searchPlaceholder="Tìm trạng thái…"
+                        value={targetStatus ?? KEEP_STATUS}
+                    />
+                    {targetStatus && (
+                        <div>
+                            <label
+                                className="mb-1.5 block text-label font-medium text-default"
+                                htmlFor={statusReasonId}
+                            >
+                                Lý do thay đổi{' '}
+                                <span className="font-normal text-faint">
+                                    · người gửi sẽ thấy
+                                </span>
+                            </label>
+                            <textarea
+                                className="min-h-[60px] w-full rounded-lg border border-control bg-surface px-2.5 py-2 text-label text-default outline-none transition-[border-color,box-shadow] placeholder:text-faint focus:border-accent focus:ring-3 focus:ring-accent-soft"
+                                id={statusReasonId}
+                                maxLength={2000}
+                                onChange={(event) =>
+                                    setStatusReason(event.target.value)
+                                }
+                                placeholder="Bắt buộc khi đổi trạng thái"
+                                value={statusReason}
+                            />
+                        </div>
+                    )}
+                </section>
+            )}
+
             <div className="mt-auto flex flex-col gap-2 pt-1">
                 {isPendingReview && approveDisabledReason && (
                     <p className="text-caption text-faint">
                         {approveDisabledReason}
                     </p>
+                )}
+                {!isPendingReview && hasEdits && editBlocker && (
+                    <p className="text-caption text-faint">{editBlocker}</p>
                 )}
                 <div className="flex gap-2">
                     {isPendingReview ? (
@@ -412,10 +521,10 @@ export function AdminDocumentEditPanel({
                         </>
                     ) : (
                         <>
-                            {hasTaxonomyChanges && (
+                            {hasEdits && (
                                 <Button
                                     disabled={isBusy}
-                                    onClick={() => setDraft(null)}
+                                    onClick={discardChanges}
                                     variant="secondary"
                                 >
                                     Hủy thay đổi
@@ -423,12 +532,20 @@ export function AdminDocumentEditPanel({
                             )}
                             <Button
                                 className="flex-1"
-                                disabled={!hasTaxonomyChanges || isBusy}
+                                disabled={Boolean(editBlocker) || isBusy}
                                 onClick={() => void saveChanges()}
+                                variant={
+                                    targetStatus === 'REMOVED' ||
+                                    targetStatus === 'REJECTED'
+                                        ? 'danger'
+                                        : undefined
+                                }
                             >
                                 {updateMutation.isPending
                                     ? 'Đang lưu…'
-                                    : 'Lưu thay đổi'}
+                                    : targetStatus
+                                      ? `Lưu · ${DOCUMENT_STATUS_LABELS[targetStatus]}`
+                                      : 'Lưu thay đổi'}
                             </Button>
                         </>
                     )}
