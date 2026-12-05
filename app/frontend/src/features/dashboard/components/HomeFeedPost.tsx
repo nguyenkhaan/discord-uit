@@ -5,6 +5,7 @@ import {
     MessageCircle,
     Share,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Card } from '@/components/common/Card';
@@ -17,10 +18,12 @@ import { usePostReactionMutation } from '@/features/forum/forum-reaction.hooks';
 import type { ForumPostSummary } from '@/features/forum/forum.type';
 import { coverPositionClass } from '@/features/forum/forum-image.utils';
 import { formatForumTime } from '@/features/forum/forum.utils';
+import { ReportDialog } from '@/features/report/components/ReportDialog';
 import { cn } from '@/lib/utils';
 
 /** Bài diễn đàn trong feed Trang chủ (U01): thẻ có header tác giả, nội dung và hàng hành động. */
 export function HomeFeedPost({ post }: { post: ForumPostSummary }) {
+    const [reportOpen, setReportOpen] = useState(false);
     const postId = post.id ?? '';
     const reaction = usePostReactionMutation(postId);
     const href = `/forum/${postId}`;
@@ -122,14 +125,24 @@ export function HomeFeedPost({ post }: { post: ForumPostSummary }) {
                 </button>
                 <button
                     type="button"
-                    disabled
+                    disabled={!postId}
+                    onClick={() => setReportOpen(true)}
                     aria-label="Báo cáo"
-                    title="Báo cáo (sắp có)"
+                    title="Báo cáo bài viết"
                     className={forumActionVariants({ iconOnly: true })}
                 >
                     <Flag size={14} strokeWidth={1.6} aria-hidden="true" />
                 </button>
             </div>
+            {postId && (
+                <ReportDialog
+                    isOpen={reportOpen}
+                    targetType="FORUM_POST"
+                    targetId={postId}
+                    targetLabel={post.title}
+                    onClose={() => setReportOpen(false)}
+                />
+            )}
         </Card>
     );
 }

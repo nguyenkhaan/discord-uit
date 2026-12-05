@@ -33,7 +33,8 @@ describe('ForumPostCard', () => {
         assert.match(html, /· #react/);
         assert.match(html, /aria-label="31 bình luận"/);
         assert.match(html, /line-clamp-2/);
-        assert.match(html, /<button[^>]*disabled=""[^>]*aria-label="Báo cáo"/);
+        assert.match(html, /aria-label="Báo cáo" title="Báo cáo bài viết"/);
+        assert.doesNotMatch(html, /disabled=""[^>]*aria-label="Báo cáo"/);
         assert.doesNotMatch(html, /Của bạn/);
     });
 

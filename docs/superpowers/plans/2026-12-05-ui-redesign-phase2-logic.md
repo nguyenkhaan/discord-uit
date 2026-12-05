@@ -422,25 +422,25 @@
 - Test: `ReportServiceTest.java`, `AdminReportsPage.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Viết SQL Migration cho Index):** Xác nhận bảng `report` (đã có `resolution`, `assigned_admin_user_id`, `resolved_by_admin_user_id`, `resolved_at`) và `report_evidence` (đã có `source_type`, `snapshot` JSON, `captured_at`, `purge_at`) tồn tại trên DB. Tạo `docs/database/migration/20261205_05_align_report_tables.sql` bổ sung partial unique index trên `report (reported_by_user_id, target_type, target_id) WHERE status IN ('OPEN', 'IN_REVIEW')` để chống gửi trùng ở tầng DB và index `(target_type, target_id)` để đếm báo cáo trùng nhanh.
-- [ ] **Step 2 (CHECKPOINT):**
+- [x] **Step 1 (Viết SQL Migration cho Index):** Xác nhận bảng `report` (đã có `resolution`, `assigned_admin_user_id`, `resolved_by_admin_user_id`, `resolved_at`) và `report_evidence` (đã có `source_type`, `snapshot` JSON, `captured_at`, `purge_at`) tồn tại trên DB. Tạo `docs/database/migration/20261205_05_align_report_tables.sql` bổ sung partial unique index trên `report (reported_by_user_id, target_type, target_id) WHERE status IN ('OPEN', 'IN_REVIEW')` để chống gửi trùng ở tầng DB và index `(target_type, target_id)` để đếm báo cáo trùng nhanh.
+- [x] **Step 2 (CHECKPOINT):**
   > [!IMPORTANT]
   > **DỪNG & CHỜ NGƯỜI DÙNG CHẠY TRƯỚC:** Yêu cầu người dùng kiểm tra bảng `report`/`report_evidence` và chạy `docs/database/migration/20261205_05_align_report_tables.sql` lên database production/Supabase trước khi tiếp tục.
-- [ ] **Step 3 (Backend tạo báo cáo & kiểm quyền):** Xây `POST /reports` nhận `{ targetType, targetId, reason, description }`:
+- [x] **Step 3 (Backend tạo báo cáo & kiểm quyền):** Xây `POST /reports` nhận `{ targetType, targetId, reason, description }`:
   - Kiểm tra target tồn tại và người báo cáo có quyền xem target; chặn báo cáo trùng khi đã có báo cáo `OPEN`/`IN_REVIEW` từ cùng user (`409 Conflict`).
   - Lưu bản chụp nội dung tại thời điểm báo cáo vào **`ReportEvidence`** (`sourceType`, `snapshot` JSON chứa tiêu đề/trích đoạn/tác giả hiển thị, `capturedAt = now`, `purgeAt = now + 180 ngày`).
-- [ ] **Step 4 (Backend Admin xử lý báo cáo M04):** Xây `AdminReportController` (`@PreAuthorize("hasRole('ADMIN')")`, mọi `@PathVariable("reportId")` tường minh):
+- [x] **Step 4 (Backend Admin xử lý báo cáo M04):** Xây `AdminReportController` (`@PreAuthorize("hasRole('ADMIN')")`, mọi `@PathVariable("reportId")` tường minh):
   - `GET /admin/reports?status=&targetType=&q=&page=&size=` dùng đúng `ReportStatus: OPEN | IN_REVIEW | RESOLVED | DISMISSED` và `ReportTargetType`; kèm `duplicateCount` theo `(targetType, targetId)` và snapshot mới nhất từ `ReportEvidence`.
   - `PATCH /admin/reports/{reportId}` cập nhật trạng thái (`IN_REVIEW`, `RESOLVED`, `DISMISSED`), ghi `report.resolution` (ghi chú xử lý) và `AuditLog` (`report`, `occurredAt`, `retainUntil`).
   - `POST /admin/reports/{reportId}/remove-content` gọi trực tiếp service gỡ nội dung hiện có theo `targetType` (tài liệu / bài diễn đàn / bình luận / server), chuyển báo cáo sang `RESOLVED` và ghi `AuditLog`.
   - Với target ẩn danh (`FORUM_POST`/`COMMENT`), frontend tái sử dụng `AdminForumIdentityRevealDialog` gọi `POST /admin/forum/identity-reveals` có sẵn.
-- [ ] **Step 5 (Backend Unit Test):** Viết `ReportServiceTest.java` test tạo báo cáo lưu `ReportEvidence`, chặn trùng 409, đếm trùng, cập nhật `report.resolution` và gỡ nội dung ghi `AuditLog`. Chạy `./gradlew test --tests "*ReportServiceTest*"`.
-- [ ] **Step 6 (OpenAPI & Frontend U01/U04/U06/U07 & M04):**
+- [x] **Step 5 (Backend Unit Test):** Viết `ReportServiceTest.java` test tạo báo cáo lưu `ReportEvidence`, chặn trùng 409, đếm trùng, cập nhật `report.resolution` và gỡ nội dung ghi `AuditLog`. Chạy `./gradlew test --tests "*ReportServiceTest*"`.
+- [x] **Step 6 (OpenAPI & Frontend U01/U04/U06/U07 & M04):**
   - Sinh lại `api-contract.ts`.
   - Tạo `ReportDialog.tsx` dùng chung và bật nút Báo cáo trên `PublicDocumentDetailPage`, `HomeFeedPost`, `ForumPostCard`, `ForumPostPage`.
   - Nối `AdminReportsPage.tsx` và `AdminReportDetail.tsx` sang API thật (khớp enum `OPEN | IN_REVIEW | RESOLVED | DISMISSED` và `ReportTargetType`), bật nút `"Gỡ nội dung"` và `"Xem danh tính"`, xóa `mockReports` khỏi trang.
-- [ ] **Step 7 (Frontend Unit Test & Check):** Cập nhật `AdminReportsPage.test.tsx`, chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
-- [ ] **Step 8 (Commit):** `feat(phase2): end-to-end violation reporting and admin moderation (M04)`.
+- [x] **Step 7 (Frontend Unit Test & Check):** Cập nhật `AdminReportsPage.test.tsx`, chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
+- [x] **Step 8 (Commit):** `feat(phase2): end-to-end violation reporting and admin moderation (M04)`.
 
 ---
 

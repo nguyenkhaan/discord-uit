@@ -28,6 +28,7 @@ import {
 } from '@/features/documents/document.hooks';
 import type { PublicDocument } from '@/features/documents/document.type';
 import { PdfPageViewer } from '@/features/documents/components/PdfPageViewer';
+import { ReportDialog } from '@/features/report/components/ReportDialog';
 import { usePublicCollectionQuery } from '@/features/taxonomy/taxonomy.hooks';
 import { getApiErrorStatus } from '@/lib/api-error';
 
@@ -122,6 +123,7 @@ function Info({
     isDownloading: boolean;
     isError: boolean;
 }) {
+    const [reportOpen, setReportOpen] = useState(false);
     const type = documentFileType(document.fileName) || 'TỆP';
     const rows = [
         { label: 'Bộ sưu tập', value: collectionName || 'Chưa phân loại' },
@@ -173,13 +175,20 @@ function Info({
                     <Button
                         size="icon"
                         variant="secondary"
-                        disabled
+                        onClick={() => setReportOpen(true)}
                         aria-label="Báo cáo"
-                        title="Báo cáo (sắp có)"
+                        title="Báo cáo tài liệu"
                     >
                         <Flag size={16} strokeWidth={1.6} aria-hidden="true" />
                     </Button>
                 </div>
+                <ReportDialog
+                    isOpen={reportOpen}
+                    targetType="DOCUMENT"
+                    targetId={document.documentId}
+                    targetLabel={document.title}
+                    onClose={() => setReportOpen(false)}
+                />
             </div>
             <div className="flex flex-col">
                 <dl>

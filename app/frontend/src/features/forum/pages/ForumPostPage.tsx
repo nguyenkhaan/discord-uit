@@ -1,5 +1,5 @@
 import { ArrowLeft, Flag, MessageCircle, Pencil, Share } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { buttonVariants } from '@/components/common/buttonVariants';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -29,10 +29,12 @@ import { copyForumPostLink } from '@/features/forum/forum-link';
 import { formatForumTime } from '@/features/forum/forum.utils';
 import { getApiErrorStatus } from '@/lib/api-error';
 import { COVER_POSITION_CLASS, coverPositionClass, readCoverPosition } from '@/features/forum/forum-image.utils';
+import { ReportDialog } from '@/features/report/components/ReportDialog';
 import { cn } from '@/lib/utils';
 
 export default function ForumPostPage() {
     const { postId = '' } = useParams<{ postId: string }>();
+    const [reportOpen, setReportOpen] = useState(false);
     const navigate = useNavigate();
     const { data: post, isPending, isError, error } = useForumPost(postId);
     const authorProfile = useForumPostAuthorProfile(postId, Boolean(post));
@@ -339,9 +341,10 @@ export default function ForumPostPage() {
                             </button>
                             <button
                                 type="button"
-                                disabled
+                                disabled={!postId}
+                                onClick={() => setReportOpen(true)}
                                 aria-label="Báo cáo"
-                                title="Báo cáo (sắp có)"
+                                title="Báo cáo bài viết"
                                 className={forumActionVariants({
                                     iconOnly: true,
                                 })}
@@ -353,6 +356,15 @@ export default function ForumPostPage() {
                                 />
                             </button>
                         </div>
+                    )}
+                    {postId && (
+                        <ReportDialog
+                            isOpen={reportOpen}
+                            targetType="FORUM_POST"
+                            targetId={postId}
+                            targetLabel={post?.title}
+                            onClose={() => setReportOpen(false)}
+                        />
                     )}
                 </article>
                 {isPublic ? (

@@ -6,6 +6,7 @@ import {
     Pencil,
     Share,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import {
@@ -20,6 +21,7 @@ import type { ForumPostSummary } from '@/features/forum/forum.type';
 import { coverPositionClass } from '@/features/forum/forum-image.utils';
 import { copyForumPostLink } from '@/features/forum/forum-link';
 import { formatForumTime } from '@/features/forum/forum.utils';
+import { ReportDialog } from '@/features/report/components/ReportDialog';
 import { cn } from '@/lib/utils';
 
 interface ForumPostCardProps {
@@ -29,6 +31,7 @@ interface ForumPostCardProps {
 /** Một bài trong feed (`.frow`): tác giả, tiêu đề, trích đoạn và hàng hành động. */
 export function ForumPostCard({ post }: ForumPostCardProps) {
     const navigate = useNavigate();
+    const [reportOpen, setReportOpen] = useState(false);
     const postId = post.id ?? '';
     const reaction = usePostReactionMutation(postId);
     const href = `/forum/${postId}`;
@@ -138,14 +141,24 @@ export function ForumPostCard({ post }: ForumPostCardProps) {
                 </button>
                 <button
                     type="button"
-                    disabled
+                    disabled={!postId}
+                    onClick={() => setReportOpen(true)}
                     aria-label="Báo cáo"
-                    title="Báo cáo (sắp có)"
+                    title="Báo cáo bài viết"
                     className={forumActionVariants({ iconOnly: true })}
                 >
                     <Flag size={14} strokeWidth={1.6} aria-hidden="true" />
                 </button>
             </div>
+            {postId && (
+                <ReportDialog
+                    isOpen={reportOpen}
+                    targetType="FORUM_POST"
+                    targetId={postId}
+                    targetLabel={post.title}
+                    onClose={() => setReportOpen(false)}
+                />
+            )}
         </article>
     );
 }

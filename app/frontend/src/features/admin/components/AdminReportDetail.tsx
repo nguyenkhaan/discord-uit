@@ -4,32 +4,61 @@ import { Button } from '@/components/common/Button';
 import { Notice } from '@/components/common/Notice';
 import { Pill } from '@/components/common/Pill';
 import { UserAvatar } from '@/components/common/UserAvatar';
-import {
-    REPORT_STATUS_META,
-    REPORT_TARGET_META,
-    VIOLATION_TYPE_META,
-} from '@/features/admin/admin.meta';
-import type { AdminReport, ReportStatus } from '@/features/admin/admin.type';
+import { AdminForumIdentityRevealDialog } from '@/features/admin/components/AdminForumIdentityRevealDialog';
 import { formatAdminDate, formatAdminTime } from '@/features/admin/admin.utils';
+import type { ForumIdentityTarget } from '@/features/forum/forum.type';
+import {
+    REPORT_REASON_LABELS,
+    REPORT_STATUS_LABELS,
+    REPORT_TARGET_LABELS,
+    type AdminReportResponse,
+    type ReportStatus,
+} from '@/features/report/report.type';
+
+const REMOVABLE_TARGETS = new Set([
+    'DOCUMENT',
+    'FORUM_POST',
+    'COMMENT',
+    'SERVER',
+    'CHAT_MESSAGE',
+]);
 
 export function AdminReportDetail({
     report,
+    isBusy = false,
     onStatusChange,
+    onRemoveContent,
 }: {
-    report: AdminReport;
-    onStatusChange: (status: ReportStatus) => void;
+    report: AdminReportResponse;
+    isBusy?: boolean;
+    onStatusChange: (status: ReportStatus, resolution: string) => void;
+    onRemoveContent: (reason: string) => void;
 }) {
-    const [note, setNote] = useState('');
-    const status = REPORT_STATUS_META[report.status];
+    const [note, setNote] = useState(report.resolution ?? '');
+    const [revealTarget, setRevealTarget] =
+        useState<ForumIdentityTarget | null>(null);
+
+    const isOpen = report.status === 'OPEN' || report.status === 'IN_REVIEW';
+    const reasonLabel = REPORT_REASON_LABELS[report.reason] ?? report.reason;
+    const targetLabel = REPORT_TARGET_LABELS[report.targetType];
+    const reporterName = report.reporterName || 'Thành viên';
+    const violatorName = report.evidence?.authorDisplayName || 'Không xác định';
+    const canRevealIdentity =
+        Boolean(report.evidence?.anonymous) &&
+        (report.targetType === 'FORUM_POST' || report.targetType === 'COMMENT');
+    const canRemoveContent =
+        isOpen && REMOVABLE_TARGETS.has(report.targetType);
+
     const fields = [
-        { label: 'Người báo cáo', value: report.reporter.name },
-        { label: 'Người vi phạm', value: report.violator.name },
+        { label: 'Người báo cáo', value: reporterName },
+        { label: 'Người vi phạm', value: violatorName },
+        { label: 'Loại vi phạm', value: reasonLabel },
         {
-            label: 'Loại vi phạm',
-            value: VIOLATION_TYPE_META[report.violationType].label,
+            label: 'Số báo cáo trùng',
+            value: String(report.duplicateCount),
         },
-        { label: 'Số báo cáo trùng', value: '—' },
     ];
+
     return (
         <section
             aria-label="Chi tiết báo cáo"
@@ -37,18 +66,18 @@ export function AdminReportDetail({
         >
             <div className="flex flex-wrap items-center gap-3">
                 <span className="font-mono text-label text-muted">
-                    {report.id}
+                    {report.id.slice(0, 8)}
                 </span>
                 <Pill
                     tone={
-                        report.status === 'PENDING'
+                        isOpen
                             ? 'warn'
                             : report.status === 'RESOLVED'
                               ? 'pos'
                               : 'neutral'
                     }
                 >
-                    {report.status === 'PENDING' ? 'Chờ xử lý' : status.label}
+                    {REPORT_STATUS_LABELS[report.status]}
                 </Pill>
                 <time
                     className="ml-auto text-caption text-faint"
@@ -59,10 +88,7 @@ export function AdminReportDetail({
                 </time>
             </div>
             <h2 className="text-xl leading-tight font-bold tracking-[-0.02em] text-strong">
-                {VIOLATION_TYPE_META[report.violationType].label} trong{' '}
-                {REPORT_TARGET_META[report.targetType].label.toLocaleLowerCase(
-                    'vi'
-                )}
+                {reasonLabel} trong {targetLabel.toLocaleLowerCase('vi')}
             </h2>
             <div className="space-y-2">
                 <p className="text-caption text-faint">
@@ -70,20 +96,30 @@ export function AdminReportDetail({
                 </p>
                 <div className="space-y-2 rounded-xl border border-line bg-raised p-4">
                     <div className="flex items-center gap-2">
-                        <UserAvatar name={report.violator.name} size={24} />
+                        <UserAvatar name={violatorName} size={24} />
                         <span className="text-label font-semibold text-strong">
-                            {report.violator.name}
+                            {violatorName}
                         </span>
-                        <span className="text-caption text-faint">
-                            {report.title}
-                        </span>
+                        {report.evidence?.title && (
+                            <span className="truncate text-caption text-faint">
+                                {report.evidence.title}
+                            </span>
+                        )}
                     </div>
-                    <p className="text-label text-muted">
-                        Chưa có bản chụp nội dung bị báo cáo.
-                    </p>
-                    <p className="text-label text-default">
-                        {report.description}
-                    </p>
+                    {report.evidence?.excerpt ? (
+                        <p className="text-label text-default">
+                            {report.evidence.excerpt}
+                        </p>
+                    ) : (
+                        <p className="text-label text-muted">
+                            Chưa có trích đoạn nội dung bị báo cáo.
+                        </p>
+                    )}
+                    {report.description && (
+                        <p className="border-t border-rule pt-2 text-caption text-muted">
+                            Mô tả từ người báo cáo: {report.description}
+                        </p>
+                    )}
                 </div>
             </div>
             <dl className="grid gap-x-6 sm:grid-cols-2">
@@ -96,22 +132,35 @@ export function AdminReportDetail({
                         <dd className="text-right font-semibold text-strong">
                             {field.label === 'Người báo cáo' && (
                                 <UserAvatar
-                                    name={report.reporter.name}
+                                    name={reporterName}
+                                    src={report.reporterAvatarUrl}
                                     size={18}
                                     className="mr-1 align-middle"
                                 />
                             )}
                             {field.value}
-                            {field.label === 'Người vi phạm' && (
-                                <button
-                                    type="button"
-                                    disabled
-                                    title="Chưa có thông tin danh tính ẩn danh"
-                                    className="ml-2 text-caption text-accent-ink opacity-60"
-                                >
-                                    Xem danh tính
-                                </button>
-                            )}
+                            {field.label === 'Người vi phạm' &&
+                                canRevealIdentity && (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setRevealTarget({
+                                                type:
+                                                    report.targetType ===
+                                                    'FORUM_POST'
+                                                        ? 'FORUM_POST'
+                                                        : 'COMMENT',
+                                                id: report.targetId,
+                                                label:
+                                                    report.evidence?.title ||
+                                                    targetLabel,
+                                            })
+                                        }
+                                        className="ml-2 text-caption text-accent-ink hover:underline"
+                                    >
+                                        Xem danh tính
+                                    </button>
+                                )}
                         </dd>
                     </div>
                 ))}
@@ -126,9 +175,10 @@ export function AdminReportDetail({
                 <textarea
                     id="report-resolution-note"
                     value={note}
+                    disabled={!isOpen || isBusy}
                     onChange={(event) => setNote(event.target.value)}
                     placeholder="Ghi lại lý do quyết định (bắt buộc khi gỡ nội dung)…"
-                    className="min-h-[72px] w-full rounded-lg border border-control bg-surface px-3 py-2 text-label text-default placeholder:text-faint focus-visible:outline-2 focus-visible:outline-accent"
+                    className="min-h-[72px] w-full rounded-lg border border-control bg-surface px-3 py-2 text-label text-default placeholder:text-faint focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
                 />
             </div>
             <Notice
@@ -137,32 +187,43 @@ export function AdminReportDetail({
                     <History aria-hidden="true" className="size-4 shrink-0" />
                 }
             >
-                Xem danh tính ẩn danh sẽ được ghi vào nhật ký kiểm toán kèm lý
-                do.
+                Xem danh tính ẩn danh và mọi thao tác xử lý báo cáo đều được ghi
+                vào nhật ký kiểm toán kèm lý do.
             </Notice>
             <div className="flex flex-wrap items-center gap-2">
                 <Button
                     variant="danger"
-                    disabled
-                    title="Chưa có API xử lý báo cáo"
+                    disabled={!canRemoveContent || !note.trim() || isBusy}
+                    title={
+                        !note.trim() && canRemoveContent
+                            ? 'Nhập ghi chú xử lý trước khi gỡ nội dung'
+                            : undefined
+                    }
+                    onClick={() => onRemoveContent(note)}
                 >
                     Gỡ nội dung
                 </Button>
                 <span className="flex-1" />
                 <Button
                     variant="ghost"
-                    disabled={report.status !== 'PENDING'}
-                    onClick={() => onStatusChange('DISMISSED')}
+                    disabled={!isOpen || isBusy}
+                    onClick={() => onStatusChange('DISMISSED', note)}
                 >
                     Bỏ qua báo cáo
                 </Button>
                 <Button
-                    disabled={report.status !== 'PENDING'}
-                    onClick={() => onStatusChange('RESOLVED')}
+                    disabled={!isOpen || isBusy}
+                    onClick={() => onStatusChange('RESOLVED', note)}
                 >
                     Đánh dấu đã xử lý
                 </Button>
             </div>
+            {revealTarget && (
+                <AdminForumIdentityRevealDialog
+                    target={revealTarget}
+                    onClose={() => setRevealTarget(null)}
+                />
+            )}
         </section>
     );
 }
