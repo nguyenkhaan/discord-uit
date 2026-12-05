@@ -11,8 +11,6 @@ import {
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
-import { PlaceholderPic } from '@/components/common/PlaceholderPic';
-import { DocumentThumb } from '@/features/documents/components/DocumentThumb';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { ServerInvitationActions } from '@/features/notification/components/ServerInvitationActions';
 import type { NotificationResponse } from '@/features/notification/notification.type';
@@ -60,8 +58,18 @@ export function NotificationCard({
                   : notification.kind === 'DOCUMENT_STATUS_CHANGED'
                     ? Check
                     : FileText;
+    const actorName = notification.actorName?.trim();
+    const showActorAvatar =
+        Boolean(notification.actorAvatarUrl) ||
+        notification.kind === 'SERVER_INVITATION' ||
+        (Boolean(actorName) && actorName !== 'Hệ thống');
     const body = (
         <>
+            {actorName && (
+                <span className="block text-caption font-semibold text-strong">
+                    {actorName}
+                </span>
+            )}
             <span className="block text-body text-default">
                 {notification.content?.trim() || 'Thông báo không có nội dung.'}
             </span>
@@ -82,11 +90,14 @@ export function NotificationCard({
             )}
         >
             <span className="relative shrink-0">
-                {notification.kind === 'SERVER_INVITATION' ? (
+                {showActorAvatar ? (
                     <UserAvatar
-                        name="Thành viên"
+                        name={actorName || 'Thành viên'}
+                        src={notification.actorAvatarUrl}
                         hue={hueFromString(
-                            notification.actorUserId || 'Thành viên'
+                            notification.actorUserId ||
+                                actorName ||
+                                'Thành viên'
                         )}
                         size={44}
                     />
@@ -162,24 +173,17 @@ export function NotificationCard({
                         />
                     )}
             </div>
-            {notification.relatedEntityId &&
-            notification.kind === 'DOCUMENT_STATUS_CHANGED' ? (
-                <DocumentThumb
-                    label=""
-                    className="hidden w-11 shrink-0 sm:block"
+            {notification.thumbnailUrl && (
+                <img
+                    alt=""
+                    src={notification.thumbnailUrl}
+                    className={cn(
+                        'hidden shrink-0 rounded-lg object-cover sm:block',
+                        notification.kind === 'SERVER_INVITATION'
+                            ? 'h-14 w-[88px]'
+                            : 'size-14'
+                    )}
                 />
-            ) : (
-                notification.relatedEntityId && (
-                    <PlaceholderPic
-                        seed={notification.relatedEntityId}
-                        className={cn(
-                            'hidden shrink-0 rounded-lg sm:flex',
-                            notification.kind === 'SERVER_INVITATION'
-                                ? 'h-14 w-[88px]'
-                                : 'size-14'
-                        )}
-                    />
-                )
             )}
             {id && (
                 <div className="flex shrink-0 items-center gap-0.5 opacity-100 transition-opacity focus-within:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">

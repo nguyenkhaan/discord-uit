@@ -396,18 +396,18 @@
 - Test: `NotificationServiceTest*.java`, `NotificationsPage.test.tsx`, `SettingsPage.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Backend lọc tab, đọc tất cả & actor metadata):**
+- [x] **Step 1 (Backend lọc tab, đọc tất cả & actor metadata):**
   - Mở rộng `NotificationListRequest` (kèm constructor cũ) và `NotificationRepository` hỗ trợ lọc theo `tab` (`all | unread | invites | moderation | forum`) **trước khi phân trang**, trả tổng số chính xác.
   - Thêm `PATCH /notifications/read-all` cập nhật tất cả thông báo chưa đọc của `currentUserId` trong 1 query `UPDATE`, trả `UnreadNotificationCountResponse(0)`.
   - Trong `NotificationService.list`: batch-load `actorName` và `actorAvatarUrl` (từ `UserProfileImageService`, ẩn danh/đã xóa thì trả `"Hệ thống"`); với `thumbnailUrl`, chỉ điền khi có media thật (lưu ý: `SERVER_INVITATION` lưu `relatedEntityId = inviteId` nên tra `ServerInvite → Server.groupImageUrl`, bài viết diễn đàn tra `ForumPost.coverImageKey`).
-- [ ] **Step 2 (Backend Unit Test):** Chạy `./gradlew test --tests "*Notification*Test*"` kiểm tra lọc phân trang theo từng tab, `read-all` chỉ cập nhật của `currentUserId`, và resolve thumbnail của `SERVER_INVITATION` qua `ServerInvite`.
-- [ ] **Step 3 (OpenAPI & Frontend U14 & U15):**
+- [x] **Step 2 (Backend Unit Test):** Chạy `./gradlew test --tests "*Notification*Test*"` kiểm tra lọc phân trang theo từng tab, `read-all` chỉ cập nhật của `currentUserId`, và resolve thumbnail của `SERVER_INVITATION` qua `ServerInvite`.
+- [x] **Step 3 (OpenAPI & Frontend U14 & U15):**
   - Sinh lại `api-contract.ts`.
   - Cập nhật `NotificationsPage.tsx`: truyền `tab` lên server, bỏ lọc client trên 1 trang, bật nút `"Đánh dấu tất cả đã đọc"` gọi mutation `read-all` và cập nhật badge unread.
   - Cập nhật `NotificationCard.tsx`: hiển thị `actorName` + `actorAvatarUrl` thật; chỉ hiển thị thumbnail khi có `thumbnailUrl` (bỏ `PlaceholderPic` giả).
   - Cập nhật `notificationDestination` trong `notification.utils.ts`: thông báo trạng thái tài liệu trỏ tới `/settings?tab=documents&submissionId=<relatedEntityId>`; cập nhật `MyDocumentsTab.tsx` đọc `submissionId` từ URL để highlight và cuộn tới đúng tài liệu.
-- [ ] **Step 4 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
-- [ ] **Step 5 (Commit):** `feat(phase2): server-side notification tabs, mark all read, actor info and submission deep link`.
+- [x] **Step 4 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
+- [x] **Step 5 (Commit):** `feat(phase2): server-side notification tabs, mark all read, actor info and submission deep link`.
 
 ---
 

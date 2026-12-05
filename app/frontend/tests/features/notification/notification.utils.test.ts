@@ -18,18 +18,24 @@ test('maps each notification kind to its design tab', () => {
     assert.equal(notificationTabOf('unknown'), 'all');
 });
 
-test('document moderation links to the documents tab', () => {
+test('document moderation links to the documents tab with submissionId', () => {
     assert.equal(
         notificationDestination({
             kind: 'DOCUMENT_STATUS_CHANGED',
             relatedEntityId: 'submission',
         }),
-        '/settings?tab=documents'
+        '/settings?tab=documents&submissionId=submission'
     );
     assert.equal(
         notificationDestination({
             kind: 'DOCUMENT_REJECTED',
             relatedEntityId: 'submission',
+        }),
+        '/settings?tab=documents&submissionId=submission'
+    );
+    assert.equal(
+        notificationDestination({
+            kind: 'DOCUMENT_REJECTED',
         }),
         '/settings?tab=documents'
     );

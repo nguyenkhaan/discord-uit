@@ -12,10 +12,18 @@ import { serverKeys } from '@/features/server/server.keys';
 
 function render(
     tab = 'account',
-    overrides: { avatarUrl?: string | null; coverImageUrl?: string | null } = {}
+    overrides: {
+        avatarUrl?: string | null;
+        coverImageUrl?: string | null;
+        submissions?: object[];
+        url?: string;
+    } = {}
 ) {
     const client = new QueryClient();
-    client.setQueryData(documentKeys.mySubmissions(), []);
+    client.setQueryData(
+        documentKeys.mySubmissions(),
+        overrides.submissions ?? []
+    );
     client.setQueryData(forumKeys.mine(), {
         pages: [{ items: [], totalElements: 0, totalPages: 1 }],
         pageParams: [0],
@@ -55,7 +63,11 @@ function render(
                         toggleTheme: () => {},
                     }}
                 >
-                    <MemoryRouter initialEntries={[`/settings?tab=${tab}`]}>
+                    <MemoryRouter
+                        initialEntries={[
+                            overrides.url ?? `/settings?tab=${tab}`,
+                        ]}
+                    >
                         <SettingsPage />
                     </MemoryRouter>
                 </ThemeContext.Provider>
@@ -105,4 +117,26 @@ test('selects posts from URL', () => {
         /aria-selected="true"[^>]*[^<]*>Bài viết của tôi<\/button>/
     );
     assert.match(html, /Chưa có bài viết/);
+});
+
+test('highlights submission from submissionId query param in documents tab', () => {
+    const html = render('documents', {
+        url: '/settings?tab=documents&submissionId=sub-2',
+        submissions: [
+            {
+                submissionId: 'sub-1',
+                title: 'Tài liệu 1',
+                submissionStatus: 'APPROVED',
+                visibilityStatus: 'PUBLIC',
+            },
+            {
+                submissionId: 'sub-2',
+                title: 'Tài liệu bị từ chối',
+                submissionStatus: 'REJECTED',
+                rejectionReason: 'Thiếu trang',
+            },
+        ],
+    });
+    assert.match(html, /id="my-submission-sub-2" data-highlighted="true"/);
+    assert.match(html, /Tài liệu bị từ chối/);
 });

@@ -1,12 +1,25 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Pill } from '@/components/common/Pill';
 import { Skeleton } from '@/components/common/Skeleton';
 import { DocumentThumb } from '@/features/documents/components/DocumentThumb';
 import { useMySubmissionsQuery } from '@/features/documents/document.hooks';
+import { cn } from '@/lib/utils';
 
 export function MyDocumentsTab() {
     const query = useMySubmissionsQuery();
+    const [params] = useSearchParams();
+    const highlightedId = params.get('submissionId');
+
+    useEffect(() => {
+        if (!highlightedId || !query.data?.length) return;
+        const element = document.getElementById(
+            `my-submission-${highlightedId}`
+        );
+        element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, [highlightedId, query.data]);
+
     if (query.isPending) return <Skeleton className="h-32" />;
     if (query.isError)
         return (
@@ -38,11 +51,26 @@ export function MyDocumentsTab() {
         );
     return (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {query.data.map((item) => (
-                <article
-                    key={item.submissionId}
-                    className="flex gap-3 rounded-xl border border-line bg-surface p-4"
-                >
+            {query.data.map((item) => {
+                const isHighlighted =
+                    Boolean(highlightedId) &&
+                    item.submissionId === highlightedId;
+                return (
+                    <article
+                        key={item.submissionId}
+                        id={
+                            item.submissionId
+                                ? `my-submission-${item.submissionId}`
+                                : undefined
+                        }
+                        data-highlighted={isHighlighted ? 'true' : undefined}
+                        className={cn(
+                            'flex gap-3 rounded-xl border bg-surface p-4 transition-colors',
+                            isHighlighted
+                                ? 'border-accent bg-accent-soft/40 ring-2 ring-accent-soft'
+                                : 'border-line'
+                        )}
+                    >
                     <DocumentThumb
                         fileName={item.fileName}
                         title={item.title}
@@ -96,7 +124,8 @@ export function MyDocumentsTab() {
                         )}
                     </div>
                 </article>
-            ))}
+                );
+            })}
         </div>
     );
 }

@@ -12,13 +12,11 @@ import {
 import {
     useDeleteNotificationMutation,
     useGetNotifications,
+    useMarkAllAsReadMutation,
     useMarkAsReadMutation,
     useUnreadNotificationCount,
 } from '@/features/notification/notification.hooks';
-import {
-    notificationTabOf,
-    type NotificationTab,
-} from '@/features/notification/notification.utils';
+import type { NotificationTab } from '@/features/notification/notification.utils';
 
 const VALID_TABS: NotificationTab[] = [
     'all',
@@ -32,36 +30,30 @@ export default function NotificationsPage() {
     const [params, setParams] = useSearchParams();
     const requestedTab = params.get('tab');
     const tab = VALID_TABS.find((value) => value === requestedTab) ?? 'all';
-    const query = useGetNotifications({ request: { page, size: 20 } });
+    const query = useGetNotifications({ request: { page, size: 20, tab } });
     const unreadQuery = useUnreadNotificationCount();
     const mark = useMarkAsReadMutation();
+    const markAll = useMarkAllAsReadMutation();
     const remove = useDeleteNotificationMutation();
     const notifications = query.data?.notifications ?? [];
     const unread =
         unreadQuery.data?.unreadCount ??
         notifications.filter((item) => !item.readAt).length;
-    const filtered = notifications.filter(
-        (item) =>
-            tab === 'all' ||
-            (tab === 'unread'
-                ? !item.readAt
-                : notificationTabOf(item.kind) === tab)
-    );
     const content = (
         <Card padding="none" className="overflow-hidden py-1">
             {query.isPending ? (
                 <NotificationLoadingState />
             ) : query.isError ? (
                 <NotificationErrorState onRetry={() => void query.refetch()} />
-            ) : filtered.length === 0 ? (
+            ) : notifications.length === 0 ? (
                 <NotificationEmptyState />
             ) : (
-                filtered.map((notification, index) => (
+                notifications.map((notification, index) => (
                     <NotificationCard
                         key={notification.id ?? index}
                         notification={notification}
                         isDeleting={remove.isPending}
-                        isMarkingAsRead={mark.isPending}
+                        isMarkingAsRead={mark.isPending || markAll.isPending}
                         onDelete={(id) => remove.mutate(id)}
                         onMarkAsRead={(id) => mark.mutate(id)}
                     />
@@ -75,9 +67,9 @@ export default function NotificationsPage() {
                 <h1 className="text-title font-bold text-strong">Thông báo</h1>
                 <button
                     type="button"
-                    disabled
-                    title="Chưa hỗ trợ đánh dấu tất cả đã đọc"
-                    className="text-label font-medium text-accent-ink disabled:cursor-not-allowed disabled:opacity-60"
+                    disabled={unread === 0 || markAll.isPending}
+                    onClick={() => markAll.mutate()}
+                    className="text-label font-medium text-accent-ink hover:underline disabled:cursor-not-allowed disabled:opacity-60 disabled:no-underline"
                 >
                     Đánh dấu tất cả đã đọc
                 </button>

@@ -7,13 +7,13 @@ import NotificationsPage from '@/features/notification/pages/NotificationsPage';
 import { notificationKeys } from '@/features/notification/notification.hooks';
 import { serverKeys } from '@/features/server/server.keys';
 
-function render(notifications: object[] = [], tab = 'all') {
+function render(notifications: object[] = [], tab = 'all', unreadCount = 3) {
     const client = new QueryClient();
-    client.setQueryData(notificationKeys.list({ page: 0, size: 20 }), {
+    client.setQueryData(notificationKeys.list({ page: 0, size: 20, tab }), {
         notifications,
         totalPages: 1,
     });
-    client.setQueryData(notificationKeys.unreadCount(), { unreadCount: 3 });
+    client.setQueryData(notificationKeys.unreadCount(), { unreadCount });
     client.setQueryData(serverKeys.myInvites(), [
         { inviteId: 'invite', status: 'PENDING' },
     ]);
@@ -25,13 +25,23 @@ function render(notifications: object[] = [], tab = 'all') {
         </QueryClientProvider>
     );
 }
-test('shows five tabs and unread count, with invitations', () => {
+test('shows five tabs, enabled mark-all-read, actor metadata and real thumbnails', () => {
     const html = render([
         {
             id: '1',
             kind: 'SERVER_INVITATION',
+            actorName: 'Nguyễn Minh',
+            actorAvatarUrl: 'https://cdn.example/minh.png',
+            thumbnailUrl: 'https://cdn.example/server.png',
             content: 'Lời mời nhóm',
             relatedEntityId: 'invite',
+        },
+        {
+            id: '2',
+            kind: 'DOCUMENT_REJECTED',
+            actorName: 'Hệ thống',
+            content: 'Tài liệu bị từ chối',
+            relatedEntityId: 'sub-99',
         },
     ]);
     assert.equal((html.match(/role="tab"/g) ?? []).length, 5);
@@ -43,16 +53,20 @@ test('shows five tabs and unread count, with invitations', () => {
         'Diễn đàn',
         'Chấp nhận',
         'Từ chối',
+        'Nguyễn Minh',
     ])
         assert.ok(html.includes(label), label);
     assert.match(html, /Thông báo chưa đọc/);
-});
-test('filters notifications by selected tab and shows empty state', () => {
-    const html = render(
-        [{ id: '1', kind: 'ADMIN_MESSAGE', content: 'Tin quản trị' }],
-        'forum'
+    assert.match(html, /src="https:\/\/cdn\.example\/minh\.png"/);
+    assert.match(html, /src="https:\/\/cdn\.example\/server\.png"/);
+    assert.match(
+        html,
+        /href="\/settings\?tab=documents&amp;submissionId=sub-99"/
     );
-    assert.doesNotMatch(html, /Tin quản trị/);
+    assert.doesNotMatch(html, /Chưa hỗ trợ đánh dấu tất cả đã đọc/);
+});
+test('queries server by selected tab and shows empty state when server returns none', () => {
+    const html = render([], 'forum');
     assert.match(html, /Chưa có thông báo/);
 });
 

@@ -980,6 +980,22 @@ export interface paths {
         patch: operations["markAsRead"];
         trace?: never;
     };
+    "/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["markAllAsRead"];
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -2290,6 +2306,9 @@ export interface components {
             id?: string;
             /** Format: uuid */
             actorUserId?: string;
+            actorName?: string;
+            actorAvatarUrl?: string;
+            thumbnailUrl?: string;
             /** @enum {string} */
             kind?: "SERVER_INVITATION" | "ADMIN_MESSAGE" | "DOCUMENT_REJECTED" | "DOCUMENT_STATUS_CHANGED" | "DOCUMENT_REPORTED" | "FORUM_POST_APPROVED";
             content?: string;
@@ -2412,6 +2431,10 @@ export interface components {
             editedAt?: string;
             /** Format: date-time */
             deletedAt?: string;
+        };
+        UnreadNotificationCountResponse: {
+            /** Format: int64 */
+            unreadCount?: number;
         };
         UpdateMeRequest: {
             fullName?: string;
@@ -2656,6 +2679,7 @@ export interface components {
             page?: number;
             /** Format: int32 */
             size?: number;
+            tab?: string;
         };
         NotificationListResponse: {
             notifications?: components["schemas"]["NotificationResponse"][];
@@ -2667,10 +2691,6 @@ export interface components {
             totalElements?: number;
             /** Format: int32 */
             totalPages?: number;
-        };
-        UnreadNotificationCountResponse: {
-            /** Format: int64 */
-            unreadCount?: number;
         };
         InviteLinkDetailsResponse: {
             /** Format: uuid */
@@ -4805,6 +4825,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    markAllAsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UnreadNotificationCountResponse"];
+                };
             };
         };
     };

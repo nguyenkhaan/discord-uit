@@ -43,6 +43,13 @@ export async function markNotificationAsRead(
     );
 }
 
+export async function markAllNotificationsAsRead(): Promise<UnreadNotificationCountResponse> {
+    const response = await privateClient.patch<UnreadNotificationCountResponse>(
+        `${NOTIFICATION_ENDPOINT}/read-all`
+    );
+    return response.data;
+}
+
 export async function deleteNotification(
     notificationId: string
 ): Promise<void> {

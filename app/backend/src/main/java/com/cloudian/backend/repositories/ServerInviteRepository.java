@@ -1,6 +1,7 @@
 package com.cloudian.backend.repositories;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -52,6 +53,9 @@ public interface ServerInviteRepository
             @Param("serverId") UUID serverId,
             @Param("inviteType") ServerInviteType inviteType,
             @Param("status") ServerInviteStatus status);
+
+    @Query("SELECT i FROM ServerInvite i JOIN FETCH i.server WHERE i.id IN :ids")
+    List<ServerInvite> findAllWithServerByIdIn(@Param("ids") Collection<UUID> ids);
 
     /** Counts link invites that can still be redeemed: pending, not expired and with uses left. */
     @Query("""

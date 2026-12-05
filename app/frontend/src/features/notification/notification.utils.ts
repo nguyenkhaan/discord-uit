@@ -29,7 +29,10 @@ export function notificationDestination(
     if (
         notification.kind === 'DOCUMENT_REJECTED' ||
         notification.kind === 'DOCUMENT_STATUS_CHANGED'
-    )
-        return '/settings?tab=documents';
+    ) {
+        return notification.relatedEntityId
+            ? `/settings?tab=documents&submissionId=${encodeURIComponent(notification.relatedEntityId)}`
+            : '/settings?tab=documents';
+    }
     return undefined;
 }

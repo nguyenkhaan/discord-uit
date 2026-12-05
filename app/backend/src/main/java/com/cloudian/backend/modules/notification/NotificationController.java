@@ -54,6 +54,13 @@ public class NotificationController {
         return notificationService.getNotification(principal.getUserId(), notificationId);
     }
 
+    @PatchMapping("/read-all")
+    public UnreadNotificationCountResponse markAllAsRead(
+            @AuthenticationPrincipal CustomUserDetails principal
+    ) {
+        return notificationService.markAllAsRead(principal.getUserId());
+    }
+
     @PatchMapping("/{notificationId}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void markAsRead(
