@@ -15,11 +15,40 @@ import {
     useUploadMyCoverMutation,
 } from '@/features/profile/profile.hooks';
 import { validateProfileImage } from '@/features/profile/profile.service';
+import {
+    COVER_POSITION_CLASS,
+    type CoverPosition,
+} from '@/features/forum/forum-image.utils';
 import { useServerList } from '@/features/server/server.hooks';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { showToast } from '@/lib/toast';
+import { cn } from '@/lib/utils';
 
 const ACCEPT_IMAGES = 'image/png,image/jpeg,image/webp';
+const COVER_POSITION_OPTIONS: readonly CoverPosition[] = [
+    'top',
+    'center',
+    'bottom',
+];
+
+function coverPositionStorageKey(userId?: string): string {
+    return `profile-cover-position:${userId || 'me'}`;
+}
+
+function readSavedCoverPosition(userId?: string): CoverPosition {
+    if (typeof window === 'undefined') return 'center';
+    try {
+        const stored = window.localStorage.getItem(
+            coverPositionStorageKey(userId)
+        );
+        if (stored === 'top' || stored === 'center' || stored === 'bottom') {
+            return stored;
+        }
+    } catch {
+        // Ignore storage errors in restricted environments.
+    }
+    return 'center';
+}
 
 export function ProfileHeader() {
     const { user } = useAuth();
@@ -35,6 +64,23 @@ export function ProfileHeader() {
     const avatarInputRef = useRef<HTMLInputElement>(null);
     const coverInputRef = useRef<HTMLInputElement>(null);
     const [imageError, setImageError] = useState('');
+    const [coverPosition, setCoverPosition] = useState<CoverPosition>(() =>
+        readSavedCoverPosition(user?.id)
+    );
+
+    function handleCoverPositionChange(position: CoverPosition) {
+        setCoverPosition(position);
+        if (typeof window !== 'undefined') {
+            try {
+                window.localStorage.setItem(
+                    coverPositionStorageKey(user?.id),
+                    position
+                );
+            } catch {
+                // Ignore storage errors in restricted environments.
+            }
+        }
+    }
 
     const isAvatarBusy = uploadAvatar.isPending || deleteAvatar.isPending;
     const isCoverBusy = uploadCover.isPending || deleteCover.isPending;
@@ -84,6 +130,7 @@ export function ProfileHeader() {
                 showToast('Đã xóa ảnh đại diện.');
             } else {
                 await deleteCover.mutateAsync();
+                handleCoverPositionChange('center');
                 showToast('Đã xóa ảnh bìa.');
             }
         } catch (error) {
@@ -114,13 +161,16 @@ export function ProfileHeader() {
                     <img
                         src={user.coverImageUrl}
                         alt="Ảnh bìa hồ sơ"
-                        className="h-[190px] w-full object-cover"
+                        className={cn(
+                            'h-[380px] w-full object-cover',
+                            COVER_POSITION_CLASS[coverPosition]
+                        )}
                     />
                 ) : (
                     <PlaceholderPic
                         seed={user?.id || 'profile'}
                         hue={225}
-                        className="h-[190px] w-full"
+                        className="h-[380px] w-full"
                     />
                 )}
                 <input
@@ -164,6 +214,37 @@ export function ProfileHeader() {
                         {uploadCover.isPending ? 'Đang tải…' : 'Đổi ảnh bìa'}
                     </Button>
                 </div>
+                {user?.coverImageUrl && (
+                    <div
+                        role="group"
+                        aria-label="Vị trí ảnh bìa"
+                        className="absolute right-4 bottom-4 flex gap-1 rounded-lg bg-surface/90 p-1 shadow-e1 md:right-6"
+                    >
+                        {COVER_POSITION_OPTIONS.map((position) => (
+                            <Button
+                                key={position}
+                                type="button"
+                                size="sm"
+                                variant={
+                                    coverPosition === position
+                                        ? 'primary'
+                                        : 'secondary'
+                                }
+                                aria-pressed={coverPosition === position}
+                                disabled={isCoverBusy}
+                                onClick={() =>
+                                    handleCoverPositionChange(position)
+                                }
+                            >
+                                {position === 'top'
+                                    ? 'Trên'
+                                    : position === 'center'
+                                      ? 'Giữa'
+                                      : 'Dưới'}
+                            </Button>
+                        ))}
+                    </div>
+                )}
             </div>
             <div className="relative -mt-[52px] flex flex-wrap items-end gap-4 px-4 md:gap-5 md:px-10">
                 <span className="relative inline-flex rounded-full border-4 border-app">

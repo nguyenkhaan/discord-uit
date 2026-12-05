@@ -107,6 +107,11 @@ test('renders uploaded avatar and cover images with delete controls', () => {
     });
     assert.match(html, /src="https:\/\/cdn\.example\/avatar\.png"/);
     assert.match(html, /src="https:\/\/cdn\.example\/cover\.png"/);
+    assert.match(html, /h-\[380px\]/);
+    assert.match(html, /aria-label="Vị trí ảnh bìa"/);
+    assert.match(html, />Trên<\/button>/);
+    assert.match(html, />Giữa<\/button>/);
+    assert.match(html, />Dưới<\/button>/);
     assert.match(html, /aria-label="Xóa ảnh đại diện"/);
     assert.match(html, /aria-label="Xóa ảnh bìa"/);
 });
