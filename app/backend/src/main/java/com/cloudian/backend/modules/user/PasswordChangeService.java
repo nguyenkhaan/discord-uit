@@ -50,7 +50,7 @@ public class PasswordChangeService {
             RedisService redisService,
             EmailService emailService,
             PasswordEncoder passwordEncoder,
-            @Value("${app.password-change.max-attempts:5}") int maxAttempts,
+            @Value("${app.password-change.max-attempts:10}") int maxAttempts,
             @Value("${app.password-change.attempt-window:PT15M}") Duration attemptWindow
     ) {
         this.userAccountRepository = userAccountRepository;
