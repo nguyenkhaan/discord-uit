@@ -10,9 +10,9 @@ export function CreatedInviteLinkNotice({
     return (
         <section
             aria-label="Link mời vừa tạo"
-            className="rounded-xl border border-line-brand bg-brand-subtle p-3"
+            className="rounded-xl border border-accent-soft bg-accent-soft p-3"
         >
-            <p className="text-sm font-semibold text-heading">
+            <p className="text-sm font-semibold text-strong">
                 Link mời đã được tạo
             </p>
             <p className="mt-0.5 text-caption text-muted">
@@ -22,7 +22,7 @@ export function CreatedInviteLinkNotice({
             <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                 <input
                     aria-label="Link mời"
-                    className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 font-mono text-sm text-foreground"
+                    className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 font-mono text-sm text-default"
                     onFocus={(event) => event.currentTarget.select()}
                     readOnly
                     value={inviteUrl}

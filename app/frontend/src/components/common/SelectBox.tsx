@@ -72,7 +72,7 @@ export function SelectBox({
                 aria-labelledby={label ? labelId : undefined}
                 className={cn(
                     'flex h-9 w-full items-center justify-between gap-3 rounded-lg border border-control bg-surface px-2.5 text-left text-sm transition-[border-color,box-shadow] hover:border-faint focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-60',
-                    isOpen && 'border-accent shadow-focus',
+                    isOpen && 'border-accent shadow-focus-ring',
                     !selectedOption && 'text-muted'
                 )}
                 disabled={disabled}

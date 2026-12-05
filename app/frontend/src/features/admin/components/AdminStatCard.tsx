@@ -15,15 +15,15 @@ export function AdminStatCard({
     const TrendIcon = trend.direction === 'up' ? ArrowUp : ArrowDown;
 
     return (
-        <article className="flex items-center gap-4 rounded-xl border border-line-subtle bg-surface p-5 shadow-soft">
+        <article className="flex items-center gap-4 rounded-xl border border-rule bg-surface p-5 shadow-e2">
             <span className={adminIconTileVariants({ tone })}>
                 <Icon aria-hidden="true" className="size-7" strokeWidth={2.2} />
             </span>
             <div className="min-w-0">
-                <h2 className="text-sm font-medium text-foreground-secondary">
+                <h2 className="text-sm font-medium text-default">
                     {title}
                 </h2>
-                <p className="mt-1 text-2xl font-bold text-heading tabular-nums">
+                <p className="mt-1 text-2xl font-bold text-strong tabular-nums">
                     {formatAdminNumber(value)}
                 </p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-muted">
@@ -31,8 +31,8 @@ export function AdminStatCard({
                         className={cn(
                             'inline-flex items-center gap-0.5 font-semibold',
                             trend.isPositive
-                                ? 'text-feedback-success'
-                                : 'text-feedback-danger'
+                                ? 'text-pos'
+                                : 'text-neg'
                         )}
                     >
                         <TrendIcon

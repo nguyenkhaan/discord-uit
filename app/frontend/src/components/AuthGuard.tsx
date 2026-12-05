@@ -9,7 +9,7 @@ export function AuthGuard({ children }: { children?: ReactNode }) {
 
     if (isInitializing) {
         return (
-            <div className="grid min-h-svh place-items-center bg-page text-muted">
+            <div className="grid min-h-svh place-items-center bg-app text-muted">
                 Đang tải...
             </div>
         );

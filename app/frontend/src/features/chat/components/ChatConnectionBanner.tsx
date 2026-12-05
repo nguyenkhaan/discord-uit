@@ -59,7 +59,7 @@ export function ChatConnectionBanner({
     return (
         <div
             className={cn(
-                'flex items-center gap-2 border-b px-4 py-2 text-body-sm',
+                'flex items-center gap-2 border-b px-4 py-2 text-label',
                 banner.tone === 'danger'
                     ? 'border-neg/30 bg-neg-bg text-neg'
                     : 'border-accent/25 bg-accent-soft text-accent-ink'

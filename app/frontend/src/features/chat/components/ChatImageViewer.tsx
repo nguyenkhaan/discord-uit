@@ -84,7 +84,7 @@ export function ChatImageViewer({
             role="dialog"
         >
             <div className="flex items-center justify-between gap-3 px-4 py-3 text-white">
-                <p className="min-w-0 truncate text-body-sm">
+                <p className="min-w-0 truncate text-label">
                     {image.fileName}
                     {hasMany && (
                         <span className="ml-2 text-white/70">
@@ -106,7 +106,7 @@ export function ChatImageViewer({
             <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-6 sm:px-16">
                 {isBroken ? (
                     <div
-                        className="grid place-items-center gap-2 text-center text-body-sm text-white/80"
+                        className="grid place-items-center gap-2 text-center text-label text-white/80"
                         onClick={(event) => event.stopPropagation()}
                     >
                         <ImageOff aria-hidden="true" className="size-8" />

@@ -24,7 +24,7 @@ export function ChatLinkedContentCard({ content }: ChatLinkedContentCardProps) {
 
     if (!path) {
         return (
-            <p className="flex w-72 max-w-full items-center gap-2 rounded-xl border border-dashed border-line px-3 py-2 text-body-sm italic text-muted">
+            <p className="flex w-72 max-w-full items-center gap-2 rounded-xl border border-dashed border-line px-3 py-2 text-label italic text-muted">
                 <Unlink aria-hidden="true" className="size-4 shrink-0" />
                 {kind} không còn khả dụng.
             </p>
@@ -35,8 +35,8 @@ export function ChatLinkedContentCard({ content }: ChatLinkedContentCardProps) {
         <Link
             aria-label={`Mở ${kind.toLowerCase()}: ${content.title ?? ''}`}
             className={cn(
-                'block w-72 max-w-full rounded-xl border border-line-subtle bg-surface p-3 text-left transition-colors',
-                'hover:border-brand hover:bg-brand-subtle/40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus/20'
+                'block w-72 max-w-full rounded-xl border border-rule bg-surface p-3 text-left transition-colors',
+                'hover:border-accent hover:bg-accent-soft/40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent/20'
             )}
             to={path}
         >
@@ -44,11 +44,11 @@ export function ChatLinkedContentCard({ content }: ChatLinkedContentCardProps) {
                 <Icon aria-hidden="true" className="size-3.5" />
                 {kind}
             </span>
-            <span className="mt-1 line-clamp-2 block font-semibold text-heading">
+            <span className="mt-1 line-clamp-2 block font-semibold text-strong">
                 {content.title}
             </span>
             {content.excerpt && (
-                <span className="mt-1 line-clamp-2 block text-body-sm text-foreground-secondary">
+                <span className="mt-1 line-clamp-2 block text-label text-default">
                     {content.excerpt}
                 </span>
             )}

@@ -33,7 +33,7 @@ export function AdminBadge({
         <Pill
             tone={mapped}
             className={cn(
-                tone === 'violet' && 'bg-violet-subtle text-feedback-violet',
+                tone === 'violet' && 'bg-accent-soft text-accent-ink',
                 className
             )}
         >

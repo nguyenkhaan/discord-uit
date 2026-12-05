@@ -16,12 +16,12 @@ export function InviteLinkItem({
     onRevoke,
 }: InviteLinkItemProps) {
     return (
-        <li className="flex items-center gap-3 rounded-xl border border-line-subtle bg-surface px-3 py-2.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-subtle text-brand">
+        <li className="flex items-center gap-3 rounded-xl border border-rule bg-surface px-3 py-2.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
                 <Link2 aria-hidden="true" className="size-4" />
             </span>
             <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-heading">
+                <p className="text-sm font-semibold text-strong">
                     Link mời #{position}
                 </p>
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-caption text-muted">
@@ -37,7 +37,7 @@ export function InviteLinkItem({
             </div>
             <Button
                 aria-label={`Thu hồi link mời #${position}`}
-                className="size-9 min-h-9 text-muted hover:bg-danger-subtle hover:text-feedback-danger"
+                className="size-9 min-h-9 text-muted hover:bg-neg-bg hover:text-neg"
                 onClick={() => onRevoke(link)}
                 size="icon"
                 title="Thu hồi link"

@@ -28,7 +28,7 @@ export function AdminNotificationForm() {
         <div className="p-4 sm:px-8 sm:pt-6">
             <AdminPageHeader title="Gửi thông báo" description="Thông báo một chiều tới người dùng. Người nhận không trả lời được." />
             <div className="flex flex-col items-start gap-8 xl:flex-row xl:gap-10">
-                <form onSubmit={handleSubmit} className="flex w-full max-w-[560px] flex-col gap-5">
+                <form onSubmit={handleSubmit} className="flex w-full max-w-[720px] flex-col gap-5">
                     <fieldset>
                         <legend className="mb-1.5 text-sm font-medium">Người nhận</legend>
                         <div className="flex overflow-hidden rounded-md border border-control text-xs">
@@ -48,7 +48,7 @@ export function AdminNotificationForm() {
                     {isError && <p role="alert" className="text-sm text-negative">Không thể gửi thông báo. Hãy kiểm tra ID người nhận và quyền quản trị rồi thử lại.</p>}
                     <div className="flex items-center gap-2 border-t border-line pt-3"><span className="mr-auto text-xs text-muted">Sẽ gửi tới 1 người dùng</span><Button onClick={() => { setRecipientUserId(''); setContent(''); setTitle(''); }}>Hủy</Button><Button type="submit" variant="primary" disabled={isPending}>{isPending ? 'Đang gửi...' : 'Gửi thông báo'}</Button></div>
                 </form>
-                <div className="w-full max-w-[420px]"><p className="mb-2 text-xs text-muted">Xem trước</p><div className="flex gap-3 rounded-lg border border-line bg-surface p-4"><span className="mt-3 h-2 w-2 shrink-0 rounded-full bg-accent" /><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-raised text-muted"><Megaphone size={16} /></span><div className="min-w-0"><p className="text-sm"><strong className="text-strong">Quản trị viên:</strong> {title || 'Thông báo'}</p><p className="mt-0.5 break-words text-xs text-muted">{content || 'Nội dung thông báo'}</p><p className="mt-1 text-xs text-muted">Vừa xong</p></div></div></div>
+                <div className="w-full max-w-[520px]"><p className="mb-2 text-xs text-muted">Xem trước</p><div className="flex gap-3 rounded-lg border border-line bg-surface p-4"><span className="mt-3 h-2 w-2 shrink-0 rounded-full bg-accent" /><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-raised text-muted"><Megaphone size={16} /></span><div className="min-w-0"><p className="text-sm"><strong className="text-strong">Quản trị viên:</strong> {title || 'Thông báo'}</p><p className="mt-0.5 break-words text-xs text-muted">{content || 'Nội dung thông báo'}</p><p className="mt-1 text-xs text-muted">Vừa xong</p></div></div></div>
             </div>
         </div>
     );

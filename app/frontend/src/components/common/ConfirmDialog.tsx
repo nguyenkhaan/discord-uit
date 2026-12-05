@@ -54,7 +54,7 @@ export function ConfirmDialog({
             size="sm"
             title={title}
         >
-            <p className="text-body text-foreground-secondary">{description}</p>
+            <p className="text-body text-default">{description}</p>
         </Modal>
     );
 }

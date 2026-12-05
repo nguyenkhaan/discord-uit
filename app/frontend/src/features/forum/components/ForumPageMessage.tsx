@@ -15,8 +15,8 @@ export function ForumPageMessage({
 }: ForumPageMessageProps) {
     return (
         <div className="mx-auto w-full max-w-3xl px-4 py-16 text-center sm:px-6">
-            <h1 className="text-xl font-bold text-heading">{title}</h1>
-            <p className="mt-2 text-body-sm text-muted">{description}</p>
+            <h1 className="text-xl font-bold text-strong">{title}</h1>
+            <p className="mt-2 text-label text-muted">{description}</p>
             <Link
                 className={`${buttonVariants({ size: 'md', variant: 'secondary' })} mt-6`}
                 to="/forum"

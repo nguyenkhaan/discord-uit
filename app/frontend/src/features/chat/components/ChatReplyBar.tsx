@@ -17,19 +17,19 @@ export function ChatReplyBar({
     onCancel,
 }: ChatReplyBarProps) {
     return (
-        <div className="mb-2 flex items-center gap-2 rounded-lg border-l-2 border-brand bg-brand-subtle px-3 py-1.5">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border-l-2 border-accent bg-accent-soft px-3 py-1.5">
             <CornerUpLeft
                 aria-hidden="true"
-                className="size-4 cursor-pointer shrink-0 text-brand"
+                className="size-4 cursor-pointer shrink-0 text-accent"
             />
             <div className="min-w-0 flex-1 text-caption">
                 <p className="text-muted">
                     Đang trả lời{' '}
-                    <span className="font-semibold text-heading">
+                    <span className="font-semibold text-strong">
                         {senderName}
                     </span>
                 </p>
-                <p className="truncate text-foreground-secondary">
+                <p className="truncate text-default">
                     {getReplyPreviewText(target)}
                 </p>
             </div>

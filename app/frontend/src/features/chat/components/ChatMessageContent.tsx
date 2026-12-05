@@ -18,7 +18,7 @@ export function ChatMessageContent({
                 part.kind === 'link' ? (
                     <a
                         className={cn(
-                            'underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                            'underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                             tone === 'onBrand'
                                 ? 'text-on-accent decoration-on-accent/70 hover:decoration-on-accent'
                                 : 'text-accent-ink hover:opacity-85'

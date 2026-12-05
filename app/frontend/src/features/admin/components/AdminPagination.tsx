@@ -81,7 +81,7 @@ export function AdminPagination({
                                     PAGE_BUTTON_CLASS,
                                     'w-auto min-w-9 px-2',
                                     item === page &&
-                                        'border-brand bg-brand text-on-brand hover:border-brand hover:text-on-brand'
+                                        'border-accent bg-accent text-on-accent hover:border-accent hover:text-on-accent'
                                 )}
                                 key={item}
                                 onClick={() => onPageChange(item)}

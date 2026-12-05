@@ -205,50 +205,8 @@
     --color-l-amber: #f5b841;
     --color-l-ink: #0b1230;
 
-    /* Legacy aliases — xoá ở Task 29 */
-    --color-page: var(--app-bg);
-    --color-surface-subtle: var(--raised);
-    --color-heading: var(--strong);
-    --color-foreground: var(--text);
-    --color-foreground-secondary: var(--text);
-    --color-subtle: var(--faint);
-    --color-placeholder: var(--faint);
-    --color-on-brand: var(--on-accent);
-    --color-brand: var(--accent);
-    --color-brand-start: var(--accent);
-    --color-brand-active: var(--accent-hover);
-    --color-brand-subtle: var(--accent-soft);
-    --color-brand-subtle-hover: var(--accent-soft);
-    --color-brand-panel: var(--accent);
-    --color-focus: var(--accent);
-    --color-line-muted: var(--rule);
-    --color-line-subtle: var(--rule);
-    --color-line-brand: var(--accent-soft);
-    --color-line-brand-hover: var(--accent);
-    --color-danger-subtle: var(--neg-bg);
-    --color-success-subtle: var(--pos-bg);
-    --color-warning-subtle: var(--warn-bg);
-    --color-info-subtle: var(--info-bg);
-    --color-violet-subtle: var(--accent-soft);
-    --color-feedback-danger: var(--neg);
-    --color-feedback-danger-border: var(--neg);
-    --color-feedback-success: var(--pos);
-    --color-feedback-warning: var(--warn);
-    --color-feedback-warning-accent: var(--warn);
-    --color-feedback-violet: var(--accent-ink);
-    --color-info-accent: var(--info);
-    --text-body-sm: 0.8125rem;
-    --text-body-lg: 1rem;
-    --text-display: 2rem;
-    --tracking-tightest: -0.03125rem;
-    --shadow-card: var(--e1);
-    --shadow-card-soft: var(--e2);
-    --shadow-auth-card: var(--e1);
-    --shadow-auth-action: var(--e2);
-    --shadow-soft: var(--e2);
-    --shadow-focus: 0 0 0 3px var(--accent-soft);
-    --shadow-auth-focus: 0 0 0 3px var(--accent-soft);
-    --shadow-auth-focus-danger: 0 0 0 3px var(--neg-bg);
+    --shadow-focus-ring: 0 0 0 3px var(--accent-soft);
+    --shadow-danger-ring: 0 0 0 3px var(--neg-bg);
 }
 
 html,

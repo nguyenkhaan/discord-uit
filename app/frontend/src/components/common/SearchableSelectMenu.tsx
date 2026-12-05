@@ -125,10 +125,10 @@ export function SearchableSelectMenu({
                             <button
                                 aria-selected={selected}
                                 className={cn(
-                                    'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus',
+                                    'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent',
                                     selected
                                         ? 'bg-accent-soft text-accent-ink'
-                                        : 'text-foreground hover:bg-hovered',
+                                        : 'text-default hover:bg-hovered',
                                     option.disabled &&
                                         'cursor-not-allowed opacity-45'
                                 )}
@@ -149,7 +149,7 @@ export function SearchableSelectMenu({
                                         'grid size-4 shrink-0 place-items-center rounded border',
                                         multiple
                                             ? selected
-                                                ? 'border-brand bg-brand text-on-brand'
+                                                ? 'border-accent bg-accent text-on-accent'
                                                 : 'border-line'
                                             : 'border-transparent'
                                     )}

@@ -15,17 +15,17 @@ export function ChatEditBar({
     onCancel,
 }: ChatEditBarProps) {
     return (
-        <div className="mb-2 rounded-lg border-l-2 border-brand bg-brand-subtle px-3 py-1.5">
+        <div className="mb-2 rounded-lg border-l-2 border-accent bg-accent-soft px-3 py-1.5">
             <div className="flex items-center gap-2">
                 <Pencil
                     aria-hidden="true"
-                    className="size-4 shrink-0 text-brand"
+                    className="size-4 shrink-0 text-accent"
                 />
                 <div className="min-w-0 flex-1 text-caption">
-                    <p className="font-semibold text-heading">
+                    <p className="font-semibold text-strong">
                         Đang sửa tin nhắn
                     </p>
-                    <p className="truncate text-foreground-secondary">
+                    <p className="truncate text-default">
                         {originalText}
                     </p>
                 </div>
@@ -41,7 +41,7 @@ export function ChatEditBar({
             </div>
             {errorMessage && (
                 <p
-                    className="mt-1 text-caption text-feedback-danger"
+                    className="mt-1 text-caption text-neg"
                     role="alert"
                 >
                     {errorMessage}

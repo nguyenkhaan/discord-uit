@@ -39,12 +39,12 @@ const ITEM_TONE_CLASSES: Record<
     string
 > = {
     default:
-        'text-foreground hover:bg-surface-subtle focus-visible:bg-surface-subtle',
+        'text-default hover:bg-raised focus-visible:bg-raised',
     success:
-        'text-feedback-success hover:bg-success-subtle focus-visible:bg-success-subtle',
+        'text-pos hover:bg-pos-bg focus-visible:bg-pos-bg',
     warning:
-        'text-feedback-warning hover:bg-warning-subtle focus-visible:bg-warning-subtle',
-    danger: 'text-feedback-danger hover:bg-danger-subtle focus-visible:bg-danger-subtle',
+        'text-warn hover:bg-warn-bg focus-visible:bg-warn-bg',
+    danger: 'text-neg hover:bg-neg-bg focus-visible:bg-neg-bg',
 };
 
 /**
@@ -150,8 +150,8 @@ export function AdminRowMenu({ label, items }: AdminRowMenuProps) {
                 aria-haspopup="menu"
                 aria-label={label}
                 className={cn(
-                    'grid size-9 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-brand-subtle hover:text-brand focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus',
-                    isOpen && 'bg-brand-subtle text-brand'
+                    'grid size-9 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent',
+                    isOpen && 'bg-accent-soft text-accent'
                 )}
                 onClick={toggle}
                 ref={triggerRef}
@@ -164,7 +164,7 @@ export function AdminRowMenu({ label, items }: AdminRowMenuProps) {
                 createPortal(
                     <div
                         className={cn(
-                            'fixed z-60 rounded-xl border border-line-subtle bg-surface py-1.5 shadow-auth-card',
+                            'fixed z-60 rounded-xl border border-rule bg-surface py-1.5 shadow-e1',
                             !position && 'invisible'
                         )}
                         id={menuId}
@@ -183,7 +183,7 @@ export function AdminRowMenu({ label, items }: AdminRowMenuProps) {
                                 <div key={item.key}>
                                     {item.dividerBefore && (
                                         <div
-                                            className="my-1.5 border-t border-line-subtle"
+                                            className="my-1.5 border-t border-rule"
                                             role="separator"
                                         />
                                     )}

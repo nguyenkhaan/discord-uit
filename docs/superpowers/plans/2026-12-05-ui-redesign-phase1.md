@@ -1,6 +1,6 @@
 # UI Redesign — Phase 1 (Nền tảng & UI) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Đưa toàn bộ giao diện `app/frontend` về đúng 100% thiết kế trong `docs/html` (dark + light), kèm luồng điều hướng mới; logic/API giữ nguyên, mọi chỗ thiếu dữ liệu được ghi lại cho Phase 2.
 
@@ -88,7 +88,7 @@ Mỗi task màn hình làm theo các bước sau; task chỉ ghi phần riêng (
   - CSS var `--h` (hue) được dùng bởi `PlaceholderPic` / `UserAvatar` (Task 2): khai báo `--ph-s --ph-l --ph-g --ph-c` theo theme (hình người `.pp` và ảnh `.pic` đều dùng bộ này).
 - Produces (`@/lib/utils`): `cn` nhận `text-caption|label|body|section|title` (và alias cỡ chữ cũ) là nhóm `font-size`, nên `cn('text-body', 'text-muted')` giữ cả hai.
 
-- [ ] **Step 1: Viết test thất bại cho `@/lib/theme`**
+- [x] **Step 1: Viết test thất bại cho `@/lib/theme`**
 
 ```ts
 describe('parseThemePreference', () => {
@@ -112,18 +112,18 @@ describe('resolveTheme', () => {
 });
 ```
 
-- [ ] **Step 2: Chạy `bun test tests/lib/theme.test.ts`** → FAIL (module không tồn tại).
-- [ ] **Step 3: Viết `src/lib/theme.ts`** theo Interfaces.
-- [ ] **Step 4: Viết test thất bại cho ThemeProvider và `cn`**: `renderToStaticMarkup(<ThemeProvider><Probe/></ThemeProvider>)` với `Probe` in `preference`/`resolvedTheme` → khi không có `window` (SSR trong test) thì `preference === 'system'` và `resolvedTheme === 'light'`; không throw khi `localStorage` không tồn tại. Thêm vào `tests/lib/utils.test.ts`: `cn('text-body', 'text-muted')` chứa cả hai class; `cn('text-body', 'text-caption') === 'text-caption'`.
-- [ ] **Step 5: Viết context/provider/hook và cập nhật `cn`.** State `preference` và `systemPrefersDark` khởi tạo bằng **lazy `useState` initializer** đọc `localStorage` / `matchMedia` (có guard `typeof window` + `try/catch`), để lần render đầu đã khớp giá trị script chống nháy đặt — không được khởi tạo `'system'` rồi sửa trong effect. Lắng nghe `matchMedia('(prefers-color-scheme: dark)')` khi preference là `system`; `useEffect` đặt `document.documentElement.dataset.theme` + `style.colorScheme`; `setPreference` ghi `localStorage`.
-- [ ] **Step 6: Viết script chống nháy** trong `index.html` (inline, trước `main.tsx`): đọc `uitc-theme` trong `try/catch`, resolve giống `resolveTheme`, đặt `document.documentElement.dataset.theme`.
-- [ ] **Step 7: Viết lại `src/index.css`**: `@import 'tailwindcss'`; `@custom-variant dark ...`; `:root, :root[data-theme='light'] { ...giá trị .th-light }`; `:root[data-theme='dark'] { ...giá trị .th-dark }`; `@theme inline` map ra các token ở Interfaces; global reset (`body { background: var(--app-bg); color: var(--text); font: 14px/1.5 var(--font-sans) }`, `prefers-reduced-motion` tắt transition). Thêm một khối riêng có comment `/* Legacy aliases — xoá ở Task 29 */`, **lập từ đúng khối `@theme inline` hiện tại** của `src/index.css` (mọi tên trong đó phải có alias), ánh xạ:
+- [x] **Step 2: Chạy `bun test tests/lib/theme.test.ts`** → FAIL (module không tồn tại).
+- [x] **Step 3: Viết `src/lib/theme.ts`** theo Interfaces.
+- [x] **Step 4: Viết test thất bại cho ThemeProvider và `cn`**: `renderToStaticMarkup(<ThemeProvider><Probe/></ThemeProvider>)` với `Probe` in `preference`/`resolvedTheme` → khi không có `window` (SSR trong test) thì `preference === 'system'` và `resolvedTheme === 'light'`; không throw khi `localStorage` không tồn tại. Thêm vào `tests/lib/utils.test.ts`: `cn('text-body', 'text-muted')` chứa cả hai class; `cn('text-body', 'text-caption') === 'text-caption'`.
+- [x] **Step 5: Viết context/provider/hook và cập nhật `cn`.** State `preference` và `systemPrefersDark` khởi tạo bằng **lazy `useState` initializer** đọc `localStorage` / `matchMedia` (có guard `typeof window` + `try/catch`), để lần render đầu đã khớp giá trị script chống nháy đặt — không được khởi tạo `'system'` rồi sửa trong effect. Lắng nghe `matchMedia('(prefers-color-scheme: dark)')` khi preference là `system`; `useEffect` đặt `document.documentElement.dataset.theme` + `style.colorScheme`; `setPreference` ghi `localStorage`.
+- [x] **Step 6: Viết script chống nháy** trong `index.html` (inline, trước `main.tsx`): đọc `uitc-theme` trong `try/catch`, resolve giống `resolveTheme`, đặt `document.documentElement.dataset.theme`.
+- [x] **Step 7: Viết lại `src/index.css`**: `@import 'tailwindcss'`; `@custom-variant dark ...`; `:root, :root[data-theme='light'] { ...giá trị .th-light }`; `:root[data-theme='dark'] { ...giá trị .th-dark }`; `@theme inline` map ra các token ở Interfaces; global reset (`body { background: var(--app-bg); color: var(--text); font: 14px/1.5 var(--font-sans) }`, `prefers-reduced-motion` tắt transition). Thêm một khối riêng có comment `/* Legacy aliases — xoá ở Task 29 */`, **lập từ đúng khối `@theme inline` hiện tại** của `src/index.css` (mọi tên trong đó phải có alias), ánh xạ:
   - màu: `page→app-bg`, `surface-subtle→raised`, `heading→strong`, `foreground→text`, `foreground-secondary→text`, `subtle→faint`, `placeholder→faint`, `on-brand→on-accent`, `brand→accent`, `brand-start→accent`, `brand-active→accent-hover`, `brand-subtle→accent-soft`, `brand-subtle-hover→accent-soft`, `brand-panel→accent`, `focus→accent`, `line-muted→rule`, `line-subtle→rule`, `line-brand→accent-soft`, `line-brand-hover→accent`, `danger-subtle→neg-bg`, `success-subtle→pos-bg`, `warning-subtle→warn-bg`, `info-subtle→info-bg`, `violet-subtle→accent-soft`, `feedback-danger→neg`, `feedback-danger-border→neg`, `feedback-success→pos`, `feedback-warning→warn`, `feedback-warning-accent→warn`, `feedback-violet→accent-ink`, `info-accent→info`;
   - shadow: `auth-card→e2`, `soft→e1`, `auth-action→e1`, `auth-focus→0 0 0 3px var(--accent-soft)`, `auth-focus-danger→0 0 0 3px var(--neg-bg)`;
   - cỡ chữ: `body-sm→13px`, `body-lg→15px`, `display→28px` (giữ `body`/`title`/`caption` với giá trị mới); font `heading→sans`; `tracking-tightest→-0.02em`; `leading-tight|normal|relaxed` giữ nguyên.
     Ghi danh sách tên alias này vào comment đầu khối — Task 29 dùng đúng danh sách đó để grep.
-- [ ] **Step 8: Chạy** `bun test && bun run type-check && bun run lint` → sạch. Mở `bun run dev`, đổi `localStorage.uitc-theme` giữa `dark`/`light`/`system`, reload: không nháy, màu nền đúng `#121212` / `#F3F5FA`.
-- [ ] **Step 9: Commit** `feat(ui): add design tokens and dark/light theme`.
+- [x] **Step 8: Chạy** `bun test && bun run type-check && bun run lint` → sạch. Mở `bun run dev`, đổi `localStorage.uitc-theme` giữa `dark`/`light`/`system`, reload: không nháy, màu nền đúng `#121212` / `#F3F5FA`.
+- [x] **Step 9: Commit** `feat(ui): add design tokens and dark/light theme`.
 
 ---
 
@@ -171,7 +171,7 @@ describe('resolveTheme', () => {
   - `EmptyState` props: `icon?: ReactNode; title: string; description?: string; action?: ReactNode`.
   - `@/lib/hue`: `hueFromString(seed: string): number` — số nguyên `0..359`, cùng seed cùng kết quả.
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
   - `hueFromString('SE347') === hueFromString('SE347')`; kết quả nguyên trong `[0, 359]` với `''`, `'a'`, chuỗi 500 ký tự tiếng Việt.
   - `renderToStaticMarkup(<Button variant="primary" size="lg">X</Button>)` chứa `h-10` và `bg-accent`; `<Button size="icon" aria-label="Đóng">` chứa `aria-label="Đóng"`.
   - `<CountBadge count={0}/>` render chuỗi rỗng; `<CountBadge count={120}/>` chứa `99+`.
@@ -180,12 +180,12 @@ describe('resolveTheme', () => {
   - Modal: export thêm `handleModalKeyDown(event: { key: string }, onClose: () => void): void` gọi `onClose` khi `key === 'Escape'` và không gọi với phím khác — test cả hai. `<ModalPanel title="Mời thành viên">…</ModalPanel>` chứa `role="dialog"` và `aria-modal="true"`.
   - `<Notice tone="neg">Lỗi</Notice>` chứa `role="alert"`; `<Progress value={150}/>` chứa `aria-valuenow="100"`.
   - `<Input size="lg" status="error"/>` chứa `h-11` và `border-neg`.
-- [ ] **Step 2: Chạy** `bun test tests/lib/hue.test.ts tests/components/common` → FAIL.
-- [ ] **Step 3: Cài đặt primitive** theo class thiết kế (`.btn*`, `.input*`, `.pill*`, `.chip*`, `.card` (viền `border-card`), `.toggle`, `.check`, `.badge`, `.kbd`, `.pic`, `.pp`, `.notice*`, `.progress`, `.modal`, `.scrim`, `.tabs/.tab`, `.seg`, `.floating`). `Tabs` giữ `tablist/tab/tabpanel` + phím mũi tên, thêm `variant: 'underline' | 'segmented'` (`.tabs` / `.seg`). Skeleton dùng `bg-raised`.
-- [ ] **Step 4: Cập nhật mọi call site** theo bảng đổi tên ở Interfaces.
-- [ ] **Step 5: Chạy** `bun test && bun run type-check && bun run lint` → sạch.
-- [ ] **Step 6: Kiểm tra trực quan**: thêm route tạm `/dev/primitives` (chỉ khi `import.meta.env.DEV`) render mọi variant ở cả hai theme, so với `docs/html/design-system.html`. Xoá route tạm trước khi commit.
-- [ ] **Step 7: Commit** `feat(ui): rebuild primitives on new design system`.
+- [x] **Step 2: Chạy** `bun test tests/lib/hue.test.ts tests/components/common` → FAIL.
+- [x] **Step 3: Cài đặt primitive** theo class thiết kế (`.btn*`, `.input*`, `.pill*`, `.chip*`, `.card` (viền `border-card`), `.toggle`, `.check`, `.badge`, `.kbd`, `.pic`, `.pp`, `.notice*`, `.progress`, `.modal`, `.scrim`, `.tabs/.tab`, `.seg`, `.floating`). `Tabs` giữ `tablist/tab/tabpanel` + phím mũi tên, thêm `variant: 'underline' | 'segmented'` (`.tabs` / `.seg`). Skeleton dùng `bg-raised`.
+- [x] **Step 4: Cập nhật mọi call site** theo bảng đổi tên ở Interfaces.
+- [x] **Step 5: Chạy** `bun test && bun run type-check && bun run lint` → sạch.
+- [x] **Step 6: Kiểm tra trực quan**: thêm route tạm `/dev/primitives` (chỉ khi `import.meta.env.DEV`) render mọi variant ở cả hai theme, so với `docs/html/design-system.html`. Xoá route tạm trước khi commit.
+- [x] **Step 7: Commit** `feat(ui): rebuild primitives on new design system`.
 
 ---
 
@@ -215,16 +215,16 @@ describe('resolveTheme', () => {
   - Sidebar: nav 5 mục (active = `bg-accent-soft text-accent-ink font-semibold`, mục Thông báo có `CountBadge tone="neutral"`); `sep`; mục **Server của tôi** liệt kê server từ `useServerList` (ảnh 28px `PlaceholderPic variant="server"` hoặc avatar server, tên `truncate`, `livetag` "LIVE" khi id nằm trong `callingServerIds`), link `/servers/:id`, cuối là **Tạo server** (màu `accent-ink`) mở `CreateServerModal`; `sep`; **Chủ đề theo dõi** dùng tạm `usePopularForumTopics` (tối đa 3, link `/forum?topic=<encodeURIComponent(topic)>`) và ghi gap "cần API chủ đề theo dõi"; `UploadPromoCard` dính đáy: "Để sau" ẩn và lưu `localStorage['uitc-upload-promo-dismissed']='1'` (đọc bằng lazy initializer có guard `typeof window`), "Tải lên" → `/documents/upload`.
   - `MobileTabBar`: 5 mục như nav, icon 20px, chữ 11px, active `text-strong` + icon `text-accent-ink`.
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
   - `isSearchShortcut({key:'k',ctrlKey:true,metaKey:false})` true; `{key:'K',ctrlKey:false,metaKey:true}` true; `{key:'k',ctrlKey:false,metaKey:false}` false; `{key:'j',ctrlKey:true,metaKey:false}` false.
   - AppShell tại `/home`: markup có `<header`, `<nav aria-label="Điều hướng chính"`, 5 nhãn theo đúng thứ tự (so `indexOf`), `id="main-content"`, chữ `Tạo mới`, `aria-label="Đổi giao diện"`, tab bar có class `md:hidden`, main có `pb-16`.
   - AppSidebar với `setQueryData` 1 server tên dài 120 ký tự: phần tử tên có class `truncate`; server có id trong `callingServerIds` hiện `LIVE`, server khác không; với danh sách rỗng vẫn có mục `Tạo server`; mục active ở `/documents` là `Tài liệu`; link chủ đề `c++` là `href="/forum?topic=c%2B%2B"`.
   - `hasOwnMobileHeader('/documents') === true`, `hasOwnMobileHeader('/servers/abc') === true`, `hasOwnMobileHeader('/servers') === false`, `hasOwnMobileHeader('/home') === false`.
-- [ ] **Step 2: Chạy** → FAIL.
-- [ ] **Step 3: Cài đặt** các component và thay `MainLayout` bằng `AppShell` trong `AppRoutes`.
-- [ ] **Step 4: Chạy** `bun test && bun run type-check && bun run lint` → sạch.
-- [ ] **Step 5: Kiểm tra trực quan** `/home` ở 1440px và 390px, cả hai theme, so với U01 (vùng header + sidebar) và P01a (tab bar).
-- [ ] **Step 6: Commit** `feat(ui): new app shell with header, sidebar and mobile tab bar`.
+- [x] **Step 2: Chạy** → FAIL.
+- [x] **Step 3: Cài đặt** các component và thay `MainLayout` bằng `AppShell` trong `AppRoutes`.
+- [x] **Step 4: Chạy** `bun test && bun run type-check && bun run lint` → sạch.
+- [x] **Step 5: Kiểm tra trực quan** `/home` ở 1440px và 390px, cả hai theme, so với U01 (vùng header + sidebar) và P01a (tab bar).
+- [x] **Step 6: Commit** `feat(ui): new app shell with header, sidebar and mobile tab bar`.
 
 ---
 
@@ -258,16 +258,16 @@ describe('resolveTheme', () => {
 
 - Quyết định: sau đăng nhập thành công giữ logic `auth.redirect.ts` hiện tại (về trang đang định vào, mặc định `/home`).
 
-- [ ] **Step 1: Viết test thất bại** (`<Navigate>` không render được trong static markup, nên redirect được test qua hàm thuần):
+- [x] **Step 1: Viết test thất bại** (`<Navigate>` không render được trong static markup, nên redirect được test qua hàm thuần):
   - `resolveGuestRedirect(true) === '/home'`, `resolveGuestRedirect(false) === null`.
   - `LEGACY_REDIRECTS['/change-password'] === '/settings'` và `LEGACY_REDIRECTS['/change-email'] === '/settings'`.
   - render `AppRouteTree` trong `MemoryRouter` + `AuthContext` chưa đăng nhập tại `/` → markup có `UIT Connect` và `href="/login"`.
   - đã đăng nhập tại `/settings` → có chữ `Đổi mật khẩu` và `aria-label="Điều hướng chính"`.
   - đã đăng nhập tại `/khong-ton-tai` → có `404` và `aria-label="Điều hướng chính"`; chưa đăng nhập tại `/khong-ton-tai` → có `404`, không có `aria-label="Điều hướng chính"`.
-- [ ] **Step 2: Chạy** → FAIL.
-- [ ] **Step 3: Cài đặt** theo bảng; route legacy sinh từ `LEGACY_REDIRECTS`; cập nhật mọi `navigate('/change-password')`, `to="/change-email"` sang `/settings`. Kiểm tra thủ công trên trình duyệt: đã đăng nhập mở `/`, `/login`, `/change-password` đều về đúng đích.
-- [ ] **Step 4: Chạy** `bun test && bun run type-check && bun run lint` → sạch.
-- [ ] **Step 5: Commit** `feat(ui): restructure routes and navigation flows`.
+- [x] **Step 2: Chạy** → FAIL.
+- [x] **Step 3: Cài đặt** theo bảng; route legacy sinh từ `LEGACY_REDIRECTS`; cập nhật mọi `navigate('/change-password')`, `to="/change-email"` sang `/settings`. Kiểm tra thủ công trên trình duyệt: đã đăng nhập mở `/`, `/login`, `/change-password` đều về đúng đích.
+- [x] **Step 4: Chạy** `bun test && bun run type-check && bun run lint` → sạch.
+- [x] **Step 5: Commit** `feat(ui): restructure routes and navigation flows`.
 
 ---
 
@@ -503,12 +503,12 @@ describe('resolveTheme', () => {
 
 **Files:** `src/index.css` (xoá khối Legacy aliases), mọi file còn dùng token cũ, `src/App.css` (xoá nếu rỗng), asset không dùng (`AuthPageImage.webp`, `NotFoundPage.webp`, `react.svg`, `vite.svg`, `public/login-background.webp`, `public/register-background.webp` nếu không còn tham chiếu), `src/components/Logo.tsx` + `tests/components/Logo.test.tsx` (thay bằng wordmark "UIT Connect" hoặc xoá), test cũ khác không còn đối tượng.
 
-- [ ] **Step 1:** Lấy danh sách tên alias từ comment đầu khối Legacy aliases (Task 1); grep từng tên ở mọi tiền tố (`bg-`, `text-`, `border-`, `ring-`, `outline-`, `shadow-`, `font-`, `tracking-`, `divide-`, `from-`, `to-`, `fill-`, `stroke-`) trong `src` → sửa hết sang token mới cho đến khi grep rỗng; rồi mới xoá khối alias và chạy `bun run type-check && bun run build`.
-- [ ] **Step 2:** Tìm export / file không còn import (`bunx knip` nếu dùng được, nếu không thì grep từng file đã thay) và xoá.
-- [ ] **Step 3:** `bun test && bun run type-check && bun run lint && bun run build` → sạch.
-- [ ] **Step 4:** Đi qua toàn bộ 35 màn hình trong `docs/html/index.html` ở 1440px + dark/light và 3 màn P01 ở 390px; ghi màn nào lệch vào phần "Ghi chú" cuối file gaps và sửa ngay nếu thuộc UI.
-- [ ] **Step 5:** Chốt file gaps (gom nhóm theo feature) làm đầu vào plan Phase 2.
-- [ ] **Step 6: Commit** `refactor(ui): remove legacy tokens and unused UI code`.
+- [x] **Step 1:** Lấy danh sách tên alias từ comment đầu khối Legacy aliases (Task 1); grep từng tên ở mọi tiền tố (`bg-`, `text-`, `border-`, `ring-`, `outline-`, `shadow-`, `font-`, `tracking-`, `divide-`, `from-`, `to-`, `fill-`, `stroke-`) trong `src` → sửa hết sang token mới cho đến khi grep rỗng; rồi mới xoá khối alias và chạy `bun run type-check && bun run build`.
+- [x] **Step 2:** Tìm export / file không còn import (`bunx knip` nếu dùng được, nếu không thì grep từng file đã thay) và xoá.
+- [x] **Step 3:** `bun test && bun run type-check && bun run lint && bun run build` → sạch.
+- [x] **Step 4:** Đi qua toàn bộ 35 màn hình trong `docs/html/index.html` ở 1440px + dark/light và 3 màn P01 ở 390px; ghi màn nào lệch vào phần "Ghi chú" cuối file gaps và sửa ngay nếu thuộc UI.
+- [x] **Step 5:** Chốt file gaps (gom nhóm theo feature) làm đầu vào plan Phase 2.
+- [x] **Step 6: Commit** `refactor(ui): remove legacy tokens and unused UI code`.
 
 ---
 

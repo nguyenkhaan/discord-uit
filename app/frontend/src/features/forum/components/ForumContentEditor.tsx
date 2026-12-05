@@ -177,7 +177,7 @@ const TOOLBAR_ACTIONS: ToolbarAction[] = [
 ];
 
 const TOOL_BUTTON_CLASS =
-    'size-9 min-h-9 rounded-md aria-pressed:bg-brand-subtle aria-pressed:text-brand';
+    'size-9 min-h-9 rounded-md aria-pressed:bg-accent-soft aria-pressed:text-accent';
 
 function EditorToolbar({
     editor,
@@ -285,13 +285,13 @@ function EditorToolbar({
             </div>
 
             {isLinkOpen && (
-                <div className="flex flex-wrap items-center gap-2 border-t border-line-subtle px-3 py-2">
+                <div className="flex flex-wrap items-center gap-2 border-t border-rule px-3 py-2">
                     <label className="sr-only" htmlFor="forum-link-url">
                         Địa chỉ link
                     </label>
                     <input
                         autoFocus
-                        className="min-h-9 min-w-48 flex-1 rounded-md border border-line bg-surface px-2 text-sm outline-none focus:border-brand"
+                        className="min-h-9 min-w-48 flex-1 rounded-md border border-line bg-surface px-2 text-sm outline-none focus:border-accent"
                         id="forum-link-url"
                         onChange={(event) => setLinkUrl(event.target.value)}
                         onKeyDown={(event) => {

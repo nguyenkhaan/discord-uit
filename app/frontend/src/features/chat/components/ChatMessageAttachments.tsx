@@ -79,7 +79,7 @@ function ChatAttachmentImage({
         return (
             <div
                 className={cn(
-                    'grid place-items-center gap-1 rounded-xl border border-line bg-surface-subtle p-3 text-center text-caption text-muted',
+                    'grid place-items-center gap-1 rounded-xl border border-line bg-raised p-3 text-center text-caption text-muted',
                     isSingle ? 'h-32 w-48' : 'aspect-square size-28 sm:size-32'
                 )}
                 role="img"
@@ -95,7 +95,7 @@ function ChatAttachmentImage({
         <img
             alt={attachment.fileName}
             className={cn(
-                'rounded-xl border border-line-subtle bg-surface-subtle object-cover',
+                'rounded-xl border border-rule bg-raised object-cover',
                 sizeClass
             )}
             loading="lazy"
@@ -109,7 +109,7 @@ function ChatAttachmentImage({
     return (
         <button
             aria-label={`Xem ảnh ${attachment.fileName}`}
-            className="block cursor-zoom-in rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            className="block cursor-zoom-in rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             onClick={onOpen}
             type="button"
         >

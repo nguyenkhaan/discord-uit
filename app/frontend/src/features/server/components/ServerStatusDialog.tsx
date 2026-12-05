@@ -92,7 +92,7 @@ export function ServerStatusDialog({
                         />
                         <span className="min-w-0 space-y-1">
                             <ServerStatusBadge status={status} />
-                            <span className="block text-body-sm text-muted">
+                            <span className="block text-label text-muted">
                                 {STATUS_DESCRIPTIONS[status]}
                             </span>
                         </span>

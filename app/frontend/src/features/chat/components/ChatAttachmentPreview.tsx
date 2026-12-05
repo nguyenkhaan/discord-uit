@@ -20,7 +20,7 @@ export function ChatAttachmentPreview({
                 <li className="relative" key={attachment.id}>
                     <img
                         alt={attachment.file.name}
-                        className="size-16 rounded-lg border border-line-subtle object-cover"
+                        className="size-16 rounded-lg border border-rule object-cover"
                         src={attachment.previewUrl}
                         title={attachment.file.name}
                     />

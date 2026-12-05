@@ -32,7 +32,7 @@ export function AdminTableToolbar({
                         searchValue && (
                             <button
                                 aria-label="Xóa từ khóa"
-                                className="grid size-9 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:bg-surface-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
+                                className="grid size-9 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:bg-raised hover:text-default focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent"
                                 onClick={() => onSearchChange('')}
                                 type="button"
                             >

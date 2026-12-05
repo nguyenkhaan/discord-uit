@@ -72,7 +72,7 @@ export function InviteLinkCreateForm({
             <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                     <label
-                        className="mb-1.5 block text-sm font-semibold text-foreground"
+                        className="mb-1.5 block text-sm font-semibold text-default"
                         htmlFor={maxUsesId}
                     >
                         Số người tối đa
@@ -95,7 +95,7 @@ export function InviteLinkCreateForm({
                 </div>
                 <div>
                     <label
-                        className="mb-1.5 block text-sm font-semibold text-foreground"
+                        className="mb-1.5 block text-sm font-semibold text-default"
                         htmlFor={expiryId}
                     >
                         Thời hạn
@@ -119,7 +119,7 @@ export function InviteLinkCreateForm({
             </div>
 
             {errorMessage && (
-                <p className="text-sm text-feedback-danger" role="alert">
+                <p className="text-sm text-neg" role="alert">
                     {errorMessage}
                 </p>
             )}

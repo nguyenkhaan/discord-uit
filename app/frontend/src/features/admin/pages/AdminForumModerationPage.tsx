@@ -159,10 +159,10 @@ export default function AdminForumModerationPage() {
                         <button
                             aria-pressed={isActive}
                             className={cn(
-                                'flex cursor-pointer items-center gap-4 rounded-xl border bg-surface p-5 text-left shadow-soft transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus',
+                                'flex cursor-pointer items-center gap-4 rounded-xl border bg-surface p-5 text-left shadow-e2 transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent',
                                 isActive
-                                    ? 'border-brand'
-                                    : 'border-line-subtle hover:border-line-brand-hover'
+                                    ? 'border-accent'
+                                    : 'border-rule hover:border-accent'
                             )}
                             key={status}
                             onClick={() =>
@@ -178,10 +178,10 @@ export default function AdminForumModerationPage() {
                                 />
                             </span>
                             <span className="min-w-0">
-                                <span className="block text-sm font-medium text-foreground-secondary">
+                                <span className="block text-sm font-medium text-default">
                                     {FORUM_POST_STATUS_META[status].label}
                                 </span>
-                                <span className="mt-1 block text-2xl font-bold text-heading tabular-nums">
+                                <span className="mt-1 block text-2xl font-bold text-strong tabular-nums">
                                     {countsQuery.isPending
                                         ? '…'
                                         : formatAdminNumber(
@@ -196,7 +196,7 @@ export default function AdminForumModerationPage() {
 
             <section
                 aria-label="Danh sách bài viết"
-                className="rounded-xl border border-line-subtle bg-surface shadow-soft"
+                className="rounded-xl border border-rule bg-surface shadow-e2"
             >
                 <AdminTableToolbar
                     filters={
@@ -218,7 +218,7 @@ export default function AdminForumModerationPage() {
                         aria-busy={postsQuery.isFetching}
                         className="w-full min-w-[880px] border-collapse"
                     >
-                        <thead className="bg-surface-subtle/60">
+                        <thead className="bg-raised/60">
                             <tr>
                                 <th className={ADMIN_TH_CLASS} scope="col">
                                     Tiêu đề
@@ -243,7 +243,7 @@ export default function AdminForumModerationPage() {
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-line-subtle">
+                        <tbody className="divide-y divide-rule">
                             {postsQuery.isPending ? (
                                 <tr>
                                     <td
@@ -252,7 +252,7 @@ export default function AdminForumModerationPage() {
                                     >
                                         <div
                                             aria-busy="true"
-                                            className="h-24 animate-pulse rounded-lg bg-surface-subtle"
+                                            className="h-24 animate-pulse rounded-lg bg-raised"
                                         />
                                     </td>
                                 </tr>
@@ -263,7 +263,7 @@ export default function AdminForumModerationPage() {
                                         colSpan={COLUMN_COUNT}
                                     >
                                         <p
-                                            className="text-sm text-feedback-danger"
+                                            className="text-sm text-neg"
                                             role="alert"
                                         >
                                             Không tải được danh sách bài viết.
@@ -295,7 +295,7 @@ export default function AdminForumModerationPage() {
                                         FORUM_POST_ALLOWED_ACTIONS[status];
                                     return (
                                         <tr
-                                            className="hover:bg-surface-subtle/50"
+                                            className="hover:bg-raised/50"
                                             key={post.id}
                                         >
                                             <td
@@ -305,7 +305,7 @@ export default function AdminForumModerationPage() {
                                                 )}
                                             >
                                                 <button
-                                                    className="block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                                                    className="block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                                                     onClick={() =>
                                                         setViewingId(
                                                             post.id ?? null
@@ -313,7 +313,7 @@ export default function AdminForumModerationPage() {
                                                     }
                                                     type="button"
                                                 >
-                                                    <span className="line-clamp-1 font-semibold text-heading hover:text-brand">
+                                                    <span className="line-clamp-1 font-semibold text-strong hover:text-accent">
                                                         {post.title}
                                                     </span>
                                                     <span className="line-clamp-1 text-xs text-muted">
@@ -322,14 +322,14 @@ export default function AdminForumModerationPage() {
                                                 </button>
                                             </td>
                                             <td className={ADMIN_TD_CLASS}>
-                                                <span className="line-clamp-1 text-xs text-foreground-secondary">
+                                                <span className="line-clamp-1 text-xs text-default">
                                                     {(post.topics ?? []).join(
                                                         ', '
                                                     ) || '—'}
                                                 </span>
                                             </td>
                                             <td className={ADMIN_TD_CLASS}>
-                                                <span className="text-sm text-foreground">
+                                                <span className="text-sm text-default">
                                                     {post.authorName ||
                                                         'Thành viên'}
                                                 </span>

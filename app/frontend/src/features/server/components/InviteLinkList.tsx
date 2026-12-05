@@ -50,7 +50,7 @@ export function InviteLinkList({
     return (
         <section aria-labelledby={headingId}>
             <h3
-                className="mb-2 text-sm font-semibold text-heading"
+                className="mb-2 text-sm font-semibold text-strong"
                 id={headingId}
             >
                 Link đang hoạt động
@@ -60,7 +60,7 @@ export function InviteLinkList({
                 <div className="space-y-2" aria-busy="true">
                     {[0, 1].map((key) => (
                         <div
-                            className="h-14 animate-pulse rounded-xl bg-surface-subtle"
+                            className="h-14 animate-pulse rounded-xl bg-raised"
                             key={key}
                         />
                     ))}
@@ -68,7 +68,7 @@ export function InviteLinkList({
             )}
 
             {!isLoading && isError && (
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-danger-subtle px-3 py-2.5 text-sm text-feedback-danger">
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-neg-bg px-3 py-2.5 text-sm text-neg">
                     <span>Không tải được danh sách link.</span>
                     <Button onClick={onRetry} size="md" variant="ghost">
                         Thử lại

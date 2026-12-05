@@ -141,7 +141,7 @@ export function ServerMembersTab({
                             : `${memberName(pending?.member)} sẽ có toàn quyền quản lý server như bạn, và không thể hạ quyền lại.`}
                         {mutation.isError && (
                             <span
-                                className="mt-2 block text-feedback-danger"
+                                className="mt-2 block text-neg"
                                 role="alert"
                             >
                                 {getApiErrorMessage(

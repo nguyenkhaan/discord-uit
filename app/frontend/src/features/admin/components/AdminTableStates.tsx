@@ -23,9 +23,9 @@ export function AdminEmptyRow({
                 <div className="flex flex-col items-center text-center">
                     <Icon
                         aria-hidden="true"
-                        className="mb-3 size-10 text-placeholder"
+                        className="mb-3 size-10 text-faint"
                     />
-                    <p className="font-medium text-foreground">
+                    <p className="font-medium text-default">
                         {isFiltering
                             ? 'Không tìm thấy kết quả phù hợp'
                             : emptyTitle}
@@ -57,7 +57,7 @@ export function AdminSelectionBar({
     return (
         <div
             aria-live="polite"
-            className="flex items-center justify-between border-b border-line-brand bg-brand-subtle px-4 py-2 text-sm text-brand"
+            className="flex items-center justify-between border-b border-accent-soft bg-accent-soft px-4 py-2 text-sm text-accent"
         >
             <span>
                 Đã chọn {count} {itemLabel}

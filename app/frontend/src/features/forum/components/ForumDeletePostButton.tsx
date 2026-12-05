@@ -37,7 +37,7 @@ export function ForumDeletePostButton({
     return (
         <>
             <Button
-                className="text-feedback-danger hover:bg-danger-subtle hover:text-feedback-danger"
+                className="text-neg hover:bg-neg-bg hover:text-neg"
                 onClick={() => setIsOpen(true)}
                 size="md"
                 variant="ghost"
@@ -53,7 +53,7 @@ export function ForumDeletePostButton({
                         được.
                         {isError && (
                             <span
-                                className="mt-2 block text-feedback-danger"
+                                className="mt-2 block text-neg"
                                 role="alert"
                             >
                                 Không xoá được bài. Vui lòng thử lại.
