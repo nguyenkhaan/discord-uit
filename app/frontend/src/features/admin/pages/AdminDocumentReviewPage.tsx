@@ -386,12 +386,11 @@ export default function AdminDocumentReviewPage() {
                             value={
                                 <span
                                     className="tabular-nums"
-                                    title="API chưa trả số trang"
                                 >
                                     {formatFileSize(
                                         currentSubmission.sizeBytes
                                     )}{' '}
-                                    · —
+                                    · {currentSubmission.pageCount ?? '—'}
                                 </span>
                             }
                         />

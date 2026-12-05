@@ -19,7 +19,7 @@ it('shows the collection card with stats, sort tabs and document links', () => {
     });
     q.setQueryData(taxonomyKeys.publicTags({ size: 100 }), { items: [] });
     q.setQueryData(
-        documentKeys.publicSearch({ collectionSlug: 'exam', limit: 100 }),
+        documentKeys.publicSearch({ collectionSlug: 'exam', limit: 100, sort: 'newest' }),
         [
             {
                 documentId: 'a',
@@ -28,6 +28,9 @@ it('shows the collection card with stats, sort tabs and document links', () => {
                 fileName: 'test.pdf',
                 tagSlugs: ['co-dap-an'],
                 collectionSlugs: ['exam'],
+                pageCount: 2,
+                downloadCount: 3,
+                uploaderName: 'Người gửi',
             },
         ]
     );
@@ -44,10 +47,9 @@ it('shows the collection card with stats, sort tabs and document links', () => {
         </QueryClientProvider>
     );
     assert.match(html, /Đề thi/);
-    assert.match(html, /có đáp án/);
     assert.match(html, /<dd[^>]*>1<\/dd>/);
     assert.match(html, /aria-pressed="true"[^>]*>Mới nhất</);
-    assert.match(html, /disabled=""[^>]*>Tải nhiều</);
+    assert.match(html, /aria-pressed="false"[^>]*>Tải nhiều</);
     assert.match(html, /href="\/documents\/tai-lieu"/);
     assert.match(html, /aspect-\[3\/4\]/);
 });

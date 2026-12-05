@@ -12,6 +12,8 @@ export function DocumentListItem({ document }: { document: PublicDocument }) {
     const meta = [
         documentFileType(document.fileName),
         formatFileSize(document.sizeBytes),
+        document.pageCount != null ? `${document.pageCount} trang` : '',
+        document.uploaderName ? `Người chia sẻ: ${document.uploaderName}` : '',
         ...document.tagSlugs.slice(0, 3).map((tag) => `#${tag}`),
     ].filter(Boolean);
 

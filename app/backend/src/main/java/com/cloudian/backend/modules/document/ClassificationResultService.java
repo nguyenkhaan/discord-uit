@@ -300,6 +300,10 @@ public class ClassificationResultService {
         run.setModelId(event.modelId());
         run.setOcrNeeded(event.ocrNeeded());
         run.setFailure(null, null);
+        Media media = submission.getMedia();
+        if (media != null && event.pageCount() != null && event.pageCount() > 0) {
+            media.setPageCount(event.pageCount());
+        }
         if (run.getStatus() == ClassificationRunStatus.QUEUED) {
             run.transitionTo(ClassificationRunStatus.RUNNING, Instant.now());
         }

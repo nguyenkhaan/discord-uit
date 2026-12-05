@@ -1428,6 +1428,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/documents/public/{slug}/preview-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPreviewUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/documents/public/{slug}/download-url": {
         parameters: {
             query?: never;
@@ -1436,6 +1452,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getDownloadUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/public/preview/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["preview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1595,7 +1627,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["preview"];
+        get: operations["preview_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2292,6 +2324,8 @@ export interface components {
             reviewedAt?: string;
             rejectionReason?: string;
             removalReason?: string;
+            /** Format: int32 */
+            pageCount?: number;
         };
         MyDirectInviteResponse: {
             /** Format: uuid */
@@ -2544,6 +2578,11 @@ export interface components {
             tagSlugs?: string[];
             /** Format: date-time */
             publishedAt?: string;
+            /** Format: int32 */
+            pageCount?: number;
+            /** Format: int64 */
+            downloadCount?: number;
+            uploaderName?: string;
         };
         PublicDocumentDownloadResponse: {
             downloadUrl?: string;
@@ -5194,6 +5233,7 @@ export interface operations {
                 collectionSlug?: string;
                 tagSlug?: string;
                 limit?: number;
+                sort?: string;
             };
             header?: never;
             path?: never;
@@ -5234,6 +5274,28 @@ export interface operations {
             };
         };
     };
+    getPreviewUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicDocumentDownloadResponse"];
+                };
+            };
+        };
+    };
     getDownloadUrl: {
         parameters: {
             query?: never;
@@ -5252,6 +5314,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PublicDocumentDownloadResponse"];
+                };
+            };
+        };
+    };
+    preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StreamingResponseBody"];
                 };
             };
         };
@@ -5448,7 +5532,7 @@ export interface operations {
             };
         };
     };
-    preview: {
+    preview_1: {
         parameters: {
             query?: never;
             header?: never;

@@ -22,6 +22,9 @@ it('renders selected filter state and document links', () => {
                     collectionSlugs: [],
                     tagSlugs: [],
                     publishedAt: null,
+        pageCount: null,
+        downloadCount: 0,
+        uploaderName: null,
                 }}
             />
         </MemoryRouter>

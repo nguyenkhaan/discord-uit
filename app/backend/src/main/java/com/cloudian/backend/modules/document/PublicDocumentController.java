@@ -34,8 +34,9 @@ public class PublicDocumentController {
             @RequestParam(name = "query", required = false) String query,
             @RequestParam(name = "collectionSlug", required = false) String collectionSlug,
             @RequestParam(name = "tagSlug", required = false) String tagSlug,
-            @RequestParam(name = "limit", required = false) Integer limit) {
-        return publicDocumentService.search(query, collectionSlug, tagSlug, limit);
+            @RequestParam(name = "limit", required = false) Integer limit,
+            @RequestParam(name = "sort", required = false) String sort) {
+        return publicDocumentService.search(query, collectionSlug, tagSlug, limit, sort);
     }
 
     @GetMapping("/{slug}")
@@ -53,9 +54,26 @@ public class PublicDocumentController {
         return new PublicDocumentDownloadResponse(downloadUrl, token.expiresAt());
     }
 
+    @GetMapping("/{slug}/preview-url")
+    public PublicDocumentDownloadResponse getPreviewUrl(@PathVariable("slug") String slug) {
+        var token = publicDocumentService.issueToken(slug, PublicDocumentDownloadTokenService.Purpose.PREVIEW);
+        String previewUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/documents/public/preview/{token}")
+                .buildAndExpand(token.value()).toUriString();
+        return new PublicDocumentDownloadResponse(previewUrl, token.expiresAt());
+    }
+
     @GetMapping("/download/{token}")
     public ResponseEntity<StreamingResponseBody> download(@PathVariable("token") String token) {
-        PublicDocumentService.PublicDownloadContent content = publicDocumentService.openDownload(token);
+        return stream(publicDocumentService.openDownload(token), false);
+    }
+
+    @GetMapping("/preview/{token}")
+    public ResponseEntity<StreamingResponseBody> preview(@PathVariable("token") String token) {
+        return stream(publicDocumentService.openPreview(token), true);
+    }
+
+    private ResponseEntity<StreamingResponseBody> stream(PublicDocumentService.PublicDownloadContent content, boolean inline) {
         StreamingResponseBody body = output -> {
             try (var input = content.stream()) {
                 input.transferTo(output);
@@ -67,7 +85,8 @@ public class PublicDocumentController {
                 .contentType(MediaType.parseMediaType(content.mimeType()))
                 .contentLength(content.sizeBytes())
                 .header(HttpHeaders.CONTENT_DISPOSITION,
-                        ContentDisposition.attachment().filename(content.fileName(), StandardCharsets.UTF_8).build()
+                        (inline ? ContentDisposition.inline() : ContentDisposition.attachment())
+                                .filename(content.fileName(), StandardCharsets.UTF_8).build()
                                 .toString())
                 .cacheControl(CacheControl.noStore())
                 .body(body);

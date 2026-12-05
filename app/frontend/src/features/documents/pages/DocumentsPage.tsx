@@ -67,6 +67,7 @@ export default function DocumentsPage() {
                 : undefined,
         tagSlug: filter.tagSlugs.length === 1 ? filter.tagSlugs[0] : undefined,
         limit: 100,
+        sort: sort === 'downloads' || sort === 'name' ? sort : 'newest',
     });
     function update(next: DocumentFilterValue) {
         const nextParams = toDocumentFilterParams(next);
@@ -88,12 +89,6 @@ export default function DocumentsPage() {
                     )) &&
                 (!fileType ||
                     doc.fileName.toLowerCase().endsWith(`.${fileType}`))
-        )
-        .slice()
-        .sort((a, b) =>
-            sort === 'name'
-                ? a.title.localeCompare(b.title, 'vi')
-                : (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')
         );
     function setOption(key: string, value: string) {
         const next = new URLSearchParams(params);
@@ -346,6 +341,7 @@ export default function DocumentsPage() {
                             options={[
                                 { value: 'newest', label: 'Mới nhất' },
                                 { value: 'name', label: 'Tên A–Z' },
+                                { value: 'downloads', label: 'Tải nhiều' },
                             ]}
                         />
                         <div

@@ -14,5 +14,23 @@ public record PublicDocumentResponse(
         Integer sizeBytes,
         List<String> collectionSlugs,
         List<String> tagSlugs,
-        Instant publishedAt) {
+        Instant publishedAt,
+        Integer pageCount,
+        long downloadCount,
+        String uploaderName) {
+
+    public PublicDocumentResponse(
+            UUID documentId,
+            String title,
+            String description,
+            String slug,
+            String fileName,
+            String mimeType,
+            Integer sizeBytes,
+            List<String> collectionSlugs,
+            List<String> tagSlugs,
+            Instant publishedAt) {
+        this(documentId, title, description, slug, fileName, mimeType, sizeBytes,
+                collectionSlugs, tagSlugs, publishedAt, null, 0L, null);
+    }
 }

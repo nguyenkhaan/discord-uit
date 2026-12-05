@@ -38,7 +38,7 @@ export function HomeDocumentPost({ document }: { document: PublicDocument }) {
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col">
                     <span className="text-body font-semibold text-strong">
-                        Thư viện tài liệu
+                        {document.uploaderName || 'Người chia sẻ'}
                     </span>
                     <span className="truncate text-caption text-faint">
                         đã duyệt tài liệu

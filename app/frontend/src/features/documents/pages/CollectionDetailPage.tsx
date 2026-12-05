@@ -15,16 +15,16 @@ import {
 } from '@/features/taxonomy/taxonomy.hooks';
 import { getApiErrorStatus } from '@/lib/api-error';
 
-/** Tag đánh dấu tài liệu có đáp án (thiết kế: "Đề có đáp án được gắn tag #co-dap-an"). */
-const ANSWERED_TAG = 'co-dap-an';
 export default function CollectionDetailPage() {
     const { slug } = useParams<{ slug: string }>();
     const [selectedTag, setSelectedTag] = useState<string | null>(null);
+    const [sort, setSort] = useState<'newest' | 'downloads'>('newest');
     const collection = usePublicCollectionQuery(slug);
     const tags = usePublicTagsQuery();
     const documents = usePublicDocumentsQuery({
         collectionSlug: slug,
         limit: 100,
+        sort,
     });
     const breadcrumb = (
         <nav
@@ -96,12 +96,8 @@ export default function CollectionDetailPage() {
     const filtered = allDocuments.filter(
         (doc) => !selectedTag || doc.tagSlugs.includes(selectedTag)
     );
-    const answeredCount = allDocuments.filter((doc) =>
-        doc.tagSlugs.includes(ANSWERED_TAG)
-    ).length;
     const stats = [
         { value: item.documentCount, label: 'tài liệu' },
-        { value: answeredCount, label: 'có đáp án' },
     ];
     return (
         <div className="mx-auto max-w-[1440px]">
@@ -173,17 +169,17 @@ export default function CollectionDetailPage() {
                     >
                         <button
                             type="button"
-                            aria-pressed="true"
+                            aria-pressed={sort === 'newest'}
+                            onClick={() => setSort('newest')}
                             className="-mb-px border-b-2 border-accent py-1.5 text-label font-semibold text-strong focus-visible:outline-2 focus-visible:outline-accent"
                         >
                             Mới nhất
                         </button>
                         <button
                             type="button"
-                            aria-pressed="false"
-                            disabled
-                            title="Cần số lượt tải từ API (sắp có)"
-                            className="-mb-px border-b-2 border-transparent py-1.5 text-label text-muted disabled:cursor-not-allowed"
+                            aria-pressed={sort === 'downloads'}
+                            onClick={() => setSort('downloads')}
+                            className="-mb-px border-b-2 border-transparent py-1.5 text-label text-muted focus-visible:outline-2 focus-visible:outline-accent"
                         >
                             Tải nhiều
                         </button>

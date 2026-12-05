@@ -26,6 +26,31 @@ public record DocumentSubmissionResponse(
         Instant submittedAt,
         Instant reviewedAt,
         String rejectionReason,
-        String removalReason
+        String removalReason,
+        Integer pageCount
 ) {
+
+    public DocumentSubmissionResponse(
+            UUID documentId,
+            UUID submissionId,
+            String title,
+            String description,
+            String slug,
+            String fileName,
+            String mimeType,
+            Integer sizeBytes,
+            List<String> collectionSlugs,
+            List<String> tagSlugs,
+            String submittedBy,
+            DocumentVisibilityStatus visibilityStatus,
+            MediaStatus mediaStatus,
+            DocumentSubmissionStatus submissionStatus,
+            Instant submittedAt,
+            Instant reviewedAt,
+            String rejectionReason,
+            String removalReason) {
+        this(documentId, submissionId, title, description, slug, fileName, mimeType, sizeBytes,
+                collectionSlugs, tagSlugs, submittedBy, visibilityStatus, mediaStatus, submissionStatus,
+                submittedAt, reviewedAt, rejectionReason, removalReason, null);
+    }
 }

@@ -167,12 +167,12 @@
 - Test: `test_text_extractors.py` (pytest), `PublicDocumentServiceTest*.java`, `ClassificationResultServiceTests.java`, `document.service.test.ts`.
 
 **Steps:**
-- [ ] **Step 1 (Viết SQL Migration):** Tạo `docs/database/migration/20261205_02_add_document_page_and_download_counts.sql` thêm `page_count INTEGER` (nullable) vào bảng **`media`** (mỗi `DocumentSubmission` sở hữu `Media` riêng kể cả khi nộp lại) và `download_count BIGINT NOT NULL DEFAULT 0` vào bảng **`document`**.
-- [ ] **Step 2 (CHECKPOINT):**
+- [x] **Step 1 (Viết SQL Migration):** Tạo `docs/database/migration/20261205_02_add_document_page_and_download_counts.sql` thêm `page_count INTEGER` (nullable) vào bảng **`media`** (mỗi `DocumentSubmission` sở hữu `Media` riêng kể cả khi nộp lại) và `download_count BIGINT NOT NULL DEFAULT 0` vào bảng **`document`**.
+- [x] **Step 2 (CHECKPOINT):**
   > [!IMPORTANT]
   > **DỪNG & CHỜ NGƯỜI DÙNG CHẠY TRƯỚC:** Yêu cầu người dùng chạy `docs/database/migration/20261205_02_add_document_page_and_download_counts.sql` lên database production/Supabase trước khi khởi động backend/AI worker.
-- [ ] **Step 3 (AI Worker `page_count`):** Trong `app/ai/src/content/text_extractors.py`, đổi `ExtractedContent.page_count` sang `int | None`, giữ PyMuPDF (PDF) và `1` (TXT), bổ sung đếm slide cho PPTX và đọc `<Pages>` cho DOCX (`None` khi không xác định, không trả `0`). Thêm `page_count: int | None = None` vào `ClassificationCompletedEvent` (`app/ai/src/contract/classification_event.py`) và truyền vào ở `app/ai/src/agentic/workflow.py`.
-- [ ] **Step 4 (Backend nhận `pageCount`, tách Preview vs Download, đếm `downloadCount` & Sort):**
+- [x] **Step 3 (AI Worker `page_count`):** Trong `app/ai/src/content/text_extractors.py`, đổi `ExtractedContent.page_count` sang `int | None`, giữ PyMuPDF (PDF) và `1` (TXT), bổ sung đếm slide cho PPTX và đọc `<Pages>` cho DOCX (`None` khi không xác định, không trả `0`). Thêm `page_count: int | None = None` vào `ClassificationCompletedEvent` (`app/ai/src/contract/classification_event.py`) và truyền vào ở `app/ai/src/agentic/workflow.py`.
+- [x] **Step 4 (Backend nhận `pageCount`, tách Preview vs Download, đếm `downloadCount` & Sort):**
   - Cập nhật `ClassificationCompletedEvent.java` (kèm constructor cũ) và `ClassificationResultService.persistSuccessfulResult` lưu `pageCount` vào `media` khi `pageCount != null && pageCount > 0`.
   - **Tách preview và download trên `PublicDocumentController` (`SecurityConfig` đã permit sẵn `GET /documents/public/**`):**
     - Giữ nguyên `PublicDocumentDownloadTokenService.issue(UUID)` / `verify(String)` tương thích ngược (mặc định `Purpose.DOWNLOAD`), bổ sung `issue(UUID, Purpose)` và `verifyToken(String)` trả `(documentId, purpose)`.
@@ -180,13 +180,13 @@
     - Trên `PublicDocumentService.openDownload` (`Purpose.DOWNLOAD`): bỏ `readOnly = true` ở `@Transactional` để chạy query atomic `UPDATE document SET download_count = download_count + 1 WHERE id = :id` khi mở stream tải xuống thành công.
   - Thêm tham số `sort` (`newest | name | downloads`) vào `GET /documents/public` sắp xếp trực tiếp tại DB trước `limit`.
   - Mở rộng `PublicDocumentResponse` thêm `pageCount`, `downloadCount`, `uploaderName` (lấy tên công khai từ `uploadedBy.fullName`, gọi thống nhất là `"Người chia sẻ"`); mở rộng `DocumentSubmissionResponse` thêm `pageCount` (từ `submission.getMedia().getPageCount()`).
-- [ ] **Step 5 (Backend & AI Unit Test):** Chạy `pytest` cho `text_extractors.py` (PDF/PPTX/TXT/DOCX) và `./gradlew test --tests "*PublicDocument*Test*" --tests "*ClassificationResultServiceTest*"` (xác nhận preview KHÔNG tăng `downloadCount`, download CÓ tăng `downloadCount`, sort `downloads` đúng thứ tự).
-- [ ] **Step 6 (OpenAPI & Frontend U01–U04, M05–M06):**
+- [x] **Step 5 (Backend & AI Unit Test):** Chạy `pytest` cho `text_extractors.py` (PDF/PPTX/TXT/DOCX) và `./gradlew test --tests "*PublicDocument*Test*" --tests "*ClassificationResultServiceTest*"` (xác nhận preview KHÔNG tăng `downloadCount`, download CÓ tăng `downloadCount`, sort `downloads` đúng thứ tự).
+- [x] **Step 6 (OpenAPI & Frontend U01–U04, M05–M06):**
   - Sinh lại `api-contract.ts`.
   - Đổi `getPublicDocumentFile` trong `document.service.ts` sang gọi `/documents/public/{slug}/preview-url`.
   - Hiển thị `uploaderName` ("Người chia sẻ") trên `HomeDocumentPost` (U01), `DocumentCard` (U02), `PublicDocumentDetailPage` (U04); hiển thị `pageCount` (khi khác null) trên U02, U04, M05 (`AdminDocumentRow`), M06 (`AdminDocumentReviewPage`); hiển thị `downloadCount` trên U04 và bật nút sắp xếp `"Tải nhiều"` gọi `sort=downloads` server-side trên `CollectionDetailPage` (U03) & `DocumentsPage` (U02).
   - Dọn U03 (`CollectionDetailPage.tsx`): bỏ chỉ số "số môn học" và bỏ đếm client `có đáp án` trên 100 mục (hoặc chỉ hiện tổng `tài liệu` thật cho chính xác).
-- [ ] **Step 7 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
+- [x] **Step 7 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
 - [ ] **Step 8 (Commit):** `feat(phase2): document pageCount, uploader metadata, download count and preview separation`.
 
 ---

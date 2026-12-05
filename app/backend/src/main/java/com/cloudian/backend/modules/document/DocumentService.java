@@ -626,7 +626,8 @@ public class DocumentService {
                 submission.getSubmittedAt(),
                 submission.getReviewedAt(),
                 submission.getRejectionReason(),
-                document.getRemovalReason());
+                document.getRemovalReason(),
+                media.getPageCount());
     }
 
     private void saveTags(Document document, List<String> tagSlugs) {

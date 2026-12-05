@@ -15,6 +15,8 @@ export function DocumentCard({ document }: { document: PublicDocument }) {
             <span className="line-clamp-2 text-label leading-[1.35] font-semibold text-strong">
                 {document.title}
             </span>
+            {document.uploaderName && <span className="text-caption text-muted">Người chia sẻ: {document.uploaderName}</span>}
+            {document.pageCount != null && <span className="text-caption text-muted">{document.pageCount} trang</span>}
         </Link>
     );
 }

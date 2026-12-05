@@ -225,5 +225,8 @@ export async function fetchDocumentFile(url: string): Promise<Blob> {
 }
 
 export async function getPublicDocumentFile(slug: string): Promise<Blob> {
-    return fetchDocumentFile(await getPublicDocumentDownloadUrl(slug));
+    const response = await publicClient.get<PublicDownloadUrlResponse>(
+        `/documents/public/${encodeURIComponent(slug)}/preview-url`
+    );
+    return fetchDocumentFile(response.data.downloadUrl);
 }

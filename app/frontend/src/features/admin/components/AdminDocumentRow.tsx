@@ -71,9 +71,8 @@ export function AdminDocumentRow({
                     ADMIN_TD_CLASS,
                     'text-right text-faint tabular-nums'
                 )}
-                title="API chưa trả số trang"
             >
-                —
+                {submission.pageCount ?? '—'}
             </td>
             <td className={ADMIN_TD_CLASS}>
                 <Pill tone={status.tone}>{status.label}</Pill>

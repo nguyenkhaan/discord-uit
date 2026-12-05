@@ -126,6 +126,9 @@ function Info({
         { label: 'Bộ sưu tập', value: collectionName || 'Chưa phân loại' },
         { label: 'Loại tệp', value: type },
         { label: 'Kích thước', value: formatFileSize(document.sizeBytes) },
+        ...(document.pageCount != null ? [{ label: 'Số trang', value: String(document.pageCount) }] : []),
+        { label: 'Lượt tải', value: String(document.downloadCount) },
+        { label: 'Người chia sẻ', value: document.uploaderName || 'Không xác định' },
     ];
     return (
         <>
