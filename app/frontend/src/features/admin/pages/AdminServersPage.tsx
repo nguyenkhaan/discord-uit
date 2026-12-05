@@ -1,24 +1,24 @@
-import { Lock, ServerOff, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Lock, LockOpen, ServerOff, Trash2 } from 'lucide-react';
+import { useId, useState } from 'react';
 import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/common/Modal';
 import { Notice } from '@/components/common/Notice';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
-import { mockServers } from '@/features/admin/admin.mock';
+import { Skeleton } from '@/components/common/Skeleton';
 import {
-    SERVER_CATEGORY_META,
-    SERVER_STATUS_META,
-} from '@/features/admin/admin.meta';
-import type {
-    AdminSelectOption,
-    AdminServer,
-    AdminServerStatus,
-} from '@/features/admin/admin.type';
+    adminServerKeys,
+    useAdminServersQuery,
+    useUpdateAdminServerStatusMutation,
+} from '@/features/admin/admin-servers.hooks';
 import {
-    formatAdminDate,
-    paginate,
-    toTimestamp,
-} from '@/features/admin/admin.utils';
+    ADMIN_SERVER_STATUS_META,
+    type AdminServerRealStatus,
+    type AdminServerSort,
+} from '@/features/admin/admin-servers.service';
+import type { AdminSelectOption } from '@/features/admin/admin.type';
+import { formatAdminDate, formatAdminNumber } from '@/features/admin/admin.utils';
+import { AdminBadge } from '@/features/admin/components/AdminBadge';
 import { AdminFilterSelect } from '@/features/admin/components/AdminFilterSelect';
 import { AdminPageHeader } from '@/features/admin/components/AdminPageHeader';
 import { AdminPagination } from '@/features/admin/components/AdminPagination';
@@ -28,101 +28,131 @@ import { AdminEmptyRow } from '@/features/admin/components/AdminTableStates';
 import { ADMIN_TH_CLASS } from '@/features/admin/components/adminVariants';
 import { useAdminDeleteServerMutation } from '@/features/server/server-admin.hooks';
 import { getApiErrorMessage } from '@/lib/api-error';
+import { showToast } from '@/lib/toast';
 
-type StatusFilter = 'ALL' | AdminServerStatus;
-type SortOrder = 'MOST_MEMBERS' | 'NEWEST' | 'OLDEST';
+type StatusFilter = 'ALL' | AdminServerRealStatus;
+
 const STATUS_OPTIONS: AdminSelectOption<StatusFilter>[] = [
     { value: 'ALL', label: 'Tất cả' },
-    ...Object.entries(SERVER_STATUS_META).map(([value, meta]) => ({
-        value: value as AdminServerStatus,
-        label: meta.label,
-    })),
+    { value: 'ACTIVE', label: 'Hoạt động' },
+    { value: 'LOCKED', label: 'Đã khóa' },
+    { value: 'CLOSED', label: 'Đã đóng' },
 ];
-const SORT_OPTIONS: AdminSelectOption<SortOrder>[] = [
+
+const SORT_OPTIONS: AdminSelectOption<AdminServerSort>[] = [
     { value: 'MOST_MEMBERS', label: 'Nhiều thành viên' },
     { value: 'NEWEST', label: 'Mới nhất' },
     { value: 'OLDEST', label: 'Cũ nhất' },
 ];
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const PAGE_SIZE = 20;
 
 export default function AdminServersPage() {
-    const [servers, setServers] = useState<AdminServer[]>(mockServers);
+    const queryClient = useQueryClient();
+    const statusReasonId = useId();
+    const deleteReasonId = useId();
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState<StatusFilter>('ALL');
-    const [sort, setSort] = useState<SortOrder>('MOST_MEMBERS');
+    const [sort, setSort] = useState<AdminServerSort>('MOST_MEMBERS');
     const [page, setPage] = useState(1);
-    const [selectedId, setSelectedId] = useState<string | null>(
-        () =>
-            mockServers.find((server) => server.status === 'LOCKED')?.id ??
-            mockServers[0]?.id ??
-            null
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [statusDialog, setStatusDialog] = useState<AdminServerRealStatus | null>(
+        null
     );
+    const [statusReason, setStatusReason] = useState('');
     const [deleting, setDeleting] = useState(false);
-    const [reason, setReason] = useState('');
+    const [deleteReason, setDeleteReason] = useState('');
+
+    const query = useAdminServersQuery({
+        q: search.trim() || undefined,
+        status: status === 'ALL' ? undefined : status,
+        sort,
+        page: page - 1,
+        size: PAGE_SIZE,
+    });
+    const statusMutation = useUpdateAdminServerStatusMutation();
     const deletion = useAdminDeleteServerMutation();
-    const filtered = useMemo(() => {
-        const q = search.trim().toLocaleLowerCase('vi');
-        return servers
-            .filter(
-                (server) =>
-                    (!q ||
-                        [
-                            server.name,
-                            server.ownerName,
-                            server.description,
-                        ].some((text) =>
-                            text.toLocaleLowerCase('vi').includes(q)
-                        )) &&
-                    (status === 'ALL' || server.status === status)
-            )
-            .sort((a, b) =>
-                sort === 'MOST_MEMBERS'
-                    ? b.memberCount - a.memberCount
-                    : sort === 'NEWEST'
-                      ? toTimestamp(b.createdAt) - toTimestamp(a.createdAt)
-                      : toTimestamp(a.createdAt) - toTimestamp(b.createdAt)
-            );
-    }, [servers, search, status, sort]);
+
+    const servers = query.data?.items ?? [];
+    const total = query.data?.totalElements ?? 0;
+    const totalPages = Math.max(1, query.data?.totalPages ?? 1);
     const selected =
-        filtered.find((server) => server.id === selectedId) ??
-        filtered[0] ??
+        servers.find((server) => server.id === selectedId) ??
+        servers[0] ??
         null;
-    const slice = paginate(filtered, page, 8);
-    const hasRealId = Boolean(selected && UUID.test(selected.id));
-    function closeDelete() {
-        if (deletion.isPending) return;
-        setDeleting(false);
-        setReason('');
-        deletion.reset();
+    const filtering = Boolean(search.trim()) || status !== 'ALL';
+
+    function closeStatusDialog() {
+        if (statusMutation.isPending) return;
+        setStatusDialog(null);
+        setStatusReason('');
     }
-    function deleteServer() {
-        if (
-            !selected ||
-            !UUID.test(selected.id) ||
-            !reason.trim() ||
-            deletion.isPending
-        )
-            return;
-        const id = selected.id;
-        deletion.mutate(
-            { serverId: id, reason: reason.trim() },
+
+    function confirmStatusChange() {
+        if (!selected || !statusDialog || !statusReason.trim()) return;
+        statusMutation.mutate(
+            {
+                serverId: selected.id,
+                request: {
+                    status: statusDialog,
+                    reason: statusReason.trim(),
+                },
+            },
             {
                 onSuccess: () => {
-                    setServers((current) =>
-                        current.filter((item) => item.id !== id)
+                    showToast(
+                        statusDialog === 'LOCKED'
+                            ? `Đã khóa server ${selected.name}.`
+                            : `Đã mở khóa server ${selected.name}.`
                     );
-                    setSelectedId(null);
-                    setDeleting(false);
-                    setReason('');
+                    closeStatusDialog();
+                },
+                onError: (error) => {
+                    showToast(
+                        getApiErrorMessage(
+                            error,
+                            { 404: 'Server không còn tồn tại.' },
+                            'Không thể cập nhật trạng thái server.'
+                        )
+                    );
                 },
             }
         );
     }
+
+    function closeDelete() {
+        if (deletion.isPending) return;
+        setDeleting(false);
+        setDeleteReason('');
+        deletion.reset();
+    }
+
+    function deleteServer() {
+        if (!selected || !deleteReason.trim() || deletion.isPending) return;
+        deletion.mutate(
+            { serverId: selected.id, reason: deleteReason.trim() },
+            {
+                onSuccess: () => {
+                    void queryClient.invalidateQueries({
+                        queryKey: adminServerKeys.all,
+                    });
+                    setSelectedId(null);
+                    setDeleting(false);
+                    setDeleteReason('');
+                    showToast(`Đã xóa server ${selected.name}.`);
+                },
+            }
+        );
+    }
+
+    const nextToggleStatus: AdminServerRealStatus =
+        selected?.status === 'ACTIVE' ? 'LOCKED' : 'ACTIVE';
+
     return (
         <>
             <AdminPageHeader
                 title="Server"
-                description="Quản lý thông tin các server trên UIT Connect."
+                description="Quản lý thông tin và trạng thái các server trên UIT Connect."
             />
             <div className="flex flex-col gap-5 xl:flex-row xl:items-start">
                 <section
@@ -159,213 +189,315 @@ export default function AdminServersPage() {
                                 />
                             </>
                         }
+                        action={
+                            <span className="text-label text-faint tabular-nums">
+                                {total} server
+                            </span>
+                        }
                     />
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[720px] border-collapse">
+                        <table className="w-full min-w-[640px] border-collapse">
                             <thead>
-                                <tr className="border-b border-line">
-                                    {[
-                                        'Server',
-                                        'Chủ server',
-                                        'Thành viên',
-                                        'Hoạt động gần nhất',
-                                        'Trạng thái',
-                                    ].map((label) => (
-                                        <th
-                                            scope="col"
-                                            key={label}
-                                            className={ADMIN_TH_CLASS}
-                                        >
-                                            {label}
-                                        </th>
-                                    ))}
+                                <tr>
+                                    <th className={ADMIN_TH_CLASS}>Server</th>
+                                    <th className={ADMIN_TH_CLASS}>
+                                        Chủ server
+                                    </th>
+                                    <th
+                                        className={`${ADMIN_TH_CLASS} text-right`}
+                                    >
+                                        Thành viên
+                                    </th>
+                                    <th className={ADMIN_TH_CLASS}>
+                                        Trạng thái
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {slice.items.length ? (
-                                    slice.items.map((server) => (
+                                {query.isPending ? (
+                                    <tr>
+                                        <td colSpan={4} className="py-4">
+                                            <div className="space-y-2">
+                                                {[0, 1, 2].map((key) => (
+                                                    <Skeleton
+                                                        key={key}
+                                                        className="h-12"
+                                                    />
+                                                ))}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ) : query.isError ? (
+                                    <tr>
+                                        <td
+                                            colSpan={4}
+                                            className="py-8 text-center text-label text-neg"
+                                        >
+                                            Không tải được danh sách server.{' '}
+                                            <button
+                                                type="button"
+                                                className="underline"
+                                                onClick={() =>
+                                                    void query.refetch()
+                                                }
+                                            >
+                                                Thử lại
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ) : servers.length === 0 ? (
+                                    <AdminEmptyRow
+                                        colSpan={4}
+                                        isFiltering={filtering}
+                                        emptyIcon={ServerOff}
+                                        emptyTitle="Chưa có server nào"
+                                    />
+                                ) : (
+                                    servers.map((server) => (
                                         <AdminServerRow
                                             key={server.id}
                                             server={server}
-                                            selected={server.id === selectedId}
+                                            selected={
+                                                selected?.id === server.id
+                                            }
                                             onSelect={() =>
                                                 setSelectedId(server.id)
                                             }
                                         />
                                     ))
-                                ) : (
-                                    <AdminEmptyRow
-                                        colSpan={5}
-                                        isFiltering={
-                                            Boolean(search.trim()) ||
-                                            status !== 'ALL'
-                                        }
-                                        emptyIcon={ServerOff}
-                                        emptyTitle="Chưa có server nào"
-                                    />
                                 )}
                             </tbody>
                         </table>
                     </div>
-                    <AdminPagination
-                        compact
-                        end={slice.end}
-                        itemLabel="server"
-                        onPageChange={setPage}
-                        page={slice.page}
-                        start={slice.start}
-                        totalItems={filtered.length}
-                        totalPages={slice.totalPages}
-                    />
+                    {total > PAGE_SIZE && (
+                        <AdminPagination
+                            page={page}
+                            totalPages={totalPages}
+                            start={(page - 1) * PAGE_SIZE}
+                            end={Math.min(page * PAGE_SIZE, total)}
+                            totalItems={total}
+                            itemLabel="server"
+                            onPageChange={setPage}
+                        />
+                    )}
                 </section>
                 {selected && (
                     <aside
                         aria-label="Chi tiết server"
-                        className="flex w-full flex-col gap-4 rounded-xl border border-line bg-surface p-5 xl:w-[380px] xl:shrink-0"
+                        className="w-full shrink-0 overflow-hidden rounded-xl border border-card bg-surface xl:w-[340px]"
                     >
-                        <div className="flex items-center gap-3">
+                        {selected.groupImageUrl ? (
+                            <img
+                                src={selected.groupImageUrl}
+                                alt=""
+                                className="h-[130px] w-full object-cover"
+                            />
+                        ) : (
                             <PlaceholderPic
                                 seed={selected.id}
-                                variant="server"
-                                className="size-11 rounded-xl"
+                                className="h-[130px] w-full"
                             />
-                            <div className="min-w-0 flex-1">
-                                <h2 className="truncate text-section font-semibold text-strong">
+                        )}
+                        <div className="space-y-4 p-5">
+                            <div className="flex items-start justify-between gap-2">
+                                <h2 className="text-base font-bold text-strong">
                                     {selected.name}
                                 </h2>
-                                <p className="text-caption text-faint">
-                                    Tạo {formatAdminDate(selected.createdAt)} ·{' '}
-                                    {selected.memberCount} thành viên
-                                </p>
-                            </div>
-                            <Button
-                                aria-label="Đóng chi tiết server"
-                                size="icon"
-                                variant="ghost"
-                                onClick={() => setSelectedId(null)}
-                            >
-                                <X aria-hidden="true" className="size-4" />
-                            </Button>
-                        </div>
-                        {selected.status === 'LOCKED' && (
-                            <Notice tone="neg">
-                                Server đang bị khóa. Chưa có thông tin người
-                                khóa và lý do.
-                            </Notice>
-                        )}
-                        <dl>
-                            {[
-                                ['Chủ server', selected.ownerName],
-                                [
-                                    'Lĩnh vực',
-                                    SERVER_CATEGORY_META[selected.category]
-                                        .label,
-                                ],
-                                ['Báo cáo liên quan', '—'],
-                                ['Tin nhắn 30 ngày', '—'],
-                            ].map(([label, value]) => (
-                                <div
-                                    key={label}
-                                    className="flex items-center justify-between gap-3 border-b border-rule py-2 text-label"
+                                <AdminBadge
+                                    tone={
+                                        ADMIN_SERVER_STATUS_META[
+                                            selected.status
+                                        ].tone
+                                    }
                                 >
-                                    <dt className="text-faint">{label}</dt>
+                                    {
+                                        ADMIN_SERVER_STATUS_META[
+                                            selected.status
+                                        ].label
+                                    }
+                                </AdminBadge>
+                            </div>
+                            <p className="text-label text-muted">
+                                {selected.description?.trim() ||
+                                    'Server chưa có mô tả.'}
+                            </p>
+                            <dl className="space-y-2 border-t border-rule pt-3 text-label">
+                                <div className="flex justify-between gap-2">
+                                    <dt className="text-faint">Chủ server</dt>
                                     <dd className="font-semibold text-strong">
-                                        {value}
+                                        {selected.ownerName}
                                     </dd>
                                 </div>
-                            ))}
-                        </dl>
-                        <Notice
-                            tone="info"
-                            icon={
-                                <Lock
-                                    aria-hidden="true"
-                                    className="size-4 shrink-0"
-                                />
-                            }
-                        >
-                            Nội dung chat riêng tư không hiển thị cho quản trị
-                            viên.
-                        </Notice>
-                        <div className="mt-auto flex flex-col gap-2">
-                            <Button
-                                variant="secondary"
-                                disabled
-                                title="Chưa có API quản trị trạng thái server"
-                            >
-                                {selected.status === 'LOCKED'
-                                    ? 'Mở khóa server'
-                                    : 'Khóa server'}
-                            </Button>
-                            <Button
-                                variant="danger"
-                                disabled={!hasRealId}
-                                title={
-                                    !hasRealId
-                                        ? 'Không thể xóa server từ dữ liệu minh họa'
-                                        : undefined
-                                }
-                                onClick={() => setDeleting(true)}
-                            >
-                                Xóa server…
-                            </Button>
+                                <div className="flex justify-between gap-2">
+                                    <dt className="text-faint">Thành viên</dt>
+                                    <dd className="font-semibold text-strong tabular-nums">
+                                        {formatAdminNumber(
+                                            selected.memberCount
+                                        )}
+                                    </dd>
+                                </div>
+                                <div className="flex justify-between gap-2">
+                                    <dt className="text-faint">Ngày tạo</dt>
+                                    <dd className="font-semibold text-strong tabular-nums">
+                                        {formatAdminDate(selected.createdAt)}
+                                    </dd>
+                                </div>
+                            </dl>
+                            <div className="flex flex-col gap-2 border-t border-rule pt-3">
+                                <Button
+                                    variant="secondary"
+                                    fullWidth
+                                    onClick={() =>
+                                        setStatusDialog(nextToggleStatus)
+                                    }
+                                >
+                                    {nextToggleStatus === 'LOCKED' ? (
+                                        <>
+                                            <Lock
+                                                aria-hidden="true"
+                                                size={15}
+                                                strokeWidth={1.6}
+                                            />
+                                            Khóa server
+                                        </>
+                                    ) : (
+                                        <>
+                                            <LockOpen
+                                                aria-hidden="true"
+                                                size={15}
+                                                strokeWidth={1.6}
+                                            />
+                                            Mở khóa server
+                                        </>
+                                    )}
+                                </Button>
+                                <Button
+                                    variant="danger"
+                                    fullWidth
+                                    onClick={() => setDeleting(true)}
+                                >
+                                    <Trash2
+                                        aria-hidden="true"
+                                        size={15}
+                                        strokeWidth={1.6}
+                                    />
+                                    Xóa server
+                                </Button>
+                            </div>
                         </div>
                     </aside>
                 )}
             </div>
             <Modal
-                isOpen={deleting}
-                onClose={closeDelete}
-                isCloseDisabled={deletion.isPending}
-                title="Xóa server?"
-                size="sm"
+                isOpen={Boolean(statusDialog && selected)}
+                onClose={closeStatusDialog}
+                title={
+                    statusDialog === 'LOCKED'
+                        ? 'Khóa server'
+                        : 'Mở khóa server'
+                }
+                description={selected?.name}
                 footer={
                     <>
                         <Button
-                            variant="secondary"
+                            variant="ghost"
+                            onClick={closeStatusDialog}
+                            disabled={statusMutation.isPending}
+                        >
+                            Hủy
+                        </Button>
+                        <Button
+                            variant={
+                                statusDialog === 'LOCKED' ? 'danger' : 'primary'
+                            }
+                            onClick={confirmStatusChange}
+                            disabled={
+                                !statusReason.trim() || statusMutation.isPending
+                            }
+                        >
+                            {statusDialog === 'LOCKED'
+                                ? 'Xác nhận khóa'
+                                : 'Xác nhận mở khóa'}
+                        </Button>
+                    </>
+                }
+            >
+                <div>
+                    <label
+                        htmlFor={statusReasonId}
+                        className="mb-1.5 block text-label font-semibold text-strong"
+                    >
+                        Lý do (lưu nhật ký kiểm toán)
+                    </label>
+                    <textarea
+                        id={statusReasonId}
+                        value={statusReason}
+                        onChange={(event) =>
+                            setStatusReason(event.target.value)
+                        }
+                        rows={3}
+                        maxLength={500}
+                        placeholder="Nhập lý do thay đổi trạng thái server…"
+                        className="w-full rounded-lg border border-control bg-surface px-3 py-2 text-label text-default placeholder:text-faint focus-visible:outline-2 focus-visible:outline-accent"
+                    />
+                </div>
+            </Modal>
+            <Modal
+                isOpen={deleting && Boolean(selected)}
+                onClose={closeDelete}
+                title="Xóa server"
+                description={`Xóa vĩnh viễn server "${selected?.name ?? ''}". Hành động này không thể hoàn tác.`}
+                footer={
+                    <>
+                        <Button
+                            variant="ghost"
                             onClick={closeDelete}
                             disabled={deletion.isPending}
                         >
                             Hủy
                         </Button>
                         <Button
-                            variant="danger-fill"
+                            variant="danger"
                             onClick={deleteServer}
-                            disabled={!reason.trim() || deletion.isPending}
+                            disabled={
+                                !deleteReason.trim() || deletion.isPending
+                            }
                         >
-                            {deletion.isPending ? 'Đang xóa...' : 'Xóa server'}
+                            {deletion.isPending ? 'Đang xóa…' : 'Xóa server'}
                         </Button>
                     </>
                 }
             >
-                <p className="mb-3 text-label text-muted">
-                    Server và thành viên sẽ bị xóa. Thao tác không thể hoàn tác.
-                </p>
-                <label
-                    htmlFor="admin-delete-server-reason"
-                    className="mb-1 block text-label font-semibold text-strong"
-                >
-                    Lý do xóa
-                </label>
-                <textarea
-                    id="admin-delete-server-reason"
-                    value={reason}
-                    onChange={(event) => setReason(event.target.value)}
-                    disabled={deletion.isPending}
-                    className="min-h-24 w-full rounded-lg border border-control bg-surface p-3 text-label text-default focus-visible:outline-2 focus-visible:outline-accent"
-                />
-                {deletion.isError && (
-                    <Notice tone="neg">
-                        {getApiErrorMessage(
-                            deletion.error,
-                            {
-                                403: 'Bạn không có quyền xóa server.',
-                                404: 'Server không còn tồn tại.',
-                            },
-                            'Không thể xóa server. Vui lòng thử lại.'
-                        )}
-                    </Notice>
-                )}
+                <div className="space-y-3">
+                    <div>
+                        <label
+                            htmlFor={deleteReasonId}
+                            className="mb-1.5 block text-label font-semibold text-strong"
+                        >
+                            Lý do xóa server
+                        </label>
+                        <textarea
+                            id={deleteReasonId}
+                            value={deleteReason}
+                            onChange={(event) =>
+                                setDeleteReason(event.target.value)
+                            }
+                            rows={3}
+                            maxLength={500}
+                            placeholder="Nhập lý do xóa server…"
+                            className="w-full rounded-lg border border-control bg-surface px-3 py-2 text-label text-default placeholder:text-faint focus-visible:outline-2 focus-visible:outline-accent"
+                        />
+                    </div>
+                    {deletion.isError && (
+                        <Notice tone="neg">
+                            {getApiErrorMessage(
+                                deletion.error,
+                                { 404: 'Server không còn tồn tại.' },
+                                'Không thể xóa server.'
+                            )}
+                        </Notice>
+                    )}
+                </div>
             </Modal>
         </>
     );

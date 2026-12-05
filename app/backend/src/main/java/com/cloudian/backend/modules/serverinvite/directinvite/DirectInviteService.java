@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.cloudian.backend.commons.enums.ServerInviteStatus;
 import com.cloudian.backend.commons.enums.ServerInviteType;
 import com.cloudian.backend.commons.enums.ServerMemberRole;
+import com.cloudian.backend.commons.enums.ServerStatus;
 import com.cloudian.backend.exceptions.ApiException;
 import com.cloudian.backend.exceptions.StorageException;
 import com.cloudian.backend.models.Server;
@@ -223,8 +224,12 @@ public class DirectInviteService {
     }
 
     private Server findAndLockActiveServer(UUID serverId) {
-        return serverRepository.findByIdAndDeletedAtIsNullForUpdate(serverId)
+        Server server = serverRepository.findByIdAndDeletedAtIsNullForUpdate(serverId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, SERVER_NOT_FOUND));
+        if (server.getStatus() != ServerStatus.ACTIVE) {
+            throw new ApiException(HttpStatus.CONFLICT, "Server is not active.");
+        }
+        return server;
     }
 
     private UserAccount findUser(UUID userId) {

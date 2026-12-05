@@ -15,12 +15,14 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.cloudian.backend.commons.enums.MediaStatus;
+import com.cloudian.backend.commons.enums.ServerStatus;
 import com.cloudian.backend.exceptions.ApiException;
 import com.cloudian.backend.exceptions.StorageException;
 import com.cloudian.backend.models.ChatMessageAttachment;
@@ -28,6 +30,7 @@ import com.cloudian.backend.models.Media;
 import com.cloudian.backend.modules.chat.dto.ChatAttachmentResponse;
 import com.cloudian.backend.repositories.ChatMessageAttachmentRepository;
 import com.cloudian.backend.repositories.MediaRepository;
+import com.cloudian.backend.repositories.ServerRepository;
 import com.cloudian.backend.repositories.UserAccountRepository;
 import com.cloudian.backend.services.ImageUploadService;
 import com.cloudian.backend.services.StorageService;
@@ -56,6 +59,7 @@ public class ChatAttachmentService {
     private final MediaRepository mediaRepository;
     private final ChatMessageAttachmentRepository attachmentRepository;
     private final UserAccountRepository userAccountRepository;
+    private final ServerRepository serverRepository;
 
     public ChatAttachmentService(
             ImageUploadService imageUploadService,
@@ -63,16 +67,41 @@ public class ChatAttachmentService {
             MediaRepository mediaRepository,
             ChatMessageAttachmentRepository attachmentRepository,
             UserAccountRepository userAccountRepository) {
+        this(
+                imageUploadService,
+                storageService,
+                mediaRepository,
+                attachmentRepository,
+                userAccountRepository,
+                null);
+    }
+
+    @Autowired
+    public ChatAttachmentService(
+            ImageUploadService imageUploadService,
+            StorageService storageService,
+            MediaRepository mediaRepository,
+            ChatMessageAttachmentRepository attachmentRepository,
+            UserAccountRepository userAccountRepository,
+            ServerRepository serverRepository) {
         this.imageUploadService = imageUploadService;
         this.storageService = storageService;
         this.mediaRepository = mediaRepository;
         this.attachmentRepository = attachmentRepository;
         this.userAccountRepository = userAccountRepository;
+        this.serverRepository = serverRepository;
     }
 
     /** Lưu ảnh hoặc tệp PDF/TXT/DOCX vào MinIO và tạo media READY */
     @Transactional
     public ChatAttachmentResponse upload(UUID serverId, UUID uploaderUserId, MultipartFile file) {
+        if (serverRepository != null) {
+            serverRepository.findByIdAndDeletedAtIsNull(serverId)
+                    .filter(s -> s.getStatus() != ServerStatus.ACTIVE)
+                    .ifPresent(s -> {
+                        throw new ApiException(HttpStatus.CONFLICT, "Server is not active.");
+                    });
+        }
         if (file == null || file.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Please choose a file to upload.");
         }

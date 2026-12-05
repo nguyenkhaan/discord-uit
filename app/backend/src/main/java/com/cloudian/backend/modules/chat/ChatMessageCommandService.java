@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.cloudian.backend.commons.enums.ServerMemberRole;
+import com.cloudian.backend.commons.enums.ServerStatus;
 import com.cloudian.backend.exceptions.ApiException;
 import com.cloudian.backend.models.ChatMessage;
 import com.cloudian.backend.modules.chat.dto.ChatMessageResponse;
@@ -37,6 +38,7 @@ public class ChatMessageCommandService {
         String content = normalizeContent(rawContent);
         requireActiveRole(serverId, userId);
         ChatMessage message = loadForUpdate(serverId, messageId);
+        requireActiveServer(message);
 
         if (message.getMessageType() != null && message.getMessageType().isSystem()) {
             throw new ApiException(HttpStatus.FORBIDDEN, "System messages cannot be edited.");
@@ -62,6 +64,7 @@ public class ChatMessageCommandService {
     public ChatMessageResponse delete(UUID serverId, UUID messageId, UUID userId, String reason) {
         ServerMemberRole requesterRole = requireActiveRole(serverId, userId);
         ChatMessage message = loadForUpdate(serverId, messageId);
+        requireActiveServer(message);
         if (message.getMessageType() != null && message.getMessageType().isSystem()) {
             throw new ApiException(HttpStatus.FORBIDDEN, "System messages cannot be deleted.");
         }
@@ -108,6 +111,14 @@ public class ChatMessageCommandService {
     private ChatMessage loadForUpdate(UUID serverId, UUID messageId) {
         return messageRepository.findByIdAndServerIdForUpdate(serverId, messageId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Message not found."));
+    }
+
+    private static void requireActiveServer(ChatMessage message) {
+        if (message.getServer() != null
+                && message.getServer().getStatus() != null
+                && message.getServer().getStatus() != ServerStatus.ACTIVE) {
+            throw new ApiException(HttpStatus.CONFLICT, "Server is not active.");
+        }
     }
 
     private String normalizeContent(String raw) {

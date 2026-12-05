@@ -477,16 +477,16 @@
 - Test: `AdminServerServiceTest.java`, `ServerStatusEnforcementTest.java`, `AdminAccountsServers.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Backend cưỡng chế `ServerStatus`):** Bổ sung guard từ chối thao tác ghi (`403`/`409`) khi `server.getStatus() != ServerStatus.ACTIVE` tại: gửi/sửa/xóa tin nhắn chat (`RealtimeChatMessageService`, `ChatMessageCommandService`), tải đính kèm (`ChatAttachmentService`), chia sẻ vào server (`ChatShareService`), thả/bỏ cảm xúc (`MessageReactionService`), tạo/chấp nhận lời mời trực tiếp (`DirectInviteService`), tạo/tham gia link mời (`InviteLinkService`) — vẫn giữ quyền đọc lịch sử tin nhắn khi `LOCKED`.
-- [ ] **Step 2 (Backend API M03):** Bổ sung vào `AdminServerController` (`@PreAuthorize("hasRole('ADMIN')")`, `@PathVariable("serverId")`):
+- [x] **Step 1 (Backend cưỡng chế `ServerStatus`):** Bổ sung guard từ chối thao tác ghi (`403`/`409`) khi `server.getStatus() != ServerStatus.ACTIVE` tại: gửi/sửa/xóa tin nhắn chat (`RealtimeChatMessageService`, `ChatMessageCommandService`), tải đính kèm (`ChatAttachmentService`), chia sẻ vào server (`ChatShareService`), thả/bỏ cảm xúc (`MessageReactionService`), tạo/chấp nhận lời mời trực tiếp (`DirectInviteService`), tạo/tham gia link mời (`InviteLinkService`) — vẫn giữ quyền đọc lịch sử tin nhắn khi `LOCKED`.
+- [x] **Step 2 (Backend API M03):** Bổ sung vào `AdminServerController` (`@PreAuthorize("hasRole('ADMIN')")`, `@PathVariable("serverId")`):
   - `GET /admin/servers?q=&status=&sort=&page=&size=` trả phân trang với UUID thật, `name`, `description`, `groupImageUrl` (presigned), `ownerName`, `memberCount`, `status` (`ACTIVE | LOCKED | CLOSED`), `createdAt`.
   - `PATCH /admin/servers/{serverId}/status` cho admin đổi trạng thái `ACTIVE` / `LOCKED` / `CLOSED` kèm lý do và ghi `AuditLog` (`occurredAt`, `retainUntil`). Giữ nguyên `DELETE /admin/servers/{serverId}` hiện có.
-- [ ] **Step 3 (Backend Unit Test):** Viết unit test kiểm tra danh sách phân trang/lọc, đổi trạng thái ghi audit, và chặn chat/attachment/share/reaction/invite khi server ở trạng thái `LOCKED`/`CLOSED`. Chạy `./gradlew test --tests "*AdminServer*Test*" --tests "*ServerStatus*Test*"`.
-- [ ] **Step 4 (OpenAPI & Frontend M03):**
+- [x] **Step 3 (Backend Unit Test):** Viết unit test kiểm tra danh sách phân trang/lọc, đổi trạng thái ghi audit, và chặn chat/attachment/share/reaction/invite khi server ở trạng thái `LOCKED`/`CLOSED`. Chạy `./gradlew test --tests "*AdminServer*Test*" --tests "*ServerStatus*Test*"`.
+- [x] **Step 4 (OpenAPI & Frontend M03):**
   - Sinh lại `api-contract.ts`.
   - Nối `AdminServersPage.tsx` vào API thật: cập nhật bộ lọc trạng thái khớp `ACTIVE | LOCKED | CLOSED`, bỏ các cột/chỉ số không làm (`Hoạt động gần nhất`, `Báo cáo`, `Tin nhắn 30 ngày`, `category`), bật nút **Khóa / Mở khóa server** (mở dialog nhập lý do) và nút **Xóa server** (UUID thật), xóa `mockServers` khỏi trang.
-- [ ] **Step 5 (Frontend Unit Test & Check):** Cập nhật `AdminAccountsServers.test.tsx`, chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
-- [ ] **Step 6 (Commit):** `feat(phase2): real admin server management and backend ServerStatus enforcement`.
+- [x] **Step 5 (Frontend Unit Test & Check):** Cập nhật `AdminAccountsServers.test.tsx`, chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
+- [x] **Step 6 (Commit):** `feat(phase2): real admin server management and backend ServerStatus enforcement`.
 
 ---
 
