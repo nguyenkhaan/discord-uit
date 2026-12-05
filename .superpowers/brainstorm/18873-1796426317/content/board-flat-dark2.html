@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UIT Connect Flat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============ Design tokens (Minimalism Dark + Light) ============ */
+.th-dark{
+  --ground:#121212; --surface:#1E1E1E; --raised:rgba(255,255,255,.1); --hover:#242424; --sunken:#0E0E0E;
+  --border:#333333; --rule:#2A2A2A; --control:#444444;
+  --text:#E0E0E0; --strong:#F5F5F5; --muted:#A3A3A3; --faint:#8C8C8C;
+  --accent:#2453D6; --accent-hover:#1C43B8; --accent-ink:#8FB0FF; --accent-soft:rgba(36,83,214,.14); --on-accent:#FFFFFF;
+  --pos:#3FC07A; --pos-bg:#172A1D; --neg:#E5566F; --neg-bg:#2C1A20; --neg-fill:#D23F5A; --warn:#E0B341; --warn-bg:#2A2414; --info:#7FB2FF; --info-bg:#17222F;
+  --av-bg-l:22%; --av-bg-s:28%; --av-ink-l:80%; --av-ink-s:65%;
+  --stage:#0B0B0B; --tile:#1A1A1A;
+  color-scheme:dark;
+}
+.th-light{
+  --ground:#FAFAFA; --surface:#FFFFFF; --raised:#F4F4F5; --hover:#F1F1F2; --sunken:#F4F4F5;
+  --border:#E5E5E5; --rule:#EFEFEF; --control:#D4D4D8;
+  --text:rgba(255,255,255,.1); --strong:#0A0A0A; --muted:#5C5C5C; --faint:#6B6B6B;
+  --accent:#2453D6; --accent-hover:#1C43B8; --accent-ink:#1E46C0; --accent-soft:#E7EEFF; --on-accent:#FFFFFF;
+  --pos:#247B50; --pos-bg:#DCFAE5; --neg:#C4242A; --neg-bg:#FFEDEA; --neg-fill:#D0303F; --warn:#92400E; --warn-bg:#FFF6DB; --info:#1F5FBF; --info-bg:#E8F1FF;
+  --av-bg-l:91%; --av-bg-s:60%; --av-ink-l:30%; --av-ink-s:45%;
+  --stage:#18181B; --tile:#232327;
+  color-scheme:light;
+}
+
+/* ============ Board chrome (the page that holds the artboards) ============ */
+:root{--b-bg:#0C0C0C;--b-panel:#151515;--b-line:#2A2A2A;--b-text:#E0E0E0;--b-muted:#9A9A9A;--b-accent:#8FB0FF}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--b-bg:#ECECEE;--b-panel:#FFFFFF;--b-line:#DADADD;--b-text:#1A1A1A;--b-muted:#5E5E63;--b-accent:#1E46C0}}
+:root[data-theme="light"]{--b-bg:#ECECEE;--b-panel:#FFFFFF;--b-line:#DADADD;--b-text:#1A1A1A;--b-muted:#5E5E63;--b-accent:#1E46C0}
+:root[data-theme="dark"]{--b-bg:#0C0C0C;--b-panel:#151515;--b-line:#2A2A2A;--b-text:#E0E0E0;--b-muted:#9A9A9A;--b-accent:#8FB0FF}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--b-bg);color:var(--b-text);font-family:Archivo,system-ui,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.b-top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px 24px;background:var(--b-panel);border-bottom:1px solid var(--b-line)}
+.b-top h1{font-size:16px;font-weight:600;margin:0}
+.b-top .sub{color:var(--b-muted);font-size:13px}
+.b-seg{display:inline-flex;border:1px solid var(--b-line);border-radius:6px;overflow:hidden}
+.b-seg button{font:inherit;font-size:13px;background:transparent;color:var(--b-muted);border:0;padding:6px 12px;cursor:pointer}
+.b-seg button+button{border-left:1px solid var(--b-line)}
+.b-seg button[aria-pressed="true"]{background:var(--b-line);color:var(--b-text)}
+.b-seg button:focus-visible{outline:2px solid var(--b-accent);outline-offset:-2px}
+.b-ctrls{display:flex;gap:12px;margin-left:auto;flex-wrap:wrap}
+.b-layout{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.b-index{position:sticky;top:57px;align-self:start;height:calc(100vh - 57px);overflow:auto;padding:20px 16px;border-right:1px solid var(--b-line)}
+.b-index h4{font-size:12px;color:var(--b-muted);font-weight:500;margin:16px 0 6px}
+.b-index a{display:block;color:var(--b-text);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:4px}
+.b-index a:hover{background:var(--b-line)}
+.b-index a span{color:var(--b-muted);font-family:'JetBrains Mono',monospace;font-size:11px;margin-right:6px}
+.b-main{padding:24px 32px 80px;min-width:0}
+.b-group{margin:8px 0 40px}
+.b-group>h2{font-size:20px;font-weight:600;margin:24px 0 4px}
+.b-group>p{color:var(--b-muted);margin:0 0 20px;max-width:780px}
+.b-board{margin:0 0 40px}
+.b-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px}
+.b-head .id{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--b-accent)}
+.b-head h3{font-size:15px;font-weight:600;margin:0}
+.b-head code{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--b-muted)}
+.b-note{color:var(--b-muted);font-size:13px;margin:0 0 12px;max-width:900px}
+.b-frames{display:flex;gap:16px;align-items:flex-start}
+.b-frames.phone{gap:24px}
+.b-fwrap{flex:1;min-width:0}
+.b-fwrap.phone{flex:0 0 auto}
+.b-tag{font-size:11px;color:var(--b-muted);margin-bottom:4px}
+.frame{border:1px solid var(--b-line);border-radius:8px;overflow:hidden;transform-origin:0 0}
+.b-scale{overflow:hidden}
+@media (max-width:900px){.b-layout{grid-template-columns:1fr}.b-index{display:none}.b-main{padding:16px}.b-frames{flex-direction:column}.b-fwrap{width:100%}}
+
+/* ============ App components (live inside .frame) ============ */
+.app{background:var(--ground);color:var(--text);font-family:Archivo,system-ui,sans-serif;font-size:14px;line-height:1.5;position:relative;overflow:hidden}
+.app *{box-sizing:border-box}
+.app h1,.app h2,.app h3,.app h4,.app p{margin:0}
+.app .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.app .num{font-variant-numeric:tabular-nums}
+.app .muted{color:var(--muted)} .app .faint{color:var(--faint)} .app .strong{color:var(--strong)}
+.app .t-title{font-size:22px;font-weight:600;color:var(--strong);letter-spacing:-.01em}
+.app .t-sec{font-size:15px;font-weight:600;color:var(--strong)}
+.app .t-small{font-size:12px}
+.app .row{display:flex;align-items:center}
+.app .col{display:flex;flex-direction:column}
+.app .gap4{gap:4px}.app .gap6{gap:6px}.app .gap8{gap:8px}.app .gap12{gap:12px}.app .gap16{gap:16px}.app .gap20{gap:20px}.app .gap24{gap:24px}
+.app .grow{flex:1;min-width:0}
+.app .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.app svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app .card{background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.app .pad{padding:16px}.app .pad20{padding:20px}
+.app .div-b{border-bottom:1px solid var(--rule)}
+.app .hov:hover{background:var(--hover)}
+.app a{color:var(--accent-ink);text-decoration:none}
+.app a:hover{text-decoration:underline}
+
+.app .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--control);background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.app .btn:hover{background:var(--hover);border-color:var(--faint)}
+.app .btn:focus-visible,.app .input:focus-visible,.app .focus{outline:2px solid var(--accent);outline-offset:2px}
+.app .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.app .btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.app .btn-ghost{border-color:transparent;color:var(--muted)}
+.app .btn-ghost:hover{color:var(--strong);border-color:transparent}
+.app .btn-danger{color:var(--neg);border-color:var(--control)}
+.app .btn-danger-fill{background:var(--neg-fill);border-color:var(--neg-fill);color:#fff}
+.app .btn-lg{height:40px;padding:0 16px;font-size:14px}
+.app .btn-sm{height:28px;padding:0 10px;font-size:12px}
+.app .btn-icon{width:32px;padding:0}
+.app .btn[disabled]{opacity:.45;cursor:not-allowed}
+
+.app .input{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border:1px solid var(--control);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;width:100%}
+.app .input .ph{color:var(--faint)}
+.app .input>svg.i:last-child{margin-left:auto}
+.app .input.lg{height:44px;font-size:14px;padding:0 14px}
+.app .input.err{border-color:var(--neg)}
+.app .textarea{height:auto;min-height:96px;align-items:flex-start;padding:10px}
+.app .label{font-size:13px;font-weight:500;color:var(--text);margin-bottom:6px;display:block}
+.app .help{font-size:12px;color:var(--faint);margin-top:6px}
+.app .help.err{color:var(--neg)}
+.app .kbd{font-family:'JetBrains Mono',monospace;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:1px 5px;color:var(--faint)}
+
+.app .pill{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.app .pill.pos{background:var(--pos-bg);color:var(--pos)}
+.app .pill.neg{background:var(--neg-bg);color:var(--neg)}
+.app .pill.warn{background:var(--warn-bg);color:var(--warn)}
+.app .pill.info{background:var(--info-bg);color:var(--info)}
+.app .pill.neutral{background:var(--raised);color:var(--muted)}
+.app .pill.acc{background:var(--accent-soft);color:var(--accent-ink)}
+.app .chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:1px solid var(--border);border-radius:4px;font-size:12px;color:var(--muted);white-space:nowrap}
+.app .chip.on{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+.app .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.app .dot.acc{background:var(--accent)} .app .dot.pos{background:var(--pos)} .app .dot.off{background:transparent;border:1.5px solid var(--faint)}
+.app .badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.app .badge.n{background:var(--raised);color:var(--muted)}
+
+.app .av{--h:210;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:none;font-weight:600;background:hsl(var(--h) var(--av-bg-s) var(--av-bg-l));color:hsl(var(--h) var(--av-ink-s) var(--av-ink-l));position:relative}
+.app .av.sq{border-radius:8px}
+.app .av .st{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--pos);border:2px solid var(--surface)}
+.app .avs{display:flex}.app .avs .av{border:2px solid var(--surface);margin-left:-6px}.app .avs .av:first-child{margin-left:0}
+
+.app .ftype{display:inline-flex;align-items:center;justify-content:center;width:36px;height:44px;border:1px solid var(--border);border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:var(--muted);background:var(--raised);flex:none;position:relative}
+.app .ftype::after{content:"";position:absolute;top:-1px;right:-1px;width:9px;height:9px;background:var(--ground);border-left:1px solid var(--border);border-bottom:1px solid var(--border)}
+.app .ftype.sm{width:28px;height:34px;font-size:9px}
+
+.app .tabs{display:flex;gap:20px;border-bottom:1px solid var(--border)}
+.app .tab{padding:10px 0;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
+.app .tab.on{color:var(--strong);border-bottom-color:var(--accent)}
+.app .seg{display:inline-flex;border:1px solid var(--control);border-radius:6px;overflow:hidden}
+.app .seg span{padding:5px 12px;font-size:12px;color:var(--muted)}
+.app .seg span+span{border-left:1px solid var(--control)}
+.app .seg span.on{background:var(--raised);color:var(--strong)}
+
+.app table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.app .tbl th{font-size:12px;font-weight:500;color:var(--faint);text-align:left;padding:0 12px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+.app .tbl td{padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.app .tbl tr:hover td{background:var(--hover)}
+.app .tbl tr.sel td{background:var(--accent-soft)}
+.app .tbl .r{text-align:right}
+
+.app .toggle{width:34px;height:20px;border-radius:10px;background:var(--control);position:relative;flex:none}
+.app .toggle::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.app .toggle.on{background:var(--accent)} .app .toggle.on::after{left:17px}
+.app .check{width:16px;height:16px;border:1px solid var(--control);border-radius:4px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.app .check.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.app .check.on svg{width:12px;height:12px;stroke-width:2.4}
+.app .progress{height:4px;border-radius:2px;background:var(--raised);overflow:hidden}
+.app .progress>i{display:block;height:100%;background:var(--accent)}
+.app .notice{display:flex;gap:10px;padding:10px 12px;border-radius:6px;font-size:13px;border:1px solid var(--border)}
+.app .notice.pos{background:var(--pos-bg);border-color:transparent;color:var(--pos)}
+.app .notice.neg{background:var(--neg-bg);border-color:transparent;color:var(--neg)}
+.app .notice.warn{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.app .notice.info{background:var(--raised);color:var(--muted)}
+.app .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.app .modal{position:absolute;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.app .floating{background:var(--surface);border:1px solid var(--border);border-radius:8px}
+
+/* Shell: rail + context panel + content */
+.app .shell{display:flex;height:100%}
+.app .rail{width:72px;flex:none;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:4px;background:var(--ground)}
+.app .rail .mark{margin-bottom:12px}
+.app .r-item{width:56px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:8px;color:var(--faint);font-size:11px;font-weight:500;position:relative}
+.app .r-item svg.i{width:20px;height:20px}
+.app .r-item:hover{background:var(--hover);color:var(--text)}
+.app .r-item.on{color:var(--strong);background:var(--raised)}
+.app .r-item.on svg.i{color:var(--accent-ink)}
+.app .r-sep{width:28px;height:1px;background:var(--border);margin:8px 0}
+.app .r-srv{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;position:relative;margin:2px 0}
+.app .r-srv.on{outline:2px solid var(--accent);outline-offset:2px}
+.app .r-srv .live{position:absolute;bottom:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:var(--pos);border:2px solid var(--ground);display:flex;align-items:center;justify-content:center}
+.app .r-add{width:40px;height:40px;border-radius:10px;border:1px dashed var(--control);display:flex;align-items:center;justify-content:center;color:var(--faint);margin-top:2px}
+.app .r-bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.app .r-btn{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--faint);position:relative}
+.app .r-btn:hover{background:var(--hover);color:var(--text)}
+.app .r-btn .badge{position:absolute;top:2px;right:0;height:16px;min-width:16px;font-size:10px;padding:0 4px}
+.app .ctx{width:248px;flex:none;border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;min-height:0}
+.app .ctx-head{height:56px;padding:0 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);flex:none}
+.app .ctx-body{padding:12px;overflow:hidden;display:flex;flex-direction:column;gap:2px;flex:1}
+.app .ctx-label{font-size:12px;color:var(--faint);padding:14px 8px 6px;display:flex;align-items:center;justify-content:space-between}
+.app .c-item{display:flex;align-items:center;gap:10px;height:32px;padding:0 8px;border-radius:6px;color:var(--muted);font-size:13px}
+.app .c-item:hover{background:var(--hover);color:var(--text)}
+.app .c-item.on{background:var(--raised);color:var(--strong)}
+.app .c-item .n{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.app .main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.app .topbar{height:56px;flex:none;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 24px}
+.app .content{flex:1;overflow:hidden;padding:24px 32px}
+.app .crumb{font-size:13px;color:var(--faint);display:flex;align-items:center;gap:6px}
+.app .crumb svg.i{width:14px;height:14px}
+
+/* Admin console shell */
+.app .adm-top{height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--surface)}
+.app .adm-side{width:236px;flex:none;border-right:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:2px}
+.app .adm-body{display:flex;height:calc(100% - 56px)}
+.app .kpis{display:grid;grid-template-columns:repeat(4,1fr)}
+.app .kpis>div{padding:16px 20px}
+.app .kpis>div+div{border-left:1px solid var(--rule)}
+.app .kpi-v{font-size:26px;font-weight:600;color:var(--strong);font-variant-numeric:tabular-nums;line-height:1.2;margin-top:4px}
+
+/* Chat */
+.app .msg{display:flex;gap:12px;padding:6px 24px}
+.app .msg:hover{background:var(--hover)}
+.app .msg .meta{display:flex;align-items:baseline;gap:8px}
+.app .msg .name{font-weight:600;color:var(--strong);font-size:13px}
+.app .msg .time{font-size:12px;color:var(--faint)}
+.app .msg .body{font-size:14px;color:var(--text)}
+.app .msg.cont{padding-top:0}
+.app .quote{border-left:2px solid var(--control);padding:2px 0 2px 10px;font-size:12px;color:var(--muted);margin-bottom:4px}
+.app .react{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:1px solid var(--border);border-radius:12px;font-size:12px;color:var(--muted)}
+.app .react.mine{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+.app .daydiv{display:flex;align-items:center;gap:12px;padding:12px 24px;font-size:12px;color:var(--faint)}
+.app .daydiv::before,.app .daydiv::after{content:"";flex:1;height:1px;background:var(--rule)}
+.app .sys{display:flex;align-items:center;gap:8px;padding:6px 24px 6px 68px;font-size:13px;color:var(--muted)}
+
+/* Call stage */
+.app .tile{background:var(--tile);border-radius:8px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.app .tile .lbl{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:6px;font-size:12px;color:#EDEDED;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:4px}
+.app .tile.speaking{outline:2px solid var(--accent);outline-offset:-2px}
+.app .ctrl{width:44px;height:44px;border-radius:22px;border:1px solid #3A3A3A;display:flex;align-items:center;justify-content:center;color:#E0E0E0;background:#1E1E1E}
+.app .ctrl svg.i{width:20px;height:20px}
+.app .ctrl.off{background:#E0E0E0;color:#121212;border-color:#E0E0E0}
+.app .ctrl.leave{background:var(--neg-fill);border-color:var(--neg-fill);color:#fff;width:64px}
+
+/* Document viewer page */
+.app .page{background:#fff;color:#1a1a1a;border:1px solid var(--border);font-family:Georgia,serif}
+.app .ln{height:7px;background:#E4E4E7;border-radius:2px;margin:7px 0}
+
+/* Phone */
+.app .tabbar{height:64px;border-top:1px solid var(--border);display:flex;background:var(--surface)}
+.app .tabbar>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--faint)}
+.app .tabbar>div.on{color:var(--strong)} .app .tabbar>div.on svg.i{color:var(--accent-ink)}
+.app .tabbar svg.i{width:20px;height:20px}
+
+/* ================= Flat 2.0 layer (overrides the base tokens above) ================= */
+.th-dark{
+  --app-bg:#121212;
+  --ground:#171717; --surface:#1A1A1A; --raised:#242424; --hover:#202020; --sunken:#0E0E0E;
+  --border:#262626; --rule:#212121; --control:#383838;
+  --text:#E3E3E3; --strong:#FFFFFF; --muted:#A6A6A6; --faint:#8A8A8A;
+  --accent:#2453D6; --accent-hover:#1C43B8; --accent-ink:#7DA2FF; --accent-soft:#1A2440; --on-accent:#FFFFFF;
+  --pos:#4DC48A; --pos-bg:#18261E; --neg:#F07080; --neg-bg:#2E1B1D; --neg-fill:#E5484D; --warn:#E8B44F; --warn-bg:#2E2617; --info:#6FA4F5; --info-bg:#18222F;
+  --av-bg-l:28%; --av-bg-s:30%; --av-ink-l:86%; --av-ink-s:60%;
+  --stage:#0E0E0E; --tile:#1A1A1A; --fold:#121212;
+  --e1:0 1px 2px rgba(0,0,0,.45); --e2:0 6px 16px rgba(0,0,0,.50); --e3:0 18px 44px rgba(0,0,0,.60);
+}
+.th-light{
+  --app-bg:#F3F5FA;
+  --ground:#FFFFFF; --surface:#FFFFFF; --raised:#EEF2FA; --hover:#F2F5FB; --sunken:#EEF1F7;
+  --border:#E1E6F0; --rule:#EDF0F6; --control:#C9D1E0;
+  --text:#1B2236; --strong:#0B1222; --muted:#4A5470; --faint:#5E6883;
+  --accent:#2453D6; --accent-hover:#1C43B8; --accent-ink:#1E46C0; --accent-soft:#E6EDFD; --on-accent:#FFFFFF;
+  --pos:#1A8A52; --pos-bg:#E1F5E9; --neg:#C92D41; --neg-bg:#FDE8EB; --neg-fill:#E5484D; --warn:#8A5300; --warn-bg:#FFF1D2; --info:#1F5FC4; --info-bg:#E5EFFE;
+  --av-bg-l:90%; --av-bg-s:70%; --av-ink-l:30%; --av-ink-s:50%;
+  --stage:#121212; --tile:#1A1A1A; --fold:#F3F5FA;
+  --e1:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08); --e2:0 6px 16px rgba(16,24,40,.10); --e3:0 18px 44px rgba(16,24,40,.16);
+}
+.app{background:var(--app-bg)}
+.app .ftype::after{background:var(--fold)}
+.app .t-title{font-weight:700;letter-spacing:-.02em}
+
+/* Elevation instead of glass: solid cards, small shadow, a little more shadow when they float */
+.app .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--e1)}
+.th-light .card{border-color:transparent}
+.app .card.hov{transition:box-shadow .18s ease,transform .18s ease,background .18s ease}
+.app .card.hov:hover{box-shadow:var(--e2);transform:translateY(-2px);background:var(--surface)}
+
+/* Card-based shell: rail and context panel are solid cards; content sits on the page background */
+.app .shell{padding:12px;gap:12px}
+.app .rail{border:1px solid var(--border);border-radius:16px;background:var(--ground);box-shadow:var(--e1)}
+.app .ctx{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--e1);overflow:hidden}
+.th-light .rail,.th-light .ctx{border-color:transparent}
+.app .main{border-radius:16px;background:transparent;overflow:hidden}
+.app .topbar{background:transparent}
+.app .r-item,.app .c-item,.app .r-btn,.app .chip,.app .tab,.app .hov{transition:background .15s ease,color .15s ease,box-shadow .15s ease}
+.app .r-item{border-radius:12px}
+.app .r-item.on{background:var(--accent);color:#fff;box-shadow:var(--e1)}
+.app .r-item.on svg.i{color:#fff}
+.app .c-item{border-radius:8px}
+.app .c-item.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.app .r-srv{border-radius:12px;transition:transform .15s ease}
+.app .r-srv:hover{transform:translateY(-1px)}
+.app .r-srv .av{border-radius:12px !important}
+.app .r-srv.on{outline-color:var(--accent)}
+
+/* Controls: solid fills, one shadow step, short transitions */
+.app .btn{border-radius:8px;transition:background .15s ease,box-shadow .15s ease,transform .1s ease,border-color .15s ease}
+.app .btn:active{transform:scale(.98)}
+.app .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:var(--e1)}
+.app .btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);box-shadow:var(--e2)}
+.app .btn-danger-fill{background:var(--neg-fill);border-color:var(--neg-fill);box-shadow:var(--e1)}
+.app .input{background:var(--surface);border-radius:8px;transition:border-color .15s ease,box-shadow .15s ease}
+.app .input.lg{border-radius:12px;box-shadow:var(--e1)}
+.app .input:focus-within,.app .input.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.app .chip{border-radius:999px;padding:0 10px;background:var(--surface)}
+.app .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.app .seg{background:var(--surface);border-radius:8px}
+.app .seg span.on{background:var(--accent);color:#fff}
+.app .pill{font-weight:600}
+.app .badge{background:var(--accent)}
+.app .progress{background:var(--raised)} .app .progress>i{background:var(--accent)}
+.app .toggle{transition:background .15s ease} .app .toggle::after{transition:left .15s ease;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.app .check.on{background:var(--accent);border-color:var(--accent)}
+.app .tab{border-bottom-width:2px}
+.app .tab.on{border-bottom-color:var(--accent);color:var(--strong);font-weight:600}
+.app .react.mine{background:var(--accent-soft);border-color:transparent;color:var(--accent-ink)}
+.app .tbl th{border-bottom-color:var(--border)}
+.app .tbl tr.sel td{background:var(--accent-soft)}
+.app .scrim{background:rgba(8,12,24,.55)}
+.th-light .scrim{background:rgba(16,24,40,.35)}
+.app .modal{background:var(--surface);border:0;border-radius:14px;box-shadow:var(--e3)}
+.app .notice.info{background:var(--raised);border-color:transparent}
+.app .page{border-radius:4px;box-shadow:var(--e2)}
+.app .kpis>div+div{border-left-color:var(--rule)}
+
+/* Call stage: solid dark surfaces in both themes */
+.app .tile{background:var(--tile);border:0;box-shadow:var(--e1)}
+.app .tile .lbl{background:rgba(0,0,0,.62)}
+.app .tile.speaking{outline:3px solid var(--accent);outline-offset:-3px}
+.app .ctrl{background:#262626;border:0;color:#E3E3E3;box-shadow:var(--e1);transition:background .15s ease,transform .1s ease}
+.app .ctrl:hover{background:#303030}
+.app .ctrl.off{background:#E3E3E3;color:#121212}
+.app .ctrl.leave{background:#E5484D;color:#fff}
+
+/* Admin console */
+.app .adm-top{background:var(--surface);border-bottom:1px solid var(--border);box-shadow:var(--e1);position:relative;z-index:1}
+.app .adm-body{padding:12px;gap:12px;height:calc(100% - 56px)}
+.app .adm-side{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--e1)}
+.th-light .adm-side{border-color:transparent}
+.app .adm-body>.main{border-radius:16px}
+
+.app .tabbar{background:var(--surface);box-shadow:var(--e2);border-top:0}
+@media (prefers-reduced-motion: reduce){.app *{transition:none !important}.app .card.hov:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<header class="b-top">
+  <div>
+    <h1>UIT Connect · Flat 2.0</h1>
+    <div class="sub">Flat 2.0 · màu đặc, không gradient, không kính mờ · bóng đổ nhẹ để tạo độ nổi · accent xanh đậm #2453D6 · <a href="ui-redesign-board.html" style="color:var(--b-accent)">Xem bản Minimalism</a></div>
+  </div>
+  <div class="b-ctrls">
+    <div class="b-seg" role="group" aria-label="Theme của artboard">
+      <button type="button" data-mode="dark" aria-pressed="true">Dark</button>
+      <button type="button" data-mode="light" aria-pressed="false">Light</button>
+      <button type="button" data-mode="both" aria-pressed="false">Song song</button>
+    </div>
+    <div class="b-seg" role="group" aria-label="Theme của bảng">
+      <button type="button" data-board="auto" aria-pressed="true">Bảng: Hệ thống</button>
+      <button type="button" data-board="dark" aria-pressed="false">Tối</button>
+      <button type="button" data-board="light" aria-pressed="false">Sáng</button>
+    </div>
+  </div>
+</header>
+
+<div class="b-layout">
+  <nav class="b-index" id="index" aria-label="Danh sách màn hình"></nav>
+  <main class="b-main" id="board"></main>
+</div>
+
+<script>
+/* ================= Icons (lucide outlines) ================= */
+const P = {
+  home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  forum:'<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
+  bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  sliders:'<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
+  micoff:'<line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" x2="12" y1="19" y2="22"/>',
+  video:'<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+  videooff:'<path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/><path d="m2 2 20 20"/>',
+  share:'<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="m9 10 3-3 3 3"/><path d="M12 7v6"/>',
+  phoneoff:'<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="22" x2="2" y1="2" y2="22"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  clip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
+  down:'<path d="m6 9 6 6 6-6"/>', right:'<path d="m9 18 6-6-6-6"/>', left:'<path d="m15 18-6-6 6-6"/>',
+  more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  up:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>', dn:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  comment:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+  out:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>',
+  eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  server:'<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>',
+  grid:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+  folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+  mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  reply:'<polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
+  back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  panel:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/>',
+  image:'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  spark:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  ext:'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  thumb:'<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
+  thumbd:'<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>',
+  bold:'<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>',
+  italic:'<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>',
+  code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  list:'<line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/>',
+  quote:'<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
+  zoomin:'<circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/>',
+  maximize:'<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  speaker:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/>',
+  copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c0-1.1.9-2 2-2h2"/><path d="M4 8V6c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2"/>',
+  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  edit:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  layers:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  bookmark:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>'
+};
+const ic = (n, s) => `<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''} aria-hidden="true">${P[n]||''}</svg>`;
+
+/* ================= Sample data (believable, not real people) ================= */
+const PEOPLE = {
+  anh:{n:'Nguyễn Minh Anh',i:'MA',h:205}, bao:{n:'Trần Quốc Bảo',i:'QB',h:28}, ha:{n:'Lê Thu Hà',i:'TH',h:330},
+  huy:{n:'Phạm Gia Huy',i:'GH',h:150}, tram:{n:'Võ Ngọc Trâm',i:'NT',h:265}, long:{n:'Đặng Hoàng Long',i:'HL',h:90},
+  khoa:{n:'Bùi Đăng Khoa',i:'ĐK',h:180}, linh:{n:'Hồ Khánh Linh',i:'KL',h:0}, me:{n:'Nguyễn Khả An',i:'KA',h:240}
+};
+const av = (k, s=28, extra='') => { const p = PEOPLE[k]; return `<span class="av ${extra.includes('sq')?'sq':''}" style="--h:${p.h};width:${s}px;height:${s}px;font-size:${Math.max(9,Math.round(s*.38))}px">${p.i}${extra.includes('on')?'<span class="st"></span>':''}</span>`; };
+const SERVERS = [
+  {k:'se', n:'SE347 · Nhóm 7', i:'SE', h:205, members:8, live:true},
+  {k:'ai', n:'CLB Học thuật AI', i:'AI', h:150, members:142},
+  {k:'db', n:'IT004 Ôn thi CSDL', i:'DB', h:28, members:37},
+  {k:'lab', n:'Phòng lab E3.2', i:'E3', h:330, members:12}
+];
+const srvAv = (s, size=40) => `<span class="av sq" style="--h:${s.h};width:${size}px;height:${size}px;font-size:${Math.round(size*.32)}px;border-radius:${size>32?10:7}px">${s.i}</span>`;
+const DOCS = [
+  {t:'Đề thi cuối kỳ IT004 – Cơ sở dữ liệu (HK2 2025)', c:'Đề thi', f:'PDF', p:12, d:'02/12/2026', tags:['co-so-du-lieu','sql'], by:'huy'},
+  {t:'Slide Chương 3 – React Hooks và quản lý state', c:'Slide bài giảng', f:'PDF', p:48, d:'01/12/2026', tags:['se347','react'], by:'anh'},
+  {t:'Lời giải bài tập Giải tích 1 – Chuỗi số và chuỗi hàm', c:'Bài tập & lời giải', f:'DOCX', p:9, d:'29/11/2026', tags:['giai-tich','ma006'], by:'ha'},
+  {t:'Báo cáo đồ án mẫu – Hệ thống đặt lịch phòng lab', c:'Đồ án mẫu', f:'PDF', p:36, d:'27/11/2026', tags:['do-an','spring-boot'], by:'long'},
+  {t:'Tổng hợp công thức Xác suất thống kê', c:'Bài tập & lời giải', f:'PDF', p:6, d:'25/11/2026', tags:['xstk'], by:'tram'},
+  {t:'Hướng dẫn cài đặt Spring Boot với PostgreSQL', c:'Giáo trình', f:'DOCX', p:14, d:'24/11/2026', tags:['spring-boot','postgresql'], by:'khoa'},
+  {t:'Đề thi giữa kỳ CS106 – Trí tuệ nhân tạo (2024)', c:'Đề thi', f:'PDF', p:4, d:'20/11/2026', tags:['cs106','ai'], by:'bao'}
+];
+const POSTS = [
+  {t:'Kinh nghiệm qua môn CS106 Trí tuệ nhân tạo: nên ôn phần nào trước?', ex:'Mình vừa thi xong cuối kỳ, chia sẻ lại cách chia thời gian ôn thi giữa phần tìm kiếm, logic và học máy để các bạn khoá sau tham khảo.', tp:['cs106','kinh-nghiem'], by:'tram', cm:24, up:86, time:'2 giờ trước'},
+  {t:'Hỏi về cấu hình CORS trong Spring Boot 3 khi gọi từ Vite dev server', ex:'Mình đã thêm @CrossOrigin nhưng request preflight vẫn bị chặn 403. Có ai gặp trường hợp này với Spring Security 6 chưa?', tp:['spring-boot','java'], by:'khoa', cm:7, up:12, time:'4 giờ trước'},
+  {t:'Lộ trình tự học React năm 2026 cho người mới', ex:'Tổng hợp tài nguyên miễn phí theo từng giai đoạn: nền tảng JavaScript, React cơ bản, TanStack Query và TypeScript.', tp:['react','frontend'], by:'anh', cm:31, up:142, time:'Hôm qua'},
+  {t:'Tìm thành viên cho nhóm đồ án SE347 (còn thiếu 1 bạn backend)', ex:'Nhóm mình làm ứng dụng cộng tác cho sinh viên, cần thêm một bạn quen Spring Boot và Kafka.', tp:['tim-nhom','se347'], by:'bao', cm:5, up:9, time:'Hôm qua'},
+  {t:'Áp lực deadline cuối kỳ, mọi người sắp xếp thời gian thế nào?', ex:'Tuần này mình có 3 đồ án và 2 bài kiểm tra. Cảm giác không theo kịp, mọi người có mẹo gì không?', tp:['tam-su'], anon:'Cú Đêm #12', cm:58, up:203, time:'2 ngày trước'}
+];
+
+/* ================= Building blocks ================= */
+const mark = (s=36) => `<svg width="${s}" height="${s}" viewBox="0 0 36 36" aria-label="UIT Connect"><rect width="36" height="36" rx="9" fill="#2453D6"/><path d="M11 10v9a7 7 0 0 0 14 0v-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="10" r="2.6" fill="#fff"/></svg>`;
+const brand = () => `<div class="row gap8">${mark(28)}<span style="font-weight:700;color:var(--strong);font-size:15px;letter-spacing:-.01em">UIT Connect</span></div>`;
+
+function rail(active, activeServer, theme){
+  const it = (k, icon, label) => `<div class="r-item ${active===k?'on':''}">${ic(icon)}<span>${label}</span></div>`;
+  const srv = SERVERS.map(s => `<div class="r-srv ${activeServer===s.k?'on':''}" title="${s.n}">${srvAv(s,40)}${s.live?`<span class="live">${ic('speaker',8)}</span>`:''}</div>`).join('');
+  return `<aside class="rail" aria-label="Điều hướng chính">
+    <div class="mark">${mark(36)}</div>
+    ${it('home','home','Trang chủ')}${it('docs','file','Tài liệu')}${it('forum','forum','Diễn đàn')}
+    <div class="r-sep"></div>${srv}<div class="r-add" title="Tạo server">${ic('plus')}</div>
+    <div class="r-bottom">
+      <div class="r-btn ${active==='noti'?'on':''}" title="Thông báo" style="${active==='noti'?'background:var(--raised);color:var(--accent-ink)':''}">${ic('bell',20)}<span class="badge">3</span></div>
+      <div class="r-btn" title="Đổi giao diện">${ic(theme==='light'?'moon':'sun',20)}</div>
+      <div style="padding:4px 0 2px">${av('me',32,'on')}</div>
+    </div></aside>`;
+}
+const shell = (o, theme) => `<div class="shell">${rail(o.active,o.server,theme)}${o.ctx?`<aside class="ctx">${o.ctx}</aside>`:''}<div class="main">${o.main}</div></div>`;
+const citem = (label, n, on, icon, extra='') => `<div class="c-item ${on?'on':''}">${icon?ic(icon):''}<span class="ell">${label}</span>${extra}${n!==undefined&&n!==''?`<span class="n">${n}</span>`:''}</div>`;
+
+function docsCtx(activeCol){
+  const cols = [['Tất cả tài liệu','1.284'],['Đề thi','312'],['Slide bài giảng','408'],['Bài tập & lời giải','276'],['Giáo trình','194'],['Đồ án mẫu','94']];
+  return `<div class="ctx-head"><span class="t-sec grow">Tài liệu</span><span class="btn btn-sm btn-primary">${ic('upload',14)}Tải lên</span></div>
+  <div class="ctx-body">
+    <div class="ctx-label">Bộ sưu tập</div>
+    ${cols.map(([l,n]) => citem(l,n,l===activeCol,'folder')).join('')}
+    <div class="ctx-label">Định dạng</div>
+    <div class="c-item"><span class="check on">${ic('check')}</span>PDF<span class="n">1.021</span></div>
+    <div class="c-item"><span class="check on">${ic('check')}</span>DOCX<span class="n">263</span></div>
+    <div class="ctx-label">Của tôi</div>
+    ${citem('Đã tải lên','4',false,'upload')}
+    ${citem('Chờ duyệt','',false,'clock','<span class="pill warn" style="margin-left:auto">1</span>')}
+  </div>`;
+}
+function forumCtx(activeTopics=[]){
+  const tps = [['kinh-nghiem',214],['react',96],['spring-boot',88],['tim-nhom',73],['cs106',41],['tam-su',129],['java',112]];
+  return `<div class="ctx-head"><span class="t-sec grow">Diễn đàn</span><span class="btn btn-sm btn-primary">${ic('edit',14)}Viết bài</span></div>
+  <div class="ctx-body">
+    ${citem('Tất cả bài viết','',!activeTopics.length,'forum')}
+    ${citem('Đang theo dõi','',false,'bookmark')}
+    <div class="ctx-label">Chủ đề <span style="font-size:11px">Chọn nhiều</span></div>
+    ${tps.map(([t,n]) => `<div class="c-item ${activeTopics.includes(t)?'on':''}"><span class="check ${activeTopics.includes(t)?'on':''}">${activeTopics.includes(t)?ic('check'):''}</span>#${t}<span class="n">${n}</span></div>`).join('')}
+    <div class="ctx-label">Bài của tôi</div>
+    ${citem('Đã đăng','5',false,'check')}
+    ${citem('Chờ duyệt','',false,'clock','<span class="pill warn" style="margin-left:auto">1</span>')}
+    ${citem('Bị từ chối','',false,'x','<span class="pill neg" style="margin-left:auto">1</span>')}
+  </div>`;
+}
+function serverCtx(activeItem){
+  const s = SERVERS[0];
+  const mem = [['bao','Chủ server',1],['anh','',1],['huy','',1],['me','',1],['ha','',0],['long','',0],['tram','',0],['khoa','',0]];
+  return `<div class="ctx-head">${srvAv(s,28)}<span class="t-sec grow ell">${s.n}</span>${ic('down')}</div>
+  <div class="ctx-body">
+    <div class="card" style="padding:12px;margin-bottom:8px;border-color:var(--border)">
+      <div class="row gap8" style="font-size:13px;color:var(--strong);font-weight:600"><span class="dot pos"></span>Đang gọi<span class="faint num" style="margin-left:auto;font-weight:400">24:12</span></div>
+      <div class="row gap8" style="margin-top:10px"><div class="avs">${av('bao',24)}${av('anh',24)}${av('huy',24)}</div><span class="t-small muted">3 người</span><span class="btn btn-sm btn-primary" style="margin-left:auto">Tham gia</span></div>
+    </div>
+    ${citem('Trò chuyện','',activeItem==='chat','comment')}
+    ${citem('Ảnh & tệp','126',activeItem==='files','image')}
+    ${citem('Link đã gửi','45',activeItem==='links','link')}
+    ${citem('Lời mời','',activeItem==='invite','plus')}
+    ${citem('Thông tin server','',activeItem==='info','info')}
+    <div class="ctx-label">Thành viên · 8</div>
+    ${mem.map(([k,role,on]) => `<div class="c-item" style="height:36px;${on?'':'opacity:.6'}">${av(k,24,on?'on':'')}<span class="ell" style="color:var(--text)">${PEOPLE[k].n}${k==='me'?' (bạn)':''}</span>${role?`<span class="n">${role}</span>`:''}</div>`).join('')}
+  </div>`;
+}
+const docRow = (d, opts={}) => `<div class="row gap16 hov" style="padding:12px 8px;border-bottom:1px solid var(--rule)">
+  <span class="ftype">${d.f}</span>
+  <div class="grow col gap4"><div class="strong ell" style="font-weight:500">${d.t}</div>
+    <div class="row gap8 t-small faint"><span>${d.c}</span><span>·</span><span class="num">${d.p} trang</span><span>·</span>${d.tags.map(t=>`<span>#${t}</span>`).join('')}</div></div>
+  ${opts.noBy?'':`<div class="row gap8 t-small muted" style="width:170px">${av(d.by,20)}<span class="ell">${PEOPLE[d.by].n}</span></div>`}
+  <span class="t-small faint num" style="width:80px;text-align:right">${d.d}</span>
+  <span class="btn btn-icon btn-ghost" title="Tải xuống">${ic('download')}</span></div>`;
+const postRow = (p) => `<article class="row gap16 hov" style="padding:16px 12px;border-bottom:1px solid var(--rule);align-items:flex-start">
+  <div class="col" style="align-items:center;width:44px;gap:2px;color:var(--muted)">${ic('up')}<span class="num strong" style="font-weight:600">${p.up}</span>${ic('dn')}</div>
+  <div class="grow col gap6">
+    <h3 style="font-size:15px;font-weight:600;color:var(--strong)">${p.t}</h3>
+    <p class="muted clamp2" style="font-size:13px">${p.ex}</p>
+    <div class="row gap8 t-small faint" style="margin-top:2px">${p.anon?`<span class="av" style="--h:0;width:20px;height:20px;font-size:9px;background:var(--raised);color:var(--muted)">?</span><span class="muted">${p.anon}</span>`:`${av(p.by,20)}<span class="muted">${PEOPLE[p.by].n}</span>`}<span>·</span><span>${p.time}</span><span style="margin-left:12px" class="row gap4">${ic('comment',14)}${p.cm}</span>
+      <span style="margin-left:auto" class="row gap6">${p.tp.map(t=>`<span class="chip">#${t}</span>`).join('')}</span></div>
+  </div></article>`;
+
+/* ================= Screens ================= */
+const S = [];
+const add = (o) => S.push(o);
+
+/* ---------- Design system ---------- */
+add({g:'ds', id:'DS', t:'Design system', r:'index.css tokens', w:1440, h:1060,
+ n:'Flat 2.0: nền màu đặc, các thẻ màu đặc nổi lên nhờ ba mức bóng đổ nhẹ (thẻ thường, khi hover, dialog). Không dùng gradient hay kính mờ. Bảng màu có 4 màu: xanh đậm #2453D6 cho nút chính, mục đang chọn và focus, cùng xanh lá, đỏ, vàng cho trạng thái. Hover và bấm có chuyển động ngắn 150ms, và tắt khi hệ thống bật giảm chuyển động.',
+ render:(th)=>{
+  const sw = (v,l) => `<div class="col gap6"><div style="height:56px;border-radius:6px;border:1px solid var(--border);background:var(${v})"></div><div class="t-small strong">${l}</div><div class="t-small faint mono">${v}</div></div>`;
+  return `<div style="padding:40px 48px;height:100%" class="col gap24">
+   <div class="row gap16">${brand()}<span class="pill neutral">${th==='light'?'Light':'Dark'}</span><span class="faint t-small" style="margin-left:auto">Archivo 400/500/600 · JetBrains Mono cho mã, ID · lưới 4px · bo góc 6/8/10</span></div>
+   <div class="card pad20 col gap16"><div class="t-sec">Màu</div>
+     <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:16px">${sw('--ground','Nền')}${sw('--surface','Bề mặt')}${sw('--raised','Nâng / đang chọn')}${sw('--border','Viền 1px')}${sw('--strong','Chữ đậm')}${sw('--text','Chữ chính')}${sw('--muted','Chữ phụ')}${sw('--faint','Meta')}</div>
+     <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:16px">${sw('--accent','Accent')}${sw('--accent-ink','Accent dạng chữ')}${sw('--accent-soft','Accent nền nhạt')}${sw('--pos','Thành công')}${sw('--neg','Lỗi / nguy hiểm')}${sw('--warn','Chờ duyệt')}${sw('--info','Thông tin')}${sw('--control','Viền control')}</div>
+   </div>
+   <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:16px">
+     <div class="card pad20 col gap12"><div class="t-sec">Chữ</div>
+       <div style="font-size:22px;font-weight:600;color:var(--strong)">Tiêu đề trang · 22/600</div>
+       <div style="font-size:15px;font-weight:600;color:var(--strong)">Tiêu đề khối · 15/600</div>
+       <div>Nội dung · 14/400 · Tài liệu đã duyệt cho sinh viên UIT</div>
+       <div class="muted" style="font-size:13px">Chữ phụ · 13/400 · Cập nhật 2 giờ trước</div>
+       <div class="faint t-small">Meta · 12/400 · 48 trang · PDF</div>
+       <div class="mono t-small muted">RPT-2026-0412 · mã, ID</div>
+     </div>
+     <div class="card pad20 col gap12"><div class="t-sec">Nút</div>
+       <div class="row gap8" style="flex-wrap:wrap"><span class="btn btn-primary">Gửi duyệt</span><span class="btn">Hủy</span><span class="btn btn-ghost">Bỏ qua</span><span class="btn btn-danger">Từ chối</span></div>
+       <div class="row gap8" style="flex-wrap:wrap"><span class="btn btn-primary focus">Đang focus</span><span class="btn btn-sm">Nhỏ</span><span class="btn btn-icon">${ic('more')}</span><span class="btn btn-danger-fill">Xóa server</span><span class="btn" disabled>Vô hiệu</span></div>
+       <div class="t-small faint">Chỉ một nút xanh đậm trên mỗi vùng. Nút phá huỷ chỉ tô đỏ trong dialog xác nhận.</div>
+     </div>
+     <div class="card pad20 col gap12"><div class="t-sec">Trạng thái</div>
+       <div class="row gap8" style="flex-wrap:wrap"><span class="pill warn">Chờ duyệt</span><span class="pill pos">Đã duyệt</span><span class="pill neg">Bị từ chối</span><span class="pill neutral">Đã gỡ</span><span class="pill info">Đang xử lý</span></div>
+       <div class="row gap8" style="flex-wrap:wrap"><span class="pill pos">Hoạt động</span><span class="pill warn">Cảnh cáo</span><span class="pill neg">Bị khóa</span><span class="pill neutral">Chưa xác thực</span></div>
+       <div class="row gap8" style="flex-wrap:wrap"><span class="chip">#react</span><span class="chip on">#spring-boot</span><span class="react mine">${ic('thumb',12)} 4</span><span class="react">${ic('check',12)} 2</span><span class="badge">3</span></div>
+     </div>
+   </div>
+   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+     <div class="card pad20 col gap12"><div class="t-sec">Trường nhập</div>
+       <div><span class="label">Email</span><div class="input"><span class="ph">ban@gm.uit.edu.vn</span></div></div>
+       <div><span class="label">Mật khẩu</span><div class="input err">••••••<span style="margin-left:auto" class="faint">${ic('eye')}</span></div><div class="help err">Mật khẩu phải có ít nhất 8 ký tự.</div></div>
+       <div class="input">${ic('search')}<span class="ph grow">Tìm tài liệu, bài viết…</span><span class="kbd">Ctrl K</span></div>
+     </div>
+     <div class="card pad20 col gap12"><div class="t-sec">Điều khiển</div>
+       <div class="tabs"><span class="tab on">Chờ duyệt <span class="badge n">8</span></span><span class="tab">Đã duyệt</span><span class="tab">Từ chối</span></div>
+       <div class="row gap12"><span class="seg"><span class="on">Dark</span><span>Light</span><span>Hệ thống</span></span><span class="toggle on"></span><span class="toggle"></span></div>
+       <div class="row gap12"><span class="check on">${ic('check')}</span><span class="t-small">Bình luận ẩn danh</span><span class="check"></span></div>
+       <div class="progress"><i style="width:62%"></i></div>
+     </div>
+     <div class="card pad20 col gap12"><div class="t-sec">Đối tượng của sản phẩm</div>
+       <div class="row gap12"><span class="ftype">PDF</span><span class="ftype">DOCX</span><div class="col"><span class="strong" style="font-weight:500">Nhãn định dạng tệp</span><span class="t-small faint">Thay cho icon màu: tài liệu nhận ra bằng định dạng</span></div></div>
+       <div class="row gap12">${av('anh',32,'on')}${av('bao',32)}${av('ha',32)}${av('huy',32)}${srvAv(SERVERS[0],32)}${srvAv(SERVERS[1],32)}</div>
+       <div class="t-small faint">Mỗi người và mỗi server có một sắc nhạt cố định, chỉ để nhận diện.</div>
+     </div>
+   </div>
+  </div>`;}
+});
+
+/* ---------- Auth ---------- */
+const authShell = (form, side) => `<div class="row" style="height:100%;align-items:stretch">
+  <div class="col" style="width:46%;padding:40px 56px;border-right:1px solid var(--border);background:var(--surface)">
+    ${brand()}
+    <div class="col gap16" style="margin-top:auto;max-width:440px">${side||`
+      <h2 style="font-size:30px;line-height:1.2;font-weight:600;color:var(--strong);letter-spacing:-.02em">Tài liệu, thảo luận và nhóm học tập của sinh viên UIT, ở cùng một chỗ.</h2>
+      <p class="muted">Nền tảng giao tiếp và diễn đàn dành cho sinh viên, nơi chia sẻ kiến thức, tài liệu và cùng nhau tạo nên cộng đồng UIT.</p>
+      <div class="col" style="margin-top:16px;border-top:1px solid var(--border)">
+        ${[['file','Thư viện tài liệu','Đề thi, slide, lời giải đã được kiểm duyệt'],['forum','Diễn đàn','Hỏi đáp theo chủ đề, có thể đăng ẩn danh'],['server','Server nhóm','Chat, gọi video và chia sẻ màn hình riêng tư']].map(([i,a,b])=>`<div class="row gap12" style="padding:14px 0;border-bottom:1px solid var(--border)"><span class="muted">${ic(i,20)}</span><div class="col"><span class="strong" style="font-weight:500">${a}</span><span class="t-small faint">${b}</span></div></div>`).join('')}
+      </div>`}
+    </div>
+    <div class="t-small faint" style="margin-top:auto">© 2026 UIT Connect · Đồ án SE347</div>
+  </div>
+  <div class="grow col" style="align-items:center;justify-content:center;padding:40px">
+    <div style="width:380px" class="col gap20">${form}</div>
+  </div></div>`;
+
+add({g:'auth', id:'A01', t:'Đăng nhập', r:'/login', w:1440, h:900,
+ n:'Chia đôi màn hình: bên trái là giới thiệu ngắn về 3 khu vực chính của app, bên phải là form. Người dùng chọn loại tài khoản bằng control dạng phân đoạn. Với Sinh viên UIT, form chuyển thành một nút SSO. Chỉ có một nút xanh đậm.',
+ render:()=>authShell(`
+  <div class="col gap6"><h1 class="t-title">Đăng nhập</h1><p class="muted">Chưa có tài khoản? <a href="#">Đăng ký</a></p></div>
+  <div class="seg" style="width:100%;display:flex"><span style="flex:1;text-align:center">Sinh viên UIT</span><span class="on" style="flex:1;text-align:center">Tài khoản cá nhân</span></div>
+  <div><span class="label">Email</span><div class="input lg"><span>minhanh.nguyen@gmail.com</span></div></div>
+  <div><div class="row"><span class="label grow">Mật khẩu</span><a href="#" class="t-small">Quên mật khẩu?</a></div><div class="input lg"><span>••••••••••</span><span style="margin-left:auto" class="faint">${ic('eye')}</span></div></div>
+  <span class="btn btn-primary btn-lg" style="width:100%">Đăng nhập</span>
+  <div class="notice info">${ic('info')}<span>Sinh viên UIT nên đăng nhập bằng tài khoản trường để dùng đầy đủ tính năng.</span></div>`)
+});
+add({g:'auth', id:'A02', t:'Đăng ký', r:'/register', w:1440, h:900,
+ n:'Các điều kiện mật khẩu hiện thành checklist, ô nào đạt sẽ có dấu tick xanh. Sau khi gửi, màn hình chuyển sang trạng thái "Kiểm tra email để xác thực".',
+ render:()=>authShell(`
+  <div class="col gap6"><h1 class="t-title">Tạo tài khoản cá nhân</h1><p class="muted">Đã có tài khoản? <a href="#">Đăng nhập</a></p></div>
+  <div><span class="label">Họ và tên</span><div class="input lg">Nguyễn Minh Anh</div></div>
+  <div><span class="label">Email</span><div class="input lg">minhanh.nguyen@gmail.com</div></div>
+  <div><span class="label">Mật khẩu</span><div class="input lg">••••••••<span style="margin-left:auto" class="faint">${ic('eye')}</span></div>
+    <div class="col gap4" style="margin-top:8px;font-size:12px">
+      <span class="row gap6" style="color:var(--pos)">${ic('check',14)}Ít nhất 8 ký tự</span>
+      <span class="row gap6" style="color:var(--pos)">${ic('check',14)}Có chữ hoa và chữ thường</span>
+      <span class="row gap6 faint">${ic('x',14)}Có ít nhất một chữ số</span></div></div>
+  <div><span class="label">Nhập lại mật khẩu</span><div class="input lg"><span class="ph">Nhập lại mật khẩu</span></div></div>
+  <span class="btn btn-primary btn-lg" style="width:100%">Tạo tài khoản</span>`)
+});
+add({g:'auth', id:'A03', t:'Quên mật khẩu', r:'/forgot-password', w:1440, h:900,
+ n:'Sau khi gửi luôn hiện cùng một thông báo, không cho biết email có tồn tại hay không. Trạng thái sau khi gửi được vẽ ngay trong form.',
+ render:()=>authShell(`
+  <a href="#" class="row gap6 t-small" style="color:var(--muted)">${ic('back',14)}Quay lại đăng nhập</a>
+  <div class="col gap6"><h1 class="t-title">Quên mật khẩu</h1><p class="muted">Nhập email đã đăng ký. Chúng tôi sẽ gửi liên kết đặt lại mật khẩu.</p></div>
+  <div><span class="label">Email</span><div class="input lg">minhanh.nguyen@gmail.com</div></div>
+  <span class="btn btn-primary btn-lg" style="width:100%">Gửi liên kết</span>
+  <div class="notice pos">${ic('mail')}<span>Nếu email này đã đăng ký, bạn sẽ nhận được liên kết trong vài phút. Liên kết có hiệu lực 30 phút.</span></div>`)
+});
+add({g:'auth', id:'A04', t:'Đặt lại mật khẩu', r:'/reset-password?token=…', w:1440, h:900,
+ n:'Bên phải là trạng thái chính. Bên dưới là biến thể khi token đã hết hạn hoặc đã dùng: thay form bằng một lời giải thích và nút gửi lại liên kết.',
+ render:()=>authShell(`
+  <div class="col gap6"><h1 class="t-title">Đặt mật khẩu mới</h1><p class="muted">Cho tài khoản minhanh.nguyen@gmail.com</p></div>
+  <div><span class="label">Mật khẩu mới</span><div class="input lg">••••••••••<span style="margin-left:auto" class="faint">${ic('eye')}</span></div></div>
+  <div><span class="label">Nhập lại mật khẩu mới</span><div class="input lg">••••••••••</div></div>
+  <span class="btn btn-primary btn-lg" style="width:100%">Lưu mật khẩu</span>
+  <div class="card pad col gap8" style="margin-top:12px"><div class="row gap8 strong" style="font-weight:600">${ic('alert')}Biến thể: liên kết đã hết hạn</div><p class="muted t-small">Liên kết đặt lại chỉ dùng được một lần trong 30 phút. Hãy yêu cầu liên kết mới.</p><span class="btn btn-sm" style="align-self:flex-start">Gửi lại liên kết</span></div>`)
+});
+add({g:'auth', id:'A05', t:'Tham gia server qua link mời', r:'/invite/:token', w:1440, h:900,
+ n:'Đây là màn hình đứng riêng, không có rail. Nội dung chính là server sẽ tham gia, ai mời, còn bao nhiêu lượt và khi nào hết hạn. Các trường hợp đã hết hạn, hết lượt, bị thu hồi hoặc đã là thành viên dùng chung khung này với một thông báo khác.',
+ render:()=>`<div class="col" style="height:100%;align-items:center;justify-content:center;gap:24px">
+   <div style="position:absolute;top:24px;left:32px">${brand()}</div>
+   <div class="card col gap20" style="width:440px;padding:32px">
+     <div class="row gap16">${srvAv(SERVERS[1],56)}<div class="col"><span class="t-small faint">Bạn được mời tham gia</span><h1 class="t-title" style="font-size:20px">${SERVERS[1].n}</h1></div></div>
+     <p class="muted">Nơi sinh hoạt của CLB Học thuật AI: chia sẻ paper, lịch seminar thứ Năm hằng tuần và hỏi đáp về học máy.</p>
+     <div class="col" style="border-top:1px solid var(--rule)">
+       ${[['Người mời',`<span class="row gap6">${av('huy',20)}${PEOPLE.huy.n}</span>`],['Thành viên','<span class="num">142</span>'],['Hết hạn','12/12/2026 · còn 7 ngày'],['Lượt dùng còn lại','<span class="num">18 / 50</span>']].map(([a,b])=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--rule);font-size:13px"><span class="faint grow">${a}</span><span class="strong">${b}</span></div>`).join('')}
+     </div>
+     <div class="row gap8"><span class="btn btn-lg grow">Để sau</span><span class="btn btn-lg btn-primary grow">Tham gia server</span></div>
+   </div>
+   <div class="row gap12">
+     <span class="notice warn">${ic('clock')}Liên kết đã hết hạn</span><span class="notice neg">${ic('ban')}Liên kết đã bị thu hồi</span><span class="notice info">${ic('check')}Bạn đã là thành viên · Mở server</span>
+   </div>
+ </div>`
+});
+
+/* ---------- User space ---------- */
+add({g:'user', id:'U01', t:'Trang chủ', r:'/home', w:1440, h:900,
+ n:'Trang chủ không có panel ngữ cảnh. Ô tìm kiếm chung cho tài liệu và bài viết nằm trên cùng. Tiếp theo là hàng tài liệu "Tiếp tục xem", rồi hai cột Diễn đàn và Tài liệu. Cột phải gom những việc cần bạn xử lý: nội dung đang chờ duyệt hoặc bị từ chối, cuộc gọi đang diễn ra và thông báo mới.',
+ render:(th)=>shell({active:'home', main:`
+  <div class="content col gap24" style="padding:28px 40px">
+   <div class="row gap16"><h1 class="t-title grow">Trang chủ</h1></div>
+   <div class="input lg" style="height:48px">${ic('search',18)}<span class="ph grow">Tìm tài liệu, bài viết, chủ đề…</span><span class="kbd">Ctrl K</span></div>
+   <div class="row gap24" style="align-items:flex-start">
+    <div class="grow col gap24">
+     <section class="col gap12"><div class="row"><h2 class="t-sec grow">Tiếp tục xem</h2><a href="#" class="t-small">Lịch sử</a></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">${DOCS.slice(0,3).map((d,i)=>`<div class="card hov" style="padding:14px" ><div class="row gap12"><span class="ftype">${d.f}</span><div class="col grow" style="min-width:0"><span class="strong clamp2" style="font-weight:500;font-size:13px">${d.t}</span><span class="t-small faint" style="margin-top:4px">Trang ${[4,17,2][i]} / ${d.p}</span></div></div><div class="progress" style="margin-top:12px"><i style="width:${[33,35,22][i]}%"></i></div></div>`).join('')}</div></section>
+     <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:24px">
+      <section class="col"><div class="row" style="margin-bottom:4px"><h2 class="t-sec grow">Bài mới trên diễn đàn</h2><a href="#" class="t-small">Xem tất cả</a></div>
+       ${POSTS.map(p=>`<div class="hov" style="padding:12px 4px;border-bottom:1px solid var(--rule)"><div class="strong ell" style="font-weight:500;font-size:13px">${p.t}</div><div class="row gap8 t-small faint" style="margin-top:4px">${p.anon?p.anon:PEOPLE[p.by].n}<span>·</span>${p.time}<span class="row gap4" style="margin-left:auto">${ic('comment',13)}${p.cm}</span><span class="row gap4">${ic('up',13)}${p.up}</span></div></div>`).join('')}</section>
+      <section class="col"><div class="row" style="margin-bottom:4px"><h2 class="t-sec grow">Tài liệu mới duyệt</h2><a href="#" class="t-small">Thư viện</a></div>
+       ${DOCS.slice(2,7).map(d=>`<div class="row gap12 hov" style="padding:10px 4px;border-bottom:1px solid var(--rule)"><span class="ftype sm">${d.f}</span><div class="col grow" style="min-width:0"><span class="strong ell" style="font-weight:500;font-size:13px">${d.t}</span><span class="t-small faint">${d.c} · ${d.p} trang</span></div></div>`).join('')}</section>
+     </div>
+    </div>
+    <aside class="col gap16" style="width:320px;flex:none">
+     <div class="card"><div class="row pad" style="padding-bottom:8px"><h2 class="t-sec grow">Nội dung của tôi</h2></div>
+      ${[['file','Đề cương Mạng máy tính HK1','warn','Chờ duyệt'],['forum','Cách dùng TanStack Query với Axios','neg','Bị từ chối'],['file','Slide ôn tập Hệ điều hành','pos','Đã duyệt']].map(([i,t,k,l])=>`<div class="row gap8" style="padding:10px 16px;border-top:1px solid var(--rule);font-size:13px"><span class="faint">${ic(i)}</span><span class="grow ell">${t}</span><span class="pill ${k}">${l}</span></div>`).join('')}
+      <div style="padding:8px 16px 12px;border-top:1px solid var(--rule)" class="t-small neg-ink"><span style="color:var(--neg)">Lý do từ chối:</span> <span class="muted">Nội dung trùng với bài đã có. Bạn có thể sửa và gửi lại.</span></div></div>
+     <div class="card pad col gap12"><div class="row gap8"><span class="dot pos"></span><h2 class="t-sec grow">Đang gọi</h2><span class="t-small faint num">24:12</span></div>
+      <div class="row gap12">${srvAv(SERVERS[0],32)}<div class="col grow"><span class="strong" style="font-weight:500;font-size:13px">${SERVERS[0].n}</span><div class="row gap6"><div class="avs">${av('bao',20)}${av('anh',20)}${av('huy',20)}</div><span class="t-small faint">3 người</span></div></div><span class="btn btn-sm btn-primary">Tham gia</span></div></div>
+     <div class="card"><div class="row pad" style="padding-bottom:8px"><h2 class="t-sec grow">Thông báo</h2><a href="#" class="t-small">Tất cả</a></div>
+      ${[['Phạm Gia Huy mời bạn vào CLB Học thuật AI','5 phút',1],['Tài liệu "Slide ôn tập Hệ điều hành" đã được duyệt','1 giờ',1],['Lê Thu Hà trả lời bình luận của bạn','3 giờ',0]].map(([t,ti,u])=>`<div class="row gap8" style="padding:10px 16px;border-top:1px solid var(--rule);font-size:13px;align-items:flex-start"><span class="dot ${u?'acc':''}" style="margin-top:6px;${u?'':'background:transparent'}"></span><span class="grow">${t}</span><span class="t-small faint">${ti}</span></div>`).join('')}</div>
+    </aside>
+   </div>
+  </div>`}, th)
+});
+
+add({g:'user', id:'U02', t:'Thư viện tài liệu', r:'/documents', w:1440, h:900,
+ n:'Bộ sưu tập, định dạng và "Của tôi" chuyển sang panel ngữ cảnh. Vùng chính có ô tìm kiếm, các tag đang lọc dạng chip, một hàng bộ sưu tập nổi bật và danh sách tài liệu. Dùng danh sách thay cho lưới thẻ vì người dùng cần đọc tiêu đề dài và so sánh số trang, ngày đăng.',
+ render:(th)=>shell({active:'docs', ctx:docsCtx('Tất cả tài liệu'), main:`
+  <div class="topbar"><div class="input" style="max-width:560px">${ic('search')}<span class="ph grow">Tìm theo tiêu đề hoặc nội dung tài liệu…</span><span class="kbd">/</span></div><span class="grow"></span><span class="t-small faint">Sắp xếp</span><span class="btn">Mới cập nhật ${ic('down',14)}</span></div>
+  <div class="content col gap20">
+   <div class="row gap12"><h1 class="t-title">Tất cả tài liệu</h1><span class="faint num">1.284</span></div>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+    ${[['Đề thi','312 tài liệu · 41 môn','Đề giữa kỳ, cuối kỳ các năm, kèm đáp án khi có.'],['Slide bài giảng','408 tài liệu · 56 môn','Slide chính thức và slide ôn tập của sinh viên.'],['Đồ án mẫu','94 tài liệu · 12 môn','Báo cáo, sơ đồ thiết kế và mã nguồn tham khảo.']].map(([a,b,c])=>`<div class="card hov" style="padding:16px"><div class="row gap8"><span class="faint">${ic('folder')}</span><span class="strong" style="font-weight:600">${a}</span><span class="faint" style="margin-left:auto">${ic('right',14)}</span></div><div class="t-small faint" style="margin-top:6px">${b}</div><div class="t-small muted" style="margin-top:2px">${c}</div></div>`).join('')}
+   </div>
+   <div class="row gap8"><span class="t-small faint">Tag:</span><span class="chip">#co-so-du-lieu</span><span class="chip">#react</span><span class="chip">#giai-tich</span><span class="chip">#spring-boot</span><span class="chip">#xstk</span><span class="chip">+ 38</span></div>
+   <div class="col">
+    <div class="row gap16 t-small faint" style="padding:0 8px 8px;border-bottom:1px solid var(--border)"><span style="width:36px"></span><span class="grow">Tài liệu</span><span style="width:170px">Người đăng</span><span style="width:80px;text-align:right">Ngày duyệt</span><span style="width:32px"></span></div>
+    ${DOCS.slice(0,7).map(d=>docRow(d)).join('')}
+   </div>
+  </div>`}, th)
+});
+
+add({g:'user', id:'U03', t:'Chi tiết bộ sưu tập', r:'/documents/collections/:slug', w:1440, h:900,
+ n:'Header của bộ sưu tập gồm tên, mô tả và số liệu. Tag liên quan dùng làm bộ lọc nhanh. Danh sách tài liệu dùng lại hàng tài liệu của thư viện để giao diện thống nhất.',
+ render:(th)=>shell({active:'docs', ctx:docsCtx('Đề thi'), main:`
+  <div class="topbar"><div class="crumb">Tài liệu ${ic('right')} <span class="strong">Đề thi</span></div><span class="grow"></span><div class="input" style="width:320px">${ic('search')}<span class="ph">Tìm trong Đề thi…</span></div></div>
+  <div class="content col gap20">
+   <div class="col gap8" style="padding-bottom:20px;border-bottom:1px solid var(--border)"><h1 class="t-title">Đề thi</h1><p class="muted" style="max-width:640px">Đề giữa kỳ và cuối kỳ của các môn đại cương và chuyên ngành, được sinh viên đóng góp và quản trị viên duyệt. Đề có đáp án được gắn tag #co-dap-an.</p>
+    <div class="row gap24 t-small" style="margin-top:8px"><span><b class="strong num">312</b> <span class="faint">tài liệu</span></span><span><b class="strong num">41</b> <span class="faint">môn học</span></span><span class="faint">Cập nhật 02/12/2026</span></div></div>
+   <div class="row gap8" style="flex-wrap:wrap"><span class="t-small faint">Tag liên quan:</span>${['co-so-du-lieu','cs106','giai-tich','co-dap-an','xstk','mang-may-tinh','he-dieu-hanh','oop'].map((t,i)=>`<span class="chip ${i===0?'on':''}">#${t} <span class="faint num">${[24,18,31,96,15,22,19,27][i]}</span></span>`).join('')}</div>
+   <div class="row"><div class="tabs grow"><span class="tab on">Mới nhất</span><span class="tab">Tải nhiều</span><span class="tab">Tên A–Z</span></div></div>
+   <div class="col">${[DOCS[0],DOCS[6],{...DOCS[0],t:'Đề thi cuối kỳ IT004 – Cơ sở dữ liệu (HK1 2024) có đáp án',p:10,d:'18/11/2026',by:'linh',tags:['co-so-du-lieu','co-dap-an']},{...DOCS[0],t:'Đề thi giữa kỳ IT004 – Đại số quan hệ (2023)',p:3,d:'10/11/2026',by:'khoa'},{...DOCS[6],t:'Đề thi cuối kỳ CS106 – Trí tuệ nhân tạo (2023)',p:6,d:'02/11/2026',by:'tram'}].map(d=>docRow(d)).join('')}</div>
+  </div>`}, th)
+});
+
+add({g:'user', id:'U04', t:'Chi tiết tài liệu', r:'/documents/:slug', w:1440, h:900,
+ n:'Bản xem trước chiếm phần lớn màn hình. Cột thông tin bên phải gồm tiêu đề, phân loại, thông tin tệp và các thao tác: Tải xuống (nút chính), Chia sẻ vào server, Báo cáo. Panel ngữ cảnh vẫn hiện để người dùng không mất vị trí trong thư viện.',
+ render:(th)=>shell({active:'docs', ctx:docsCtx('Đề thi'), main:`
+  <div class="topbar"><div class="crumb">Tài liệu ${ic('right')} Đề thi ${ic('right')} <span class="strong ell">Đề thi cuối kỳ IT004…</span></div></div>
+  <div class="row" style="flex:1;min-height:0;align-items:stretch">
+   <div class="grow col" style="background:var(--sunken);border-right:1px solid var(--border)">
+    <div class="row gap8" style="height:44px;padding:0 16px;border-bottom:1px solid var(--border);font-size:13px"><span class="btn btn-sm btn-icon">${ic('left',14)}</span><span class="num">Trang <b class="strong">1</b> / 12</span><span class="btn btn-sm btn-icon">${ic('right',14)}</span><span class="grow"></span><span class="btn btn-sm btn-icon">${ic('zoomin',14)}</span><span class="num faint">100%</span><span class="btn btn-sm btn-icon">${ic('maximize',14)}</span></div>
+    <div style="flex:1;overflow:hidden;padding:24px;display:flex;justify-content:center"><div class="page" style="width:520px;height:720px;padding:48px 56px">
+      <div style="text-align:center;font-size:11px;letter-spacing:.04em">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN</div>
+      <div style="text-align:center;font-size:17px;font-weight:700;margin:14px 0 4px">ĐỀ THI CUỐI KỲ – CƠ SỞ DỮ LIỆU</div>
+      <div style="text-align:center;font-size:11px;color:#555;margin-bottom:22px">Học kỳ 2 · Năm học 2024–2025 · Thời gian 90 phút</div>
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px">Câu 1 (3 điểm).</div>
+      <div class="ln" style="width:96%"></div><div class="ln" style="width:88%"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:60%"></div>
+      <div style="font-size:12px;font-weight:700;margin:16px 0 6px">Câu 2 (4 điểm).</div>
+      <div class="ln" style="width:94%"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:72%"></div>
+      <div style="border:1px solid #ccc;margin:12px 0;padding:8px"><div class="ln" style="width:70%"></div><div class="ln" style="width:55%"></div><div class="ln" style="width:62%"></div></div>
+      <div style="font-size:12px;font-weight:700;margin:16px 0 6px">Câu 3 (3 điểm).</div>
+      <div class="ln" style="width:97%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:40%"></div>
+    </div></div>
+   </div>
+   <aside class="col gap20" style="width:360px;flex:none;padding:24px">
+    <div class="col gap8"><span class="row gap8"><span class="ftype sm">PDF</span><span class="pill pos">Đã duyệt</span></span><h1 style="font-size:19px;font-weight:600;color:var(--strong);line-height:1.3">Đề thi cuối kỳ IT004 – Cơ sở dữ liệu (HK2 2025)</h1><p class="muted" style="font-size:13px">Đề gồm 3 câu: đại số quan hệ, SQL và chuẩn hoá lược đồ. Không kèm đáp án.</p></div>
+    <div class="col gap8"><span class="btn btn-primary btn-lg">${ic('download')}Tải tài liệu</span><div class="row gap8"><span class="btn grow">${ic('out',14)}Chia sẻ vào server</span><span class="btn btn-icon" title="Báo cáo">${ic('flag',14)}</span></div></div>
+    <div class="col"><div class="t-small faint" style="margin-bottom:6px">Phân loại</div>
+     ${[['Bộ sưu tập','Đề thi'],['Danh mục','Cơ sở dữ liệu']].map(([a,b])=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px"><span class="faint grow">${a}</span><span class="strong">${b}</span></div>`).join('')}
+     <div class="row gap6" style="padding:10px 0;flex-wrap:wrap"><span class="chip">#co-so-du-lieu</span><span class="chip">#sql</span><span class="chip">#it004</span></div></div>
+    <div class="col"><div class="t-small faint" style="margin-bottom:6px">Tệp</div>
+     ${[['Tên file','<span class="mono t-small">it004_ck_hk2_2025.pdf</span>'],['Kích thước','<span class="num">1,8 MB</span>'],['Số trang','<span class="num">12</span>'],['Người đăng',`<span class="row gap6">${av('huy',18)}${PEOPLE.huy.n}</span>`],['Ngày công khai','02/12/2026']].map(([a,b])=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px"><span class="faint grow">${a}</span><span class="strong">${b}</span></div>`).join('')}</div>
+   </aside>
+  </div>`}, th)
+});
+
+add({g:'user', id:'U05', t:'Tải tài liệu lên', r:'/documents/upload', w:1440, h:900,
+ n:'Form một cột kèm cột phụ giải thích quy trình duyệt (hệ thống kiểm tra tự động, rồi quản trị viên duyệt). Tệp đang tải hiện tiến trình. Lỗi được báo ngay tại trường bị sai.',
+ render:(th)=>shell({active:'docs', ctx:docsCtx(''), main:`
+  <div class="topbar"><div class="crumb">Tài liệu ${ic('right')} <span class="strong">Tải lên</span></div></div>
+  <div class="content row gap32" style="align-items:flex-start;gap:40px;padding:32px 48px">
+   <div class="col gap20" style="width:620px">
+    <div class="col gap6"><h1 class="t-title">Tải tài liệu lên</h1><p class="muted">Tài liệu sẽ được công khai cho mọi sinh viên sau khi được duyệt.</p></div>
+    <div style="border:1px dashed var(--control);border-radius:8px;padding:28px;text-align:center" class="col gap8"><span class="faint" style="align-self:center">${ic('upload',24)}</span><span class="strong" style="font-weight:500">Kéo thả tệp vào đây hoặc <a href="#">chọn tệp</a></span><span class="t-small faint">PDF hoặc DOCX, tối đa 20 MB</span></div>
+    <div class="card row gap12" style="padding:12px 14px"><span class="ftype sm">PDF</span><div class="col grow gap6"><div class="row"><span class="strong grow ell" style="font-size:13px;font-weight:500">de-cuong-mang-may-tinh-hk1.pdf</span><span class="t-small faint num">2,4 / 3,9 MB</span></div><div class="progress"><i style="width:62%"></i></div></div><span class="btn btn-sm btn-icon btn-ghost">${ic('x',14)}</span></div>
+    <div><span class="label">Tiêu đề</span><div class="input">Đề cương ôn tập Mạng máy tính HK1</div></div>
+    <div><span class="label">Mô tả</span><div class="input textarea"><span class="ph">Mô tả ngắn nội dung tài liệu: môn học, phạm vi, có đáp án hay không…</span></div><div class="help">Mô tả rõ giúp tài liệu được duyệt nhanh hơn và dễ tìm hơn.</div></div>
+    <div class="row gap8" style="justify-content:flex-end;padding-top:8px;border-top:1px solid var(--border)"><span class="btn">Hủy</span><span class="btn btn-primary">Gửi duyệt</span></div>
+   </div>
+   <aside class="col gap16" style="width:320px">
+    <div class="card pad col gap12"><h2 class="t-sec">Sau khi gửi</h2>
+     ${[['1','Kiểm tra tự động','Định dạng, kích thước, trích xuất nội dung để tìm kiếm.'],['2','Gợi ý phân loại','Hệ thống đề xuất bộ sưu tập và tag.'],['3','Quản trị viên duyệt','Thường trong 1–2 ngày. Bạn sẽ nhận thông báo.']].map(([n,a,b])=>`<div class="row gap12" style="align-items:flex-start"><span class="mono t-small" style="width:20px;height:20px;border:1px solid var(--control);border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none">${n}</span><div class="col"><span class="strong" style="font-size:13px;font-weight:500">${a}</span><span class="t-small faint">${b}</span></div></div>`).join('')}</div>
+    <div class="notice warn">${ic('alert')}<span>Không tải lên tài liệu có bản quyền hoặc chứa thông tin cá nhân của người khác.</span></div>
+   </aside>
+  </div>`}, th)
+});
+
+add({g:'user', id:'U06', t:'Diễn đàn', r:'/forum', w:1440, h:900,
+ n:'Panel ngữ cảnh cho chọn nhiều chủ đề cùng lúc (giống bộ lọc hiện tại) và gom "Bài của tôi" theo trạng thái. Mỗi bài trong feed có cột vote, tiêu đề, đoạn trích 2 dòng và chủ đề. Bài ẩn danh hiện biệt danh và avatar trung tính.',
+ render:(th)=>shell({active:'forum', ctx:forumCtx(['kinh-nghiem','cs106']), main:`
+  <div class="topbar"><div class="input" style="max-width:560px">${ic('search')}<span class="ph grow">Tìm bài viết theo từ khoá…</span></div><span class="grow"></span><span class="seg"><span class="on">Mới nhất</span><span>Nhiều tương tác</span><span>Chưa có trả lời</span></span></div>
+  <div class="content col" style="padding:20px 32px">
+   <div class="row gap12" style="margin-bottom:12px"><h1 class="t-title">Diễn đàn</h1><span class="row gap6"><span class="chip on">#kinh-nghiem ${ic('x',12)}</span><span class="chip on">#cs106 ${ic('x',12)}</span><a href="#" class="t-small">Xoá lọc</a></span><span class="t-small faint" style="margin-left:auto">Hiện bài có ít nhất một chủ đề đã chọn</span></div>
+   <div class="col" style="border-top:1px solid var(--border)">${POSTS.map(postRow).join('')}</div>
+  </div>`}, th)
+});
+
+add({g:'user', id:'U07', t:'Bài viết', r:'/forum/:postId', w:1440, h:900,
+ n:'Cột đọc rộng tối đa 720px để dễ đọc. Vote và các thao tác nằm ngay dưới nội dung. Bình luận có ô soạn ở trên cùng với tuỳ chọn ẩn danh. Trả lời thụt vào một cấp và có đường kẻ dọc.',
+ render:(th)=>shell({active:'forum', ctx:forumCtx(['cs106']), main:`
+  <div class="topbar"><a href="#" class="row gap6 t-small" style="color:var(--muted)">${ic('back',14)}Diễn đàn</a><span class="grow"></span><span class="btn btn-sm">${ic('out',14)}Chia sẻ vào server</span><span class="btn btn-sm btn-icon" title="Báo cáo">${ic('flag',14)}</span></div>
+  <div class="content" style="padding:28px 0;overflow:hidden"><article class="col gap16" style="max-width:720px;margin:0 auto">
+   <div class="row gap6">${POSTS[0].tp.map(t=>`<span class="chip">#${t}</span>`).join('')}</div>
+   <h1 style="font-size:24px;line-height:1.3;font-weight:600;color:var(--strong);letter-spacing:-.01em">${POSTS[0].t}</h1>
+   <div class="row gap8 t-small faint">${av('tram',24)}<span class="strong" style="font-size:13px">${PEOPLE.tram.n}</span><span>·</span>2 giờ trước<span>·</span>Đã chỉnh sửa</div>
+   <div class="col gap12" style="font-size:15px;line-height:1.7;color:var(--text)">
+    <p>Mình vừa thi xong cuối kỳ CS106. Kỳ này đề tập trung vào ba phần: tìm kiếm có thông tin, logic vị từ và học máy cơ bản. Dưới đây là cách mình chia thời gian ôn trong 2 tuần.</p>
+    <p><b class="strong">Tuần 1:</b> làm lại toàn bộ bài tập A* và minimax trên giấy. Phần này chiếm khoảng 40% điểm và rất dễ mất điểm nếu chỉ đọc lý thuyết.</p>
+    <div class="mono" style="font-size:12.5px;background:var(--sunken);border:1px solid var(--border);border-radius:6px;padding:12px 14px;color:var(--muted)">f(n) = g(n) + h(n)   # h(n) phải admissible: h(n) ≤ h*(n)</div>
+   </div>
+   <div class="row gap8" style="padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)"><span class="react mine">${ic('thumb',14)} 86</span><span class="react">${ic('thumbd',14)} 3</span><span class="t-small faint" style="margin-left:auto">24 bình luận</span></div>
+   <div class="card col gap8" style="padding:12px"><div class="input textarea" style="min-height:64px;border:0;padding:4px"><span class="ph">Viết bình luận…</span></div><div class="row gap8"><span class="check on">${ic('check')}</span><span class="t-small muted grow">Bình luận ẩn danh</span><span class="btn btn-sm btn-primary">Bình luận</span></div></div>
+   <div class="col gap16">
+    ${[['bao','Trần Quốc Bảo','1 giờ trước','Phần logic vị từ năm nay có hỏi chuyển sang dạng chuẩn CNF không bạn?',12],['tram','Võ Ngọc Trâm','45 phút trước','Có, câu 2b yêu cầu chuyển và dùng phép giải. Bạn nên luyện kỹ bước skolem hoá.',8,1],[null,'Cú Đêm #4','30 phút trước','Cảm ơn bạn, bài rất có ích cho khoá sau.',3]].map(([k,n,t,b,up,child])=>`<div class="row gap12" style="align-items:flex-start;${child?'margin-left:36px;padding-left:16px;border-left:1px solid var(--border)':''}">${k?av(k,28):`<span class="av" style="width:28px;height:28px;font-size:11px;background:var(--raised);color:var(--muted)">?</span>`}<div class="col gap4 grow"><div class="row gap8"><span class="strong" style="font-size:13px;font-weight:600">${n}</span><span class="t-small faint">${t}</span>${k==='tram'?'<span class="pill acc">Tác giả</span>':''}</div><p style="font-size:14px">${b}</p><div class="row gap16 t-small faint"><span class="row gap4">${ic('thumb',13)}${up}</span><span class="row gap4">${ic('reply',13)}Trả lời</span></div></div></div>`).join('')}
+   </div>
+  </article></div>`}, th)
+});
+
+add({g:'user', id:'U08', t:'Viết / sửa bài', r:'/forum/new · /forum/:id/edit', w:1440, h:900,
+ n:'Màn hình viết bài gọn: tiêu đề lớn không viền, thanh công cụ định dạng chỉ một hàng. Cột phải là phần cài đặt: chủ đề (tối đa 5), chế độ ẩn danh kèm cảnh báo không đổi được sau khi đăng, và ghi chú rằng bài phải chờ duyệt.',
+ render:(th)=>shell({active:'forum', ctx:forumCtx([]), main:`
+  <div class="topbar"><a href="#" class="row gap6 t-small" style="color:var(--muted)">${ic('back',14)}Diễn đàn</a><span class="strong" style="font-size:13px">Viết bài mới</span><span class="grow"></span><span class="t-small faint">Đã lưu nháp lúc 10:24</span><span class="btn">Hủy</span><span class="btn btn-primary">Gửi duyệt</span></div>
+  <div class="row" style="flex:1;min-height:0;align-items:stretch">
+   <div class="grow col gap16" style="padding:32px 56px">
+    <div style="font-size:26px;font-weight:600;color:var(--strong);letter-spacing:-.01em">Cách dùng TanStack Query với Axios interceptor</div>
+    <div class="row gap4" style="padding:6px;border:1px solid var(--border);border-radius:6px;align-self:flex-start">${['bold','italic','code','list','quote','link','image'].map(i=>`<span class="btn btn-sm btn-icon btn-ghost">${ic(i,15)}</span>`).join('')}</div>
+    <div class="col gap12" style="font-size:15px;line-height:1.7;max-width:720px">
+     <p>Khi refresh token hết hạn, nhiều request đồng thời sẽ cùng nhận 401. Mình xử lý bằng một hàng đợi trong interceptor để chỉ gọi refresh một lần.</p>
+     <div class="mono" style="font-size:12.5px;background:var(--sunken);border:1px solid var(--border);border-radius:6px;padding:12px 14px;color:var(--muted)">api.interceptors.response.use(undefined, refreshOnce)</div>
+     <p class="faint">Viết tiếp nội dung…<span style="display:inline-block;width:1px;height:18px;background:var(--accent);vertical-align:middle;margin-left:2px"></span></p>
+    </div>
+   </div>
+   <aside class="col gap20" style="width:340px;flex:none;border-left:1px solid var(--border);padding:24px">
+    <div><span class="label">Chủ đề <span class="faint" style="font-weight:400">· 3/5</span></span><div class="input" style="height:auto;min-height:36px;flex-wrap:wrap;padding:6px"><span class="chip">#react ${ic('x',12)}</span><span class="chip">#axios ${ic('x',12)}</span><span class="chip">#frontend ${ic('x',12)}</span><span class="ph">Thêm…</span></div><div class="help">Ví dụ: java, spring-boot, kinh-nghiem.</div></div>
+    <div class="col gap8"><div class="row gap12"><span class="strong grow" style="font-size:13px;font-weight:500">Đăng ẩn danh</span><span class="toggle"></span></div><p class="t-small faint">Tên của bạn được ẩn với mọi thành viên. Bài và bình luận của bạn trong bài này hiện bằng một biệt danh riêng.</p><div class="notice warn t-small">${ic('alert',14)}Không đổi được chế độ ẩn danh sau khi đã đăng.</div></div>
+    <div class="col gap8"><div class="t-small faint">Đường dẫn</div><div class="mono t-small muted">/forum/cach-dung-tanstack-query-voi-axios</div></div>
+    <div class="notice info">${ic('info')}<span>Bài sẽ hiện trên diễn đàn sau khi quản trị viên duyệt. Nếu sửa bài đã đăng, bài sẽ quay lại trạng thái chờ duyệt.</span></div>
+   </aside>
+  </div>`}, th)
+});
+
+add({g:'user', id:'U09', t:'Server của tôi', r:'/servers', w:1440, h:900,
+ n:'Rail đã có lối tắt vào từng server, nên trang này dùng để quản lý: lời mời đang chờ, bảng các server kèm vai trò, số thành viên, hoạt động gần nhất và trạng thái. Nút tạo server là nút chính.',
+ render:(th)=>shell({active:'', server:'', ctx:`<div class="ctx-head"><span class="t-sec grow">Server</span><span class="btn btn-sm btn-primary">${ic('plus',14)}Tạo</span></div><div class="ctx-body">${citem('Tất cả server','4',true,'server')}${citem('Tôi là chủ','1',false,'shield')}${citem('Lời mời','',false,'mail','<span class="badge" style="margin-left:auto">1</span>')}<div class="ctx-label">Đã tham gia</div>${SERVERS.map(s=>`<div class="c-item">${srvAv(s,22)}<span class="ell">${s.n}</span>${s.live?'<span class="dot pos" style="margin-left:auto"></span>':''}</div>`).join('')}</div>`, main:`
+  <div class="topbar"><h1 class="t-sec grow" style="font-size:16px">Server của tôi</h1><div class="input" style="width:300px">${ic('search')}<span class="ph">Lọc theo tên…</span></div></div>
+  <div class="content col gap24">
+   <div class="card row gap16" style="padding:16px 20px">${srvAv({i:'OS',h:60},40)}<div class="col grow"><span class="strong" style="font-weight:600">Hệ điều hành – Nhóm ôn thi</span><span class="t-small faint">${PEOPLE.linh.n} mời bạn tham gia · 21 thành viên · 2 giờ trước</span></div><span class="btn">Từ chối</span><span class="btn btn-primary">Chấp nhận</span></div>
+   <table class="tbl"><thead><tr><th>Server</th><th>Vai trò</th><th class="r">Thành viên</th><th>Hoạt động gần nhất</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+    ${[[SERVERS[0],'Thành viên','Đang gọi · 3 người','pos','Hoạt động'],[SERVERS[1],'Thành viên','Tin nhắn 12 phút trước','pos','Hoạt động'],[SERVERS[2],'Chủ server','Tin nhắn hôm qua','pos','Hoạt động'],[SERVERS[3],'Thành viên','2 tuần trước','warn','Tạm ngừng']].map(([s,role,act,k,st])=>`<tr><td><div class="row gap12">${srvAv(s,32)}<span class="strong" style="font-weight:500">${s.n}</span></div></td><td>${role==='Chủ server'?`<span class="pill acc">${role}</span>`:`<span class="muted">${role}</span>`}</td><td class="r num">${s.members}</td><td class="muted">${act.startsWith('Đang')?`<span class="row gap6" style="color:var(--pos)"><span class="dot pos"></span>${act}</span>`:act}</td><td><span class="pill ${k}">${st}</span></td><td class="r"><span class="btn btn-sm">Mở ${ic('right',12)}</span></td></tr>`).join('')}
+   </tbody></table>
+  </div>`}, th)
+});
+
+const chatMain = (withInvite) => `
+  <div class="topbar" style="padding:0 20px"><span class="t-sec">Trò chuyện</span><span class="faint t-small">8 thành viên · 4 đang online</span><span class="grow"></span><span class="btn btn-sm btn-primary">${ic('phone',14)}Tham gia cuộc gọi</span><span class="btn btn-sm btn-icon btn-ghost">${ic('search',15)}</span><span class="btn btn-sm btn-icon btn-ghost">${ic('panel',15)}</span></div>
+  <div class="col" style="flex:1;overflow:hidden;justify-content:flex-end;padding-bottom:8px">
+   <div class="daydiv">Hôm nay, 05/12</div>
+   <div class="msg">${av('bao',36)}<div class="col grow"><div class="meta"><span class="name">Trần Quốc Bảo</span><span class="time">09:12</span></div><div class="body">Mọi người xem lại slide chương 3 trước buổi họp nhé, mình gửi bản trong thư viện:</div>
+     <div class="card row gap12" style="padding:12px;margin-top:6px;max-width:440px"><span class="ftype">PDF</span><div class="col grow" style="min-width:0"><span class="t-small faint">Tài liệu · Slide bài giảng</span><span class="strong ell" style="font-weight:500;font-size:13px">${DOCS[1].t}</span><span class="t-small faint">48 trang</span></div><span class="btn btn-sm">Mở</span></div>
+     <div class="row gap6" style="margin-top:6px"><span class="react mine">${ic('thumb',12)} 4</span><span class="react">${ic('check',12)} 2</span></div></div></div>
+   <div class="msg">${av('anh',36)}<div class="col grow"><div class="meta"><span class="name">Nguyễn Minh Anh</span><span class="time">09:20</span></div><div class="quote">Trần Quốc Bảo: Mọi người xem lại slide chương 3…</div><div class="body">Ok, mình đã thêm phần useReducer vào báo cáo. Ảnh chụp sơ đồ component đây:</div>
+     <div style="margin-top:6px;width:280px;height:150px;border:1px solid var(--border);border-radius:8px;background:var(--raised);display:flex;align-items:center;justify-content:center" class="faint">${ic('image',24)}</div></div></div>
+   <div class="sys">${ic('phone',14)}<span><b class="strong">Trần Quốc Bảo</b> đã bắt đầu cuộc gọi · 09:48</span></div>
+   <div class="msg">${av('huy',36)}<div class="col grow"><div class="meta"><span class="name">Phạm Gia Huy</span><span class="time">09:51</span><span class="t-small faint">(đã sửa)</span></div><div class="body">Mình vào gọi sau 5 phút, đang sửa nốt API upload.</div></div></div>
+  </div>
+  <div style="padding:0 20px 16px"><div class="card col" style="padding:8px 12px"><div class="row gap8 t-small faint" style="padding:2px 0 8px;border-bottom:1px solid var(--rule)">${ic('reply',13)}Đang trả lời <b class="strong">Phạm Gia Huy</b><span class="grow"></span>${ic('x',13)}</div><div class="row gap8" style="padding-top:8px"><span class="btn btn-sm btn-icon btn-ghost">${ic('clip',16)}</span><span class="grow ph faint" style="font-size:14px">Nhắn tin tới SE347 · Nhóm 7</span><span class="btn btn-sm btn-icon btn-ghost">${ic('smile',16)}</span><span class="btn btn-sm btn-icon btn-primary">${ic('send',14)}</span></div></div></div>`;
+
+add({g:'user', id:'U10', t:'Server · Trò chuyện', r:'/servers/:serverId', w:1440, h:900,
+ n:'Panel ngữ cảnh của server: khối cuộc gọi đang diễn ra kèm nút Tham gia, các mục của server và danh sách thành viên có trạng thái online. Chat có trích dẫn khi trả lời, ảnh đính kèm, reaction, tin nhắn hệ thống và thẻ tài liệu được chia sẻ từ thư viện. Thẻ tài liệu này là chỗ nối server với thư viện.',
+ render:(th)=>shell({active:'', server:'se', ctx:serverCtx('chat'), main:chatMain()}, th)
+});
+
+add({g:'user', id:'U11', t:'Server · Mời thành viên (dialog)', r:'/servers/:serverId · modal', w:1440, h:900,
+ n:'Dialog có 2 tab: Mời trực tiếp (tìm theo email hoặc MSSV) và Link mời. Mỗi link hiện số lượt đã dùng, hạn dùng và nút thu hồi. Dialog không đổ bóng, chỉ có viền và lớp nền tối phía sau.',
+ render:(th)=>shell({active:'', server:'se', ctx:serverCtx('invite'), main:chatMain()}, th) + `
+  <div class="scrim"></div>
+  <div class="modal col" style="left:50%;top:50%;transform:translate(-50%,-50%);width:560px">
+   <div class="row" style="padding:18px 20px 0"><h2 class="t-sec grow" style="font-size:16px">Mời vào SE347 · Nhóm 7</h2><span class="btn btn-sm btn-icon btn-ghost">${ic('x',16)}</span></div>
+   <div class="tabs" style="padding:0 20px;margin-top:8px"><span class="tab">Mời trực tiếp</span><span class="tab on">Link mời</span></div>
+   <div class="col gap16" style="padding:20px">
+    <div class="row gap8"><div class="col grow"><span class="label">Hết hạn sau</span><div class="input">7 ngày ${ic('down',14)}</div></div><div class="col grow"><span class="label">Số lượt tối đa</span><div class="input">10 ${ic('down',14)}</div></div><span class="btn btn-primary" style="align-self:flex-end;height:36px">Tạo link</span></div>
+    <div class="col">
+     ${[['uitc.app/i/7Kp2xQ','3 / 10 lượt','Hết hạn 11/12',''],['uitc.app/i/Qm81Za','1 / 1 lượt','Đã dùng hết','neutral'],['uitc.app/i/Ab09Lr','0 / 5 lượt','Đã hết hạn','neg']].map(([u,c,e,k])=>`<div class="row gap12" style="padding:10px 0;border-top:1px solid var(--rule);font-size:13px"><span class="mono strong grow">${u}</span><span class="faint num">${c}</span>${k?`<span class="pill ${k}">${e}</span>`:`<span class="muted">${e}</span>`}<span class="btn btn-sm btn-icon" title="Sao chép">${ic('copy',14)}</span><span class="btn btn-sm btn-ghost">Thu hồi</span></div>`).join('')}
+    </div>
+   </div></div>`
+});
+
+add({g:'user', id:'U12', t:'Sảnh cuộc gọi', r:'/servers/:serverId/call (lobby)', w:1440, h:900,
+ n:'Bên trái là bản xem trước camera, bên phải chọn thiết bị và xem ai đang trong cuộc gọi. Khi chưa có ai thì nút đổi thành "Bắt đầu cuộc gọi". Lỗi quyền truy cập camera hoặc mic được hiện ngay bên dưới phần chọn thiết bị.',
+ render:()=>`<div class="col" style="height:100%">
+  <div class="row gap12" style="height:56px;padding:0 24px;border-bottom:1px solid var(--border)"><a href="#" class="row gap6 t-small" style="color:var(--muted)">${ic('back',14)}Quay lại server</a><span class="grow"></span>${srvAv(SERVERS[0],24)}<span class="strong" style="font-size:13px">SE347 · Nhóm 7</span></div>
+  <div class="row grow" style="gap:40px;padding:48px 80px;align-items:center;justify-content:center">
+   <div class="col gap16" style="width:640px">
+    <div class="tile" style="height:360px;background:var(--stage)">${av('me',96)}<span class="lbl">${ic('videooff',12)}Camera đang tắt</span></div>
+    <div class="row gap12" style="justify-content:center"><span class="ctrl">${ic('mic')}</span><span class="ctrl off">${ic('videooff')}</span></div>
+   </div>
+   <div class="col gap20" style="width:360px">
+    <div class="col gap6"><h1 class="t-title">Sẵn sàng tham gia?</h1><p class="muted">3 người đang trong cuộc gọi · 24:12</p><div class="row gap8">${['bao','anh','huy'].map(k=>`<span class="row gap6 chip">${av(k,18)}${PEOPLE[k].n.split(' ').pop()}</span>`).join('')}</div></div>
+    ${[['mic','Microphone','Microphone (Realtek Audio)'],['speaker','Loa','Tai nghe (USB Audio)'],['video','Camera','HD Webcam']].map(([i,l,v])=>`<div><span class="label row gap6">${ic(i,14)}${l}</span><div class="input"><span class="grow ell">${v}</span>${ic('down',14)}</div></div>`).join('')}
+    <div class="notice neg t-small">${ic('alert',14)}Không truy cập được camera. Hãy cấp quyền cho trình duyệt.</div>
+    <span class="btn btn-primary btn-lg">Tham gia cuộc gọi</span>
+   </div>
+  </div></div>`
+});
+
+add({g:'user', id:'U13', t:'Cuộc gọi', r:'/servers/:serverId/call', w:1440, h:900,
+ n:'Vùng gọi luôn có nền tối, kể cả ở theme Light, để video hiển thị đúng màu. Màn hình chia sẻ là ô lớn nhất, các ô người tham gia xếp thành dải bên cạnh. Ai đang nói thì ô có viền xanh đậm. Panel phải có thể chuyển giữa Chat và Người tham gia. Người khởi tạo cuộc gọi có thêm nút "Tắt mic" cho người khác.',
+ render:()=>`<div class="col th-dark" style="height:100%;background:var(--app-bg)">
+  <div class="row gap12" style="height:52px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.1);color:#E8E8F2;background:var(--surface)">${srvAv(SERVERS[0],24)}<span style="font-weight:600;font-size:14px">SE347 · Nhóm 7</span><span class="row gap6" style="font-size:12px;color:#A3A3A3"><span class="dot pos"></span>Đang gọi · <span class="num">24:12</span></span><span class="grow"></span><span class="row gap6" style="font-size:12px;color:#A3A3A3">${ic('users',14)}4</span></div>
+  <div class="row grow" style="min-height:0;align-items:stretch">
+   <div class="grow col gap12" style="padding:16px">
+    <div class="row gap12 grow" style="min-height:0;align-items:stretch">
+     <div class="tile grow"><div style="width:86%;height:82%;background:#F4F4F5;border-radius:4px;padding:18px" class="col gap8"><div style="height:10px;width:40%;background:#2453D6;border-radius:2px"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:55%"></div><div class="row gap8" style="margin-top:8px"><div style="flex:1;height:120px;border:1px solid #ddd;border-radius:4px"></div><div style="flex:1;height:120px;border:1px solid #ddd;border-radius:4px"></div></div><div class="ln" style="width:80%"></div><div class="ln" style="width:62%"></div></div><span class="lbl">${ic('share',12)}Trần Quốc Bảo đang chia sẻ màn hình</span></div>
+     <div class="col gap12" style="width:240px">
+      ${[['bao','Trần Quốc Bảo',1,0],['anh','Nguyễn Minh Anh',0,0],['huy','Phạm Gia Huy',0,1],['me','Bạn',0,0]].map(([k,n,sp,mu])=>`<div class="tile ${sp?'speaking':''}" style="height:136px">${av(k,52)}<span class="lbl">${mu?ic('micoff',12):''}${n}</span></div>`).join('')}
+     </div>
+    </div>
+    <div class="row gap12" style="justify-content:center;padding:4px 0">
+     <span class="ctrl">${ic('mic')}</span><span class="ctrl off">${ic('videooff')}</span><span class="ctrl">${ic('share')}</span><span class="ctrl leave">${ic('phoneoff')}</span>
+    </div>
+   </div>
+   <aside class="col" style="width:340px;border-left:1px solid rgba(255,255,255,.1);background:var(--surface);color:#E8E8F2">
+    <div class="row" style="padding:0 16px;border-bottom:1px solid rgba(255,255,255,.1);gap:20px;font-size:13px"><span style="padding:14px 0;border-bottom:2px solid #2453D6;color:#F5F5F5">Chat</span><span style="padding:14px 0;color:#A3A3A3">Người tham gia · 4</span></div>
+    <div class="col gap12 grow" style="padding:16px;justify-content:flex-end;font-size:13px">
+     ${[['anh','Nguyễn Minh Anh','Bảo zoom vào phần sơ đồ được không?'],['bao','Trần Quốc Bảo','Ok, mình mở file gốc nhé'],['huy','Phạm Gia Huy','Mình bị rớt mạng một chút, vào lại rồi']].map(([k,n,b])=>`<div class="row gap8" style="align-items:flex-start">${av(k,24)}<div class="col"><span style="font-weight:600;color:#F5F5F5;font-size:12px">${n}</span><span style="color:#D0D0D0">${b}</span></div></div>`).join('')}
+     <div style="border-top:1px solid rgba(255,255,255,.1);padding-top:12px;margin-top:4px" class="col gap8"><div style="font-size:12px;color:#8C8C8C">Người tham gia (bạn là người khởi tạo)</div>${[['huy','Phạm Gia Huy','Mic đang bật']].map(([k,n,s])=>`<div class="row gap8">${av(k,24)}<span class="grow">${n}</span><span style="height:26px;padding:0 8px;border:1px solid rgba(255,255,255,.18);border-radius:6px;font-size:12px;display:flex;align-items:center;gap:4px">${ic('micoff',12)}Tắt mic</span></div>`).join('')}</div>
+    </div>
+    <div style="padding:12px 16px;border-top:1px solid rgba(255,255,255,.1)"><div style="height:36px;border:1px solid rgba(255,255,255,.18);border-radius:6px;display:flex;align-items:center;padding:0 10px;color:#8C8C8C;font-size:13px">Nhắn tin trong cuộc gọi…</div></div>
+   </aside>
+  </div></div>`
+});
+
+add({g:'user', id:'U14', t:'Thông báo', r:'/notifications', w:1440, h:900,
+ n:'Hiện tại trang này là "Coming soon". Bản thiết kế gom thông báo theo ngày. Lời mời vào server có nút xử lý ngay trong dòng. Kết quả duyệt nội dung được đánh dấu màu theo trạng thái. Dấu chấm xanh đánh dấu thông báo chưa đọc.',
+ render:(th)=>shell({active:'noti', ctx:`<div class="ctx-head"><span class="t-sec grow">Thông báo</span><a href="#" class="t-small">Đánh dấu đã đọc</a></div><div class="ctx-body">${citem('Tất cả','12',true,'bell')}${citem('Chưa đọc','3',false,'eye')}${citem('Lời mời server','1',false,'mail')}${citem('Duyệt nội dung','4',false,'check')}${citem('Diễn đàn','5',false,'forum')}${citem('Từ quản trị viên','2',false,'mega')}</div>`, main:`
+  <div class="topbar"><h1 class="t-sec grow" style="font-size:16px">Tất cả thông báo</h1></div>
+  <div class="content col" style="max-width:860px">
+   <div class="t-small faint" style="padding:4px 0 8px">Hôm nay</div>
+   ${[
+    [1,`${av('huy',32)}`,'<b class="strong">Phạm Gia Huy</b> mời bạn tham gia <b class="strong">CLB Học thuật AI</b>','5 phút trước','<div class="row gap8" style="margin-top:8px"><span class="btn btn-sm btn-primary">Chấp nhận</span><span class="btn btn-sm">Từ chối</span></div>'],
+    [1,`<span class="av" style="width:32px;height:32px;background:var(--pos-bg);color:var(--pos)">${ic('check')}</span>`,'Tài liệu <b class="strong">Slide ôn tập Hệ điều hành</b> đã được duyệt và công khai','1 giờ trước',''],
+    [1,`<span class="av" style="width:32px;height:32px;background:var(--neg-bg);color:var(--neg)">${ic('x')}</span>`,'Bài viết <b class="strong">Cách dùng TanStack Query với Axios</b> bị từ chối','3 giờ trước','<div class="t-small muted" style="margin-top:4px">Lý do: Nội dung trùng với một bài đã có. <a href="#">Sửa và gửi lại</a></div>'],
+   ].map(([u,a,t,ti,x])=>`<div class="row gap12 hov" style="padding:14px 8px;border-bottom:1px solid var(--rule);align-items:flex-start"><span class="dot ${u?'acc':''}" style="margin-top:12px;${u?'':'background:transparent'}"></span>${a}<div class="col grow"><div style="font-size:14px">${t}</div><div class="t-small faint">${ti}</div>${x}</div></div>`).join('')}
+   <div class="t-small faint" style="padding:16px 0 8px">Tuần này</div>
+   ${[
+    [`${av('ha',32)}`,'<b class="strong">Lê Thu Hà</b> trả lời bình luận của bạn trong <b class="strong">Kinh nghiệm qua môn CS106…</b>','Thứ Tư'],
+    [`<span class="av" style="width:32px;height:32px;background:var(--raised);color:var(--muted)">${ic('mega')}</span>`,'<b class="strong">Quản trị viên:</b> Hệ thống bảo trì từ 23:00 đến 01:00 ngày 07/12','Thứ Ba'],
+    [`${av('bao',32)}`,'<b class="strong">Trần Quốc Bảo</b> đã bắt đầu cuộc gọi trong <b class="strong">SE347 · Nhóm 7</b>','Thứ Hai']
+   ].map(([a,t,ti])=>`<div class="row gap12 hov" style="padding:14px 8px;border-bottom:1px solid var(--rule);align-items:flex-start"><span class="dot" style="margin-top:12px;background:transparent"></span>${a}<div class="col grow"><div style="font-size:14px">${t}</div><div class="t-small faint">${ti}</div></div></div>`).join('')}
+  </div>`}, th)
+});
+
+add({g:'user', id:'U15', t:'Cài đặt tài khoản', r:'/settings (gộp /change-password, /change-email)', w:1440, h:1000,
+ n:'Gộp đổi mật khẩu và đổi email vào một trang cài đặt. Bố cục 2 cột: tên và giải thích bên trái, trường nhập bên phải. Thêm mục Giao diện để chọn Dark, Light hoặc theo hệ thống. Có thể truy cập trang này từ avatar trên rail.',
+ render:(th)=>shell({active:'', ctx:`<div class="ctx-head"><span class="t-sec grow">Cài đặt</span></div><div class="ctx-body">${citem('Hồ sơ','',true,'user')}${citem('Mật khẩu','',false,'lock')}${citem('Email','',false,'mail')}${citem('Giao diện','',false,'sun')}<div style="margin-top:auto">${citem('Đăng xuất','',false,'logout')}</div></div>`, main:`
+  <div class="topbar"><h1 class="t-sec grow" style="font-size:16px">Cài đặt tài khoản</h1></div>
+  <div class="content col" style="max-width:900px;padding-top:8px">
+   ${[
+    ['Hồ sơ','Tên hiển thị trong server, diễn đàn và bình luận.',`<div class="row gap16">${av('me',56)}<span class="btn btn-sm">Đổi ảnh</span></div><div><span class="label">Họ và tên</span><div class="input">Nguyễn Khả An</div></div><div class="row gap8 t-small faint"><span class="pill neutral">Tài khoản cá nhân</span>Tham gia từ 09/2026</div>`],
+    ['Mật khẩu','Dùng ít nhất 8 ký tự, gồm chữ hoa, chữ thường và chữ số.',`<div><span class="label">Mật khẩu hiện tại</span><div class="input">••••••••</div></div><div><span class="label">Mật khẩu mới</span><div class="input">••••••••••</div></div><div><span class="label">Nhập lại mật khẩu mới</span><div class="input err">••••••••</div><div class="help err">Mật khẩu nhập lại không khớp.</div></div><span class="btn btn-primary" style="align-self:flex-start">Đổi mật khẩu</span>`],
+    ['Email','Email mới cần được xác thực trước khi thay thế email cũ.',`<div class="row gap8 t-small"><span class="faint">Hiện tại:</span><span class="strong">khaan.nguyen@gmail.com</span><span class="pill pos">Đã xác thực</span></div><div><span class="label">Email mới</span><div class="input"><span class="ph">email@vidu.com</span></div></div><span class="btn" style="align-self:flex-start">Gửi mã xác thực</span>`],
+    ['Giao diện','Mặc định theo cài đặt hệ điều hành.',`<span class="seg" style="align-self:flex-start"><span class="${th==='dark'?'on':''}">Dark</span><span class="${th==='light'?'on':''}">Light</span><span>Theo hệ thống</span></span>`]
+   ].map(([a,b,c])=>`<section class="row gap24" style="padding:24px 0;border-bottom:1px solid var(--border);align-items:flex-start"><div class="col gap4" style="width:260px;flex:none"><h2 class="t-sec">${a}</h2><p class="t-small faint">${b}</p></div><div class="col gap16 grow" style="max-width:420px">${c}</div></section>`).join('')}
+  </div>`}, th)
+});
+
+add({g:'user', id:'U16', t:'Không tìm thấy trang', r:'*', w:1440, h:700,
+ n:'Màn hình 404 vẫn nằm trong khung app (nếu đã đăng nhập) để người dùng có đường quay lại. Chỉ có một câu giải thích và hai lối đi tiếp.',
+ render:(th)=>shell({active:'', main:`<div class="col" style="flex:1;align-items:center;justify-content:center;gap:12px"><span class="mono faint">404</span><h1 class="t-title">Không tìm thấy trang này</h1><p class="muted">Liên kết có thể đã bị đổi, hoặc nội dung đã bị gỡ.</p><div class="row gap8" style="margin-top:8px"><span class="btn">Về trang chủ</span><span class="btn btn-primary">Tìm tài liệu</span></div></div>`}, th)
+});
+
+/* ---------- Admin console ---------- */
+function admin(active, main){
+  const it = (k,i,l,n,warn) => `<div class="c-item ${active===k?'on':''}">${ic(i)}<span>${l}</span>${n?`<span class="n">${warn?`<span class="pill warn" style="height:18px">${n}</span>`:n}</span>`:''}</div>`;
+  return `<div class="adm-top">${brand()}<span class="pill neutral" style="border:1px solid var(--border)">${ic('shield',12)}Admin Console</span><div class="input" style="max-width:420px;margin-left:24px">${ic('search')}<span class="ph grow">Tìm người dùng, tài liệu, báo cáo…</span><span class="kbd">Ctrl K</span></div><span class="grow"></span><span class="btn btn-sm">${ic('back',14)}Về ứng dụng</span>${av('linh',30)}</div>
+  <div class="adm-body"><nav class="adm-side">
+    ${it('ov','grid','Tổng quan')}
+    <div class="ctx-label">Kiểm duyệt</div>
+    ${it('rp','flag','Báo cáo vi phạm','12',1)}${it('dq','clock','Tài liệu chờ duyệt','8',1)}${it('fm','forum','Diễn đàn','5',1)}
+    <div class="ctx-label">Nội dung</div>
+    ${it('dl','file','Danh sách tài liệu','1.312')}${it('tx','layers','Collections & tags')}
+    <div class="ctx-label">Cộng đồng</div>
+    ${it('ac','users','Tài khoản','1.932')}${it('sv','server','Server','214')}${it('nt','mega','Gửi thông báo')}
+    <div style="margin-top:auto">${it('st','sliders','Cài đặt')}</div>
+  </nav><div class="main" style="overflow:hidden">${main}</div></div>`;
+}
+const ahead = (t, sub, actions='') => `<div class="row gap16" style="padding:24px 32px 16px"><div class="col gap4 grow"><h1 class="t-title">${t}</h1>${sub?`<p class="muted t-small">${sub}</p>`:''}</div>${actions}</div>`;
+
+add({g:'admin', id:'M01', t:'Tổng quan', r:'/admin', w:1440, h:900,
+ n:'Hiện trang này đang "Coming soon". Câu hỏi chính của màn hình là: hôm nay cần xử lý gì? Bốn chỉ số hàng đợi nằm trong một thẻ chia bằng đường kẻ, biểu đồ số lượt gửi 14 ngày (cột hôm nay tô xanh đậm), và hai danh sách việc chờ lâu nhất.',
+ render:(th)=>admin('ov', `${ahead('Tổng quan','Cập nhật lúc 09:42, 05/12/2026')}
+  <div class="col gap20" style="padding:0 32px">
+   <div class="card kpis">${[['Báo cáo chờ xử lý','12','3 báo cáo quá 48 giờ','warn'],['Tài liệu chờ duyệt','8','Lâu nhất: 3 ngày',''],['Bài viết chờ duyệt','5','',''],['Tài khoản mới (7 ngày)','46','+9 so với tuần trước','pos']].map(([l,v,s,k])=>`<div><div class="t-small muted">${l}</div><div class="kpi-v">${v}</div><div class="t-small" style="color:${k==='warn'?'var(--warn)':k==='pos'?'var(--pos)':'var(--faint)'};margin-top:2px">${s||'&nbsp;'}</div></div>`).join('')}</div>
+   <div class="row gap20" style="align-items:stretch">
+    <div class="card pad20 col gap12 grow"><div class="row"><h2 class="t-sec grow">Nội dung gửi lên · 14 ngày</h2><span class="t-small faint">Tài liệu + bài viết</span></div>
+     <svg viewBox="0 0 560 190" style="width:100%;height:190px">${(()=>{const v=[14,9,17,12,21,8,6,19,23,16,13,25,18,22];let s='';[0,10,20,30].forEach((t,i)=>{const y=170-t*5;s+=`<line x1="28" x2="560" y1="${y}" y2="${y}" stroke="var(--rule)"/><text x="0" y="${y+4}" font-size="11" fill="var(--faint)" font-family="Archivo">${t}</text>`});v.forEach((n,i)=>{const x=40+i*37;s+=`<rect x="${x}" y="${170-n*5}" width="24" height="${n*5}" rx="2" fill="${i===13?'var(--accent)':'var(--control)'}"/>`;if(i%2===1||i===13)s+=`<text x="${x+12}" y="186" font-size="11" text-anchor="middle" fill="${i===13?'var(--strong)':'var(--faint)'}" font-family="Archivo">${i===13?'Hôm nay':(22+i>30?(22+i-30)+'/12':(22+i)+'/11')}</text>`});return s})()}</svg></div>
+    <div class="card col" style="width:360px"><div class="row pad" style="padding-bottom:8px"><h2 class="t-sec grow">Tài liệu chờ lâu nhất</h2><a href="#" class="t-small">Hàng đợi</a></div>
+     ${[['Đề cương Mạng máy tính HK1','3 ngày','warn'],['Giáo trình Lập trình hướng đối tượng','2 ngày',''],['Bài tập lớn Kiến trúc máy tính','1 ngày',''],['Slide Xử lý ảnh – Chương 2','6 giờ','']].map(([t,a,k])=>`<div class="row gap8" style="padding:10px 16px;border-top:1px solid var(--rule);font-size:13px"><span class="ftype sm">PDF</span><span class="grow ell">${t}</span><span class="${k?'pill warn':'t-small faint'}">${a}</span></div>`).join('')}</div>
+   </div>
+   <div class="card"><div class="row pad" style="padding-bottom:8px"><h2 class="t-sec grow">Báo cáo mới nhất</h2><a href="#" class="t-small">Tất cả báo cáo</a></div>
+    <table class="tbl"><tbody>${[['RPT-0412','Bình luận','Ngôn từ xúc phạm','Cú Đêm #7','12 phút'],['RPT-0411','Tài liệu','Vi phạm bản quyền','Đỗ Văn Tùng','1 giờ'],['RPT-0410','Bài viết','Spam / quảng cáo','Lý Mai Phương','3 giờ']].map(r=>`<tr><td class="mono t-small muted" style="width:110px">${r[0]}</td><td style="width:110px">${r[1]}</td><td>${r[2]}</td><td class="muted">${r[3]}</td><td class="r faint t-small">${r[4]}</td><td class="r" style="width:90px"><span class="btn btn-sm">Xử lý</span></td></tr>`).join('')}</tbody></table></div>
+  </div>`)
+});
+
+add({g:'admin', id:'M02', t:'Tài khoản', r:'/admin/accounts', w:1440, h:900,
+ n:'Bảng chỉ dùng đường kẻ và căn lề, không có sọc xen kẽ. Tiêu đề cột viết thường, màu xám. Trạng thái tài khoản dùng pill nhạt. Các thao tác Cảnh cáo, Khóa, Gửi thông báo nằm trong menu ⋯ của từng dòng. Chọn nhiều dòng sẽ hiện thanh thao tác hàng loạt.',
+ render:(th)=>admin('ac', `${ahead('Tài khoản','Quản lý thông tin, trạng thái và quyền hạn của người dùng.')}
+  <div class="col gap12" style="padding:0 32px">
+   <div class="row gap8"><div class="input" style="width:340px">${ic('search')}<span class="ph">Tìm theo tên, MSSV, email…</span></div><span class="btn">Vai trò: Tất cả ${ic('down',14)}</span><span class="btn">Trạng thái: Tất cả ${ic('down',14)}</span><span class="btn">Loại: Tất cả ${ic('down',14)}</span><span class="grow"></span><span class="t-small faint num">1.932 người dùng</span></div>
+   <div class="row gap12" style="padding:8px 12px;background:var(--accent-soft);border-radius:6px;font-size:13px"><span class="strong">Đã chọn 2</span><span class="btn btn-sm">Gửi thông báo</span><span class="btn btn-sm">Cảnh cáo</span><span class="btn btn-sm btn-danger">Khóa tài khoản</span><span class="grow"></span><a href="#" class="t-small">Bỏ chọn</a></div>
+   <table class="tbl"><thead><tr><th style="width:28px"><span class="check"></span></th><th>Họ tên</th><th>MSSV</th><th>Loại</th><th>Vai trò</th><th>Trạng thái</th><th class="r">Bài / tài liệu</th><th>Ngày tham gia</th><th></th></tr></thead><tbody>
+    ${[['anh','22521004','UIT','Người dùng','pos','Hoạt động',14,'02/09/2026',1],['bao','22520117','UIT','Người dùng','pos','Hoạt động',9,'02/09/2026',0],['ha','—','Cá nhân','Người dùng','neutral','Chưa xác thực',0,'03/12/2026',0],['huy','21520893','UIT','Người dùng','warn','Cảnh cáo',31,'15/09/2025',1],['tram','22521588','UIT','Người dùng','pos','Hoạt động',22,'02/09/2026',0],['long','—','Cá nhân','Người dùng','neg','Bị khóa',3,'20/10/2026',0],['khoa','20520402','UIT','Quản trị viên','pos','Hoạt động',47,'01/09/2024',0],['linh','21521177','UIT','Quản trị viên','pos','Hoạt động',12,'01/09/2025',0]].map(([k,ms,ty,role,sk,st,c,d,sel])=>`<tr class="${sel?'sel':''}"><td><span class="check ${sel?'on':''}">${sel?ic('check'):''}</span></td><td><div class="row gap10" style="gap:10px">${av(k,28)}<div class="col"><span class="strong" style="font-weight:500">${PEOPLE[k].n}</span><span class="t-small faint">${ms!=='—'?ms+'@gm.uit.edu.vn':'email cá nhân'}</span></div></div></td><td class="mono t-small muted">${ms}</td><td class="muted">${ty}</td><td>${role==='Quản trị viên'?'<span class="pill acc">Quản trị viên</span>':'<span class="muted">Người dùng</span>'}</td><td><span class="pill ${sk}">${st}</span></td><td class="r num">${c}</td><td class="muted num">${d}</td><td class="r"><span class="btn btn-sm btn-icon btn-ghost">${ic('more')}</span></td></tr>`).join('')}
+   </tbody></table>
+   <div class="row t-small faint"><span class="grow num">1–8 trong 1.932</span><span class="btn btn-sm btn-icon">${ic('left',14)}</span><span class="btn btn-sm btn-icon" style="margin-left:6px">${ic('right',14)}</span></div>
+  </div>`)
+});
+
+add({g:'admin', id:'M03', t:'Server', r:'/admin/servers', w:1440, h:900,
+ n:'Admin chỉ xem metadata của server, không đọc được chat riêng. Khi chọn một dòng, drawer bên phải hiện chi tiết và các thao tác Khóa, Kích hoạt lại, Xóa. Thao tác Xóa phải nhập lý do.',
+ render:(th)=>admin('sv', `${ahead('Server','Quản lý thông tin các server trên UIT Connect.')}
+  <div class="row" style="padding:0 0 0 32px;align-items:flex-start;gap:0;height:calc(100% - 100px)">
+   <div class="col gap12 grow" style="padding-right:24px">
+    <div class="row gap8"><div class="input" style="width:320px">${ic('search')}<span class="ph">Tìm server, chủ server, mô tả…</span></div><span class="btn">Trạng thái: Tất cả ${ic('down',14)}</span><span class="btn">Sắp xếp: Nhiều thành viên ${ic('down',14)}</span></div>
+    <table class="tbl"><thead><tr><th>Server</th><th>Chủ server</th><th class="r">Thành viên</th><th>Hoạt động gần nhất</th><th>Trạng thái</th></tr></thead><tbody>
+     ${[[SERVERS[1],'huy','pos','Hoạt động','12 phút trước',0],[{i:'KT',h:100,n:'Kinh tế số K19',members:96},'tram','pos','Hoạt động','1 giờ trước',0],[{i:'GM',h:300,n:'Game & Chill UIT',members:88},'long','neg','Đã khóa','3 ngày trước',1],[SERVERS[2],'me','pos','Hoạt động','Hôm qua',0],[{i:'OS',h:60,n:'Hệ điều hành – Nhóm ôn thi',members:21},'linh','pos','Hoạt động','2 giờ trước',0],[SERVERS[3],'khoa','warn','Tạm ngừng','2 tuần trước',0],[SERVERS[0],'bao','pos','Hoạt động','Đang gọi',0]].map(([s,o,k,st,a,sel])=>`<tr class="${sel?'sel':''}"><td><div class="row gap12">${srvAv(s,28)}<span class="strong" style="font-weight:500">${s.n}</span></div></td><td><span class="row gap6">${av(o,20)}<span class="muted">${PEOPLE[o].n}</span></span></td><td class="r num">${s.members}</td><td class="muted">${a}</td><td><span class="pill ${k}">${st}</span></td></tr>`).join('')}
+    </tbody></table>
+   </div>
+   <aside class="col gap16" style="width:380px;flex:none;border-left:1px solid var(--border);padding:20px 24px;height:100%;background:var(--surface)">
+    <div class="row gap12">${srvAv({i:'GM',h:300},44)}<div class="col grow"><span class="t-sec">Game & Chill UIT</span><span class="t-small faint">Tạo 14/08/2026 · 88 thành viên</span></div><span class="btn btn-sm btn-icon btn-ghost">${ic('x',14)}</span></div>
+    <div class="notice neg">${ic('ban')}<span>Đã khóa ngày 02/12/2026 bởi Hồ Khánh Linh. Lý do: chia sẻ nội dung vi phạm bản quyền nhiều lần.</span></div>
+    <div class="col">${[['Chủ server',PEOPLE.long.n],['Lĩnh vực','Giải trí'],['Báo cáo liên quan','<span class="num">4</span>'],['Tin nhắn 30 ngày','<span class="num">2.340</span>']].map(([a,b])=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px"><span class="faint grow">${a}</span><span class="strong">${b}</span></div>`).join('')}</div>
+    <div class="notice info t-small">${ic('lock',14)}Nội dung chat riêng tư không hiển thị cho quản trị viên.</div>
+    <div class="col gap8" style="margin-top:auto"><span class="btn">Mở khóa server</span><span class="btn btn-danger">Xóa server…</span></div>
+   </aside>
+  </div>`)
+});
+
+add({g:'admin', id:'M04', t:'Báo cáo vi phạm', r:'/admin/reports', w:1440, h:900,
+ n:'Danh sách và chi tiết hiển thị song song: chọn một báo cáo bên trái thì bằng chứng hiện ngay bên phải, không phải mở trang mới. Bản chụp nội dung bị báo cáo là bằng chứng không thay đổi được. Các thao tác là Gỡ nội dung (nguy hiểm), Đánh dấu đã xử lý (nút chính) và Bỏ qua.',
+ render:(th)=>admin('rp', `
+  <div class="row" style="height:100%;align-items:stretch">
+   <div class="col" style="width:520px;border-right:1px solid var(--border)">
+    <div style="padding:20px 20px 0" class="col gap12"><h1 class="t-title">Báo cáo vi phạm</h1>
+     <div class="input">${ic('search')}<span class="ph">Tìm báo cáo, tiêu đề, người dùng…</span></div>
+     <div class="tabs"><span class="tab on">Chờ xử lý <span class="badge n">12</span></span><span class="tab">Đã xử lý</span><span class="tab">Đã bỏ qua</span></div></div>
+    ${[['RPT-0412','Bình luận','Ngôn từ xúc phạm','12 phút',1,'warn'],['RPT-0411','Tài liệu','Vi phạm bản quyền','1 giờ',0,''],['RPT-0410','Bài viết','Spam / quảng cáo','3 giờ',0,''],['RPT-0407','Bình luận','Quấy rối','2 ngày',0,'neg'],['RPT-0405','Bài viết','Thông tin sai lệch','2 ngày',0,'neg'],['RPT-0401','Tài liệu','Chứa thông tin cá nhân','3 ngày',0,'neg']].map(([id,ty,v,t,sel,age])=>`<div class="row gap12 hov" style="padding:12px 20px;border-bottom:1px solid var(--rule);${sel?'background:var(--raised);box-shadow:inset 2px 0 0 var(--accent)':''}"><div class="col grow gap4"><div class="row gap8"><span class="mono t-small faint">${id}</span><span class="pill neutral">${ty}</span></div><span class="strong" style="font-size:13px;font-weight:500">${v}</span></div><span class="t-small ${age==='neg'?'':'faint'}" style="${age==='neg'?'color:var(--neg)':''}">${age==='neg'?'Quá 48 giờ':t}</span></div>`).join('')}
+   </div>
+   <div class="grow col gap20" style="padding:24px 32px">
+    <div class="row gap12"><span class="mono muted">RPT-0412</span><span class="pill warn">Chờ xử lý</span><span class="grow"></span><span class="t-small faint">Báo cáo lúc 09:30, 05/12/2026</span></div>
+    <h2 class="t-title" style="font-size:20px">Ngôn từ xúc phạm trong bình luận</h2>
+    <div class="col gap8"><div class="t-small faint">Nội dung bị báo cáo · bản chụp lúc báo cáo</div>
+     <div class="card pad col gap8" style="background:var(--sunken)"><div class="row gap8"><span class="av" style="width:24px;height:24px;font-size:10px;background:var(--raised);color:var(--muted)">?</span><span class="strong" style="font-size:13px">Cú Đêm #7</span><span class="t-small faint">trong bài "Lộ trình tự học React năm 2026…"</span></div><p style="font-size:14px">Bài viết vô dụng, tác giả <span style="background:var(--neg-bg);color:var(--neg);padding:0 3px;border-radius:2px">[nội dung bị che]</span> đừng đăng nữa.</p></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 24px">${[['Người báo cáo',`<span class="row gap6">${av('anh',18)}${PEOPLE.anh.n}</span>`],['Người vi phạm','<span class="row gap6">Cú Đêm #7 <a href="#" class="t-small">Xem danh tính</a></span>'],['Loại vi phạm','Ngôn từ xúc phạm'],['Số báo cáo trùng','<span class="num">3</span>']].map(([a,b])=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--rule);font-size:13px"><span class="faint grow">${a}</span><span class="strong">${b}</span></div>`).join('')}</div>
+    <div><span class="label">Ghi chú xử lý</span><div class="input textarea" style="min-height:72px"><span class="ph">Ghi lại lý do quyết định (bắt buộc khi gỡ nội dung)…</span></div></div>
+    <div class="notice info t-small">${ic('history',14)}Xem danh tính ẩn danh sẽ được ghi vào nhật ký kiểm toán kèm lý do.</div>
+    <div class="row gap8"><span class="btn btn-danger">Gỡ nội dung</span><span class="grow"></span><span class="btn btn-ghost">Bỏ qua báo cáo</span><span class="btn btn-primary">Đánh dấu đã xử lý</span></div>
+   </div>
+  </div>`)
+});
+
+add({g:'admin', id:'M05', t:'Danh sách tài liệu', r:'/admin/documents/list', w:1440, h:900,
+ n:'Mỗi tab trạng thái hiện số lượng của nó. Dòng nào chờ duyệt quá 48 giờ thì cột "Đã gửi" chuyển sang màu vàng. Bấm vào một dòng để mở màn hình duyệt (M06).',
+ render:(th)=>admin('dl', `${ahead('Danh sách tài liệu','Duyệt, lọc và xem trước các tài liệu được gửi lên hệ thống.', `<span class="btn">${ic('download',14)}Xuất CSV</span>`)}
+  <div class="col gap12" style="padding:0 32px">
+   <div class="tabs">${[['Tất cả','1.312'],['Đang xử lý','2'],['Chờ duyệt','8'],['Đã duyệt','1.284'],['Từ chối','15'],['Đã gỡ','3']].map(([a,b],i)=>`<span class="tab ${i===2?'on':''}">${a} <span class="badge n">${b}</span></span>`).join('')}</div>
+   <div class="row gap8"><div class="input" style="width:320px">${ic('search')}<span class="ph">Tìm theo tên, slug hoặc người gửi…</span></div><span class="btn">Collection: Tất cả ${ic('down',14)}</span><span class="btn">Tag: Tất cả ${ic('down',14)}</span></div>
+   <table class="tbl"><thead><tr><th>Tài liệu</th><th>Người gửi</th><th>Gợi ý phân loại</th><th class="r">Trang</th><th>Trạng thái</th><th>Đã gửi</th></tr></thead><tbody>
+    ${[['Đề cương ôn tập Mạng máy tính HK1','PDF','me','Đề thi · 92%',18,'3 ngày',1],['Giáo trình Lập trình hướng đối tượng','PDF','khoa','Giáo trình · 88%',142,'2 ngày',0],['Bài tập lớn Kiến trúc máy tính','DOCX','ha','Bài tập & lời giải · 71%',11,'1 ngày',0],['Slide Xử lý ảnh – Chương 2','PDF','tram','Slide bài giảng · 95%',36,'6 giờ',0],['Tổng hợp câu hỏi phỏng vấn Java','DOCX','bao','Chưa rõ',8,'2 giờ',0],['Đề thi thử Giải tích 2','PDF','anh','Đề thi · 90%',4,'40 phút',0]].map(([t,f,by,sg,p,a,old])=>`<tr><td><div class="row gap12"><span class="ftype sm">${f}</span><span class="strong" style="font-weight:500">${t}</span></div></td><td><span class="row gap6">${av(by,20)}<span class="muted">${PEOPLE[by].n}</span></span></td><td class="muted">${sg==='Chưa rõ'?'<span class="faint">—</span>':`<span class="row gap6">${ic('spark',13)}${sg}</span>`}</td><td class="r num">${p}</td><td><span class="pill warn">Chờ duyệt</span></td><td class="${old?'':'muted'}" style="${old?'color:var(--warn)':''}">${a}</td></tr>`).join('')}
+   </tbody></table>
+  </div>`)
+});
+
+add({g:'admin', id:'M06', t:'Duyệt tài liệu', r:'/admin/documents/:documentId', w:1440, h:900,
+ n:'Bố cục 3 phần: bản xem trước tệp, gợi ý phân loại của AI (kèm độ tin cậy, có nút "Áp dụng"), và form phân loại cuối cùng cùng với quyết định. Khi Từ chối thì bắt buộc nhập lý do, người gửi sẽ nhìn thấy lý do này.',
+ render:(th)=>admin('dq', `
+  <div class="row gap12" style="height:52px;padding:0 24px;border-bottom:1px solid var(--border)"><a href="#" class="row gap6 t-small" style="color:var(--muted)">${ic('back',14)}Hàng đợi</a><span class="strong" style="font-size:13px">Đề cương ôn tập Mạng máy tính HK1</span><span class="pill warn">Chờ duyệt · 3 ngày</span><span class="grow"></span><span class="t-small faint num">1 / 8</span><span class="btn btn-sm btn-icon">${ic('left',14)}</span><span class="btn btn-sm btn-icon">${ic('right',14)}</span></div>
+  <div class="row" style="height:calc(100% - 52px);align-items:stretch">
+   <div class="grow" style="background:var(--sunken);padding:24px;display:flex;justify-content:center;overflow:hidden"><div class="page" style="width:460px;height:640px;padding:40px 44px"><div style="font-size:15px;font-weight:700;margin-bottom:4px">ĐỀ CƯƠNG ÔN TẬP MẠNG MÁY TÍNH</div><div style="font-size:11px;color:#555;margin-bottom:18px">IT005 · HK1 2026–2027</div>${[96,88,92,60,0,94,90,72,0,97,85,40,0,90,80,66].map(w=>w?`<div class="ln" style="width:${w}%"></div>`:'<div style="height:14px"></div>').join('')}</div></div>
+   <aside class="col gap16" style="width:420px;flex:none;border-left:1px solid var(--border);padding:20px 24px;background:var(--surface);overflow:hidden">
+    <div class="col">${[['Người gửi',`<span class="row gap6">${av('me',18)}${PEOPLE.me.n}</span>`],['Tên file','<span class="mono t-small">de-cuong-mmt-hk1.pdf</span>'],['Kích thước · Số trang','<span class="num">3,9 MB · 18 trang</span>'],['Thời gian gửi','02/12/2026 14:05']].map(([a,b])=>`<div class="row" style="padding:7px 0;border-bottom:1px solid var(--rule);font-size:13px"><span class="faint grow">${a}</span><span class="strong">${b}</span></div>`).join('')}</div>
+    <div class="card col gap8" style="padding:12px 14px;background:var(--raised);border-color:var(--border)"><div class="row gap6"><span style="color:var(--accent-ink)">${ic('spark',14)}</span><span class="strong grow" style="font-size:13px;font-weight:600">Gợi ý phân loại</span><span class="btn btn-sm">Áp dụng</span></div>
+     ${[['Collection','Đề thi','92%'],['Danh mục','Mạng máy tính','89%'],['Tags','#it005 #mang-may-tinh #on-tap','']].map(([a,b,c])=>`<div class="row gap8 t-small"><span class="faint" style="width:76px">${a}</span><span class="strong grow">${b}</span><span class="faint num">${c}</span></div>`).join('')}</div>
+    <div class="col gap12"><div class="t-small faint">Phân loại cuối cùng</div>
+     <div><span class="label">Collection</span><div class="input">Đề thi ${ic('down',14)}</div></div>
+     <div><span class="label">Danh mục</span><div class="input">Mạng máy tính ${ic('down',14)}</div></div>
+     <div><span class="label">Tags</span><div class="input" style="height:auto;min-height:36px;padding:6px;flex-wrap:wrap"><span class="chip">#it005 ${ic('x',12)}</span><span class="chip">#mang-may-tinh ${ic('x',12)}</span><span class="ph">Thêm tag…</span></div></div></div>
+    <div><span class="label">Lý do từ chối <span class="faint" style="font-weight:400">· người gửi sẽ thấy</span></span><div class="input textarea" style="min-height:60px"><span class="ph">Bắt buộc khi từ chối</span></div></div>
+    <div class="row gap8" style="margin-top:auto"><span class="btn btn-danger grow">Từ chối</span><span class="btn btn-primary grow">Duyệt và công khai</span></div>
+   </aside>
+  </div>`)
+});
+
+add({g:'admin', id:'M07', t:'Collections & tags', r:'/admin/documents', w:1440, h:900,
+ n:'Màn hình chia hai: bảng collection bên trái (chọn một collection để xem danh mục được gán cho nó), bảng tag bên phải có ô tìm kiếm. Collection hoặc tag còn tài liệu thì không xóa được và có giải thích lý do.',
+ render:(th)=>admin('tx', `${ahead('Collections & tags','Quản lý phân loại dùng cho tài liệu và gợi ý AI.', `<span class="btn">${ic('plus',14)}Thêm tag</span><span class="btn btn-primary">${ic('plus',14)}Thêm collection</span>`)}
+  <div class="row gap24" style="padding:0 32px;align-items:flex-start">
+   <div class="card grow" style="padding:16px 0 0"><div class="row" style="padding:0 16px 12px"><h2 class="t-sec grow">Collections</h2><span class="t-small faint">6</span></div>
+    <table class="tbl"><thead><tr><th>Tên</th><th>Danh mục</th><th class="r">Tài liệu</th><th></th></tr></thead><tbody>
+     ${[['Đề thi','Cơ sở dữ liệu, Mạng máy tính, +39',312,1],['Slide bài giảng','Công nghệ Web, Trí tuệ nhân tạo, +54',408,0],['Bài tập & lời giải','Giải tích, XSTK, +22',276,0],['Giáo trình','Lập trình, Hệ điều hành, +17',194,0],['Đồ án mẫu','Công nghệ phần mềm, +11',94,0],['Luận văn tham khảo','—',0,0]].map(([n,c,d,sel])=>`<tr class="${sel?'sel':''}"><td class="strong" style="font-weight:500">${n}</td><td class="muted ell" style="max-width:260px">${c}</td><td class="r num">${d}</td><td class="r"><span class="btn btn-sm btn-icon btn-ghost">${ic('more')}</span></td></tr>`).join('')}
+    </tbody></table></div>
+   <div class="card" style="width:460px;padding:16px 0 0"><div class="row gap8" style="padding:0 16px 12px"><h2 class="t-sec grow">Tags</h2><div class="input" style="width:200px;height:30px">${ic('search')}<span class="ph">Tìm tag…</span></div></div>
+    <table class="tbl"><thead><tr><th>Tag</th><th class="r">Tài liệu</th><th>Tạo bởi</th><th></th></tr></thead><tbody>
+     ${[['co-dap-an',96,'Quản trị viên'],['co-so-du-lieu',61,'AI gợi ý'],['giai-tich',44,'Quản trị viên'],['react',38,'AI gợi ý'],['spring-boot',29,'AI gợi ý'],['xstk',21,'Quản trị viên'],['de-cuong-cu',0,'AI gợi ý']].map(([t,n,b])=>`<tr><td class="strong">#${t}</td><td class="r num ${n?'':'faint'}">${n}</td><td class="muted">${b==='AI gợi ý'?`<span class="row gap4">${ic('spark',12)}${b}</span>`:b}</td><td class="r">${n?`<span class="btn btn-sm btn-icon btn-ghost">${ic('more')}</span>`:`<span class="btn btn-sm btn-ghost" style="color:var(--neg)">Xóa</span>`}</td></tr>`).join('')}
+    </tbody></table></div>
+  </div>`)
+});
+
+add({g:'admin', id:'M08', t:'Kiểm duyệt diễn đàn', r:'/admin/forum', w:1440, h:900,
+ n:'Hàng đợi bài viết bên trái, bản xem trước bên phải giống hệt cách bài sẽ hiển thị. Ba quyết định: Duyệt, Từ chối (phải nhập lý do), Gỡ bài. Xem danh tính tác giả ẩn danh là một thao tác riêng, cần nêu mục đích và sẽ được ghi audit.',
+ render:(th)=>admin('fm', `
+  <div class="row" style="height:100%;align-items:stretch">
+   <div class="col" style="width:480px;border-right:1px solid var(--border)">
+    <div style="padding:20px 20px 0" class="col gap12"><h1 class="t-title">Kiểm duyệt diễn đàn</h1>
+     <div class="input">${ic('search')}<span class="ph">Tìm theo tiêu đề bài viết…</span></div>
+     <div class="tabs"><span class="tab on">Chờ duyệt <span class="badge n">5</span></span><span class="tab">Đã duyệt</span><span class="tab">Từ chối</span><span class="tab">Đã gỡ</span></div></div>
+    ${[['Áp lực deadline cuối kỳ, mọi người sắp xếp thời gian thế nào?','Cú Đêm #12','2 ngày',1,1],['Review môn Công nghệ Web – nên học với thầy nào?',PEOPLE.khoa.n,'5 giờ',0,0],['Bán lại giáo trình cũ giá rẻ',PEOPLE.long.n,'3 giờ',0,0],['Hỏi cách debug Kafka consumer không nhận message',PEOPLE.huy.n,'1 giờ',0,0],['Chia sẻ đề cương ôn thi Triết học',PEOPLE.ha.n,'20 phút',0,0]].map(([t,a,ti,sel,anon])=>`<div class="col gap4 hov" style="padding:12px 20px;border-bottom:1px solid var(--rule);${sel?'background:var(--raised);box-shadow:inset 2px 0 0 var(--accent)':''}"><span class="strong ell" style="font-size:13px;font-weight:500">${t}</span><div class="row gap8 t-small faint">${anon?'<span class="pill neutral" style="height:18px">Ẩn danh</span>':''}${a}<span>·</span>${ti}</div></div>`).join('')}
+   </div>
+   <div class="grow col gap16" style="padding:24px 32px">
+    <div class="row gap8"><span class="pill warn">Chờ duyệt</span><span class="pill neutral">Ẩn danh</span><span class="grow"></span><span class="btn btn-sm">${ic('eye',14)}Xem danh tính…</span></div>
+    <h2 class="t-title" style="font-size:20px">${POSTS[4].t}</h2>
+    <div class="row gap6">${POSTS[4].tp.map(t=>`<span class="chip">#${t}</span>`).join('')}</div>
+    <p style="font-size:14px;line-height:1.7">Tuần này mình có 3 đồ án và 2 bài kiểm tra. Cảm giác không theo kịp, ngủ chỉ 4 tiếng mỗi đêm. Mọi người có mẹo gì để chia thời gian không, hay có ai từng xin hoãn nộp đồ án chưa?</p>
+    <div class="card col gap6" style="padding:12px 14px;background:var(--raised)"><div class="row gap6"><span style="color:var(--accent-ink)">${ic('spark',14)}</span><span class="strong" style="font-size:13px;font-weight:600">Đánh giá tự động</span></div><span class="t-small muted">Không phát hiện ngôn từ xúc phạm hay spam. Chủ đề nhạy cảm (sức khỏe tinh thần): cân nhắc thêm liên kết tới phòng Công tác sinh viên.</span></div>
+    <div><span class="label">Lý do <span class="faint" style="font-weight:400">· bắt buộc khi từ chối hoặc gỡ</span></span><div class="input textarea" style="min-height:64px"><span class="ph">Tác giả sẽ thấy lý do này…</span></div></div>
+    <div class="row gap8" style="margin-top:auto"><span class="btn btn-danger">Gỡ bài</span><span class="grow"></span><span class="btn">Từ chối</span><span class="btn btn-primary">Duyệt bài</span></div>
+   </div>
+  </div>`)
+});
+
+add({g:'admin', id:'M09', t:'Gửi thông báo', r:'/admin/notifications', w:1440, h:900,
+ n:'Form soạn thông báo bên trái, bản xem trước ở bên phải đúng như người nhận sẽ thấy trong danh sách thông báo. Số người nhận được tính trước khi gửi, và nút Gửi ghi rõ con số này.',
+ render:(th)=>admin('nt', `${ahead('Gửi thông báo','Thông báo một chiều tới người dùng. Người nhận không trả lời được.')}
+  <div class="row gap32" style="padding:0 32px;align-items:flex-start;gap:40px">
+   <div class="col gap20" style="width:560px">
+    <div><span class="label">Người nhận</span><span class="seg" style="display:flex"><span style="flex:1;text-align:center">Tất cả</span><span class="on" style="flex:1;text-align:center">Theo nhóm</span><span style="flex:1;text-align:center">Người dùng cụ thể</span></span></div>
+    <div class="row gap8"><div class="col grow"><span class="label">Loại tài khoản</span><div class="input">Sinh viên UIT ${ic('down',14)}</div></div><div class="col grow"><span class="label">Trạng thái</span><div class="input">Hoạt động ${ic('down',14)}</div></div></div>
+    <div><span class="label">Tiêu đề</span><div class="input">Bảo trì hệ thống đêm 07/12</div></div>
+    <div><span class="label">Nội dung</span><div class="input textarea" style="min-height:120px">Hệ thống sẽ tạm ngừng từ 23:00 ngày 07/12 đến 01:00 ngày 08/12 để nâng cấp. Các cuộc gọi đang diễn ra sẽ bị ngắt. Tin nhắn và tài liệu không bị ảnh hưởng.</div><div class="help num">198 / 500 ký tự</div></div>
+    <div class="row gap8" style="padding-top:12px;border-top:1px solid var(--border)"><span class="t-small faint grow">Sẽ gửi tới <b class="strong num">1.716</b> người dùng</span><span class="btn">Hủy</span><span class="btn btn-primary">Gửi tới 1.716 người</span></div>
+   </div>
+   <div class="col gap8" style="width:420px"><div class="t-small faint">Xem trước</div>
+    <div class="card"><div class="row gap12" style="padding:14px 16px;align-items:flex-start"><span class="dot acc" style="margin-top:12px"></span><span class="av" style="width:32px;height:32px;background:var(--raised);color:var(--muted)">${ic('mega')}</span><div class="col grow"><div style="font-size:14px"><b class="strong">Quản trị viên:</b> Bảo trì hệ thống đêm 07/12</div><div class="t-small muted" style="margin-top:2px">Hệ thống sẽ tạm ngừng từ 23:00 ngày 07/12 đến 01:00 ngày 08/12 để nâng cấp…</div><div class="t-small faint" style="margin-top:4px">Vừa xong</div></div></div></div>
+   </div>
+  </div>`)
+});
+
+add({g:'admin', id:'M10', t:'Cài đặt', r:'/admin/settings', w:1440, h:700,
+ n:'Hiện chưa có tính năng nào cho trang này, nên trạng thái rỗng nói đúng sự thật: vẫn giữ khung trang và đưa ra lối đi tiếp, không bịa thêm các tuỳ chọn không tồn tại.',
+ render:(th)=>admin('st', `${ahead('Cài đặt','')}
+  <div style="padding:0 32px"><div class="card col" style="align-items:center;justify-content:center;gap:10px;height:320px;border-style:dashed"><span class="faint">${ic('sliders',24)}</span><span class="strong" style="font-weight:600">Chưa có cài đặt nào</span><span class="muted t-small" style="max-width:380px;text-align:center">Cấu hình hệ thống (giới hạn tải lên, thời gian giữ link mời) đang được phát triển.</span><span class="btn btn-sm" style="margin-top:6px">Về Tổng quan</span></div></div>`)
+});
+
+/* ---------- Phone ---------- */
+const phone = (active, body, title, right='') => `<div class="col" style="height:100%">
+  <div class="row gap8" style="height:52px;padding:0 16px;border-bottom:1px solid var(--border);background:var(--surface)">${title}<span class="grow"></span>${right}</div>
+  <div class="grow" style="overflow:hidden">${body}</div>
+  <nav class="tabbar">${[['home','home','Trang chủ'],['docs','file','Tài liệu'],['forum','forum','Diễn đàn'],['srv','server','Server'],['noti','bell','Thông báo']].map(([k,i,l])=>`<div class="${active===k?'on':''}">${ic(i)}<span>${l}</span></div>`).join('')}</nav></div>`;
+add({g:'phone', id:'P01', t:'Điện thoại · Trang chủ, Tài liệu, Server', r:'390 × 844', w:390, h:844, phone:true,
+ n:'Trên điện thoại, rail chuyển thành thanh tab ở đáy màn hình. Panel ngữ cảnh mở thành ngăn kéo khi bấm vào tiêu đề có dấu ▾. Mọi vùng bấm cao ít nhất 44px.',
+ multi:[
+  ()=>phone('home', `<div class="col gap16" style="padding:16px"><div class="input lg">${ic('search')}<span class="ph">Tìm tài liệu, bài viết…</span></div>
+   <div class="card pad col gap12"><div class="row gap8"><span class="dot pos"></span><span class="t-sec grow">Đang gọi</span><span class="t-small faint">24:12</span></div><div class="row gap8">${srvAv(SERVERS[0],28)}<span class="grow strong" style="font-size:13px">SE347 · Nhóm 7</span><span class="btn btn-sm btn-primary">Tham gia</span></div></div>
+   <div class="t-sec">Tiếp tục xem</div>${DOCS.slice(0,2).map(d=>`<div class="card row gap12" style="padding:12px"><span class="ftype sm">${d.f}</span><span class="strong clamp2 grow" style="font-size:13px;font-weight:500">${d.t}</span></div>`).join('')}
+   <div class="t-sec">Bài mới</div>${POSTS.slice(0,2).map(p=>`<div style="padding:10px 0;border-bottom:1px solid var(--rule)"><div class="strong clamp2" style="font-size:13px;font-weight:500">${p.t}</div><div class="t-small faint">${p.time} · ${p.cm} bình luận</div></div>`).join('')}</div>`, brand()),
+  ()=>phone('docs', `<div class="col" style="padding:12px 16px"><div class="input">${ic('search')}<span class="ph">Tìm tài liệu…</span></div><div class="row gap6" style="margin:12px 0;overflow:hidden"><span class="chip on">Đề thi</span><span class="chip">PDF</span><span class="chip">#co-so-du-lieu</span></div>${DOCS.slice(0,6).map(d=>`<div class="row gap12" style="padding:12px 0;border-bottom:1px solid var(--rule)"><span class="ftype sm">${d.f}</span><div class="col grow" style="min-width:0"><span class="strong clamp2" style="font-size:13px;font-weight:500">${d.t}</span><span class="t-small faint">${d.c} · ${d.p} trang</span></div></div>`).join('')}</div>`, `<span class="t-sec row gap4">Tất cả tài liệu ${ic('down',14)}</span>`, `<span class="btn btn-sm btn-icon btn-primary">${ic('upload',14)}</span>`),
+  ()=>phone('srv', `<div class="col" style="height:100%;justify-content:flex-end;padding-bottom:8px"><div class="msg" style="padding:6px 16px">${av('bao',28)}<div class="col grow"><div class="meta"><span class="name">Trần Quốc Bảo</span><span class="time">09:12</span></div><div class="body" style="font-size:13px">Mọi người xem lại slide chương 3 nhé</div><div class="card row gap8" style="padding:8px;margin-top:6px"><span class="ftype sm">PDF</span><span class="t-small strong clamp2">${DOCS[1].t}</span></div></div></div><div class="msg" style="padding:6px 16px">${av('huy',28)}<div class="col grow"><div class="meta"><span class="name">Phạm Gia Huy</span><span class="time">09:51</span></div><div class="body" style="font-size:13px">Mình vào gọi sau 5 phút.</div></div></div><div style="padding:8px 12px 0"><div class="card row gap8" style="padding:6px 8px"><span class="btn btn-sm btn-icon btn-ghost">${ic('clip')}</span><span class="grow faint" style="font-size:13px">Nhắn tin…</span><span class="btn btn-sm btn-icon btn-primary">${ic('send',14)}</span></div></div></div>`, `${srvAv(SERVERS[0],26)}<span class="t-sec row gap4">SE347 · Nhóm 7 ${ic('down',14)}</span>`, `<span class="btn btn-sm btn-primary">${ic('phone',14)}</span>`)
+ ]
+});
+
+/* ================= Board rendering ================= */
+const GROUPS = {
+  ds:['Nền tảng','Token màu, chữ và component dùng chung cho cả app người dùng và admin console.'],
+  auth:['Xác thực','Không có rail. Bố cục chia đôi: bên trái giới thiệu sản phẩm, bên phải là form.'],
+  user:['Không gian người dùng','Bố cục dạng thẻ: rail và panel ngữ cảnh là hai thẻ nổi tách nhau 12px, nội dung đặt trực tiếp trên nền trang. Tài liệu và Diễn đàn là hai khu vực chính.'],
+  admin:['Admin console','Khung riêng: thanh trên cùng màu đặc có nhãn "Admin Console", sidebar quản trị là một thẻ nổi. Dùng chung token với app người dùng.'],
+  phone:['Điện thoại','Thanh tab ở đáy thay cho rail, panel ngữ cảnh mở thành ngăn kéo.']
+};
+let mode = 'dark';
+function frameHTML(s, th, renderFn){
+  return `<div class="b-fwrap ${s.phone?'phone':''}">${mode==='both'?`<div class="b-tag">${th==='dark'?'Dark':'Light'}</div>`:''}<div class="b-scale" data-w="${s.w}" data-h="${s.h}"><div class="frame app th-${th}" style="width:${s.w}px;height:${s.h}px">${(renderFn||s.render)(th)}</div></div></div>`;
+}
+function render(){
+  const board = document.getElementById('board');
+  const idx = document.getElementById('index');
+  let html = '', nav = '';
+  Object.keys(GROUPS).forEach(g => {
+    const items = S.filter(s => s.g===g);
+    nav += `<h4>${GROUPS[g][0]}</h4>` + items.map(s=>`<a href="#${s.id}"><span>${s.id}</span>${s.t}</a>`).join('');
+    html += `<section class="b-group"><h2>${GROUPS[g][0]}</h2><p>${GROUPS[g][1]}</p>`;
+    items.forEach(s => {
+      const themes = mode==='both' ? ['dark','light'] : [mode];
+      let frames;
+      if (s.multi) frames = themes.map(th => s.multi.map(fn => frameHTML(s, th, fn)).join('')).join('');
+      else frames = themes.map(th => frameHTML(s, th)).join('');
+      html += `<article class="b-board" id="${s.id}"><div class="b-head"><span class="id">${s.id}</span><h3>${s.t}</h3><code>${s.r}</code></div><p class="b-note">${s.n}</p><div class="b-frames ${s.phone?'phone':''}" style="${s.phone?'flex-wrap:wrap':''}">${frames}</div></article>`;
+    });
+    html += `</section>`;
+  });
+  board.innerHTML = html; idx.innerHTML = nav;
+  fit();
+}
+function fit(){
+  document.querySelectorAll('.b-scale').forEach(el => {
+    const w = +el.dataset.w, h = +el.dataset.h;
+    const wrap = el.parentElement;
+    let avail = wrap.classList.contains('phone') ? Math.min(300, wrap.parentElement.clientWidth) : wrap.clientWidth;
+    const s = Math.min(1, avail / w);
+    el.style.width = (w*s)+'px'; el.style.height = (h*s)+'px';
+    el.firstElementChild.style.transform = `scale(${s})`;
+  });
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x===b));
+  render();
+}));
+document.querySelectorAll('[data-board]').forEach(b => b.addEventListener('click', () => {
+  const v = b.dataset.board;
+  if (v==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', v);
+  document.querySelectorAll('[data-board]').forEach(x => x.setAttribute('aria-pressed', x===b));
+}));
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 80); });
+/* ?frame=U01&theme=light renders a single artboard at 1:1, for screenshots and implementation reference. */
+const q = new URLSearchParams(location.search);
+if (q.get('frame')) {
+  const s = S.find(x => x.id === q.get('frame')), th = q.get('theme') || 'dark', i = +(q.get('i') || 0);
+  document.body.innerHTML = `<div class="frame app th-${th}" style="width:${s.w}px;height:${s.h}px;border:0;border-radius:0">${(s.multi ? s.multi[i] : s.render)(th)}</div>`;
+  document.body.style.background = 'transparent';
+} else render();
+</script>
+</body>
+</html>

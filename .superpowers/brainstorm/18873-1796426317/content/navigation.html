@@ -1,0 +1,93 @@
+<style>
+  .m{background:#121212;border:1px solid #333;border-radius:10px;height:300px;display:flex;flex-direction:column;overflow:hidden;font-family:Archivo,Inter,sans-serif;color:#E0E0E0;font-size:11px}
+  .row{display:flex;flex:1;min-height:0}
+  .side{background:#121212;border-right:1px solid #333;padding:10px;display:flex;flex-direction:column;gap:4px}
+  .panel{background:#1E1E1E}
+  .it{padding:6px 8px;border-radius:6px;color:#9a9a9a;border:1px solid transparent}
+  .it.on{color:#E0E0E0;border-color:#7e56f0;background:rgba(126,86,240,.12)}
+  .lbl{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#777;margin:10px 0 2px}
+  .main{flex:1;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .card{border:1px solid #333;border-radius:8px;background:#1E1E1E;padding:8px}
+  .bar{height:6px;background:#333;border-radius:3px}
+  .ic{width:26px;height:26px;border-radius:7px;border:1px solid #333;display:grid;place-items:center;color:#9a9a9a}
+  .ic.on{border-color:#7e56f0;color:#7e56f0}
+  .srv{display:flex;align-items:center;gap:6px}
+  .dot{width:16px;height:16px;border-radius:4px;background:#2a2a2a;border:1px solid #333}
+  .top{height:40px;border-bottom:1px solid #333;display:flex;align-items:center;gap:16px;padding:0 14px}
+  .tab{color:#9a9a9a;padding:12px 0;border-bottom:1px solid transparent}
+  .tab.on{color:#E0E0E0;border-bottom-color:#7e56f0}
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .search{flex:1;max-width:220px;border:1px solid #333;border-radius:6px;padding:5px 8px;color:#666}
+</style>
+
+<h2>Khung điều hướng chính</h2>
+<p class="subtitle">Tài liệu và Diễn đàn là trọng tâm, Server là phụ. Bạn thấy kiểu nào hợp nhất? (Mockup dark, tím là màu nhấn)</p>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="m"><div class="row">
+        <div class="side" style="width:150px">
+          <b style="margin-bottom:8px">UIT Connect</b>
+          <div class="it">Trang chủ</div>
+          <div class="it on">Tài liệu</div>
+          <div class="it">Diễn đàn</div>
+          <div class="it">Thông báo</div>
+          <div class="lbl">Server của tôi</div>
+          <div class="it srv"><span class="dot"></span>SE347 – Nhóm 3</div>
+          <div class="it srv"><span class="dot"></span>CLB AI</div>
+          <div class="it srv" style="color:#7e56f0">+ Tạo server</div>
+        </div>
+        <div class="main">
+          <div class="search">Tìm tài liệu…</div>
+          <div class="grid"><div class="card"><div class="bar"></div></div><div class="card"><div class="bar"></div></div><div class="card"><div class="bar"></div></div><div class="card"><div class="bar"></div></div><div class="card"><div class="bar"></div></div><div class="card"><div class="bar"></div></div></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="card-body">
+      <h3>A · Sidebar gộp</h3>
+      <p>Một sidebar duy nhất: mục chính ở trên, danh sách server bên dưới. Vào server chỉ 1 click. Gần cấu trúc hiện tại nhất.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="m">
+        <div class="top"><b>UIT Connect</b><span class="tab on">Tài liệu</span><span class="tab">Diễn đàn</span><span class="tab">Server ▾</span><span class="search" style="margin-left:auto">Tìm kiếm  ⌘K</span><span class="ic">🔔</span></div>
+        <div class="main" style="max-width:520px;margin:0 auto;width:100%">
+          <div class="grid"><div class="card"><div class="bar"></div></div><div class="card"><div class="bar"></div></div><div class="card"><div class="bar"></div></div><div class="card"><div class="bar"></div></div><div class="card"><div class="bar"></div></div><div class="card"><div class="bar"></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B · Thanh trên, nội dung căn giữa</h3>
+      <p>Kiểu trang đọc/thư viện: rộng rãi, tập trung nội dung. Server nằm trong menu thả xuống. Khi vào server thì chuyển sang bố cục chat toàn màn hình.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="m"><div class="row">
+        <div class="side" style="width:44px;align-items:center;padding:10px 6px;gap:8px">
+          <div class="ic on">▤</div><div class="ic">❝</div><div class="ic">⌂</div>
+          <div style="width:20px;border-top:1px solid #333"></div>
+          <div class="ic">S</div><div class="ic">A</div>
+        </div>
+        <div class="side panel" style="width:120px">
+          <b>Tài liệu</b>
+          <div class="lbl">Bộ sưu tập</div>
+          <div class="it on">Tất cả</div><div class="it">Đề thi</div><div class="it">Slide</div>
+          <div class="lbl">Của tôi</div><div class="it">Đã tải lên</div>
+        </div>
+        <div class="main">
+          <div class="search">Tìm tài liệu…</div>
+          <div class="card"><div class="bar"></div></div><div class="card"><div class="bar"></div></div><div class="card"><div class="bar"></div></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="card-body">
+      <h3>C · Rail icon + panel ngữ cảnh</h3>
+      <p>Rail hẹp cho khu vực và server; cột thứ hai đổi theo ngữ cảnh (bộ lọc tài liệu, chủ đề diễn đàn, kênh server). Mạnh cho thao tác, dày đặc hơn.</p>
+    </div>
+  </div>
+</div>

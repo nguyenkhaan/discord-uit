@@ -367,7 +367,7 @@ export const ServerTableList = ({
                                                             {server.name || 'Chưa đặt tên'}
                                                         </p>
                                                     )}
-                                                    <p className="text-xs text-gray-500 line-clamp-1">Mô tả server đang cập nhật...</p>
+                                                    <p className="text-xs text-gray-500 line-clamp-1">{server.description?.trim() || 'Server này chưa có mô tả.'}</p>
                                                 </div>
                                             </div>
                                         </td>
