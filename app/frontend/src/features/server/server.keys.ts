@@ -11,6 +11,7 @@ export const serverKeys = {
     detail: (serverId: string) => [...serverKeys.details(), serverId] as const,
     members: (serverId: string) => [...serverKeys.detail(serverId), 'members'] as const,
     inviteLinks: (serverId: string) => [...serverKeys.detail(serverId), 'invite-links'] as const,
+    directInvites: (serverId: string) => [...serverKeys.detail(serverId), 'direct-invites'] as const,
     inviteLinkDetails: (token: string) => [...serverKeys.all, 'invite-link', token] as const,
     myInvites: () => [...serverKeys.all, 'my-invites'] as const,
 };

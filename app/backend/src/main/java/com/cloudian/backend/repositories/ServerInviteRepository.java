@@ -40,6 +40,19 @@ public interface ServerInviteRepository
             ServerInviteType inviteType,
             ServerInviteStatus status);
 
+    @Query("""
+            SELECT i FROM ServerInvite i
+            JOIN FETCH i.recipient
+            WHERE i.server.id = :serverId
+              AND i.inviteType = :inviteType
+              AND i.status = :status
+            ORDER BY i.createdAt DESC
+            """)
+    List<ServerInvite> findPendingDirectInvitesByServerId(
+            @Param("serverId") UUID serverId,
+            @Param("inviteType") ServerInviteType inviteType,
+            @Param("status") ServerInviteStatus status);
+
     /** Counts link invites that can still be redeemed: pending, not expired and with uses left. */
     @Query("""
             SELECT COUNT(i) FROM ServerInvite i

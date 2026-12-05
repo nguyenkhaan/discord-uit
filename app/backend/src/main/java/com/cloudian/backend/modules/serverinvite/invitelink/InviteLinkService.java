@@ -5,6 +5,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,6 +17,7 @@ import com.cloudian.backend.commons.enums.ServerInviteStatus;
 import com.cloudian.backend.commons.enums.ServerInviteType;
 import com.cloudian.backend.commons.enums.ServerMemberRole;
 import com.cloudian.backend.exceptions.ApiException;
+import com.cloudian.backend.exceptions.StorageException;
 import com.cloudian.backend.models.Server;
 import com.cloudian.backend.models.ServerInvite;
 import com.cloudian.backend.models.ServerMembership;
@@ -28,14 +32,13 @@ import com.cloudian.backend.repositories.ServerInviteRepository;
 import com.cloudian.backend.repositories.ServerMembershipRepository;
 import com.cloudian.backend.repositories.ServerRepository;
 import com.cloudian.backend.repositories.UserAccountRepository;
+import com.cloudian.backend.services.StorageService;
 import com.cloudian.backend.utils.TokenHashUtil;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 public class InviteLinkService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(InviteLinkService.class);
     private static final String SERVER_NOT_FOUND = "Server not found.";
     private static final int MAX_ACTIVE_INVITE_LINKS = 2;
 
@@ -44,8 +47,34 @@ public class InviteLinkService {
     private final ServerMembershipRepository membershipRepository;
     private final UserAccountRepository userRepository;
     private final ServerInviteEventWriter eventWriter;
+    private final StorageService storageService;
 
     private String inviteBaseUrl;
+
+    public InviteLinkService(
+            ServerInviteRepository inviteRepository,
+            ServerRepository serverRepository,
+            ServerMembershipRepository membershipRepository,
+            UserAccountRepository userRepository,
+            ServerInviteEventWriter eventWriter) {
+        this(inviteRepository, serverRepository, membershipRepository, userRepository, eventWriter, null);
+    }
+
+    @Autowired
+    public InviteLinkService(
+            ServerInviteRepository inviteRepository,
+            ServerRepository serverRepository,
+            ServerMembershipRepository membershipRepository,
+            UserAccountRepository userRepository,
+            ServerInviteEventWriter eventWriter,
+            StorageService storageService) {
+        this.inviteRepository = inviteRepository;
+        this.serverRepository = serverRepository;
+        this.membershipRepository = membershipRepository;
+        this.userRepository = userRepository;
+        this.eventWriter = eventWriter;
+        this.storageService = storageService;
+    }
 
     @Value("${app.server-invite-base-url:http://localhost:4000/api/invites}")
     void setInviteBaseUrl(String inviteBaseUrl) {
@@ -105,14 +134,31 @@ public class InviteLinkService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Invite link not found."));
         requireRedeemable(invite, Instant.now());
         Server server = invite.getServer();
+        long memberCount = membershipRepository.countByServerIdAndLeftAtIsNull(server.getId());
+        String inviterName = invite.getCreatedBy() == null ? null : invite.getCreatedBy().getFullName();
         return new InviteLinkDetailsResponse(
                 server.getId(),
                 server.getName(),
-                server.getGroupImageUrl(),
+                signImageUrl(server.getGroupImageUrl()),
+                server.getDescription(),
+                memberCount,
+                inviterName,
                 invite.getStatus(),
                 invite.getExpiresAt(),
                 invite.getMaxUses(),
                 invite.getUseCount());
+    }
+
+    private String signImageUrl(String objectKey) {
+        if (storageService == null || objectKey == null || objectKey.isBlank()) {
+            return null;
+        }
+        try {
+            return storageService.presignedGetUrl(objectKey);
+        } catch (StorageException exception) {
+            LOGGER.warn("Could not sign server image URL for {}", objectKey, exception);
+            return null;
+        }
     }
 
     @Transactional

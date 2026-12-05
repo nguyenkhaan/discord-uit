@@ -9,7 +9,19 @@ public record MyDirectInviteResponse(
         UUID inviteId,
         UUID serverId,
         String serverName,
+        String groupImageUrl,
+        long memberCount,
         String invitedBy,
         ServerInviteStatus status,
         Instant createdAt) {
+
+    public MyDirectInviteResponse(
+            UUID inviteId,
+            UUID serverId,
+            String serverName,
+            String invitedBy,
+            ServerInviteStatus status,
+            Instant createdAt) {
+        this(inviteId, serverId, serverName, null, 0L, invitedBy, status, createdAt);
+    }
 }

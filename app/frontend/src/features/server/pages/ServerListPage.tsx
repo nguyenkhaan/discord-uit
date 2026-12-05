@@ -45,10 +45,18 @@ function InviteCard({ invite }: { invite: MyDirectInviteResponse }) {
             padding="none"
             className="flex flex-wrap items-center gap-4 p-3 sm:flex-nowrap"
         >
-            <PlaceholderPic
-                seed={invite.serverId || invite.serverName || ''}
-                className="h-[84px] w-full rounded-[10px] sm:w-[180px]"
-            />
+            {invite.groupImageUrl ? (
+                <img
+                    src={invite.groupImageUrl}
+                    alt=""
+                    className="h-[84px] w-full rounded-[10px] object-cover sm:w-[180px]"
+                />
+            ) : (
+                <PlaceholderPic
+                    seed={invite.serverId || invite.serverName || ''}
+                    className="h-[84px] w-full rounded-[10px] sm:w-[180px]"
+                />
+            )}
             <div className="min-w-0 flex-1">
                 <p className="text-caption text-faint">
                     Lời mời từ {invite.invitedBy || 'thành viên'}
@@ -60,6 +68,11 @@ function InviteCard({ invite }: { invite: MyDirectInviteResponse }) {
                 <h2 className="mt-1 text-base font-bold text-strong">
                     {invite.serverName || 'Server'}
                 </h2>
+                {invite.memberCount != null && (
+                    <p className="mt-0.5 text-caption text-muted tabular-nums">
+                        {invite.memberCount} thành viên
+                    </p>
+                )}
             </div>
             <div className="flex gap-2">
                 <Button

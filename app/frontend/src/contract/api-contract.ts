@@ -1172,6 +1172,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/servers/{serverId}/direct-invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getServerPendingDirectInvites"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/servers/{serverId}/calls/active": {
         parameters: {
             query?: never;
@@ -1850,6 +1866,12 @@ export interface components {
             /** Format: binary */
             image?: string;
         };
+        MemberPreview: {
+            /** Format: uuid */
+            userId?: string;
+            fullName?: string;
+            avatarUrl?: string;
+        };
         ServerResponse: {
             /** Format: uuid */
             id?: string;
@@ -1866,6 +1888,7 @@ export interface components {
             onlineMemberCount?: number;
             /** Format: date-time */
             createdAt?: string;
+            memberPreviews?: components["schemas"]["MemberPreview"][];
         };
         AddMessageReactionRequest: {
             /** Format: uuid */
@@ -2395,6 +2418,9 @@ export interface components {
             /** Format: uuid */
             serverId?: string;
             serverName?: string;
+            groupImageUrl?: string;
+            /** Format: int64 */
+            memberCount?: number;
             invitedBy?: string;
             /** @enum {string} */
             status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
@@ -2463,6 +2489,19 @@ export interface components {
             /** @enum {string} */
             status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
         };
+        ServerDirectInviteResponse: {
+            /** Format: uuid */
+            inviteId?: string;
+            /** Format: uuid */
+            recipientUserId?: string;
+            recipientFullName?: string;
+            recipientEmail?: string;
+            recipientAvatarUrl?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
+            /** Format: date-time */
+            createdAt?: string;
+        };
         ActiveCallResponse: {
             /** Format: uuid */
             callSessionId?: string;
@@ -2516,6 +2555,10 @@ export interface components {
             serverId?: string;
             serverName?: string;
             groupImageUrl?: string;
+            description?: string;
+            /** Format: int64 */
+            memberCount?: number;
+            inviterName?: string;
             /** @enum {string} */
             status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
             /** Format: date-time */
@@ -4991,6 +5034,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ServerMemberResponse"][];
+                };
+            };
+        };
+    };
+    getServerPendingDirectInvites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ServerDirectInviteResponse"][];
                 };
             };
         };

@@ -69,6 +69,16 @@ public interface ServerMembershipRepository extends JpaRepository<ServerMembersh
       """)
   List<ServerMemberUserId> findActiveUserIdsByServerIds(@Param("serverIds") Collection<UUID> serverIds);
 
+  @Query("""
+      select m
+        from ServerMembership m
+        join fetch m.user
+       where m.server.id in :serverIds
+         and m.leftAt is null
+       order by m.joinedAt asc, m.id asc
+      """)
+  List<ServerMembership> findActiveWithUserByServerIds(@Param("serverIds") Collection<UUID> serverIds);
+
   // Total Number of member in one server
   long countByServerIdAndLeftAtIsNull(UUID serverId);
 

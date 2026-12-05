@@ -14,6 +14,7 @@ import type {
     JoinServerInviteResponse,
     MyDirectInviteResponse,
     RevokeInviteLinkPayload,
+    ServerDirectInviteResponse,
     UserLookupResponse,
 } from '@/features/server/server.type';
 
@@ -93,6 +94,16 @@ export async function createDirectInvite({
     const response = await privateClient.post<DirectInviteResponse>(
         `${SERVERS_ENDPOINT}/${serverId}/invites`,
         body
+    );
+    return response.data;
+}
+
+/** GET /servers/{serverId}/direct-invites — chỉ OWNER, lời mời trực tiếp đang PENDING */
+export async function listServerPendingDirectInvites(
+    serverId: string
+): Promise<ServerDirectInviteResponse[]> {
+    const response = await privateClient.get<ServerDirectInviteResponse[]>(
+        `${SERVERS_ENDPOINT}/${serverId}/direct-invites`
     );
     return response.data;
 }

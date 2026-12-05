@@ -75,19 +75,22 @@ export function ServerCard({
                     {server.description || 'Chưa có mô tả.'}
                 </p>
                 <div className="mt-3 flex items-center gap-2">
-                    <div aria-hidden="true" className="flex">
-                        {[0, 1, 2, 3].map((i) => (
-                            <UserAvatar
-                                key={i}
-                                name={`${seed}-${i}`}
-                                size={24}
-                                className={cn(
-                                    'shadow-[0_0_0_2px_var(--surface)]',
-                                    i > 0 && '-ml-2'
-                                )}
-                            />
-                        ))}
-                    </div>
+                    {(server.memberPreviews?.length ?? 0) > 0 && (
+                        <div aria-hidden="true" className="flex">
+                            {server.memberPreviews!.slice(0, 4).map((member, i) => (
+                                <UserAvatar
+                                    key={member.userId ?? i}
+                                    name={member.fullName || 'Thành viên'}
+                                    src={member.avatarUrl}
+                                    size={24}
+                                    className={cn(
+                                        'shadow-[0_0_0_2px_var(--surface)]',
+                                        i > 0 && '-ml-2'
+                                    )}
+                                />
+                            ))}
+                        </div>
+                    )}
                     <span className="text-caption text-faint tabular-nums">
                         {server.memberCount != null
                             ? `${server.memberCount} thành viên`

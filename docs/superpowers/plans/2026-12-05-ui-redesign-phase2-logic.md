@@ -308,19 +308,19 @@
 - Test: `InviteLinkServiceTest*.java`, `DirectInviteServiceTest*.java`, `ServerServiceTest*.java`, `InviteJoinCard.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Backend sửa `A05` & `DirectInvite`):**
+- [x] **Step 1 (Backend sửa `A05` & `DirectInvite`):**
   - Trong `InviteLinkService.getInviteLinkDetails`: ký presigned URL cho `server.getGroupImageUrl()` qua `StorageService` (khắc phục lỗi trả raw MinIO key); bổ sung `description`, `memberCount`, `inviterName` (từ `invite.getCreatedBy().getFullName()`, **không** trả email công khai) vào `InviteLinkDetailsResponse` (kèm constructor cũ).
   - Trong `DirectInviteService.getMyDirectInvites`: bổ sung `groupImageUrl` (đã ký presigned URL) và `memberCount` vào `MyDirectInviteResponse`.
   - Trong `DirectInviteController`: bổ sung `GET /servers/{serverId}/direct-invites` (`@PathVariable("serverId")`, bảo vệ bằng `@PreAuthorize("@serverAccess.isOwner(#serverId)")`) trả danh sách lời mời trực tiếp đang `PENDING` của server cho chủ server xem trong `U11`.
-- [ ] **Step 2 (Backend `ServerResponse` thành viên rút gọn):** Trong `ServerService.listMine`, batch-load tối đa 4 thành viên đầu tiên mỗi server (gồm `userId`, `fullName`, `avatarUrl` đã ký) và trả trong `ServerResponse.memberPreviews` (1 query batch, không N+1).
-- [ ] **Step 3 (Backend Unit Test):** Chạy `./gradlew test --tests "*Invite*Test*" --tests "*ServerServiceTest*"` xác nhận `groupImageUrl` là URL đã ký, `inviterName` không lộ email, `memberPreviews` giới hạn 4 người.
-- [ ] **Step 4 (OpenAPI & Frontend A05, U09, U11):**
+- [x] **Step 2 (Backend `ServerResponse` thành viên rút gọn):** Trong `ServerService.listMine`, batch-load tối đa 4 thành viên đầu tiên mỗi server (gồm `userId`, `fullName`, `avatarUrl` đã ký) và trả trong `ServerResponse.memberPreviews` (1 query batch, không N+1).
+- [x] **Step 3 (Backend Unit Test):** Chạy `./gradlew test --tests "*Invite*Test*" --tests "*ServerServiceTest*"` xác nhận `groupImageUrl` là URL đã ký, `inviterName` không lộ email, `memberPreviews` giới hạn 4 người.
+- [x] **Step 4 (OpenAPI & Frontend A05, U09, U11):**
   - Sinh lại `api-contract.ts`.
   - Cập nhật `InviteJoinCard.tsx` (A05): hiển thị ảnh server thật, `inviterName`, `description`, `memberCount` và bỏ ảnh bìa placeholder cứng.
   - Cập nhật `ServerCard.tsx` và `InviteCard` trong `ServerListPage.tsx` (U09): hiển thị `memberPreviews` thật và `groupImageUrl` + `memberCount` cho lời mời.
   - Cập nhật `DirectInviteForm.tsx` / `ServerInviteModal.tsx` (U11): hiển thị danh sách lời mời trực tiếp đang chờ (giữ nguyên tìm chính xác email và giữ bảo mật SHA-256 hash cho link mời).
-- [ ] **Step 5 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
-- [ ] **Step 6 (Commit):** `feat(phase2): invite details presigned URLs, server member previews and sent invite list`.
+- [x] **Step 5 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
+- [x] **Step 6 (Commit):** `feat(phase2): invite details presigned URLs, server member previews and sent invite list`.
 
 ---
 

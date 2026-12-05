@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +18,7 @@ import com.cloudian.backend.modules.serverinvite.directinvite.dto.CreateDirectIn
 import com.cloudian.backend.modules.serverinvite.directinvite.dto.DeclineInviteResponse;
 import com.cloudian.backend.modules.serverinvite.directinvite.dto.DirectInviteResponse;
 import com.cloudian.backend.modules.serverinvite.directinvite.dto.MyDirectInviteResponse;
+import com.cloudian.backend.modules.serverinvite.directinvite.dto.ServerDirectInviteResponse;
 import com.cloudian.backend.security.CustomUserDetails;
 
 import jakarta.validation.Valid;
@@ -38,6 +40,15 @@ public class DirectInviteController {
                 principal.getUserId(),
                 request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/servers/{serverId}/direct-invites")
+    @PreAuthorize("@serverAccess.isOwner(#serverId)")
+    public ResponseEntity<List<ServerDirectInviteResponse>> getServerPendingDirectInvites(
+            @PathVariable("serverId") UUID serverId,
+            @AuthenticationPrincipal CustomUserDetails principal) {
+        return ResponseEntity.ok(
+                directInviteService.getPendingDirectInvitesForServer(serverId, principal.getUserId()));
     }
 
     @GetMapping("/users/me/invites")

@@ -9,7 +9,7 @@ import { serverKeys } from '@/features/server/server.keys';
 
 function render(
     query = '',
-    servers = [
+    servers: object[] = [
         { id: 'one', name: 'SE347', memberCount: 8 },
         { id: 'two', name: 'Câu lạc bộ AI' },
     ],
@@ -40,20 +40,38 @@ test('filters cards by URL search and links to the server', () => {
     assert.match(html, /href="\/servers\/one\/call"/);
 });
 
-test('shows pending invitation actions', () => {
+test('shows pending invitation actions with server image and member count', () => {
     const html = render(
         '',
-        [],
+        [
+            {
+                id: 'one',
+                name: 'SE347',
+                memberCount: 8,
+                memberPreviews: [
+                    {
+                        userId: 'u1',
+                        fullName: 'An',
+                        avatarUrl: 'https://cdn.example/an.png',
+                    },
+                ],
+            },
+        ],
         [
             {
                 inviteId: 'invite-1',
                 serverName: 'Nhóm ôn thi',
+                groupImageUrl: 'https://cdn.example/group.png',
+                memberCount: 12,
                 invitedBy: 'An',
                 status: 'PENDING',
             },
         ]
     );
     assert.match(html, /Nhóm ôn thi/);
+    assert.match(html, /src="https:\/\/cdn\.example\/group\.png"/);
+    assert.match(html, /12 thành viên/);
+    assert.match(html, /src="https:\/\/cdn\.example\/an\.png"/);
     assert.match(html, /Chấp nhận/);
     assert.match(html, /Từ chối/);
 });

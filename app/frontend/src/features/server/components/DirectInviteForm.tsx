@@ -9,6 +9,7 @@ import {
     useCreateDirectInviteMutation,
     useInviteLinks,
     useLookupUserMutation,
+    useServerPendingDirectInvites,
 } from '@/features/server/server-invite.hooks';
 import {
     formatInviteExpiry,
@@ -34,6 +35,7 @@ export function DirectInviteForm({
     const [recipient, setRecipient] = useState<UserLookupResponse | null>(null);
     const [invitedId, setInvitedId] = useState<string | null>(null);
     const links = useInviteLinks(serverId);
+    const pendingDirectInvites = useServerPendingDirectInvites(serverId);
     const activeLink = getRedeemableInviteLinks(links.data ?? [])[0];
     const [errorMessage, setErrorMessage] = useState('');
     const lookupUser = useLookupUserMutation();
@@ -167,6 +169,48 @@ export function DirectInviteForm({
                         </Button>
                     )}
                 </div>
+            )}
+
+            {(pendingDirectInvites.data?.length ?? 0) > 0 && (
+                <section
+                    aria-label="Lời mời trực tiếp đang chờ"
+                    className="space-y-2 border-t border-rule pt-3"
+                >
+                    <h3 className="text-caption font-semibold text-muted">
+                        Lời mời đang chờ ({pendingDirectInvites.data!.length})
+                    </h3>
+                    <ul className="max-h-40 space-y-2 overflow-y-auto">
+                        {pendingDirectInvites.data!.map((item) => {
+                            const displayName =
+                                item.recipientFullName ||
+                                item.recipientEmail ||
+                                'Thành viên';
+                            return (
+                                <li
+                                    key={item.inviteId}
+                                    className="flex items-center gap-2.5"
+                                >
+                                    <UserAvatar
+                                        name={displayName}
+                                        src={item.recipientAvatarUrl}
+                                        size={30}
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-caption font-medium text-strong">
+                                            {displayName}
+                                        </p>
+                                        {item.recipientEmail && (
+                                            <p className="truncate text-caption text-faint">
+                                                {item.recipientEmail}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <Pill tone="neutral">Đang chờ</Pill>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
             )}
 
             <div className="flex items-center gap-2 border-t border-rule pt-3 text-caption text-faint">

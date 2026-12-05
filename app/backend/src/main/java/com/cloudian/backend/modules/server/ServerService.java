@@ -1,7 +1,9 @@
 package com.cloudian.backend.modules.server;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -55,6 +57,7 @@ public class ServerService {
 
     private static final String SERVER_IMAGE_FOLDER = "server-images";
     private static final String SERVER_NOT_FOUND_MESSAGE = "Server not found.";
+    private static final int MAX_MEMBER_PREVIEWS = 4;
 
     private final ServerRepository serverRepository;
     private final ServerMembershipRepository serverMembershipRepository;
@@ -148,6 +151,7 @@ public class ServerService {
         Map<UUID, Long> memberCounts = serverMembershipRepository.countActiveByServerIds(serverIds).stream()
                 .collect(Collectors.toMap(ServerMemberCount::serverId, ServerMemberCount::totalMember));
         Map<UUID, Long> onlineCounts = countOnlineByServerIds(serverIds);
+        Map<UUID, List<ServerResponse.MemberPreview>> memberPreviews = loadMemberPreviews(serverIds);
 
         return filteredMemberships.stream()
                 .map(membership -> {
@@ -157,7 +161,8 @@ public class ServerService {
                             imageUrl(server.getGroupImageUrl()),
                             membership.getRole(),
                             memberCounts.getOrDefault(server.getId(), 0L),
-                            onlineCounts.getOrDefault(server.getId(), 0L));
+                            onlineCounts.getOrDefault(server.getId(), 0L),
+                            memberPreviews.getOrDefault(server.getId(), List.of()));
                 })
                 .toList();
     }
@@ -225,6 +230,30 @@ public class ServerService {
         return pairs.stream()
                 .filter(pair -> onlineUserIds.contains(pair.userId()))
                 .collect(Collectors.groupingBy(ServerMemberUserId::serverId, Collectors.counting()));
+    }
+
+    private Map<UUID, List<ServerResponse.MemberPreview>> loadMemberPreviews(List<UUID> serverIds) {
+        if (serverIds.isEmpty()) {
+            return Map.of();
+        }
+        List<ServerMembership> memberships = serverMembershipRepository.findActiveWithUserByServerIds(serverIds);
+        if (memberships == null || memberships.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, List<ServerResponse.MemberPreview>> grouped = new HashMap<>();
+        for (ServerMembership membership : memberships) {
+            UUID sid = membership.getServer().getId();
+            List<ServerResponse.MemberPreview> list = grouped.computeIfAbsent(sid, k -> new ArrayList<>());
+            if (list.size() >= MAX_MEMBER_PREVIEWS) {
+                continue;
+            }
+            UserAccount memberUser = membership.getUser();
+            list.add(new ServerResponse.MemberPreview(
+                    memberUser.getId(),
+                    memberUser.getFullName(),
+                    avatarUrl(memberUser.getAvatarUrl())));
+        }
+        return grouped;
     }
 
     private String avatarUrl(String objectKey) {
