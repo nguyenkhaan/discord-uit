@@ -33,14 +33,14 @@ const authContextValue: AuthContextValue = {
     refreshUser: async () => undefined,
 };
 
-function renderLayout(user: CurrentUser) {
+function renderLayout(user: CurrentUser, path = '/admin') {
     const queryClient = new QueryClient();
 
     return renderToStaticMarkup(
         <AuthContext.Provider value={{ ...authContextValue, user }}>
             <QueryClientProvider client={queryClient}>
                 <ThemeProvider>
-                    <MemoryRouter>
+                    <MemoryRouter initialEntries={[path]}>
                         <AdminLayout />
                     </MemoryRouter>
                 </ThemeProvider>
@@ -75,4 +75,14 @@ it('renders grouped navigation and link back to the app for administrators', () 
     }
     assert.match(markup, /href="\/home"[^>]*>[^]*?Về ứng dụng/);
     assert.match(markup, /Admin Console/);
+});
+
+it('uses full width without horizontal padding on the reports page', () => {
+    const markup = renderLayout(
+        { ...baseUser, systemRole: 'ADMIN' },
+        '/admin/reports'
+    );
+    const main = markup.match(/<main[^>]*id="admin-content"[^>]*>/)?.[0] ?? '';
+    assert.match(main, /px-0/);
+    assert.doesNotMatch(main, /max-w-\[1440px\]/);
 });

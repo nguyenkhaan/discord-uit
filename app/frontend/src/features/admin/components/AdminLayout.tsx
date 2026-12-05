@@ -1,11 +1,13 @@
 import { useCallback, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { AdminGuard } from '@/features/admin/components/AdminGuard';
 import { AdminHeader } from '@/features/admin/components/AdminHeader';
 import { AdminSidebar } from '@/features/admin/components/AdminSidebar';
+import { cn } from '@/lib/utils';
 
 export function AdminLayout() {
     const [open, setOpen] = useState(false);
+    const { pathname } = useLocation();
     const close = useCallback(() => setOpen(false), []);
     return (
         <AdminGuard>
@@ -18,7 +20,12 @@ export function AdminLayout() {
                     <AdminSidebar isOpen={open} onClose={close} />
                     <main
                         id="admin-content"
-                        className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 px-4 py-6 md:px-8"
+                        className={cn(
+                            'mx-auto w-full min-w-0 flex-1 py-6',
+                            pathname === '/admin/reports'
+                                ? 'px-0'
+                                : 'max-w-[1440px] px-4 md:px-8'
+                        )}
                     >
                         <Outlet />
                     </main>

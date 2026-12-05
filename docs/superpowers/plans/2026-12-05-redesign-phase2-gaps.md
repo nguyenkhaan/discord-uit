@@ -64,7 +64,8 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - [M02] Loại tài khoản và số bài / tài liệu — dữ liệu mock hiện có không chứa các trường này — hiện tại: hiển thị dấu gạch, bộ lọc loại chỉ có lựa chọn Tất cả.
 - [M03] Danh sách server toàn hệ thống — chưa có API danh sách — hiện tại: dùng dữ liệu mock sẵn có; thời gian hoạt động gần nhất, số báo cáo và tin nhắn 30 ngày là placeholder.
 - [M03] Khóa / mở khóa server từ admin — chưa có API quản trị trạng thái — hiện tại: nút placeholder bị vô hiệu hóa. API xóa thật yêu cầu ID server thật; dữ liệu mock không có UUID nên nút xóa bị vô hiệu hóa để tránh gửi ID giả.
-- [M04] Danh sách báo cáo vi phạm toàn hệ thống — chưa có API — hiện tại: trang báo cáo vẫn dùng dữ liệu mock sẵn có.
+- [M04] Danh sách và xử lý báo cáo vi phạm toàn hệ thống — chưa có API — hiện tại: dùng dữ liệu mock sẵn có; thay đổi trạng thái chỉ áp dụng trong phiên minh họa.
+- [M04] Bản chụp nội dung, số báo cáo trùng, ghi chú xử lý và danh tính ẩn danh — dữ liệu báo cáo mock chưa có các trường này — hiện tại: dùng placeholder; nút gỡ nội dung và xem danh tính bị vô hiệu hóa.
 
 ## Quyết định
 
