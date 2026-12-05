@@ -25,6 +25,7 @@ export function CreateMenu({ onCreateServer }: { onCreateServer: () => void }) {
                 aria-haspopup="menu"
                 onClick={() => setOpen(!open)}
                 shape="pill"
+                className="cursor-pointer"
             >
                 <Plus size={16} strokeWidth={1.6} aria-hidden="true" />
                 Tạo mới
@@ -53,11 +54,12 @@ export function CreateMenu({ onCreateServer }: { onCreateServer: () => void }) {
                     <button
                         role="menuitem"
                         type="button"
-                        className={item}
+                        className={`${item} cursor-pointer`}
                         onClick={() => {
                             setOpen(false);
                             onCreateServer();
                         }}
+                        
                     >
                         Tạo server
                     </button>

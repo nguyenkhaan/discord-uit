@@ -101,11 +101,12 @@ export function AdminAccountMenu() {
                     <button
                         className={cn(
                             itemClass,
-                            'text-neg hover:bg-neg-bg focus-visible:bg-neg-bg'
+                            'text-neg hover:bg-neg-bg focus-visible:bg-neg-bg cursor-pointer'
                         )}
                         onClick={() => void handleLogout()}
                         role="menuitem"
                         type="button"
+                        
                     >
                         <LogOut aria-hidden="true" className="size-4" />
                         Đăng xuất

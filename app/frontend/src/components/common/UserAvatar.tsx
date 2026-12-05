@@ -24,7 +24,7 @@ export function UserAvatar({
     return (
         <span
             className={cn(
-                'relative inline-flex shrink-0 items-center justify-center rounded-full',
+                'relative inline-flex cursor-pointer shrink-0 items-center justify-center rounded-full',
                 anonymous
                     ? 'bg-raised font-bold text-muted'
                     : 'bg-[hsl(var(--h)_var(--ph-s)_var(--ph-l))]',

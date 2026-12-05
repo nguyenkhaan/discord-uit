@@ -30,21 +30,73 @@ Copy the team-provided `application.properties` file to:
 app/backend/src/main/resources/application.properties
 ```
 
-Run the backend:
+Run the backend in Terminal 1
 
 ```bash
 cd app/backend
 ./gradlew bootRun
 ```
 
-The API runs at `http://localhost:4000/api`.
+The API runs at `http://localhost:4000/api`
+
+## How to Setup the Service Application
+
+### Realtime Gateway 
+
+Copy envinroment variables into .env 
+
+Run the realtime gateway in Terminal 2
+
+```Shell
+bun install # Install dependencies 
+bun dev 
+```
+
+The Realtime Gateway runs at `http://localhost:4001`
+
+### Classfication AI 
+
+Copy envinroment variables into .env
+
+Run it in Terminal 3
+
+```Shell
+# Require Python 3.12 
+uv sync # Install dependencies 
+uv run main.py 
+```
+
+The agentic service runs at `http://localhost:5050`
 
 ## How to Set Up the Frontend
 
 ```bash
 cd app/frontend
-npm ci
-npm run dev
+bun install 
+bun dev
 ```
 
-Built with Cloudian Love Cloud
+**Screenshots**
+
+![1796499354121](image/README/1796499354121.png)
+
+<div style="text-align: center; font-weight: bold;">
+  <span>Forum</span>
+</div>
+
+![1796499369714](image/README/1796499369714.png)
+
+<div style="text-align: center; font-weight: bold;">
+  <span>User Profile</span>
+</div>
+
+
+![1796499387101](image/README/1796499387101.png)
+
+<div style="text-align: center; font-weight: bold;">
+  <span>Server Discord</span>
+</div>
+
+
+
+Built with Cloudian 💙 Cloud

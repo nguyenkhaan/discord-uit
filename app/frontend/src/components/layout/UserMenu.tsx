@@ -128,7 +128,7 @@ export function UserMenu({ onCreateServer }: { onCreateServer: () => void }) {
                         disabled={loggingOut}
                         className={cn(
                             item,
-                            'border-t border-line text-neg disabled:opacity-50'
+                            'border-t cursor-pointer border-line text-neg disabled:opacity-50'
                         )}
                         onClick={() => void signOut()}
                     >
