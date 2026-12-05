@@ -36,7 +36,7 @@ import CollectionDetailPage from '@/features/documents/pages/CollectionDetailPag
 import DocumentsPage from '@/features/documents/pages/DocumentsPage';
 import DocumentUploadPage from '@/features/documents/pages/DocumentUploadPage';
 import PublicDocumentDetailPage from '@/features/documents/pages/PublicDocumentDetailPage';
-import AdminComingSoonPage from '@/pages/AdminComingSoonPage';
+import AdminSettingsPage from '@/features/admin/pages/AdminSettingsPage';
 
 export function AppRouteTree() {
     const { user } = useAuth();
@@ -175,7 +175,7 @@ export function AppRouteTree() {
                     />
                     <Route
                         path="settings"
-                        element={<AdminComingSoonPage title="Cài đặt" />}
+                        element={<AdminSettingsPage />}
                     />
                 </Route>
 

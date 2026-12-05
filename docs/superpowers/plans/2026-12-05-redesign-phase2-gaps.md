@@ -82,6 +82,10 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - M05 bỏ 3 thẻ thống kê và link quay lại, dùng tab trạng thái có badge đếm + bộ lọc Collection/Tag như thiết kế; "Xuất CSV" xuất đúng danh sách đang lọc.
 - M06 dùng bố cục hai cột toàn màn hình (như M04): `/admin/documents/:documentId` bỏ giới hạn 1440px, khung preview giãn tới 1040px thay vì cố định 460px cho dễ đọc trên desktop.
 - M06 gộp gợi ý AI và form phân loại vào một panel để nút "Áp dụng" ghi thẳng vào Phân loại cuối cùng; lý do từ chối nhập ngay trên sidebar, không qua modal.
+- **Presence / trạng thái online dùng Redis + Socket.IO** (bổ sung `redis:7-alpine` vào `docker-compose.yaml`, không ghi heartbeat online vào PostgreSQL):
+  - Mở kết nối Socket.IO ở cấp ứng dụng (`AppShell`) khi đã đăng nhập để ghi nhận trạng thái online trên mọi trang (không chỉ khi vào `/servers/:serverId`).
+  - `realtime-gateway` theo dõi đa tab theo `Set<socketId>` cho từng `userId`, lưu trạng thái vào Redis kèm TTL ~60 giây (gia hạn theo heartbeat ~25–30 giây để tránh online ma khi crash) và grace period 5–10 giây khi còn 0 socket để tránh nhấp nháy lúc F5.
+  - Phát sự kiện realtime `presence:changed` giới hạn trong phạm vi các server mà người dùng tham gia; Spring Boot đọc trực tiếp từ Redis (`MGET`/pipeline) có kiểm quyền theo server để phục vụ các khối UI cần trạng thái online (**[U01]** hàng story thành viên, **[U10/P01c]** `"N đang online"` và chấm xanh thành viên trong server).
 
 ### Hướng xử lý từng gap
 
@@ -90,7 +94,7 @@ Các số thứ tự dưới đây khớp với 65 dòng gap ở phía trên. Đ
 1. **[U01] Chủ đề theo dõi:** Bỏ nhãn "Đang theo dõi" trong giai đoạn này, đổi thành "Chủ đề phổ biến" và liên kết chip tới trang chủ đề. Chỉ xây theo dõi khi bổ sung đồng thời nút Theo dõi/Bỏ theo dõi trên UI, lưu quan hệ user–topic và API đọc danh sách; API đọc riêng lẻ không tạo được luồng sử dụng.
 2. **[A05] Chi tiết lời mời:** Dùng `InviteLinkDetailsResponse` cho tên và ảnh server; chỉ hiển thị các trường thật có. Nếu màn này bắt buộc có người mời, mô tả và số thành viên, mở rộng response bằng dữ liệu server/inviter với quy tắc ẩn email người mời khi không được phép công khai; không suy ra người mời từ người tạo link nếu backend chưa lưu.
 3. **[U01] Tiếp tục xem:** Trước mắt bỏ khối trạng thái rỗng khỏi trang chủ. Khi cần tính năng, ghi vị trí đọc theo user/document và thời gian, trả danh sách gần đây; chỉ hiện tiến độ với định dạng tài liệu có thể xác định trang.
-4. **[U01] Hàng story:** Đổi thành hàng server gần đây, không gọi đó là danh sách người đang online. Chỉ thêm avatar thành viên sau khi có API presence có thời hạn hết hiệu lực và quyền xem theo server.
+4. **[U01] Hàng story:** Trước mắt hiển thị hàng server gần đây, không gọi là danh sách người đang online. Khi triển khai Phase 2, dùng cơ chế **Redis presence** đã chốt ở mục Quyết định (Spring đọc trạng thái online từ Redis theo quyền thành viên server chung + cập nhật realtime qua Socket.IO) để hiển thị avatar thành viên và chấm xanh online.
 5. **[U01] Cuộc gọi trực tiếp:** Dùng endpoint cuộc gọi active của từng server đang gọi để lấy `startedAt`, `participantCount`, `participants`, `activeScreenSharerUserId`; tính thời lượng trên client. Nếu nhiều server, bổ sung các trường này vào API tổng quan để tránh gọi N lần.
 6. **[U01] Ảnh bài viết trong feed:** Giữ thẻ văn bản; bỏ vùng ảnh nếu bài không có media. Khi triển khai ảnh bài viết theo mục 22, trả thumbnail trong feed và chỉ hiển thị ảnh của bài có media đã được duyệt.
 7. **[U02] Thumbnail/tác giả/số trang:** Thêm `pageCount` và thumbnail được sinh từ tài liệu trong pipeline xử lý, trả cùng danh sách công khai; tác giả lấy từ người gửi nhưng phải có tên công khai được phép hiển thị. Tài liệu chưa xử lý xong dùng biểu tượng theo loại tệp, không dùng thumbnail giả.
@@ -113,7 +117,7 @@ Các số thứ tự dưới đây khớp với 65 dòng gap ở phía trên. Đ
 24. **[U09] Ảnh server/avatar thành viên:** `ServerResponse.groupImageUrl` đã có, dùng ảnh đó hoặc biểu tượng mặc định. Với nhóm avatar, có thể lấy vài thành viên từ endpoint `/servers/{id}/members` khi mở chi tiết; trên danh sách nhiều server, bỏ nhóm avatar cho đến khi có response tóm tắt để tránh N request.
 25. **[U09] Số người cuộc gọi:** Lấy `participantCount` từ active call khi vào server; để hiện trên mọi thẻ danh sách, mở rộng API tổng quan đang gọi bằng count đã có ở `ActiveCallResponse`. Trong lúc chờ, chỉ hiện LIVE.
 26. **[U09] Lời mời server:** Hiện tên server, email người mời và thời gian như dữ liệu hiện có; bỏ ảnh/số thành viên giả. Nếu thật sự cần ảnh và count, thêm chúng vào response lời mời từ server tương ứng.
-27. **[U10/P01c] Header server/cuộc gọi:** Dùng ảnh `groupImageUrl` và dữ liệu active call hiện có (`startedAt`, `participantCount`) để hiện thời lượng/số người. Presence online là nguồn riêng; chưa có thì ghi "N thành viên", không ghi "N đang online".
+27. **[U10/P01c] Header server/cuộc gọi:** Dùng ảnh `groupImageUrl` và dữ liệu active call hiện có (`startedAt`, `participantCount`) để hiện thời lượng/số người. Presence online dùng cơ chế **Redis presence** đã chốt ở mục Quyết định để hiển thị `"N đang online"` và chấm xanh thành viên; trước khi triển khai xong thì ghi `"N thành viên"`, không ghi `"N đang online"`.
 28. **[U10] Ảnh/link đã chia sẻ:** Thêm endpoint phân trang liệt kê attachment và link theo server, từ toàn bộ lịch sử tin nhắn người xem được phép đọc; chỉ lúc đó gọi là toàn bộ. Trước mắt đổi nhãn thành "Trong tin nhắn đã tải".
 29. **[U10] Tệp chat khác ảnh:** Ẩn nút tệp placeholder; giữ nút ảnh hoạt động. Nếu cần tệp, mở rộng allowlist, kiểm tra MIME/kích thước ở server, lưu và trả metadata + tải xuống có kiểm quyền, rồi mới bật UI.
 30. **[U10] Sự kiện cuộc gọi trong chat:** Bỏ ô sự kiện minh họa. Nếu sản phẩm cần lịch sử cuộc gọi trong hội thoại, ghi start/end thành message hệ thống có thời gian và server ID, phân trang chung với chat; không tạo từ trạng thái LIVE hiện tại.
@@ -139,7 +143,7 @@ Các số thứ tự dưới đây khớp với 65 dòng gap ở phía trên. Đ
 50. **[U04] Lưu/báo cáo:** Cùng quyết định mục 11; một API lưu theo user và một luồng báo cáo chung mục 47, không xây hai phiên bản cho cùng màn.
 51. **[U07] Hồ sơ tác giả cột phải:** Cùng mục 20; chỉ hiện trường công khai thật, ẩn khóa/ngành và count nếu chưa có API hoặc tác giả ẩn danh.
 52. **[U09] Avatar thẻ server:** Cùng mục 24; bỏ avatar minh họa ở list cho tới khi có vài thành viên rút gọn trong response list, đã kiểm quyền và có avatar thật.
-53. **[U10] Online/tìm chat:** Dùng "N thành viên" tới khi có presence; thêm tìm kiếm tin nhắn server-side theo server và từ khóa, phân trang, áp quyền xem và bỏ tin đã xóa trước khi bật nút tìm.
+53. **[U10] Online/tìm chat:** Trạng thái `"N đang online"` và chấm xanh thành viên dùng **Redis presence** theo Quyết định (dùng `"N thành viên"` cho tới khi nối xong). Bổ sung tìm kiếm tin nhắn server-side theo server và từ khóa, phân trang, áp quyền xem và bỏ tin đã xóa trước khi bật nút tìm.
 54. **[U10] Số tệp:** Cùng mục 28/29; chỉ hiện tổng đếm từ API attachment toàn lịch sử (phân biệt ảnh, tệp, link), không dùng số của tin nhắn đang tải.
 55. **[U11] Tên/MSSV/link mời:** Cùng mục 31 cho tìm người. Link đã tạo phải có URL/token còn hiệu lực do backend trả cho người có quyền quản lý; nếu backend chỉ trả metadata, giữ nút sang tab Link mời và không dựng URL từ ID.
 56. **[U12/U13] Thời lượng/avatar cuộc gọi:** Tính thời lượng từ `startedAt` khi có active call; lấy danh sách người từ `ActiveCallResponse`/LiveKit sau khi kết nối. Trước khi join chỉ hiện dữ liệu snapshot thật, không avatar minh họa.
@@ -152,3 +156,5 @@ Các số thứ tự dưới đây khớp với 65 dòng gap ở phía trên. Đ
 63. **[M05] Số trang:** Dùng `pageCount` metadata từ mục 7/12 trong `DocumentSubmissionResponse`; tài liệu chưa trích được hiển thị "—" với lý do phù hợp, không gán 0.
 64. **[M06] Số trang:** Cùng nguồn `pageCount` mục 63; nếu chưa có, chỉ hiển thị kích thước, bỏ phần "· —".
 65. **[M06] Danh mục cuối cùng:** Giữ cấu trúc collection + tag hiện có và bỏ ô "Danh mục"; không tạo trường thứ ba chỉ để khớp ảnh thiết kế.
+
+- **[M09] Gửi thông báo:** API hiện chỉ gửi nội dung tối đa 255 ký tự cho một UUID; cần API gửi toàn bộ/theo nhóm, lọc đối tượng, đếm người nhận và hỗ trợ tiêu đề cùng nội dung 500 ký tự. Các lựa chọn chưa hỗ trợ đang bị khóa.
