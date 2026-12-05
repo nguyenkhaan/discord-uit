@@ -5,10 +5,13 @@ import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
 import { EyeIcon, EyeOffIcon } from '@/features/auth/components/AuthShared';
 import { useResetPasswordMutation } from '@/features/auth/auth.hooks';
+import { getApiErrorMessage } from '@/lib/api-error';
+
 export function ResetPasswordForm({ token }: { token: string }) {
     const [password, setPassword] = useState('');
     const [confirm, setConfirm] = useState('');
     const [success, setSuccess] = useState(false);
+    const [error, setError] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const { mutate, isPending } = useResetPasswordMutation();
     const valid =
@@ -19,11 +22,22 @@ export function ResetPasswordForm({ token }: { token: string }) {
     function submit(e: FormEvent) {
         e.preventDefault();
         if (password !== confirm) return;
+        setError('');
         mutate(
             { newPassword: password, token },
             {
                 onSuccess: () => setSuccess(true),
-                onError: () => setSuccess(true),
+                onError: (err) =>
+                    setError(
+                        getApiErrorMessage(
+                            err,
+                            {
+                                400: 'Liên kết không hợp lệ, đã hết hạn hoặc mật khẩu mới trùng với mật khẩu hiện tại.',
+                                429: 'Bạn gửi yêu cầu quá nhiều lần. Vui lòng thử lại sau.',
+                            },
+                            'Không thể đặt lại mật khẩu. Vui lòng thử lại.'
+                        )
+                    ),
             }
         );
     }
@@ -54,10 +68,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
         return (
             <div className="space-y-5">
                 <h1 className="text-[28px] font-bold text-strong">
-                    Yêu cầu đã được xử lý
+                    Đặt lại mật khẩu thành công
                 </h1>
                 <p className="text-muted">
-                    Nếu liên kết hợp lệ, mật khẩu của bạn đã được thay đổi.
+                    Mật khẩu của bạn đã được cập nhật. Vui lòng đăng nhập lại
+                    bằng mật khẩu mới.
                 </p>
                 <Link to="/login" className="text-accent-ink hover:underline">
                     Quay lại đăng nhập
@@ -123,13 +138,27 @@ export function ResetPasswordForm({ token }: { token: string }) {
                     Mật khẩu tối thiểu 8 ký tự, gồm ít nhất một chữ số và một ký
                     tự đặc biệt.
                 </p>
+                {error && (
+                    <div
+                        role="alert"
+                        className="space-y-1.5 rounded-lg bg-neg-bg px-3 py-2 text-label text-neg"
+                    >
+                        <p>{error}</p>
+                        <Link
+                            to="/forgot-password"
+                            className="inline-block text-caption underline"
+                        >
+                            Yêu cầu liên kết mới
+                        </Link>
+                    </div>
+                )}
                 <Button
                     size="lg"
                     type="submit"
                     fullWidth
                     disabled={isPending || !valid}
                 >
-                    Lưu mật khẩu
+                    {isPending ? 'Đang lưu...' : 'Lưu mật khẩu'}
                 </Button>
             </form>
         </div>

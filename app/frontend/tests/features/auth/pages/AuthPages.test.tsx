@@ -18,11 +18,13 @@ const auth: AuthContextValue = {
     logoutAll: async () => {},
     refreshUser: async () => {},
 };
-function render(child: React.ReactNode) {
+function render(child: React.ReactNode, initialEntry = '/') {
     return renderToStaticMarkup(
         <AuthContext.Provider value={auth}>
             <QueryClientProvider client={new QueryClient()}>
-                <MemoryRouter>{child}</MemoryRouter>
+                <MemoryRouter initialEntries={[initialEntry]}>
+                    {child}
+                </MemoryRouter>
             </QueryClientProvider>
         </AuthContext.Provider>
     );
@@ -41,7 +43,12 @@ it('shows design headings and sign in links on the remaining pages', () => {
     const forgotHtml = render(<ForgotPasswordPage />);
     assert.match(forgotHtml, /Quên mật khẩu<\/h1>/);
     assert.doesNotMatch(forgotHtml, /Liên kết có hiệu lực 30 phút/);
-    const resetHtml = render(<ResetPasswordPage />);
+    const resetHtml = render(
+        <ResetPasswordPage />,
+        '/reset-password?token=real-reset-token'
+    );
     assert.match(resetHtml, /Đặt mật khẩu mới<\/h1>/);
     assert.doesNotMatch(resetHtml, /Biến thể: liên kết đã hết hạn/);
+    const missingTokenHtml = render(<ResetPasswordPage />, '/reset-password');
+    assert.match(missingTokenHtml, /Liên kết đã hết hạn<\/h1>/);
 });
