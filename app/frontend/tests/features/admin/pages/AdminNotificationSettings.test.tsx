@@ -6,11 +6,13 @@ import { MemoryRouter } from 'react-router-dom';
 import { AdminNotificationForm } from '@/features/admin/components/AdminNotificationForm';
 import AdminSettingsPage from '@/features/admin/pages/AdminSettingsPage';
 
-it('labels single-user notification fields and shows the preview', () => {
+it('labels single-user notification fields with searchable recipient picker and shows the preview', () => {
     const html = renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><AdminNotificationForm /></QueryClientProvider>);
     for (const id of ['recipient-user-id', 'notification-content']) {
         assert.match(html, new RegExp(`<label[^>]*for="${id}"`));
     }
+    assert.match(html, /Tìm người nhận theo tên hoặc email…/);
+    assert.doesNotMatch(html, /UUID của người nhận/);
     assert.doesNotMatch(html, /notification-title/);
     assert.doesNotMatch(html, /Loại tài khoản/);
     assert.doesNotMatch(html, /Theo nhóm/);

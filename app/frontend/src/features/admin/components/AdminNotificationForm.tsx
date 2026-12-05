@@ -1,30 +1,63 @@
-import { Megaphone } from 'lucide-react';
+import { Megaphone, Search, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
+import { UserAvatar } from '@/components/common/UserAvatar';
+import { useAdminAccountsQuery } from '@/features/admin/admin-accounts.hooks';
 import { AdminPageHeader } from '@/features/admin/components/AdminPageHeader';
 import { useSendNotificationMutation } from '@/features/notification/notification.hooks';
 
+interface SelectedRecipient {
+    id: string;
+    fullName: string;
+    email: string;
+    avatarUrl?: string | null;
+}
+
+function readInitialRecipient(): SelectedRecipient | null {
+    if (typeof window === 'undefined') return null;
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('recipientId')?.trim();
+    if (!id) return null;
+    return {
+        id,
+        fullName: params.get('recipientName')?.trim() || 'Người dùng đã chọn',
+        email: params.get('recipientEmail')?.trim() || id,
+    };
+}
+
 export function AdminNotificationForm() {
-    const [recipientUserId, setRecipientUserId] = useState('');
+    const [selectedRecipient, setSelectedRecipient] =
+        useState<SelectedRecipient | null>(() => readInitialRecipient());
+    const [search, setSearch] = useState('');
+    const [dropdownOpen, setDropdownOpen] = useState(false);
     const [content, setContent] = useState('');
     const [success, setSuccess] = useState(false);
+
+    const accountsQuery = useAdminAccountsQuery({
+        q: search.trim() || undefined,
+        page: 0,
+        size: 10,
+    });
     const { isError, isPending, mutate } = useSendNotificationMutation();
+
+    const accounts = accountsQuery.data?.items ?? [];
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!recipientUserId.trim() || !content.trim()) return;
+        if (!selectedRecipient?.id || !content.trim()) return;
         setSuccess(false);
         mutate(
             {
-                recipientUserId: recipientUserId.trim(),
+                recipientUserId: selectedRecipient.id,
                 content: content.trim(),
             },
             {
                 onSuccess: () => {
                     setSuccess(true);
-                    setRecipientUserId('');
+                    setSelectedRecipient(null);
+                    setSearch('');
                     setContent('');
                 },
             }
@@ -33,6 +66,7 @@ export function AdminNotificationForm() {
 
     const field =
         'w-full rounded-md border border-control bg-surface px-3 text-sm text-default focus-visible:outline-2 focus-visible:outline-accent';
+
     return (
         <div className="p-4 sm:px-8 sm:pt-6">
             <AdminPageHeader
@@ -44,21 +78,128 @@ export function AdminNotificationForm() {
                     onSubmit={handleSubmit}
                     className="flex w-full max-w-[720px] flex-col gap-5"
                 >
-                    <div>
+                    <div className="relative">
                         <label
                             htmlFor="recipient-user-id"
                             className="mb-1.5 block text-sm font-medium"
                         >
-                            ID người nhận
+                            Người nhận
                         </label>
-                        <Input
-                            id="recipient-user-id"
-                            required
-                            value={recipientUserId}
-                            onChange={(e) => setRecipientUserId(e.target.value)}
-                            placeholder="UUID của người nhận"
-                            disabled={isPending}
-                        />
+                        {selectedRecipient ? (
+                            <div className="flex items-center gap-3 rounded-lg border border-accent bg-accent-soft/40 px-3 py-2">
+                                <UserAvatar
+                                    name={selectedRecipient.fullName}
+                                    src={selectedRecipient.avatarUrl}
+                                    size={32}
+                                />
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-label font-semibold text-strong">
+                                        {selectedRecipient.fullName}
+                                    </p>
+                                    <p className="truncate text-caption text-muted">
+                                        {selectedRecipient.email}
+                                    </p>
+                                </div>
+                                <Button
+                                    type="button"
+                                    size="icon"
+                                    variant="ghost"
+                                    aria-label="Đổi người nhận"
+                                    disabled={isPending}
+                                    onClick={() => {
+                                        setSelectedRecipient(null);
+                                        setDropdownOpen(true);
+                                    }}
+                                >
+                                    <X
+                                        aria-hidden="true"
+                                        size={16}
+                                        strokeWidth={1.6}
+                                    />
+                                </Button>
+                            </div>
+                        ) : (
+                            <>
+                                <Input
+                                    id="recipient-user-id"
+                                    value={search}
+                                    onFocus={() => setDropdownOpen(true)}
+                                    onChange={(e) => {
+                                        setSearch(e.target.value);
+                                        setDropdownOpen(true);
+                                    }}
+                                    placeholder="Tìm người nhận theo tên hoặc email…"
+                                    startIcon={
+                                        <Search
+                                            aria-hidden="true"
+                                            size={15}
+                                            strokeWidth={1.6}
+                                        />
+                                    }
+                                    disabled={isPending}
+                                    autoComplete="off"
+                                />
+                                {(dropdownOpen || search.trim() !== '') && (
+                                    <div
+                                        role="listbox"
+                                        aria-label="Danh sách người dùng"
+                                        className="mt-1.5 max-h-60 overflow-y-auto rounded-lg border border-line bg-surface shadow-e2"
+                                    >
+                                        {accountsQuery.isPending ? (
+                                            <p className="px-3 py-2.5 text-caption text-faint">
+                                                Đang tải danh sách người dùng…
+                                            </p>
+                                        ) : accountsQuery.isError ? (
+                                            <p className="px-3 py-2.5 text-caption text-neg">
+                                                Không thể tải danh sách người
+                                                dùng.
+                                            </p>
+                                        ) : accounts.length === 0 ? (
+                                            <p className="px-3 py-2.5 text-caption text-faint">
+                                                Không tìm thấy người dùng phù
+                                                hợp.
+                                            </p>
+                                        ) : (
+                                            accounts.map((account) => (
+                                                <button
+                                                    key={account.id}
+                                                    type="button"
+                                                    role="option"
+                                                    aria-selected={false}
+                                                    onClick={() => {
+                                                        setSelectedRecipient({
+                                                            id: account.id,
+                                                            fullName:
+                                                                account.fullName,
+                                                            email: account.email,
+                                                            avatarUrl:
+                                                                account.avatarUrl,
+                                                        });
+                                                        setSearch('');
+                                                        setDropdownOpen(false);
+                                                    }}
+                                                    className="flex w-full items-center gap-2.5 border-b border-rule px-3 py-2 text-left transition-colors last:border-b-0 hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent"
+                                                >
+                                                    <UserAvatar
+                                                        name={account.fullName}
+                                                        src={account.avatarUrl}
+                                                        size={28}
+                                                    />
+                                                    <span className="min-w-0 flex-1">
+                                                        <span className="block truncate text-label font-medium text-strong">
+                                                            {account.fullName}
+                                                        </span>
+                                                        <span className="block truncate text-caption text-faint">
+                                                            {account.email}
+                                                        </span>
+                                                    </span>
+                                                </button>
+                                            ))
+                                        )}
+                                    </div>
+                                )}
+                            </>
+                        )}
                     </div>
                     <div>
                         <label
@@ -88,19 +229,23 @@ export function AdminNotificationForm() {
                     )}
                     {isError && (
                         <p role="alert" className="text-sm text-neg">
-                            Không thể gửi thông báo. Hãy kiểm tra ID người nhận
-                            và quyền quản trị rồi thử lại.
+                            Không thể gửi thông báo. Hãy kiểm tra người nhận và
+                            quyền quản trị rồi thử lại.
                         </p>
                     )}
                     <div className="flex items-center gap-2 border-t border-line pt-3">
                         <span className="mr-auto text-xs text-muted">
-                            Sẽ gửi tới 1 người dùng
+                            {selectedRecipient
+                                ? `Sẽ gửi tới ${selectedRecipient.fullName}`
+                                : 'Sẽ gửi tới 1 người dùng'}
                         </span>
                         <Button
                             type="button"
                             variant="secondary"
                             onClick={() => {
-                                setRecipientUserId('');
+                                setSelectedRecipient(null);
+                                setSearch('');
+                                setDropdownOpen(false);
                                 setContent('');
                                 setSuccess(false);
                             }}
@@ -110,7 +255,11 @@ export function AdminNotificationForm() {
                         <Button
                             type="submit"
                             variant="primary"
-                            disabled={isPending}
+                            disabled={
+                                isPending ||
+                                !selectedRecipient ||
+                                !content.trim()
+                            }
                         >
                             {isPending ? 'Đang gửi...' : 'Gửi thông báo'}
                         </Button>

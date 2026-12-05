@@ -164,7 +164,14 @@ export default function AdminAccountsPage() {
                 key: 'notify',
                 label: 'Gửi thông báo',
                 icon: Megaphone,
-                onSelect: () => navigate('/admin/notifications'),
+                onSelect: () => {
+                    const queryParams = new URLSearchParams({
+                        recipientId: account.id,
+                        recipientName: account.fullName,
+                        recipientEmail: account.email,
+                    });
+                    navigate(`/admin/notifications?${queryParams.toString()}`);
+                },
             },
         ];
         if (account.accountStatus === 'BANNED') {
