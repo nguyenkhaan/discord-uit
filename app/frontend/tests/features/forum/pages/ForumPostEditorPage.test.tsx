@@ -44,7 +44,7 @@ test('create form offers publishing, topics, cover placeholder and anonymous swi
     assert.match(html, /Thêm ảnh bìa/);
     assert.match(html, /Thêm chủ đề…/);
     assert.match(html, /role="switch"/);
-    assert.match(html, /max-w-\[1200px\]/);
+    assert.match(html, /max-w-\[1440px\]/);
 });
 
 test('edit form prefills the title and locks anonymity', () => {

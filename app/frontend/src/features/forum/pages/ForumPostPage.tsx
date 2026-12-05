@@ -66,7 +66,7 @@ export default function ForumPostPage() {
         return (
             <div
                 aria-busy="true"
-                className="mx-auto max-w-[1200px] space-y-4 p-4 md:p-8"
+                className="mx-auto max-w-[1440px] space-y-4 p-4 md:p-8"
             >
                 <Skeleton className="h-12 w-1/3" />
                 <Skeleton className="h-[340px] w-full" />
@@ -157,8 +157,8 @@ export default function ForumPostPage() {
         </>
     );
     return (
-        <PageWithAside width="wide" aside={aside}>
-            <div className="mx-auto max-w-[1200px] space-y-4">
+        <PageWithAside width="desktop" aside={aside}>
+            <div className="mx-auto max-w-[1440px] space-y-4">
                 <Link
                     to="/forum"
                     className="inline-flex items-center gap-1.5 text-label text-muted hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-accent"

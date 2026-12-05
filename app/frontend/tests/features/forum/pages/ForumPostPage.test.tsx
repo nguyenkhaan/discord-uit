@@ -45,5 +45,5 @@ it('shows post, accessible comment and author actions only for owner', () => {
     assert.match(owner, /<label[^>]*for=/);
     assert.match(owner, /href="\/forum\/abc\/edit"/);
     assert.doesNotMatch(visitor, /href="\/forum\/abc\/edit"/);
-    assert.match(owner, /max-w-\[1200px\]/);
+    assert.match(owner, /max-w-\[1440px\]/);
 });

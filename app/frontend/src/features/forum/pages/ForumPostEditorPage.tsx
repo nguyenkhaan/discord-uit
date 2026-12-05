@@ -126,7 +126,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
 
     return (
         <form
-            className="mx-auto grid w-full max-w-[1200px] items-start gap-5 px-4 py-4 md:px-8 md:py-6 lg:grid-cols-[minmax(0,1fr)_320px]"
+            className="mx-auto grid w-full max-w-[1440px] items-start gap-5 px-4 py-4 md:px-8 md:py-6 lg:grid-cols-[minmax(0,1fr)_320px]"
             noValidate
             onSubmit={handleSubmit}
         >

@@ -21,7 +21,7 @@
 - **Ảnh so sánh**: mỗi task màn hình chụp ảnh app và ảnh thiết kế (`?theme=dark` / `?theme=light`) ở 1440px (và 390px nếu task có màn P01) bằng Claude in Chrome, đặt cạnh nhau để so; lưu ảnh vào scratchpad, không commit.
 - Theme: `localStorage` key `uitc-theme`, giá trị `'light' | 'dark' | 'system'`, mặc định `'system'`. Thuộc tính `data-theme="light|dark"` đặt trên `<html>` trước lần paint đầu.
 - Kích thước cố định theo thiết kế: header 64px (`h-16`), sidebar 256px (`w-64`), aside 320px (`w-80`), admin top 56px (`h-14`), admin side 236px, tab bar điện thoại 64px; nút 28/32/40px (`sm/md/lg`), input 36/44px; radius: nút/input 8px, card 12px, panel shell 16px, modal 14px, pill/chip `999px`.
-- **Khung nội dung desktop (quyết định ngày 2026-12-05, áp cho U02 trở đi; U01 Trang chủ giữ nguyên)**: khung trong của trang mở rộng tối đa **1440px** (`mx-auto max-w-[1440px]`, trang có aside dùng `PageWithAside width="desktop"`) thay cho bề rộng trong HTML (680–1080px). Chữ và kích thước component được phép **lớn hơn HTML một chút** để hợp màn hình desktop hiện đại (ưu tiên tăng một bậc: cỡ chữ body/label, chiều cao nút/input, padding card), miễn bố cục, component, asset và thứ tự sắp xếp vẫn đúng HTML và responsive vẫn ổn.
+- **Khung nội dung desktop (quyết định ngày 2026-12-05, áp dụng cho các màn hình)**: khung trong của trang mở rộng tối đa **1440px** (`mx-auto max-w-[1440px]`, trang có aside dùng `PageWithAside width="desktop"`) thay cho bề rộng trong HTML (680–1080px). Chữ và kích thước component được phép **lớn hơn HTML một chút** để hợp màn hình desktop hiện đại (ưu tiên tăng một bậc: cỡ chữ body/label, chiều cao nút/input, padding card), miễn bố cục, component, asset và thứ tự sắp xếp vẫn đúng HTML và responsive vẫn ổn.
 - Breakpoint: `< md` (768px) → ẩn sidebar, hiện tab bar dưới (P01a–c); `< xl` (1280px) → ẩn cột `aside`. Không có cuộn ngang ở 390px.
 - Icon: `lucide-react`, `strokeWidth={1.6}`, 16px mặc định, 20px trong nav / tab bar / nút cuộc gọi.
 - Không tạo dữ liệu giả trong code production. Khi thiết kế cần dữ liệu mà API chưa có: giữ khối UI, hiển thị empty state đúng style thiết kế, và thêm 1 dòng vào `docs/superpowers/plans/2026-12-05-redesign-phase2-gaps.md` theo định dạng `- [Uxx] <khối UI> — cần <dữ liệu/endpoint> — hiện tại: <cách đang hiển thị>`. File này là đầu vào cho plan Phase 2.
@@ -336,7 +336,7 @@ describe('resolveTheme', () => {
 ### Task 11: Chi tiết tài liệu (U04)
 
 **Thiết kế:** `U04-chi-tiet-tai-lieu.html`. **Files:** `src/features/documents/pages/PublicDocumentDetailPage.tsx`, `components/DocumentFileViewer.tsx` (khung trang `.page`), aside thông tin + nút Tải xuống / Chia sẻ (tái dùng `ShareToServerButton`).
-**Quyết định:** `PageWithAside width="wide"`; giữ `usePublicDocumentFileQuery` và `usePublicDocumentDownloadMutation`.
+**Quyết định:** `PageWithAside width="desktop"`; giữ `usePublicDocumentFileQuery` và `usePublicDocumentDownloadMutation`.
 **Test:** có tiêu đề tài liệu, nút `Tải xuống`, tag hiển thị `#<tag>`; tài liệu không tồn tại → empty state.
 **Commit:** `feat(ui): redesign document detail`.
 

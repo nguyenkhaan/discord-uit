@@ -40,7 +40,7 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.
 - Giữ header điện thoại trên thư viện và server cho đến khi các header riêng được triển khai ở Task 9 và Task 17, để không mất quyền truy cập tài khoản.
 - U05 bỏ ô Slug (không có trong thiết kế); slug do backend sinh vì trường này tuỳ chọn.
-- Từ U02 trở đi khung trong trang rộng tối đa 1440px (U02–U05 đã áp); chữ và component có thể lớn hơn HTML một chút cho desktop. U01 Trang chủ giữ nguyên.
+- Khung nội dung desktop của các màn hình rộng tối đa 1440px; chữ và component có thể lớn hơn HTML một chút cho desktop. Các màn hình đã triển khai trước đó được điều chỉnh theo phạm vi yêu cầu.
 - U06 aside làm theo thiết kế (Bài của tôi + Bài viết gần đây) thay cho mô tả trong plan (chủ đề phổ biến + bài nổi bật); chủ đề phổ biến hiển thị thành hàng chip phía trên.
 - U06 bỏ cột lọc cũ; từ khoá tìm qua ô tìm kiếm trên header (`/forum?q=`), có dòng "Kết quả cho …" để xoá từ khoá.
 - Pill vote (`ForumReactionButtons`) hiển thị điểm = thích − không thích; số thích/không thích riêng nằm trong `aria-label`.
