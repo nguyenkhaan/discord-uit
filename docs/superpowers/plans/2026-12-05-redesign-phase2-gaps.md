@@ -55,10 +55,16 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 
 - [U15] Đổi ảnh bìa và ảnh đại diện — chưa có API cập nhật ảnh hồ sơ — hiện tại: hiển thị placeholder và nút bị vô hiệu hóa.
 
-- [M01] Tìm kiếm admin toàn hệ thống — chưa có API tìm người dùng, tài liệu và báo cáo chung — hiện tại: chuyển từ khóa đến `/admin/accounts?q=`; trang tài khoản chưa lọc theo tham số này.
+- [M01] Tìm kiếm admin toàn hệ thống — chưa có API tìm người dùng, tài liệu và báo cáo chung — hiện tại: chuyển từ khóa đến `/admin/accounts?q=`; trang tài khoản lọc trên dữ liệu mock theo tham số này.
 - [M01] Báo cáo chờ xử lý ở sidebar — chưa có API báo cáo — hiện tại: dùng số mock sẵn có; KPI và bảng báo cáo mới nhất dùng placeholder.
 - [M01] Tài khoản mới trong 7 ngày và biểu đồ nội dung 14 ngày — chưa có API thống kê — hiện tại: hiển thị placeholder, không tạo dữ liệu giả.
 - [M01] Số lượng tài khoản, server và tài liệu toàn hệ thống trên sidebar — chưa có API thống kê phù hợp — hiện tại: không hiển thị số.
+
+- [M02] Danh sách và quản trị tài khoản toàn hệ thống — chưa có API danh sách / cập nhật trạng thái — hiện tại: dữ liệu mock sẵn có; thao tác cá nhân chỉ thay đổi dữ liệu minh họa, thao tác hàng loạt là placeholder.
+- [M02] Loại tài khoản và số bài / tài liệu — dữ liệu mock hiện có không chứa các trường này — hiện tại: hiển thị dấu gạch, bộ lọc loại chỉ có lựa chọn Tất cả.
+- [M03] Danh sách server toàn hệ thống — chưa có API danh sách — hiện tại: dùng dữ liệu mock sẵn có; thời gian hoạt động gần nhất, số báo cáo và tin nhắn 30 ngày là placeholder.
+- [M03] Khóa / mở khóa server từ admin — chưa có API quản trị trạng thái — hiện tại: nút placeholder bị vô hiệu hóa. API xóa thật yêu cầu ID server thật; dữ liệu mock không có UUID nên nút xóa bị vô hiệu hóa để tránh gửi ID giả.
+- [M04] Danh sách báo cáo vi phạm toàn hệ thống — chưa có API — hiện tại: trang báo cáo vẫn dùng dữ liệu mock sẵn có.
 
 ## Quyết định
 

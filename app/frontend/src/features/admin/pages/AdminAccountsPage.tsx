@@ -1,7 +1,4 @@
 import {
-    ArrowDown,
-    ArrowUp,
-    Download,
     Lock,
     LockOpen,
     Megaphone,
@@ -11,11 +8,11 @@ import {
     UserX,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
+import { Checkbox } from '@/components/common/Checkbox';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
-import { mockUsers, userStats } from '@/features/admin/admin.mock';
+import { mockUsers } from '@/features/admin/admin.mock';
 import { useRowSelection } from '@/features/admin/admin.hooks';
 import { USER_ROLE_META, USER_STATUS_META } from '@/features/admin/admin.meta';
 import type {
@@ -25,15 +22,11 @@ import type {
     AdminUserStatus,
 } from '@/features/admin/admin.type';
 import {
-    downloadCsv,
     formatAdminDate,
     paginate,
     toTimestamp,
 } from '@/features/admin/admin.utils';
-import {
-    AdminBadge,
-    AdminStatusText,
-} from '@/features/admin/components/AdminBadge';
+import { AdminBadge } from '@/features/admin/components/AdminBadge';
 import { AdminFilterSelect } from '@/features/admin/components/AdminFilterSelect';
 import { AdminPageHeader } from '@/features/admin/components/AdminPageHeader';
 import { AdminPagination } from '@/features/admin/components/AdminPagination';
@@ -43,28 +36,17 @@ import {
     type AdminRowMenuItem,
 } from '@/features/admin/components/AdminRowMenu';
 import { AdminSelectAllCheckbox } from '@/features/admin/components/AdminSelectAllCheckbox';
-import { AdminStatGrid } from '@/features/admin/components/AdminStatCard';
 import { AdminTableToolbar } from '@/features/admin/components/AdminTableToolbar';
+import { AdminEmptyRow } from '@/features/admin/components/AdminTableStates';
 import {
-    AdminEmptyRow,
-    AdminSelectionBar,
-} from '@/features/admin/components/AdminTableStates';
-import {
-    ADMIN_CHECKBOX_CLASS,
     ADMIN_TD_CLASS,
     ADMIN_TH_CLASS,
 } from '@/features/admin/components/adminVariants';
 import { showToast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 
-const PAGE_SIZE = 10;
-const COLUMN_COUNT = 9;
-
 type RoleFilter = 'ALL' | AdminUserRole;
 type StatusFilter = 'ALL' | AdminUserStatus;
-type JoinedFilter = 'ALL' | `${number}`;
-type SortDirection = 'desc' | 'asc';
-
 const ROLE_OPTIONS: AdminSelectOption<RoleFilter>[] = [
     { value: 'ALL', label: 'Tất cả' },
     ...Object.entries(USER_ROLE_META).map(([value, meta]) => ({
@@ -72,7 +54,6 @@ const ROLE_OPTIONS: AdminSelectOption<RoleFilter>[] = [
         label: meta.label,
     })),
 ];
-
 const STATUS_OPTIONS: AdminSelectOption<StatusFilter>[] = [
     { value: 'ALL', label: 'Tất cả' },
     ...Object.entries(USER_STATUS_META).map(([value, meta]) => ({
@@ -80,104 +61,50 @@ const STATUS_OPTIONS: AdminSelectOption<StatusFilter>[] = [
         label: meta.label,
     })),
 ];
-
-function getJoinedYear(user: AdminUser): JoinedFilter {
-    return `${new Date(user.joinedAt).getFullYear()}`;
-}
-
-function matchesSearch(user: AdminUser, query: string): boolean {
-    if (!query) return true;
-    return [user.fullName, user.studentCode, user.email].some((value) =>
-        value.toLowerCase().includes(query)
-    );
-}
+const PAGE_SIZE = 8;
 
 export default function AdminAccountsPage() {
     const navigate = useNavigate();
+    const [params, setParams] = useSearchParams();
+    const search = params.get('q') ?? '';
     const [users, setUsers] = useState<AdminUser[]>(mockUsers);
-    const [searchTerm, setSearchTerm] = useState('');
-    const [roleFilter, setRoleFilter] = useState<RoleFilter>('ALL');
-    const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
-    const [joinedFilter, setJoinedFilter] = useState<JoinedFilter>('ALL');
-    const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [userToBan, setUserToBan] = useState<AdminUser | null>(null);
-
-    const joinedOptions = useMemo<AdminSelectOption<JoinedFilter>[]>(() => {
-        const years = [...new Set(mockUsers.map(getJoinedYear))]
-            .sort()
-            .reverse();
-        return [
-            { value: 'ALL', label: 'Tất cả' },
-            ...years.map((year) => ({ value: year, label: `Năm ${year}` })),
-        ];
-    }, []);
-
-    function withPageReset<T>(setter: (value: T) => void) {
-        return (value: T) => {
-            setter(value);
-            setCurrentPage(1);
-        };
-    }
-
-    const filteredUsers = useMemo(() => {
-        const query = searchTerm.trim().toLowerCase();
-        const direction = sortDirection === 'desc' ? -1 : 1;
-
+    const [role, setRole] = useState<RoleFilter>('ALL');
+    const [status, setStatus] = useState<StatusFilter>('ALL');
+    const [page, setPage] = useState(1);
+    const [toBan, setToBan] = useState<AdminUser | null>(null);
+    const filtered = useMemo(() => {
+        const q = search.trim().toLocaleLowerCase('vi');
         return users
             .filter(
                 (user) =>
-                    matchesSearch(user, query) &&
-                    (roleFilter === 'ALL' || user.role === roleFilter) &&
-                    (statusFilter === 'ALL' || user.status === statusFilter) &&
-                    (joinedFilter === 'ALL' ||
-                        getJoinedYear(user) === joinedFilter)
+                    (!q ||
+                        [user.fullName, user.studentCode, user.email].some(
+                            (v) => v.toLocaleLowerCase('vi').includes(q)
+                        )) &&
+                    (role === 'ALL' || user.role === role) &&
+                    (status === 'ALL' || user.status === status)
             )
-            .sort(
-                (a, b) =>
-                    direction *
-                    (toTimestamp(a.joinedAt) - toTimestamp(b.joinedAt))
-            );
-    }, [
-        users,
-        searchTerm,
-        roleFilter,
-        statusFilter,
-        joinedFilter,
-        sortDirection,
-    ]);
-
-    const pageSlice = paginate(filteredUsers, currentPage, PAGE_SIZE);
-    const selection = useRowSelection(pageSlice.items.map((user) => user.id));
-    const isFiltering =
-        searchTerm.trim() !== '' ||
-        roleFilter !== 'ALL' ||
-        statusFilter !== 'ALL' ||
-        joinedFilter !== 'ALL';
-
-    function updateStatus(
-        user: AdminUser,
-        status: AdminUserStatus,
-        message: string
-    ) {
+            .sort((a, b) => toTimestamp(b.joinedAt) - toTimestamp(a.joinedAt));
+    }, [users, search, role, status]);
+    const slice = paginate(filtered, page, PAGE_SIZE);
+    const selected = useRowSelection(slice.items.map((item) => item.id));
+    const filtering =
+        Boolean(search.trim()) || role !== 'ALL' || status !== 'ALL';
+    function updateStatus(user: AdminUser, next: AdminUserStatus) {
         setUsers((previous) =>
             previous.map((item) =>
-                item.id === user.id ? { ...item, status } : item
+                item.id === user.id ? { ...item, status: next } : item
             )
         );
-        showToast(message);
+        showToast('Đã cập nhật trạng thái trong dữ liệu minh họa.');
     }
-
-    function getMenuItems(user: AdminUser): AdminRowMenuItem[] {
+    function menu(user: AdminUser): AdminRowMenuItem[] {
         const items: AdminRowMenuItem[] = [
             {
                 key: 'profile',
                 label: 'Xem hồ sơ',
                 icon: UserRound,
-                onSelect: () =>
-                    showToast(
-                        `Hồ sơ của ${user.fullName} đang được phát triển.`
-                    ),
+                onSelect: () => showToast('Hồ sơ tài khoản chưa được hỗ trợ.'),
             },
             {
                 key: 'notify',
@@ -186,38 +113,22 @@ export default function AdminAccountsPage() {
                 onSelect: () => navigate('/admin/notifications'),
             },
         ];
-
-        if (user.status === 'ACTIVE') {
+        if (user.status === 'ACTIVE')
             items.push({
                 key: 'warn',
                 label: 'Cảnh cáo',
                 icon: ShieldAlert,
                 tone: 'warning',
-                dividerBefore: true,
-                onSelect: () =>
-                    updateStatus(
-                        user,
-                        'WARNED',
-                        `Đã cảnh cáo ${user.fullName}.`
-                    ),
+                onSelect: () => updateStatus(user, 'WARNED'),
             });
-        }
-        if (user.status === 'WARNED') {
+        if (user.status === 'WARNED')
             items.push({
                 key: 'unwarn',
                 label: 'Gỡ cảnh cáo',
                 icon: ShieldCheck,
                 tone: 'success',
-                dividerBefore: true,
-                onSelect: () =>
-                    updateStatus(
-                        user,
-                        'ACTIVE',
-                        `Đã gỡ cảnh cáo cho ${user.fullName}.`
-                    ),
+                onSelect: () => updateStatus(user, 'ACTIVE'),
             });
-        }
-
         items.push(
             user.status === 'BANNED'
                 ? {
@@ -225,270 +136,239 @@ export default function AdminAccountsPage() {
                       label: 'Mở khóa tài khoản',
                       icon: LockOpen,
                       tone: 'success',
-                      dividerBefore: true,
-                      onSelect: () =>
-                          updateStatus(
-                              user,
-                              'ACTIVE',
-                              `Đã mở khóa tài khoản ${user.fullName}.`
-                          ),
+                      onSelect: () => updateStatus(user, 'ACTIVE'),
                   }
                 : {
                       key: 'ban',
                       label: 'Khóa tài khoản',
                       icon: Lock,
                       tone: 'danger',
-                      onSelect: () => setUserToBan(user),
+                      onSelect: () => setToBan(user),
                   }
         );
-
         return items;
     }
-
-    function exportUsers() {
-        downloadCsv(
-            'nguoi-dung.csv',
-            [
-                'Họ tên',
-                'MSSV',
-                'Email',
-                'Vai trò',
-                'Ngày tham gia',
-                'Trạng thái',
-            ],
-            filteredUsers.map((user) => [
-                user.fullName,
-                user.studentCode,
-                user.email,
-                USER_ROLE_META[user.role].label,
-                formatAdminDate(user.joinedAt),
-                USER_STATUS_META[user.status].label,
-            ])
-        );
-    }
-
-    const SortIcon = sortDirection === 'desc' ? ArrowDown : ArrowUp;
-
     return (
         <>
             <AdminPageHeader
-                description="Quản lý thông tin, trạng thái và quyền hạn của người dùng trên hệ thống UIT Connect."
-                title="Quản lý người dùng"
+                title="Tài khoản"
+                description="Quản lý thông tin, trạng thái và quyền hạn của người dùng."
             />
-
-            <AdminStatGrid stats={userStats} />
-
-            <section
-                aria-label="Danh sách người dùng"
-                className="rounded-xl border border-line-subtle bg-surface shadow-soft"
-            >
+            <section aria-label="Danh sách tài khoản">
                 <AdminTableToolbar
-                    action={
-                        <Button
-                            className="w-full sm:w-auto"
-                            onClick={exportUsers}
-                            size="md"
-                            variant="secondary"
-                        >
-                            <Download aria-hidden="true" className="size-4" />
-                            Xuất danh sách
-                        </Button>
-                    }
+                    searchLabel="Tìm tài khoản"
+                    searchPlaceholder="Tìm theo tên, MSSV, email…"
+                    searchValue={search}
+                    onSearchChange={(value) => {
+                        const next = new URLSearchParams(params);
+                        if (value) next.set('q', value);
+                        else next.delete('q');
+                        setParams(next, { replace: true });
+                        setPage(1);
+                    }}
                     filters={
                         <>
                             <AdminFilterSelect
                                 label="Vai trò"
-                                onChange={withPageReset(setRoleFilter)}
+                                value={role}
                                 options={ROLE_OPTIONS}
-                                value={roleFilter}
+                                onChange={(value) => {
+                                    setRole(value);
+                                    setPage(1);
+                                }}
                             />
                             <AdminFilterSelect
                                 label="Trạng thái"
-                                onChange={withPageReset(setStatusFilter)}
+                                value={status}
                                 options={STATUS_OPTIONS}
-                                value={statusFilter}
+                                onChange={(value) => {
+                                    setStatus(value);
+                                    setPage(1);
+                                }}
                             />
                             <AdminFilterSelect
-                                label="Thời gian tham gia"
-                                onChange={withPageReset(setJoinedFilter)}
-                                options={joinedOptions}
-                                value={joinedFilter}
+                                label="Loại"
+                                value="ALL"
+                                options={[{ value: 'ALL', label: 'Tất cả' }]}
+                                onChange={() => {}}
                             />
                         </>
                     }
-                    onSearchChange={withPageReset(setSearchTerm)}
-                    searchLabel="Tìm kiếm người dùng"
-                    searchPlaceholder="Tìm kiếm theo tên, MSSV, email..."
-                    searchValue={searchTerm}
+                    action={
+                        <span className="text-label text-faint">
+                            {filtered.length} người dùng
+                        </span>
+                    }
                 />
-
-                <AdminSelectionBar
-                    count={selection.selectedIds.size}
-                    itemLabel="người dùng"
-                    onClear={selection.clear}
-                />
-
-                <div className="overflow-x-auto">
+                {selected.selectedIds.size > 0 && (
+                    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md bg-accent-soft p-2 text-label">
+                        <span className="font-semibold text-strong">
+                            Đã chọn {selected.selectedIds.size}
+                        </span>
+                        <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled
+                            title="Chưa hỗ trợ gửi theo danh sách đã chọn"
+                        >
+                            Gửi thông báo
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled
+                            title="Chưa hỗ trợ thao tác hàng loạt"
+                        >
+                            Cảnh cáo
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="danger"
+                            disabled
+                            title="Chưa hỗ trợ thao tác hàng loạt"
+                        >
+                            Khóa tài khoản
+                        </Button>
+                        <Button
+                            className="ml-auto"
+                            size="sm"
+                            variant="ghost"
+                            onClick={selected.clear}
+                        >
+                            Bỏ chọn
+                        </Button>
+                    </div>
+                )}
+                <div className="overflow-x-auto rounded-xl border border-line bg-surface">
                     <table className="w-full min-w-[960px] border-collapse">
-                        <thead className="bg-surface-subtle/60">
-                            <tr>
-                                <th
-                                    className={cn(ADMIN_TH_CLASS, 'w-12 pl-5')}
-                                    scope="col"
-                                >
+                        <thead>
+                            <tr className="border-b border-rule">
+                                <th scope="col" className={ADMIN_TH_CLASS}>
                                     <AdminSelectAllCheckbox
-                                        checked={selection.isAllPageSelected}
+                                        checked={selected.isAllPageSelected}
                                         indeterminate={
-                                            selection.isSomePageSelected
+                                            selected.isSomePageSelected
                                         }
-                                        onChange={selection.togglePage}
+                                        onChange={selected.togglePage}
                                     />
                                 </th>
-                                <th
-                                    className={cn(
-                                        ADMIN_TH_CLASS,
-                                        'w-12 text-center'
-                                    )}
-                                    scope="col"
-                                >
-                                    #
-                                </th>
-                                <th className={ADMIN_TH_CLASS} scope="col">
-                                    Người dùng
-                                </th>
-                                <th className={ADMIN_TH_CLASS} scope="col">
-                                    MSSV
-                                </th>
-                                <th className={ADMIN_TH_CLASS} scope="col">
-                                    Email
-                                </th>
-                                <th className={ADMIN_TH_CLASS} scope="col">
-                                    Vai trò
-                                </th>
-                                <th
-                                    aria-sort={
-                                        sortDirection === 'desc'
-                                            ? 'descending'
-                                            : 'ascending'
-                                    }
-                                    className={ADMIN_TH_CLASS}
-                                    scope="col"
-                                >
-                                    <button
-                                        className="inline-flex cursor-pointer items-center gap-1 rounded transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
-                                        onClick={() =>
-                                            setSortDirection((value) =>
-                                                value === 'desc'
-                                                    ? 'asc'
-                                                    : 'desc'
-                                            )
-                                        }
-                                        type="button"
+                                {[
+                                    'Họ tên',
+                                    'MSSV',
+                                    'Loại',
+                                    'Vai trò',
+                                    'Trạng thái',
+                                    'Bài / tài liệu',
+                                    'Ngày tham gia',
+                                ].map((label) => (
+                                    <th
+                                        key={label}
+                                        scope="col"
+                                        className={ADMIN_TH_CLASS}
                                     >
-                                        Ngày tham gia
-                                        <SortIcon
-                                            aria-hidden="true"
-                                            className="size-3.5"
-                                        />
-                                    </button>
-                                </th>
-                                <th className={ADMIN_TH_CLASS} scope="col">
-                                    Trạng thái
-                                </th>
-                                <th
-                                    className={cn(
-                                        ADMIN_TH_CLASS,
-                                        'pr-5 text-center'
-                                    )}
-                                    scope="col"
-                                >
-                                    Thao tác
+                                        {label}
+                                    </th>
+                                ))}
+                                <th scope="col" className={ADMIN_TH_CLASS}>
+                                    <span className="sr-only">Thao tác</span>
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-line-subtle">
-                            {pageSlice.items.length === 0 ? (
+                        <tbody>
+                            {slice.items.length === 0 ? (
                                 <AdminEmptyRow
-                                    colSpan={COLUMN_COUNT}
+                                    colSpan={9}
                                     emptyIcon={UserX}
                                     emptyTitle="Chưa có người dùng nào"
-                                    isFiltering={isFiltering}
+                                    isFiltering={filtering}
                                 />
                             ) : (
-                                pageSlice.items.map((user, index) => {
-                                    const role = USER_ROLE_META[user.role];
-                                    const status =
-                                        USER_STATUS_META[user.status];
-                                    const isSelected =
-                                        selection.selectedIds.has(user.id);
-
+                                slice.items.map((user) => {
+                                    const active = selected.selectedIds.has(
+                                        user.id
+                                    );
                                     return (
                                         <tr
-                                            className={cn(
-                                                'transition-colors hover:bg-surface-subtle/60',
-                                                isSelected &&
-                                                    'bg-brand-subtle/60'
-                                            )}
                                             key={user.id}
+                                            aria-selected={active}
+                                            className={cn(
+                                                'border-b border-rule last:border-b-0 hover:bg-hovered',
+                                                active && 'bg-accent-soft'
+                                            )}
                                         >
-                                            <td
-                                                className={cn(
-                                                    ADMIN_TD_CLASS,
-                                                    'pl-5'
-                                                )}
-                                            >
-                                                <input
-                                                    aria-label={`Chọn ${user.fullName}`}
-                                                    checked={isSelected}
-                                                    className={
-                                                        ADMIN_CHECKBOX_CLASS
+                                            <td className={ADMIN_TD_CLASS}>
+                                                <Checkbox
+                                                    label={`Chọn ${user.fullName}`}
+                                                    checked={active}
+                                                    onCheckedChange={() =>
+                                                        selected.toggle(user.id)
                                                     }
-                                                    onChange={() =>
-                                                        selection.toggle(
-                                                            user.id
-                                                        )
-                                                    }
-                                                    type="checkbox"
                                                 />
-                                            </td>
-                                            <td
-                                                className={cn(
-                                                    ADMIN_TD_CLASS,
-                                                    'text-center text-sm text-foreground-secondary tabular-nums'
-                                                )}
-                                            >
-                                                {pageSlice.start + index + 1}
                                             </td>
                                             <td className={ADMIN_TD_CLASS}>
                                                 <AdminPersonCell
                                                     name={user.fullName}
+                                                    subtitle={user.email}
                                                 />
                                             </td>
                                             <td
                                                 className={cn(
                                                     ADMIN_TD_CLASS,
-                                                    'text-sm text-foreground-secondary tabular-nums'
+                                                    'font-mono text-caption text-muted'
                                                 )}
                                             >
-                                                {user.studentCode}
+                                                {user.studentCode || '—'}
                                             </td>
                                             <td
                                                 className={cn(
                                                     ADMIN_TD_CLASS,
-                                                    'text-sm text-foreground-secondary'
+                                                    'text-label text-muted'
                                                 )}
                                             >
-                                                {user.email}
+                                                —
                                             </td>
                                             <td className={ADMIN_TD_CLASS}>
-                                                <AdminBadge tone={role.tone}>
-                                                    {role.label}
+                                                <AdminBadge
+                                                    tone={
+                                                        USER_ROLE_META[
+                                                            user.role
+                                                        ].tone
+                                                    }
+                                                >
+                                                    {
+                                                        USER_ROLE_META[
+                                                            user.role
+                                                        ].label
+                                                    }
+                                                </AdminBadge>
+                                            </td>
+                                            <td className={ADMIN_TD_CLASS}>
+                                                <AdminBadge
+                                                    tone={
+                                                        USER_STATUS_META[
+                                                            user.status
+                                                        ].tone
+                                                    }
+                                                >
+                                                    {
+                                                        USER_STATUS_META[
+                                                            user.status
+                                                        ].label
+                                                    }
                                                 </AdminBadge>
                                             </td>
                                             <td
                                                 className={cn(
                                                     ADMIN_TD_CLASS,
-                                                    'text-sm text-foreground-secondary tabular-nums'
+                                                    'text-right text-label text-faint'
+                                                )}
+                                            >
+                                                —
+                                            </td>
+                                            <td
+                                                className={cn(
+                                                    ADMIN_TD_CLASS,
+                                                    'text-label text-muted'
                                                 )}
                                             >
                                                 <time dateTime={user.joinedAt}>
@@ -498,26 +378,10 @@ export default function AdminAccountsPage() {
                                                 </time>
                                             </td>
                                             <td className={ADMIN_TD_CLASS}>
-                                                <AdminStatusText
-                                                    tone={status.tone}
-                                                >
-                                                    {status.label}
-                                                </AdminStatusText>
-                                            </td>
-                                            <td
-                                                className={cn(
-                                                    ADMIN_TD_CLASS,
-                                                    'pr-5'
-                                                )}
-                                            >
-                                                <div className="flex justify-center">
-                                                    <AdminRowMenu
-                                                        items={getMenuItems(
-                                                            user
-                                                        )}
-                                                        label={`Thao tác với ${user.fullName}`}
-                                                    />
-                                                </div>
+                                                <AdminRowMenu
+                                                    label={`Thao tác với ${user.fullName}`}
+                                                    items={menu(user)}
+                                                />
                                             </td>
                                         </tr>
                                     );
@@ -526,38 +390,31 @@ export default function AdminAccountsPage() {
                         </tbody>
                     </table>
                 </div>
-
                 <AdminPagination
-                    end={pageSlice.end}
+                    compact
+                    end={slice.end}
                     itemLabel="người dùng"
-                    onPageChange={setCurrentPage}
-                    page={pageSlice.page}
-                    start={pageSlice.start}
-                    totalItems={filteredUsers.length}
-                    totalPages={pageSlice.totalPages}
+                    onPageChange={setPage}
+                    page={slice.page}
+                    start={slice.start}
+                    totalItems={filtered.length}
+                    totalPages={slice.totalPages}
                 />
             </section>
-
             <ConfirmDialog
-                confirmLabel="Khóa tài khoản"
+                title="Khóa tài khoản người dùng?"
                 description={
-                    userToBan
-                        ? `${userToBan.fullName} sẽ không thể đăng nhập vào UIT Connect cho đến khi được mở khóa.`
+                    toBan
+                        ? `Chỉ thay đổi dữ liệu minh họa của ${toBan.fullName}.`
                         : ''
                 }
-                isOpen={userToBan !== null}
-                onClose={() => setUserToBan(null)}
+                confirmLabel="Khóa tài khoản"
+                isOpen={toBan !== null}
+                onClose={() => setToBan(null)}
                 onConfirm={() => {
-                    if (userToBan) {
-                        updateStatus(
-                            userToBan,
-                            'BANNED',
-                            `Đã khóa tài khoản ${userToBan.fullName}.`
-                        );
-                    }
-                    setUserToBan(null);
+                    if (toBan) updateStatus(toBan, 'BANNED');
+                    setToBan(null);
                 }}
-                title="Khóa tài khoản người dùng?"
                 tone="danger"
             />
         </>

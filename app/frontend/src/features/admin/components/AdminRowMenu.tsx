@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { EllipsisVertical } from 'lucide-react';
+import { Ellipsis } from 'lucide-react';
 import {
     useEffect,
     useId,
@@ -157,7 +157,7 @@ export function AdminRowMenu({ label, items }: AdminRowMenuProps) {
                 ref={triggerRef}
                 type="button"
             >
-                <EllipsisVertical aria-hidden="true" className="size-4" />
+                <Ellipsis aria-hidden="true" className="size-4" />
             </button>
 
             {isOpen &&

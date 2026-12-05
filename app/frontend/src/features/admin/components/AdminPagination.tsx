@@ -4,6 +4,7 @@ import { formatAdminNumber, getPageItems } from '@/features/admin/admin.utils';
 import { cn } from '@/lib/utils';
 
 interface AdminPaginationProps {
+    compact?: boolean;
     page: number;
     totalPages: number;
     start: number;
@@ -18,6 +19,7 @@ const PAGE_BUTTON_CLASS =
     'grid size-9 cursor-pointer place-items-center rounded-lg border border-line bg-surface text-sm text-foreground-secondary transition-colors hover:border-line-brand-hover hover:text-brand focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50';
 
 export function AdminPagination({
+    compact = false,
     page,
     totalPages,
     start,
@@ -29,10 +31,17 @@ export function AdminPagination({
     const summary =
         totalItems === 0
             ? `Không có ${itemLabel}`
-            : `Hiển thị ${start + 1} - ${end} của ${formatAdminNumber(totalItems)} ${itemLabel}`;
+            : compact
+              ? `${start + 1}–${end} trong ${formatAdminNumber(totalItems)}`
+              : `Hiển thị ${start + 1} - ${end} của ${formatAdminNumber(totalItems)} ${itemLabel}`;
 
     return (
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-line-subtle px-4 py-4 sm:flex-row">
+        <div
+            className={cn(
+                'flex flex-col items-center justify-between gap-3 sm:flex-row',
+                compact ? 'px-0 py-3' : 'border-t border-line-subtle px-4 py-4'
+            )}
+        >
             <p aria-live="polite" className="text-sm text-muted">
                 {summary}
             </p>
@@ -49,33 +58,36 @@ export function AdminPagination({
                 >
                     <ChevronLeft aria-hidden="true" className="size-4" />
                 </button>
-                {getPageItems(page, totalPages).map((item, index) =>
-                    item === 'ellipsis' ? (
-                        <span
-                            aria-hidden="true"
-                            className="w-6 text-center text-sm text-muted"
-                            key={`gap-${index}`}
-                        >
-                            …
-                        </span>
-                    ) : (
-                        <button
-                            aria-current={item === page ? 'page' : undefined}
-                            aria-label={`Trang ${item}`}
-                            className={cn(
-                                PAGE_BUTTON_CLASS,
-                                'w-auto min-w-9 px-2',
-                                item === page &&
-                                    'border-brand bg-brand text-on-brand hover:border-brand hover:text-on-brand'
-                            )}
-                            key={item}
-                            onClick={() => onPageChange(item)}
-                            type="button"
-                        >
-                            {formatAdminNumber(item)}
-                        </button>
-                    )
-                )}
+                {!compact &&
+                    getPageItems(page, totalPages).map((item, index) =>
+                        item === 'ellipsis' ? (
+                            <span
+                                aria-hidden="true"
+                                className="w-6 text-center text-sm text-muted"
+                                key={`gap-${index}`}
+                            >
+                                …
+                            </span>
+                        ) : (
+                            <button
+                                aria-current={
+                                    item === page ? 'page' : undefined
+                                }
+                                aria-label={`Trang ${item}`}
+                                className={cn(
+                                    PAGE_BUTTON_CLASS,
+                                    'w-auto min-w-9 px-2',
+                                    item === page &&
+                                        'border-brand bg-brand text-on-brand hover:border-brand hover:text-on-brand'
+                                )}
+                                key={item}
+                                onClick={() => onPageChange(item)}
+                                type="button"
+                            >
+                                {formatAdminNumber(item)}
+                            </button>
+                        )
+                    )}
                 <button
                     aria-label="Trang sau"
                     className={PAGE_BUTTON_CLASS}
