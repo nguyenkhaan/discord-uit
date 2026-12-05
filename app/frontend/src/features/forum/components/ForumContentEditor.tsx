@@ -12,6 +12,7 @@ import {
     Code,
     CodeXml,
     Heading2,
+    ImagePlus,
     Italic,
     Link2,
     List,
@@ -70,7 +71,7 @@ export function ForumContentEditor({
                 'aria-labelledby': labelId,
                 'aria-multiline': 'true',
                 role: 'textbox',
-                class: cn(FORUM_PROSE_CLASS, 'min-h-60 px-4 py-3 outline-none'),
+                class: cn(FORUM_PROSE_CLASS, 'min-h-60 py-4 outline-none'),
             },
         },
         onUpdate: ({ editor: current }) =>
@@ -80,14 +81,14 @@ export function ForumContentEditor({
     const characters = useEditorState({
         editor,
         selector: ({ editor: current }) =>
-            current.storage.characterCount.characters(),
+            current?.storage.characterCount.characters() ?? 0,
     });
 
     return (
-        <div className="overflow-hidden rounded-lg border border-line bg-surface focus-within:border-brand focus-within:ring-3 focus-within:ring-focus/20">
-            <EditorToolbar disabled={disabled} editor={editor} />
+        <div>
+            {editor && <EditorToolbar disabled={disabled} editor={editor} />}
             <EditorContent editor={editor} />
-            <p className="border-t border-line-subtle px-4 py-1.5 text-right text-caption text-muted">
+            <p className="py-1.5 text-right text-caption text-muted">
                 {characters}/{MAX_FORUM_TEXT_LENGTH}
             </p>
         </div>
@@ -214,10 +215,10 @@ function EditorToolbar({
     }
 
     return (
-        <div className="border-b border-line-subtle bg-surface-subtle">
+        <div>
             <div
                 aria-label="Định dạng nội dung"
-                className="flex flex-wrap items-center gap-0.5 px-2 py-1"
+                className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-line p-1"
                 role="toolbar"
             >
                 {TOOLBAR_ACTIONS.map((action, index) => (
@@ -248,6 +249,16 @@ function EditorToolbar({
                 >
                     <Link2 aria-hidden="true" className="size-4" />
                 </Button>
+                <Button
+                    aria-label="Chèn ảnh (chưa hỗ trợ)"
+                    className={TOOL_BUTTON_CLASS}
+                    disabled
+                    size="icon"
+                    title="Chưa hỗ trợ chèn ảnh"
+                    variant="ghost"
+                >
+                    <ImagePlus aria-hidden="true" className="size-4" />
+                </Button>
                 <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />
                 <Button
                     aria-label="Hoàn tác"
@@ -274,10 +285,7 @@ function EditorToolbar({
             </div>
 
             {isLinkOpen && (
-                <form
-                    className="flex flex-wrap items-center gap-2 border-t border-line-subtle px-3 py-2"
-                    onSubmit={applyLink}
-                >
+                <div className="flex flex-wrap items-center gap-2 border-t border-line-subtle px-3 py-2">
                     <label className="sr-only" htmlFor="forum-link-url">
                         Địa chỉ link
                     </label>
@@ -288,12 +296,18 @@ function EditorToolbar({
                         onChange={(event) => setLinkUrl(event.target.value)}
                         onKeyDown={(event) => {
                             if (event.key === 'Escape') setIsLinkOpen(false);
+                            if (event.key === 'Enter') applyLink(event);
                         }}
                         placeholder="https://..."
                         type="url"
                         value={linkUrl}
                     />
-                    <Button className="min-h-9" size="md" type="submit">
+                    <Button
+                        className="min-h-9"
+                        onClick={applyLink}
+                        size="md"
+                        type="button"
+                    >
                         {linkUrl.trim() ? 'Gắn link' : 'Bỏ link'}
                     </Button>
                     <Button
@@ -304,7 +318,7 @@ function EditorToolbar({
                     >
                         Huỷ
                     </Button>
-                </form>
+                </div>
             )}
         </div>
     );

@@ -32,6 +32,9 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - [U07] Hồ sơ tác giả và thống kê bài viết/bình luận — cần API hồ sơ và thống kê công khai — hiện tại: avatar placeholder, tên hoặc biệt danh và nhãn thành viên.
 - [U07] Bài liên quan — cần API đề xuất liên quan — hiện tại: bài công khai cùng chủ đề đầu tiên.
 
+- [U08] Ảnh bìa và ảnh chèn trong bài — cần hỗ trợ tải ảnh và lưu dữ liệu media cho bài viết — hiện tại: ảnh bìa là placeholder, chưa thể chèn ảnh.
+- [U08] Lưu nháp tự động — chưa có API lưu nháp — hiện tại: hiển thị trạng thái chưa hỗ trợ.
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.

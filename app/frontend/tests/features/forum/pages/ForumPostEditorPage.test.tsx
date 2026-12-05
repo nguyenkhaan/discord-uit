@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { forumKeys } from '@/features/forum/forum.keys';
+import ForumPostEditorPage from '@/features/forum/pages/ForumPostEditorPage';
+
+function render(edit = false) {
+    const client = new QueryClient();
+    if (edit)
+        client.setQueryData(forumKeys.detail('abc'), {
+            id: 'abc',
+            title: 'Tiêu đề đã lưu',
+            mine: true,
+            status: 'APPROVED',
+            content: JSON.stringify({ type: 'doc', content: [] }),
+            topics: ['react'],
+            anonymous: true,
+        });
+    return renderToStaticMarkup(
+        <QueryClientProvider client={client}>
+            <MemoryRouter
+                initialEntries={[edit ? '/forum/abc/edit' : '/forum/new']}
+            >
+                <Routes>
+                    <Route
+                        path="/forum/new"
+                        element={<ForumPostEditorPage />}
+                    />
+                    <Route
+                        path="/forum/:postId/edit"
+                        element={<ForumPostEditorPage />}
+                    />
+                </Routes>
+            </MemoryRouter>
+        </QueryClientProvider>
+    );
+}
+
+test('create form offers publishing, topics, cover placeholder and anonymous switch', () => {
+    const html = render();
+    assert.match(html, /Đăng bài/);
+    assert.match(html, /Thêm ảnh bìa/);
+    assert.match(html, /Thêm chủ đề…/);
+    assert.match(html, /role="switch"/);
+    assert.match(html, /max-w-\[1200px\]/);
+});
+
+test('edit form prefills the title and locks anonymity', () => {
+    const html = render(true);
+    assert.match(html, /value="Tiêu đề đã lưu"/);
+    assert.match(html, /role="switch"[^>]*disabled|disabled[^>]*role="switch"/);
+});

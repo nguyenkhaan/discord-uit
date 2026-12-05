@@ -1,11 +1,12 @@
 import type { JSONContent } from '@tiptap/react';
-import { Info, SendHorizontal, VenetianMask } from 'lucide-react';
+import { AlertTriangle, ImagePlus, Info } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
-import { buttonVariants } from '@/components/common/buttonVariants';
 import { Input } from '@/components/common/Input';
+import { Notice } from '@/components/common/Notice';
+import { Toggle } from '@/components/common/Toggle';
 import { ForumContentEditor } from '@/features/forum/components/ForumContentEditor';
 import { ForumPageMessage } from '@/features/forum/components/ForumPageMessage';
 import { ForumTopicInput } from '@/features/forum/components/ForumTopicInput';
@@ -27,7 +28,7 @@ const SAVE_ERROR_MESSAGES: Partial<Record<number, string>> = {
     409: 'Bài đã bị gỡ nên không sửa được.',
 };
 
-/** U10 — Viết bài mới hoặc sửa bài của mình */
+/** U08 — Viết bài mới hoặc sửa bài của mình */
 export default function ForumPostEditorPage() {
     const { postId = '' } = useParams<{ postId: string }>();
     const isEdit = postId !== '';
@@ -124,73 +125,44 @@ function ForumPostForm({ post }: ForumPostFormProps) {
     }
 
     return (
-        <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-            <nav aria-label="Đường dẫn" className="mb-3 text-sm text-muted">
-                <Link className="hover:text-brand" to="/forum">
-                    Diễn đàn
-                </Link>
-                <span aria-hidden="true"> / </span>
-                <span className="text-foreground-secondary">
-                    {isEdit ? 'Sửa bài viết' : 'Viết bài mới'}
-                </span>
-            </nav>
-            <h1 className="text-2xl font-bold text-heading sm:text-[28px]">
-                {isEdit ? 'Sửa bài viết' : 'Viết bài mới'}
-            </h1>
-            <p className="mt-1 text-body-sm text-muted">
-                Chia sẻ câu hỏi, kinh nghiệm hoặc thảo luận với cộng đồng UIT.
-                Bài sẽ được quản trị viên duyệt trước khi hiển thị.
-            </p>
-
-            {isEdit && (
-                <p
-                    className="mt-4 flex items-start gap-2 rounded-xl bg-brand-subtle px-4 py-3 text-body-sm text-foreground-secondary"
-                    role="note"
-                >
-                    <Info
-                        aria-hidden="true"
-                        className="mt-0.5 size-4 shrink-0 text-brand"
-                    />
-                    Sau khi lưu, bài sẽ quay lại trạng thái chờ duyệt và tạm ẩn
-                    khỏi diễn đàn cho đến khi được duyệt lại.
-                </p>
-            )}
-
-            <form
-                className="mt-5 space-y-5 rounded-xl border border-line-subtle bg-surface p-5 sm:p-6"
-                noValidate
-                onSubmit={handleSubmit}
-            >
+        <form
+            className="mx-auto grid w-full max-w-[1200px] items-start gap-5 px-4 py-4 md:px-8 md:py-6 lg:grid-cols-[minmax(0,1fr)_320px]"
+            noValidate
+            onSubmit={handleSubmit}
+        >
+            <div className="space-y-4 rounded-xl border border-line bg-surface p-5 sm:px-7 sm:py-6">
+                <div className="flex h-[150px] flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-control text-muted">
+                    <ImagePlus aria-hidden="true" className="size-6" />
+                    <span className="text-label font-semibold">
+                        Thêm ảnh bìa
+                    </span>
+                    <span className="text-caption text-faint">
+                        Tỉ lệ 2:1 · JPG, PNG tối đa 5 MB
+                    </span>
+                </div>
                 <div>
-                    <div className="mb-1.5 flex items-center justify-between">
-                        <label
-                            className="text-sm font-semibold text-heading"
-                            htmlFor="forum-title"
-                        >
-                            Tiêu đề bài viết{' '}
-                            <span className="text-feedback-danger">*</span>
-                        </label>
-                        <span className="text-caption text-muted">
-                            {title.length}/{MAX_FORUM_TITLE_LENGTH}
-                        </span>
-                    </div>
+                    <label className="sr-only" htmlFor="forum-title">
+                        Tiêu đề bài viết
+                    </label>
                     <Input
                         aria-describedby={
                             titleError ? 'forum-title-error' : undefined
                         }
                         aria-invalid={Boolean(titleError)}
+                        className="h-auto border-0 px-0 py-2 text-[26px] font-bold tracking-tight focus:ring-0"
                         disabled={mutation.isPending}
                         id="forum-title"
                         maxLength={MAX_FORUM_TITLE_LENGTH}
                         onChange={(event) => setTitle(event.target.value)}
-                        placeholder="Nhập tiêu đề ngắn gọn, dễ hiểu..."
-                        size="md"
-                        status={titleError ? 'error' : undefined}
+                        placeholder="Tiêu đề bài viết"
                         value={title}
                     />
+                    <p className="text-right text-caption text-faint">
+                        {title.length}/{MAX_FORUM_TITLE_LENGTH}
+                    </p>
                     {titleError && (
                         <p
-                            className="mt-1 text-caption text-feedback-danger"
+                            className="text-caption text-neg"
                             id="forum-title-error"
                             role="alert"
                         >
@@ -198,40 +170,9 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                         </p>
                     )}
                 </div>
-
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface-subtle p-4 has-disabled:cursor-not-allowed">
-                    <span
-                        aria-hidden="true"
-                        className="grid size-10 shrink-0 place-items-center rounded-lg bg-heading text-on-brand"
-                    >
-                        <VenetianMask className="size-5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-heading">
-                            Đăng bài ẩn danh
-                        </span>
-                        <span className="block text-body-sm text-muted">
-                            {isEdit
-                                ? 'Không đổi được chế độ ẩn danh sau khi đã đăng.'
-                                : 'Khi bật, tên của bạn được ẩn với mọi thành viên. Bài và bình luận của bạn trong bài này hiện bằng một biệt danh riêng.'}
-                        </span>
-                    </span>
-                    <input
-                        checked={anonymous}
-                        className="mt-1 size-5 accent-brand"
-                        disabled={isEdit || mutation.isPending}
-                        onChange={(event) => setAnonymous(event.target.checked)}
-                        role="switch"
-                        type="checkbox"
-                    />
-                </label>
-
                 <div>
-                    <p
-                        className="mb-1.5 text-sm font-semibold text-heading"
-                        id={contentLabelId}
-                    >
-                        Nội dung <span className="text-feedback-danger">*</span>
+                    <p className="sr-only" id={contentLabelId}>
+                        Nội dung bài viết
                     </p>
                     <ForumContentEditor
                         disabled={mutation.isPending}
@@ -243,26 +184,61 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                         }}
                     />
                     {contentError && (
-                        <p
-                            className="mt-1 text-caption text-feedback-danger"
-                            role="alert"
-                        >
+                        <p className="mt-1 text-caption text-neg" role="alert">
                             {contentError}
                         </p>
                     )}
                 </div>
-
-                <ForumTopicInput
-                    disabled={mutation.isPending}
-                    hint="Thêm chủ đề để mọi người dễ tìm bài (ví dụ: java, spring boot, kinh nghiệm). Tối đa 5."
-                    label="Chủ đề"
-                    onChange={setTopics}
-                    topics={topics}
-                />
-
+            </div>
+            <aside className="flex flex-col gap-5">
+                <div className="rounded-xl border border-line bg-surface p-4">
+                    <ForumTopicInput
+                        disabled={mutation.isPending}
+                        label="Chủ đề"
+                        onChange={setTopics}
+                        topics={topics}
+                    />
+                </div>
+                <div className="space-y-2 rounded-xl border border-line bg-surface p-4">
+                    <div className="flex items-center justify-between gap-3">
+                        <span className="font-semibold text-strong">
+                            Đăng ẩn danh
+                        </span>
+                        <Toggle
+                            checked={anonymous}
+                            disabled={isEdit || mutation.isPending}
+                            label="Đăng ẩn danh"
+                            onCheckedChange={setAnonymous}
+                        />
+                    </div>
+                    <p className="text-label text-muted">
+                        Tên của bạn được ẩn với mọi thành viên. Trong bài này
+                        bạn hiện bằng một biệt danh riêng.
+                    </p>
+                    <Notice
+                        tone="warn"
+                        icon={
+                            <AlertTriangle
+                                aria-hidden="true"
+                                className="size-4 shrink-0"
+                            />
+                        }
+                    >
+                        Không đổi được sau khi đăng.
+                    </Notice>
+                </div>
+                <Notice
+                    tone="info"
+                    icon={
+                        <Info aria-hidden="true" className="size-4 shrink-0" />
+                    }
+                >
+                    Bài hiện trên diễn đàn sau khi được duyệt. Sửa bài đã đăng
+                    sẽ đưa bài về trạng thái chờ duyệt.
+                </Notice>
                 {mutation.isError && (
                     <p
-                        className="rounded-lg bg-danger-subtle px-3 py-2 text-body-sm text-feedback-danger"
+                        className="rounded-lg bg-neg-bg px-3 py-2 text-label text-neg"
                         role="alert"
                     >
                         {getApiErrorMessage(
@@ -272,31 +248,31 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                         )}
                     </p>
                 )}
-
-                <div className="flex flex-wrap justify-end gap-2 border-t border-line-subtle pt-4">
-                    <Link
-                        className={buttonVariants({
-                            size: 'md',
-                            variant: 'secondary',
-                        })}
-                        to={post?.id ? `/forum/${post.id}` : '/forum'}
-                    >
-                        Huỷ
-                    </Link>
+                <div className="flex flex-col gap-2">
                     <Button
                         disabled={mutation.isPending}
-                        size="md"
+                        size="lg"
                         type="submit"
                     >
-                        <SendHorizontal aria-hidden="true" className="size-4" />
                         {mutation.isPending
                             ? 'Đang gửi...'
                             : isEdit
                               ? 'Lưu và gửi duyệt lại'
-                              : 'Gửi duyệt'}
+                              : 'Đăng bài'}
                     </Button>
+                    <Button
+                        onClick={() => navigate(-1)}
+                        size="md"
+                        type="button"
+                        variant="secondary"
+                    >
+                        Huỷ
+                    </Button>
+                    <p className="text-center text-caption text-faint">
+                        Chưa hỗ trợ lưu nháp
+                    </p>
                 </div>
-            </form>
-        </div>
+            </aside>
+        </form>
     );
 }

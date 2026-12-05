@@ -68,15 +68,18 @@ export function ForumTopicInput({
                 className="mb-1.5 block text-sm font-semibold text-heading"
                 htmlFor={inputId}
             >
-                {label}
+                {label}{' '}
+                <span className="text-caption font-normal text-faint">
+                    · {topics.length}/{MAX_FORUM_TOPICS}
+                </span>
             </label>
-            <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1.5 focus-within:border-brand focus-within:ring-3 focus-within:ring-focus/20">
+            <div className="flex flex-wrap items-center gap-1.5">
                 {topics.map((topic) => (
                     <span
                         className="inline-flex items-center gap-1 rounded-full bg-brand-subtle py-0.5 pl-2.5 pr-1 text-sm text-brand"
                         key={topic}
                     >
-                        {topic}
+                        #{topic}
                         <button
                             aria-label={`Bỏ chủ đề ${topic}`}
                             className="grid size-5 cursor-pointer place-items-center rounded-full hover:bg-brand hover:text-on-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
@@ -90,15 +93,13 @@ export function ForumTopicInput({
                 ))}
                 <input
                     aria-describedby={hintId}
-                    className="min-w-32 flex-1 bg-transparent px-1 py-1 text-body outline-none placeholder:text-placeholder disabled:cursor-not-allowed"
+                    className="mt-1 min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-label outline-none placeholder:text-faint focus:border-brand disabled:cursor-not-allowed"
                     disabled={disabled || isFull}
                     id={inputId}
                     onBlur={addTopic}
                     onChange={(event) => setDraft(event.target.value)}
                     onKeyDown={handleKeyDown}
-                    placeholder={
-                        isFull ? 'Đã đủ chủ đề' : 'Nhập chủ đề rồi nhấn Enter'
-                    }
+                    placeholder={isFull ? 'Đã đủ chủ đề' : 'Thêm chủ đề…'}
                     value={draft}
                 />
             </div>
@@ -111,7 +112,7 @@ export function ForumTopicInput({
                 id={hintId}
                 role={error ? 'alert' : undefined}
             >
-                {error ?? hint ?? `${topics.length}/${MAX_FORUM_TOPICS} chủ đề`}
+                {error ?? hint}
             </p>
         </div>
     );
