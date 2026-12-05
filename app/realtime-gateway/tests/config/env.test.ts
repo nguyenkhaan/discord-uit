@@ -13,8 +13,12 @@ const TEST_ENV = {
 } as const;
 
 type TestEnvKey = keyof typeof TEST_ENV;
+const OPTIONAL_ENV_KEYS = [
+    "UPSTASH_REDIS_REST_URL",
+    "UPSTASH_REDIS_REST_TOKEN",
+] as const;
 
-const originalValues = new Map<TestEnvKey, string | undefined>();
+const originalValues = new Map<string, string | undefined>();
 
 beforeEach(() => {
     for (const [key, value] of Object.entries(TEST_ENV)) {
@@ -22,10 +26,14 @@ beforeEach(() => {
         originalValues.set(envKey, Bun.env[envKey]);
         Bun.env[envKey] = value;
     }
+    for (const key of OPTIONAL_ENV_KEYS) {
+        originalValues.set(key, Bun.env[key]);
+        delete Bun.env[key];
+    }
 });
 
 afterEach(() => {
-    for (const key of Object.keys(TEST_ENV) as TestEnvKey[]) {
+    for (const key of [...Object.keys(TEST_ENV), ...OPTIONAL_ENV_KEYS]) {
         const originalValue = originalValues.get(key);
 
         if (originalValue === undefined) {

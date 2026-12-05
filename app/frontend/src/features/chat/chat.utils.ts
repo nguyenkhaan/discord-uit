@@ -39,7 +39,7 @@ function toReplyView(
     };
 }
 
-/** Chuyển ảnh từ BE sang dạng hiển thị */
+/** Chuyển ảnh hoặc tệp từ BE sang dạng hiển thị */
 function toAttachmentViews(
     attachments: ChatAttachmentDto[] | null | undefined
 ): ChatAttachmentView[] {
@@ -49,7 +49,9 @@ function toAttachmentViews(
                   {
                       key: attachment.mediaId,
                       url: attachment.url ?? null,
-                      fileName: attachment.fileName ?? 'Ảnh',
+                      fileName: attachment.fileName ?? 'Tệp đính kèm',
+                      mimeType: attachment.mimeType,
+                      sizeBytes: attachment.sizeBytes,
                   },
               ]
             : []
@@ -66,6 +68,7 @@ function realtimeToView(dto: ChatMessageDto): ChatMessageView | null {
         clientRequestId: dto.clientRequestId,
         senderUserId: dto.senderUserId,
         contentText: dto.contentText,
+        messageType: dto.messageType ?? 'USER',
         createdAt: dto.createdAt ?? new Date().toISOString(),
         status: 'sent',
         isDeleted: false,
@@ -144,6 +147,7 @@ function historyToView(item: ChatHistoryItem): ChatMessageView | null {
         messageId: item.messageId,
         senderUserId: item.senderUserId,
         contentText: item.contentText ?? '',
+        messageType: item.messageType ?? 'USER',
         createdAt: item.createdAt ?? new Date(0).toISOString(),
         editedAt: item.editedAt,
         status: 'sent',
@@ -246,8 +250,15 @@ export function buildChatTimeline(
             });
         }
 
+        const isSystem =
+            message.messageType !== undefined && message.messageType !== 'USER';
+        const prevIsSystem =
+            previous?.messageType !== undefined &&
+            previous.messageType !== 'USER';
         const isGroupStart =
             isNewDay ||
+            isSystem ||
+            prevIsSystem ||
             previous?.senderUserId !== message.senderUserId ||
             date.getTime() - (previousDate?.getTime() ?? 0) >
                 MESSAGE_GROUP_WINDOW_MS;
@@ -429,8 +440,13 @@ export function getMessageActions(
     message: ChatMessageView,
     { isOwn, isServerOwner, isSenderOwner }: ChatMessagePermissionInput
 ): ChatMessageActions {
-    // Chỉ tin đã lưu trên server và chưa thu hồi mới thao tác được
-    if (!message.messageId || message.status !== 'sent' || message.isDeleted) {
+    // Chỉ tin người dùng đã lưu trên server và chưa thu hồi mới thao tác được
+    if (
+        !message.messageId ||
+        message.status !== 'sent' ||
+        message.isDeleted ||
+        (message.messageType && message.messageType !== 'USER')
+    ) {
         return NO_MESSAGE_ACTIONS;
     }
     // Người gửi: sửa và thu hồi (kể cả khi người gửi là owner)

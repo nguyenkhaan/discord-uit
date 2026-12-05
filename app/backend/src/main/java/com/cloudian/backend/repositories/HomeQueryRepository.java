@@ -20,6 +20,7 @@ public interface HomeQueryRepository extends Repository<ChatMessage, UUID> {
             JOIN FETCH m.server s
             JOIN FETCH m.sender
             WHERE m.deletedAt IS NULL
+              AND m.messageType = com.cloudian.backend.commons.enums.ChatMessageType.USER
               AND s.deletedAt IS NULL
               AND m.sender.id <> :userId
               AND EXISTS (

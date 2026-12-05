@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+    ChatMessageChangedEventSchema,
     ChatMessageDtoSchema,
     ChatSendCommandSchema,
     ServerJoinCommandSchema,
@@ -76,4 +77,28 @@ test("rejects a chat message DTO with a non-ISO createdAt", () => {
     });
 
     expect(result.success).toBe(false);
+});
+
+test("accepts messageType for system call events on strict chat DTOs", () => {
+    const dto = ChatMessageDtoSchema.safeParse({
+        messageId: "6ba7b810-9dad-41d1-80b4-00c04fd430c8",
+        serverId: VALID_SERVER_ID,
+        senderUserId: "16fd2706-8baf-433b-82eb-8c7fada847da",
+        clientRequestId: VALID_REQUEST_ID,
+        contentText: "Cuộc gọi đã bắt đầu",
+        createdAt: "2026-12-05T10:30:00Z",
+        messageType: "CALL_STARTED",
+    });
+    expect(dto.success).toBe(true);
+
+    const changed = ChatMessageChangedEventSchema.safeParse({
+        messageId: "6ba7b810-9dad-41d1-80b4-00c04fd430c8",
+        serverId: VALID_SERVER_ID,
+        senderUserId: "16fd2706-8baf-433b-82eb-8c7fada847da",
+        clientRequestId: VALID_REQUEST_ID,
+        contentText: "Cuộc gọi đã kết thúc · 05:12",
+        createdAt: "2026-12-05T10:35:12Z",
+        messageType: "CALL_ENDED",
+    });
+    expect(changed.success).toBe(true);
 });

@@ -1,9 +1,12 @@
 package com.cloudian.backend.modules.chat;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -34,9 +37,17 @@ import com.cloudian.backend.services.StorageService;
 public class ChatAttachmentService {
 
     public static final int MAX_ATTACHMENTS = 5;
+    public static final long MAX_DOCUMENT_BYTES = 5L * 1024 * 1024;
+
+    private static final String MIME_PDF = "application/pdf";
+    private static final String MIME_TXT = "text/plain";
+    private static final String MIME_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    private static final byte[] PDF_MAGIC = new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D };
+    private static final byte[] ZIP_MAGIC = new byte[] { 0x50, 0x4B, 0x03, 0x04 };
+    private static final int TXT_SCAN_LIMIT = 4096;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ChatAttachmentService.class);
-    private static final String INVALID_ATTACHMENTS = "The attached images are not available.";
+    private static final String INVALID_ATTACHMENTS = "The attached files are not available.";
     private static final String DEFAULT_FILE_NAME = "image";
     private static final int MAX_FILE_NAME_LENGTH = 255;
 
@@ -59,16 +70,36 @@ public class ChatAttachmentService {
         this.userAccountRepository = userAccountRepository;
     }
 
-    /** Lưu ảnh vào MinIO và tạo media READY (chưa quét ảnh) */
+    /** Lưu ảnh hoặc tệp PDF/TXT/DOCX vào MinIO và tạo media READY */
     @Transactional
     public ChatAttachmentResponse upload(UUID serverId, UUID uploaderUserId, MultipartFile file) {
-        String objectKey = imageUploadService.uploadImage(file, folderOf(serverId));
+        if (file == null || file.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Please choose a file to upload.");
+        }
+
+        DocumentKind docKind = detectDocumentKind(file);
+        String objectKey;
+        String mimeType;
+        int sizeBytes;
+        String fileName = safeFileName(file.getOriginalFilename(), docKind != null ? "document" + docKind.extension : DEFAULT_FILE_NAME);
+
+        if (docKind != null) {
+            byte[] bytes = readDocumentBytes(file, docKind);
+            objectKey = folderOf(serverId) + "/" + UUID.randomUUID() + docKind.extension;
+            mimeType = docKind.mimeType;
+            sizeBytes = bytes.length;
+            storageService.upload(objectKey, new ByteArrayInputStream(bytes), bytes.length, mimeType);
+        } else {
+            objectKey = imageUploadService.uploadImage(file, folderOf(serverId));
+            mimeType = mimeTypeOf(objectKey);
+            sizeBytes = Math.toIntExact(file.getSize());
+        }
 
         Media media = new Media();
         media.setUploadedBy(userAccountRepository.getReferenceById(uploaderUserId));
-        media.setFileName(safeFileName(file.getOriginalFilename()));
-        media.setMimeType(mimeTypeOf(objectKey));
-        media.setSizeBytes(Math.toIntExact(file.getSize()));
+        media.setFileName(fileName);
+        media.setMimeType(mimeType);
+        media.setSizeBytes(sizeBytes);
         media.setObjectKey(objectKey);
         media.setStatus(MediaStatus.READY);
 
@@ -138,13 +169,90 @@ public class ChatAttachmentService {
     }
 
     /** Lỗi tạo link thì trả null, không làm hỏng cả trang chat */
-    private String viewUrl(String objectKey) {
+    public String viewUrl(String objectKey) {
         try {
             return storageService.presignedGetUrl(objectKey);
         } catch (StorageException exception) {
-            LOGGER.warn("Could not create the image link for {}", objectKey, exception);
+            LOGGER.warn("Could not create the file link for {}", objectKey, exception);
             return null;
         }
+    }
+
+    private enum DocumentKind {
+        PDF(".pdf", MIME_PDF),
+        TXT(".txt", MIME_TXT),
+        DOCX(".docx", MIME_DOCX);
+
+        final String extension;
+        final String mimeType;
+
+        DocumentKind(String extension, String mimeType) {
+            this.extension = extension;
+            this.mimeType = mimeType;
+        }
+    }
+
+    private static DocumentKind detectDocumentKind(MultipartFile file) {
+        String name = file.getOriginalFilename();
+        String lowerName = name == null ? "" : name.toLowerCase(Locale.ROOT).trim();
+        String contentType = file.getContentType();
+        String lowerMime = contentType == null ? "" : contentType.toLowerCase(Locale.ROOT).trim();
+
+        if (lowerName.endsWith(".pdf") || MIME_PDF.equals(lowerMime)) {
+            return DocumentKind.PDF;
+        }
+        if (lowerName.endsWith(".docx") || MIME_DOCX.equals(lowerMime)) {
+            return DocumentKind.DOCX;
+        }
+        if (lowerName.endsWith(".txt") || lowerMime.startsWith(MIME_TXT)) {
+            return DocumentKind.TXT;
+        }
+        return null;
+    }
+
+    private static byte[] readDocumentBytes(MultipartFile file, DocumentKind kind) {
+        if (file.getSize() > MAX_DOCUMENT_BYTES) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Document must be 5 MB or smaller.");
+        }
+        byte[] bytes;
+        try {
+            bytes = file.getBytes();
+        } catch (IOException exception) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Could not read the uploaded file.");
+        }
+        if (bytes.length == 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Please choose a non-empty file.");
+        }
+        if (bytes.length > MAX_DOCUMENT_BYTES) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Document must be 5 MB or smaller.");
+        }
+        if (kind == DocumentKind.PDF && !startsWith(bytes, PDF_MAGIC)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid PDF file.");
+        }
+        if (kind == DocumentKind.DOCX && !startsWith(bytes, ZIP_MAGIC)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid DOCX file.");
+        }
+        if (kind == DocumentKind.TXT) {
+            int limit = Math.min(bytes.length, TXT_SCAN_LIMIT);
+            for (int i = 0; i < limit; i++) {
+                if (bytes[i] == 0) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid TXT file.");
+                }
+            }
+        }
+        return bytes;
+    }
+
+    private static boolean startsWith(byte[] data, byte[] prefix) {
+        if (data.length < prefix.length) {
+            return false;
+        }
+        for (int i = 0; i < prefix.length; i++) {
+            if (data[i] != prefix[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static String folderOf(UUID serverId) {
@@ -163,14 +271,14 @@ public class ChatAttachmentService {
     }
 
     /** Bỏ đường dẫn, cắt tên quá dài */
-    private static String safeFileName(String originalFileName) {
+    private static String safeFileName(String originalFileName, String fallback) {
         if (originalFileName == null || originalFileName.isBlank()) {
-            return DEFAULT_FILE_NAME;
+            return fallback;
         }
         String name = originalFileName.replace('\\', '/');
         name = name.substring(name.lastIndexOf('/') + 1).strip();
         if (name.isEmpty()) {
-            return DEFAULT_FILE_NAME;
+            return fallback;
         }
         return name.length() > MAX_FILE_NAME_LENGTH ? name.substring(0, MAX_FILE_NAME_LENGTH) : name;
     }

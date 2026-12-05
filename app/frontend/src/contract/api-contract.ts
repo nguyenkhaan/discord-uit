@@ -299,7 +299,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["list"];
         put?: never;
         post: operations["upload"];
         delete?: never;
@@ -491,7 +491,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
         post: operations["create_2"];
         delete?: never;
@@ -1156,6 +1156,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/servers/{serverId}/messages/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/servers/{serverId}/members": {
         parameters: {
             query?: never;
@@ -1164,6 +1180,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{serverId}/media-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMediaSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{serverId}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listLinks"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1467,7 +1515,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["search_1"];
+        get: operations["search_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1627,7 +1675,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1959,6 +2007,8 @@ export interface components {
             replyTo?: components["schemas"]["ChatMessageReplyPreview"];
             attachments?: components["schemas"]["ChatAttachmentResponse"][];
             linkedContent?: components["schemas"]["ChatLinkedContentPreview"];
+            /** @enum {string} */
+            messageType?: "USER" | "CALL_STARTED" | "CALL_ENDED";
         };
         CreateDirectInviteRequest: {
             /** Format: uuid */
@@ -2354,6 +2404,8 @@ export interface components {
             /** Format: uuid */
             clientRequestId?: string;
             contentText?: string;
+            /** @enum {string} */
+            messageType?: "USER" | "CALL_STARTED" | "CALL_ENDED";
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -2451,6 +2503,8 @@ export interface components {
             /** Format: uuid */
             senderUserId?: string;
             contentText?: string;
+            /** @enum {string} */
+            messageType?: "USER" | "CALL_STARTED" | "CALL_ENDED";
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -2465,6 +2519,16 @@ export interface components {
             nextCursor?: string;
             hasMore?: boolean;
         };
+        ChatMessageSearchResponse: {
+            items?: components["schemas"]["ChatMessageHistoryItem"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            hasMore?: boolean;
+        };
         ServerMemberResponse: {
             /** Format: uuid */
             userId?: string;
@@ -2476,6 +2540,38 @@ export interface components {
             online?: boolean;
             /** Format: date-time */
             joinedAt?: string;
+        };
+        ServerMediaSummaryResponse: {
+            /** Format: int64 */
+            imageCount?: number;
+            /** Format: int64 */
+            fileCount?: number;
+            /** Format: int64 */
+            linkCount?: number;
+        };
+        ServerSharedLinkItemResponse: {
+            /** Format: uuid */
+            messageId?: string;
+            /** Format: uuid */
+            senderUserId?: string;
+            url?: string;
+            title?: string;
+            /** @enum {string} */
+            linkedContentType?: "DOCUMENT" | "FORUM_POST";
+            /** Format: uuid */
+            linkedContentId?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        ServerSharedLinkPageResponse: {
+            items?: components["schemas"]["ServerSharedLinkItemResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            hasMore?: boolean;
         };
         InviteLinkResponse: {
             /** Format: uuid */
@@ -2523,6 +2619,31 @@ export interface components {
             userId?: string;
             fullName?: string;
             avatarUrl?: string;
+        };
+        ServerAttachmentItemResponse: {
+            /** Format: uuid */
+            mediaId?: string;
+            /** Format: uuid */
+            messageId?: string;
+            /** Format: uuid */
+            senderUserId?: string;
+            url?: string;
+            fileName?: string;
+            mimeType?: string;
+            /** Format: int32 */
+            sizeBytes?: number;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        ServerAttachmentPageResponse: {
+            items?: components["schemas"]["ServerAttachmentItemResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            hasMore?: boolean;
         };
         ServerStatusCountResponse: {
             /** @enum {string} */
@@ -3469,6 +3590,32 @@ export interface operations {
             };
         };
     };
+    list: {
+        parameters: {
+            query?: {
+                kind?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ServerAttachmentPageResponse"];
+                };
+            };
+        };
+    };
     upload: {
         parameters: {
             query?: never;
@@ -3816,7 +3963,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    list_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5028,6 +5175,32 @@ export interface operations {
             };
         };
     };
+    search_1: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChatMessageSearchResponse"];
+                };
+            };
+        };
+    };
     listMembers: {
         parameters: {
             query?: never;
@@ -5046,6 +5219,53 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ServerMemberResponse"][];
+                };
+            };
+        };
+    };
+    getMediaSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ServerMediaSummaryResponse"];
+                };
+            };
+        };
+    };
+    listLinks: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ServerSharedLinkPageResponse"];
                 };
             };
         };
@@ -5452,7 +5672,7 @@ export interface operations {
             };
         };
     };
-    search_1: {
+    search_2: {
         parameters: {
             query?: {
                 query?: string;
@@ -5674,7 +5894,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query: {
                 request: components["schemas"]["AdminForumPostListRequest"];

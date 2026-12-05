@@ -14,7 +14,10 @@ import { ChatAttachmentPreview } from '@/features/chat/components/ChatAttachment
 import { ChatEditBar } from '@/features/chat/components/ChatEditBar';
 import { ChatEmojiPicker } from '@/features/chat/components/ChatEmojiPicker';
 import { ChatReplyBar } from '@/features/chat/components/ChatReplyBar';
-import { CHAT_ATTACHMENT_TYPES } from '@/features/chat/chat.attachments';
+import {
+    CHAT_ATTACHMENT_TYPES,
+    CHAT_DOCUMENT_ACCEPT,
+} from '@/features/chat/chat.attachments';
 import { useChatAttachments } from '@/features/chat/chat.hooks';
 import type {
     ChatAttachmentDraft,
@@ -68,6 +71,7 @@ export function ChatComposer({
     const hintId = useId();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const docInputRef = useRef<HTMLInputElement>(null);
     const [content, setContent] = useState('');
     const {
         attachments,
@@ -225,6 +229,14 @@ export function ChatComposer({
                 ref={fileInputRef}
                 type="file"
             />
+            <input
+                accept={CHAT_DOCUMENT_ACCEPT}
+                className="hidden"
+                multiple
+                onChange={handleFileChange}
+                ref={docInputRef}
+                type="file"
+            />
             <div
                 className={cn(
                     'flex items-end rounded-xl border border-card bg-surface shadow-e2 transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft',
@@ -233,9 +245,10 @@ export function ChatComposer({
                 )}
             >
                 <Button
-                    aria-label="Đính kèm tệp chưa được hỗ trợ"
-                    title="Chưa hỗ trợ đính kèm tệp"
-                    disabled
+                    aria-label="Đính kèm tệp"
+                    title="Đính kèm PDF, TXT, DOCX (tối đa 5MB)"
+                    disabled={isDisabled || isEditing}
+                    onClick={() => docInputRef.current?.click()}
                     size="icon"
                     variant="ghost"
                     className={cn(

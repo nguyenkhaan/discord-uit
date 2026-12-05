@@ -129,6 +129,7 @@ export default function ServerDetailPage() {
         <div className="relative flex h-[calc(100dvh-4rem)] w-full overflow-hidden bg-app">
             <div className="flex min-w-0 flex-1 flex-col">
                 <ServerDetailHeader
+                    getSenderName={getSenderName}
                     isPanelOpen={isPanelOpen || !isPanelHidden}
                     serverId={serverId}
                     onTogglePanel={togglePanel}

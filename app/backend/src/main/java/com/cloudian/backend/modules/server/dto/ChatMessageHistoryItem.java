@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import com.cloudian.backend.commons.enums.ChatMessageType;
 import com.cloudian.backend.models.ChatMessage;
 import com.cloudian.backend.modules.chat.dto.ChatAttachmentResponse;
 import com.cloudian.backend.modules.chat.dto.ChatLinkedContentPreview;
@@ -13,6 +14,7 @@ public record ChatMessageHistoryItem(
         UUID messageId,
         UUID senderUserId,
         String contentText,
+        ChatMessageType messageType,
         Instant createdAt,
         Instant editedAt,
         boolean deleted,
@@ -30,7 +32,40 @@ public record ChatMessageHistoryItem(
             boolean deleted,
             ChatMessageReplyPreview replyTo,
             List<ChatAttachmentResponse> attachments) {
-        this(messageId, senderUserId, contentText, createdAt, editedAt, deleted, replyTo, attachments, null);
+        this(
+                messageId,
+                senderUserId,
+                contentText,
+                ChatMessageType.USER,
+                createdAt,
+                editedAt,
+                deleted,
+                replyTo,
+                attachments,
+                null);
+    }
+
+    public ChatMessageHistoryItem(
+            UUID messageId,
+            UUID senderUserId,
+            String contentText,
+            Instant createdAt,
+            Instant editedAt,
+            boolean deleted,
+            ChatMessageReplyPreview replyTo,
+            List<ChatAttachmentResponse> attachments,
+            ChatLinkedContentPreview linkedContent) {
+        this(
+                messageId,
+                senderUserId,
+                contentText,
+                ChatMessageType.USER,
+                createdAt,
+                editedAt,
+                deleted,
+                replyTo,
+                attachments,
+                linkedContent);
     }
 
     public static ChatMessageHistoryItem from(ChatMessage message) {
@@ -55,6 +90,7 @@ public record ChatMessageHistoryItem(
                 message.getId(),
                 message.getSender().getId(),
                 deleted ? null : message.getContentText(),
+                message.getMessageType() == null ? ChatMessageType.USER : message.getMessageType(),
                 message.getCreatedAt(),
                 message.getEditedAt(),
                 deleted,

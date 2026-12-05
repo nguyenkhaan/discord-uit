@@ -360,27 +360,27 @@
 - Test: `ChatAttachmentServiceTest*.java`, `ChatHistorySearchServiceTest.java`, `CallSessionServiceTests.java`, `bun run typecheck && bun test` ở `app/realtime-gateway`, `ChatComposer.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Viết SQL Migration):** Tạo `docs/database/migration/20261205_04_enhance_chat_messages_and_attachments.sql` thêm `message_type VARCHAR(32) NOT NULL DEFAULT 'USER'` trên `chat_message` (giữ nguyên `sender_user_id NOT NULL` và `client_request_id NOT NULL` để không phá schema hiện tại) kèm index `(server_id, created_at DESC)` cho tìm kiếm/lọc.
-- [ ] **Step 2 (CHECKPOINT):**
+- [x] **Step 1 (Viết SQL Migration):** Tạo `docs/database/migration/20261205_04_enhance_chat_messages_and_attachments.sql` thêm `message_type VARCHAR(32) NOT NULL DEFAULT 'USER'` trên `chat_message` (giữ nguyên `sender_user_id NOT NULL` và `client_request_id NOT NULL` để không phá schema hiện tại) kèm index `(server_id, created_at DESC)` cho tìm kiếm/lọc.
+- [x] **Step 2 (CHECKPOINT):**
   > [!IMPORTANT]
   > **DỪNG & CHỜ NGƯỜI DÙNG CHẠY TRƯỚC:** Yêu cầu người dùng chạy `docs/database/migration/20261205_04_enhance_chat_messages_and_attachments.sql` lên database production/Supabase trước khi chạy backend.
-- [ ] **Step 3 (Gateway Zod Schema `.strict()`):** Cập nhật `ChatMessageDtoSchema` và `ChatMessageChangedEventSchema` trong `app/realtime-gateway/src/contracts/realtime.ts` thêm `messageType: z.enum(["USER", "CALL_STARTED", "CALL_ENDED"]).optional()` trước khi backend gửi trường này (tránh làm hỏng toàn bộ realtime chat!).
-- [ ] **Step 4 (Backend tệp PDF/TXT/DOCX, Tìm tin nhắn & Lịch sử Ảnh/Tệp/Link):**
+- [x] **Step 3 (Gateway Zod Schema `.strict()`):** Cập nhật `ChatMessageDtoSchema` và `ChatMessageChangedEventSchema` trong `app/realtime-gateway/src/contracts/realtime.ts` thêm `messageType: z.enum(["USER", "CALL_STARTED", "CALL_ENDED"]).optional()` trước khi backend gửi trường này (tránh làm hỏng toàn bộ realtime chat!).
+- [x] **Step 4 (Backend tệp PDF/TXT/DOCX, Tìm tin nhắn & Lịch sử Ảnh/Tệp/Link):**
   - Trong `ChatAttachmentService.java`: giữ luồng ảnh PNG/JPEG/WEBP dùng `ImageUploadService`; bổ sung nhánh riêng validate `PDF, TXT, DOCX` (kiểm tra MIME + đuôi tệp/magic bytes, ≤ 5 MB), lưu `Media` (`fileName`, `mimeType`, `sizeBytes` đã có sẵn trên `Media.java` và `ChatAttachmentResponse.java`) kèm presigned URL có kiểm quyền `@PreAuthorize("@serverAccess.isMember(#serverId)")`.
   - Thêm `GET /servers/{serverId}/messages/search?q=&page=&size=` (`@PathVariable("serverId")`, lọc `deletedAt IS NULL AND messageType = 'USER'`).
   - Thêm `GET /servers/{serverId}/media-summary` (tổng ảnh, tổng tệp PDF/TXT/DOCX, tổng link toàn lịch sử) và `GET /servers/{serverId}/attachments?kind=image|file&page=&size=` + `GET /servers/{serverId}/links?page=&size=`.
-- [ ] **Step 5 (Backend sự kiện hệ thống cuộc gọi trong chat):**
+- [x] **Step 5 (Backend sự kiện hệ thống cuộc gọi trong chat):**
   - Ghi `ChatMessage` với `messageType = CALL_STARTED` trong `CallSessionService.startCall`, và `CALL_ENDED` (kèm thời lượng) tại **cả 4 nhánh kết thúc cuộc gọi**: `endCall`, `leaveCall` (khi `remainingParticipants == 0`), `handleParticipantLeftWebhook` (khi `remainingParticipants == 0`), và `handleRoomFinishedWebhook`.
   - Đặt `sender = callSession.getCoordinator()` (luôn non-null) và `clientRequestId = UUID.randomUUID()` để thỏa ràng buộc `NOT NULL` + unique hiện có; chỉ phát `RealtimeGatewayClient.notifyChatCreated` trong `TransactionSynchronizationManager.registerSynchronization(... afterCommit)` (không gọi HTTP bên trong `@Transactional`).
   - Lọc `m.messageType = 'USER'` trong `HomeQueryRepository.findRecentMessagesInMyServers`; chặn sửa/xóa/react trên tin nhắn hệ thống trong `ChatMessageCommandService` & `MessageReactionService`.
-- [ ] **Step 6 (Backend & Gateway Unit Test):** Chạy `./gradlew test --tests "*Chat*Test*" --tests "*CallSession*Test*"` và `bun run typecheck && bun test` ở `app/realtime-gateway`.
-- [ ] **Step 7 (OpenAPI & Frontend U10):**
+- [x] **Step 6 (Backend & Gateway Unit Test):** Chạy `./gradlew test --tests "*Chat*Test*" --tests "*CallSession*Test*"` và `bun run typecheck && bun test` ở `app/realtime-gateway`.
+- [x] **Step 7 (OpenAPI & Frontend U10):**
   - Sinh lại `api-contract.ts`.
   - Bật nút đính kèm tệp trên `ChatComposer.tsx` (`accept=".pdf,.txt,.docx"`), hiển thị thẻ tệp tải được trong `ChatMessageAttachments.tsx`.
   - Hiển thị sự kiện cuộc gọi dạng dòng hệ thống gọn gàng (`.sys` trong thiết kế) ở `ChatMessageItem.tsx` (ẩn nút reply/edit/react).
   - Bật nút tìm trong cuộc trò chuyện ở `ServerDetailHeader.tsx` (gọi API server-side) và nối `"Ảnh & tệp"` / `"Link đã chia sẻ"` trong `ServerSidePanel.tsx` vào API toàn lịch sử.
-- [ ] **Step 8 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
-- [ ] **Step 9 (Commit):** `feat(phase2): chat file attachments, history search, shared media and call system events`.
+- [x] **Step 8 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
+- [x] **Step 9 (Commit):** `feat(phase2): chat file attachments, history search, shared media and call system events`.
 
 ---
 

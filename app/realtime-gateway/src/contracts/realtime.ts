@@ -45,6 +45,7 @@ export const ChatMessageChangedEventSchema = z
         senderUserId: UuidSchema,
         clientRequestId: UuidSchema.nullish(),
         contentText: z.string().max(2000).nullish(),
+        messageType: z.enum(["USER", "CALL_STARTED", "CALL_ENDED"]).optional(),
         createdAt: IsoTimestampSchema,
         editedAt: IsoTimestampSchema.nullish(),
         deletedAt: IsoTimestampSchema.nullish(),
@@ -102,6 +103,7 @@ export const ChatMessageDtoSchema = z
             .optional(),
         // Có khi tin chia sẻ bài diễn đàn / tài liệu
         linkedContent: ChatLinkedContentSchema.nullable().optional(),
+        messageType: z.enum(["USER", "CALL_STARTED", "CALL_ENDED"]).optional(),
     })
     .strict();
 

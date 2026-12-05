@@ -15,7 +15,10 @@ import {
 
 import { getRealtimeSocket } from '@/api/socket';
 import { getApiErrorStatus } from '@/lib/api-error';
-import { pickChatAttachments } from '@/features/chat/chat.attachments';
+import {
+    isChatImageFile,
+    pickChatAttachments,
+} from '@/features/chat/chat.attachments';
 import { chatKeys } from '@/features/chat/chat.keys';
 import {
     applyMyReaction,
@@ -29,7 +32,11 @@ import {
     editChatMessage,
     getChatHistory,
     getMessageReactions,
+    getServerAttachments,
+    getServerMediaSummary,
+    getServerSharedLinks,
     removeMessageReaction,
+    searchChatMessages,
     uploadChatAttachment,
 } from '@/features/chat/chat.service';
 import {
@@ -113,7 +120,11 @@ interface PendingUpload {
 
 /** Giải phóng ảnh xem trước trên máy */
 function revokePreviews(uploads: PendingUpload[] | undefined) {
-    uploads?.forEach((upload) => URL.revokeObjectURL(upload.draft.previewUrl));
+    uploads?.forEach((upload) => {
+        if (upload.draft.previewUrl) {
+            URL.revokeObjectURL(upload.draft.previewUrl);
+        }
+    });
 }
 
 /** Quản lý chat của một server: kết nối, nhận tin, gửi tin, lịch sử */
@@ -404,11 +415,13 @@ export function useServerChat(
                     status: 'sending',
                     isDeleted: false,
                     replyTo,
-                    // Hiện ảnh trên máy trong lúc upload
+                    // Hiện ảnh / tệp trên máy trong lúc upload
                     attachments: attachments.map((draft) => ({
                         key: draft.id,
-                        url: draft.previewUrl,
+                        url: draft.previewUrl || null,
                         fileName: draft.file.name,
+                        mimeType: draft.file.type || undefined,
+                        sizeBytes: draft.file.size,
                     })),
                 },
             });
@@ -597,9 +610,9 @@ export function useChatAttachments() {
     // Giải phóng URL xem trước khi rời trang
     useEffect(
         () => () =>
-            attachmentsRef.current.forEach((item) =>
-                URL.revokeObjectURL(item.previewUrl)
-            ),
+            attachmentsRef.current.forEach((item) => {
+                if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+            }),
         []
     );
 
@@ -615,7 +628,9 @@ export function useChatAttachments() {
             ...accepted.map((file) => ({
                 id: crypto.randomUUID(),
                 file,
-                previewUrl: URL.createObjectURL(file),
+                previewUrl: isChatImageFile(file)
+                    ? URL.createObjectURL(file)
+                    : '',
             })),
         ]);
     }, []);
@@ -624,7 +639,7 @@ export function useChatAttachments() {
         setError(undefined);
         setAttachments((current) => {
             const removed = current.find((item) => item.id === id);
-            if (removed) URL.revokeObjectURL(removed.previewUrl);
+            if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
             return current.filter((item) => item.id !== id);
         });
     }, []);
@@ -632,12 +647,14 @@ export function useChatAttachments() {
     const clearAttachments = useCallback(() => {
         setError(undefined);
         setAttachments((current) => {
-            current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+            current.forEach((item) => {
+                if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+            });
             return [];
         });
     }, []);
 
-    /** Lấy ảnh để gửi; ảnh xem trước giao cho tin nhắn nên không giải phóng */
+    /** Lấy tệp để gửi; URL xem trước giao cho tin nhắn nên không giải phóng */
     const takeAttachments = useCallback(() => {
         const taken = attachmentsRef.current;
         attachmentsRef.current = [];
@@ -654,4 +671,49 @@ export function useChatAttachments() {
         clearAttachments,
         takeAttachments,
     };
+}
+
+/** Tìm kiếm tin nhắn trên toàn lịch sử server */
+export function useChatMessageSearch(serverId: string, query: string) {
+    const trimmed = query.trim();
+    return useQuery({
+        enabled: serverId !== '' && trimmed.length > 0,
+        queryKey: chatKeys.search(serverId, trimmed),
+        queryFn: () => searchChatMessages(serverId, trimmed),
+        staleTime: 15_000,
+    });
+}
+
+/** Đếm tổng ảnh, tệp và link toàn lịch sử server */
+export function useServerMediaSummary(serverId: string) {
+    return useQuery({
+        enabled: serverId !== '',
+        queryKey: chatKeys.mediaSummary(serverId),
+        queryFn: () => getServerMediaSummary(serverId),
+        staleTime: 30_000,
+    });
+}
+
+/** Lấy danh sách ảnh hoặc tệp toàn lịch sử server */
+export function useServerAttachments(
+    serverId: string,
+    kind: 'image' | 'file',
+    enabled = true
+) {
+    return useQuery({
+        enabled: enabled && serverId !== '',
+        queryKey: chatKeys.attachments(serverId, kind),
+        queryFn: () => getServerAttachments(serverId, kind),
+        staleTime: 30_000,
+    });
+}
+
+/** Lấy danh sách link đã chia sẻ toàn lịch sử server */
+export function useServerSharedLinks(serverId: string, enabled = true) {
+    return useQuery({
+        enabled: enabled && serverId !== '',
+        queryKey: chatKeys.links(serverId),
+        queryFn: () => getServerSharedLinks(serverId),
+        staleTime: 30_000,
+    });
 }

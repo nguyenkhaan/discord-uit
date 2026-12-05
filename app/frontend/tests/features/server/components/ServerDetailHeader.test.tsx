@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 
 import { activeCallKey } from '@/features/call/hooks/useActiveCall';
+import { chatKeys } from '@/features/chat/chat.keys';
 import { dashboardKeys } from '@/features/dashboard/dashboard.keys';
 import { ServerDetailHeader } from '@/features/server/components/ServerDetailHeader';
 import { ServerSidePanel } from '@/features/server/components/ServerSidePanel';
@@ -137,4 +138,42 @@ test('header and side panel display live call participant count and duration', (
     assert.match(html, /Tham gia cuộc gọi · 4 người · 01:0/);
     assert.match(html, /4 người đang gọi · 01:0/);
     assert.match(html, /src="https:\/\/cdn\.example\/an\.png"/);
+});
+
+test('header enables chat search and side panel displays full-history media summary', () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(chatKeys.mediaSummary('123'), {
+        imageCount: 9,
+        fileCount: 4,
+        linkCount: 6,
+    });
+    const html = renderToStaticMarkup(
+        <QueryClientProvider client={queryClient}>
+            <MemoryRouter>
+                <ServerDetailHeader
+                    server={server}
+                    serverId="123"
+                    isPanelOpen
+                    onTogglePanel={() => {}}
+                />
+                <ServerSidePanel
+                    server={server}
+                    members={[]}
+                    isMembersLoading={false}
+                    isMembersError={false}
+                    onRetryMembers={() => {}}
+                    sharedLinks={[]}
+                    sharedImages={[]}
+                    getSenderName={() => ''}
+                    onInvite={() => {}}
+                    onClose={() => {}}
+                />
+            </MemoryRouter>
+        </QueryClientProvider>
+    );
+    assert.match(html, /aria-label="Tìm trong cuộc trò chuyện"/);
+    assert.doesNotMatch(html, /Tìm trong cuộc trò chuyện \(sắp có\)/);
+    assert.match(html, /9 ảnh/);
+    assert.match(html, /4 tệp/);
+    assert.match(html, /6 link/);
 });

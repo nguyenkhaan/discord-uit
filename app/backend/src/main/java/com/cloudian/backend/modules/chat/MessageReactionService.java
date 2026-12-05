@@ -44,6 +44,7 @@ public class MessageReactionService {
 
         ChatMessage message = loadForUpdate(serverId, messageId);
         validateMessageNotDeleted(message);
+        validateNotSystemMessage(message);
 
         if (!reactIconRepository.existsById(iconId)) {
             throw new ApiException(
@@ -74,6 +75,7 @@ public class MessageReactionService {
 
         ChatMessage message = loadForUpdate(serverId, messageId);
         validateMessageNotDeleted(message);
+        validateNotSystemMessage(message);
 
         reactionRepository.deleteReaction(messageId, userId);
 
@@ -137,6 +139,14 @@ public class MessageReactionService {
             throw new ApiException(
                     HttpStatus.CONFLICT,
                     "Message has been deleted.");
+        }
+    }
+
+    private void validateNotSystemMessage(ChatMessage message) {
+        if (message.getMessageType() != null && message.getMessageType().isSystem()) {
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "Cannot react to system messages.");
         }
     }
 

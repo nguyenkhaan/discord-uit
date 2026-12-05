@@ -1,57 +1,122 @@
-import { ImageOff } from 'lucide-react';
+import { Download, FileText, ImageOff } from 'lucide-react';
 import { useState } from 'react';
 
+import { isImageAttachment } from '@/features/chat/chat.attachments';
 import { ChatImageViewer } from '@/features/chat/components/ChatImageViewer';
 import type { ChatAttachmentView } from '@/features/chat/chat.type';
+import { formatFileSize } from '@/features/documents/document.format';
 import { cn } from '@/lib/utils';
 
 interface ChatMessageAttachmentsProps {
     attachments: ChatAttachmentView[];
-    /** Chỉ cho bấm xem ảnh khi tin đã gửi xong */
+    /** Chỉ cho bấm xem ảnh / tải tệp khi tin đã gửi xong */
     isLinkable: boolean;
 }
 
-/** Lưới ảnh trong tin nhắn, bấm để xem trong popup */
+/** Lưới ảnh và danh sách tệp đính kèm trong tin nhắn */
 export function ChatMessageAttachments({
     attachments,
     isLinkable,
 }: ChatMessageAttachmentsProps) {
     const [viewerIndex, setViewerIndex] = useState<number | null>(null);
-    const isSingle = attachments.length === 1;
+    const images = attachments.filter((item) =>
+        isImageAttachment(item.mimeType, item.fileName)
+    );
+    const files = attachments.filter(
+        (item) => !isImageAttachment(item.mimeType, item.fileName)
+    );
+    const isSingle = images.length === 1;
 
     return (
-        <>
-            <ul
-                aria-label="Ảnh đính kèm"
-                className={cn(
-                    'grid gap-1',
-                    isSingle ? 'grid-cols-1' : 'grid-cols-2',
-                    attachments.length > 4 && 'sm:grid-cols-3'
-                )}
-            >
-                {attachments.map((attachment, index) => (
-                    <li key={attachment.key}>
-                        <ChatAttachmentImage
-                            attachment={attachment}
-                            isSingle={isSingle}
-                            onOpen={
-                                isLinkable
-                                    ? () => setViewerIndex(index)
-                                    : undefined
-                            }
-                        />
-                    </li>
-                ))}
-            </ul>
+        <div className="flex flex-col gap-1.5">
+            {images.length > 0 && (
+                <ul
+                    aria-label="Ảnh đính kèm"
+                    className={cn(
+                        'grid gap-1',
+                        isSingle ? 'grid-cols-1' : 'grid-cols-2',
+                        images.length > 4 && 'sm:grid-cols-3'
+                    )}
+                >
+                    {images.map((attachment, index) => (
+                        <li key={attachment.key}>
+                            <ChatAttachmentImage
+                                attachment={attachment}
+                                isSingle={isSingle}
+                                onOpen={
+                                    isLinkable
+                                        ? () => setViewerIndex(index)
+                                        : undefined
+                                }
+                            />
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            {files.length > 0 && (
+                <ul aria-label="Tệp đính kèm" className="flex flex-col gap-1.5">
+                    {files.map((file) => {
+                        const content = (
+                            <>
+                                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-ink">
+                                    <FileText
+                                        aria-hidden="true"
+                                        size={16}
+                                        strokeWidth={1.6}
+                                    />
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                    <span className="block truncate text-label font-medium text-strong">
+                                        {file.fileName}
+                                    </span>
+                                    {file.sizeBytes != null && (
+                                        <span className="block text-caption text-faint tabular-nums">
+                                            {formatFileSize(file.sizeBytes)}
+                                        </span>
+                                    )}
+                                </span>
+                                {isLinkable && file.url && (
+                                    <Download
+                                        aria-hidden="true"
+                                        size={15}
+                                        strokeWidth={1.6}
+                                        className="shrink-0 text-muted"
+                                    />
+                                )}
+                            </>
+                        );
+                        return (
+                            <li key={file.key}>
+                                {isLinkable && file.url ? (
+                                    <a
+                                        href={file.url}
+                                        download={file.fileName}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex max-w-xs items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2 transition-colors hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent"
+                                    >
+                                        {content}
+                                    </a>
+                                ) : (
+                                    <div className="flex max-w-xs items-center gap-2.5 rounded-xl border border-line bg-raised px-3 py-2 opacity-80">
+                                        {content}
+                                    </div>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
 
             {viewerIndex !== null && (
                 <ChatImageViewer
-                    images={attachments}
+                    images={images}
                     onClose={() => setViewerIndex(null)}
                     startIndex={viewerIndex}
                 />
             )}
-        </>
+        </div>
     );
 }
 

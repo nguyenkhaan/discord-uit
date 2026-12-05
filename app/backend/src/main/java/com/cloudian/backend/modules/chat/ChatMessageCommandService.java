@@ -38,6 +38,9 @@ public class ChatMessageCommandService {
         requireActiveRole(serverId, userId);
         ChatMessage message = loadForUpdate(serverId, messageId);
 
+        if (message.getMessageType() != null && message.getMessageType().isSystem()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "System messages cannot be edited.");
+        }
         if (!message.getSender().getId().equals(userId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Only the sender can edit this message.");
         }
@@ -59,6 +62,9 @@ public class ChatMessageCommandService {
     public ChatMessageResponse delete(UUID serverId, UUID messageId, UUID userId, String reason) {
         ServerMemberRole requesterRole = requireActiveRole(serverId, userId);
         ChatMessage message = loadForUpdate(serverId, messageId);
+        if (message.getMessageType() != null && message.getMessageType().isSystem()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "System messages cannot be deleted.");
+        }
 
         UUID senderId = message.getSender().getId();
         boolean isSender = senderId.equals(userId);

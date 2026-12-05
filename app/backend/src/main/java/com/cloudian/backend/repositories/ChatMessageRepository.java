@@ -6,17 +6,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.cloudian.backend.models.ChatMessage;
-import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> {
 
@@ -71,4 +70,49 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> 
     Optional<ChatMessage> findByIdAndServerIdForUpdate(
             @Param("serverId") UUID serverId,
             @Param("messageId") UUID messageId);
+
+    @Query("""
+            SELECT m
+            FROM ChatMessage m
+            WHERE m.server.id = :serverId
+              AND m.deletedAt IS NULL
+              AND m.messageType = com.cloudian.backend.commons.enums.ChatMessageType.USER
+              AND LOWER(m.contentText) LIKE LOWER(CONCAT('%', :query, '%'))
+            ORDER BY m.createdAt DESC, m.id DESC
+            """)
+    Page<ChatMessage> searchByServerId(
+            @Param("serverId") UUID serverId,
+            @Param("query") String query,
+            Pageable pageable);
+
+    @Query("""
+            SELECT m
+            FROM ChatMessage m
+            WHERE m.server.id = :serverId
+              AND m.deletedAt IS NULL
+              AND m.messageType = com.cloudian.backend.commons.enums.ChatMessageType.USER
+              AND (
+                    m.linkedContentType IS NOT NULL
+                    OR LOWER(m.contentText) LIKE '%http://%'
+                    OR LOWER(m.contentText) LIKE '%https://%'
+              )
+            ORDER BY m.createdAt DESC, m.id DESC
+            """)
+    Page<ChatMessage> findLinkMessagesByServerId(
+            @Param("serverId") UUID serverId,
+            Pageable pageable);
+
+    @Query("""
+            SELECT COUNT(m.id)
+            FROM ChatMessage m
+            WHERE m.server.id = :serverId
+              AND m.deletedAt IS NULL
+              AND m.messageType = com.cloudian.backend.commons.enums.ChatMessageType.USER
+              AND (
+                    m.linkedContentType IS NOT NULL
+                    OR LOWER(m.contentText) LIKE '%http://%'
+                    OR LOWER(m.contentText) LIKE '%https://%'
+              )
+            """)
+    long countLinkMessagesByServerId(@Param("serverId") UUID serverId);
 }

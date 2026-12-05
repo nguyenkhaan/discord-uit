@@ -8,6 +8,19 @@ export type ChatMessageDto = Schemas['RealtimeChatMessageResponse'];
 /** Lịch sử chat */
 export type ChatHistoryResponse = Schemas['ChatMessageHistoryResponse'];
 export type ChatHistoryItem = Schemas['ChatMessageHistoryItem'];
+export type ChatMessageType = NonNullable<ChatHistoryItem['messageType']>;
+
+/** Tìm kiếm tin nhắn và lịch sử ảnh/tệp/link toàn server */
+export type ChatMessageSearchResponse = Schemas['ChatMessageSearchResponse'];
+export type ServerMediaSummaryResponse = Schemas['ServerMediaSummaryResponse'];
+export type ServerAttachmentPageResponse =
+    Schemas['ServerAttachmentPageResponse'];
+export type ServerAttachmentItemResponse =
+    Schemas['ServerAttachmentItemResponse'];
+export type ServerSharedLinkPageResponse =
+    Schemas['ServerSharedLinkPageResponse'];
+export type ServerSharedLinkItemResponse =
+    Schemas['ServerSharedLinkItemResponse'];
 
 /** Trích dẫn tin được trả lời (từ BE) */
 export type ChatReplyPreview = Schemas['ChatMessageReplyPreview'];
@@ -87,12 +100,14 @@ export interface ChatReplyView {
     isDeleted: boolean;
 }
 
-/** Ảnh hiển thị trong tin; url là ảnh xem trước trên máy khi đang gửi */
+/** Ảnh hoặc tệp hiển thị trong tin; url là link xem trước trên máy khi đang gửi */
 export interface ChatAttachmentView {
     key: string;
     /** null khi BE không tạo được link */
     url: string | null;
     fileName: string;
+    mimeType?: string;
+    sizeBytes?: number;
 }
 
 /** Trạng thái gửi của tin nhắn */
@@ -105,6 +120,7 @@ export interface ChatMessageView {
     clientRequestId?: string;
     senderUserId: string;
     contentText: string;
+    messageType?: ChatMessageType;
     createdAt: string;
     editedAt?: string;
     status: ChatDeliveryStatus;

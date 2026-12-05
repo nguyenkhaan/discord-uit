@@ -206,6 +206,7 @@ export function ServerSidePanel({
                     />
                 </section>
                 <ServerMediaSection
+                    serverId={serverId}
                     getSenderName={getSenderName}
                     sharedImages={sharedImages}
                     sharedLinks={sharedLinks}

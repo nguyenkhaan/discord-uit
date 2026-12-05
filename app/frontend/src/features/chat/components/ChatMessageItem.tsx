@@ -2,6 +2,8 @@ import {
     CircleAlert,
     CornerUpLeft,
     Pencil,
+    Phone,
+    PhoneOff,
     RotateCw,
     Undo2,
 } from 'lucide-react';
@@ -63,10 +65,50 @@ export function ChatMessageItem({
     onRecall,
 }: ChatMessageItemProps) {
     const time = formatChatTime(message.createdAt);
+    const isSystemMessage =
+        message.messageType === 'CALL_STARTED' ||
+        message.messageType === 'CALL_ENDED';
     const bubbleTone = message.isDeleted ? 'deleted' : isOwn ? 'own' : 'other';
-    const canReply = toReplyTarget(message) !== null;
-    // Chỉ tin đã gửi xong và chưa thu hồi mới có reaction
+    const canReply = !isSystemMessage && toReplyTarget(message) !== null;
+    // Chỉ tin người dùng đã gửi xong và chưa thu hồi mới có reaction
     const reactions = useChatReactions(serverId, message.messageId, canReply);
+
+    if (isSystemMessage) {
+        const Icon = message.messageType === 'CALL_ENDED' ? PhoneOff : Phone;
+        return (
+            <div
+                role="status"
+                id={
+                    message.messageId
+                        ? chatMessageElementId(message.messageId)
+                        : undefined
+                }
+                className="flex justify-center px-4 py-1.5 sm:px-6"
+            >
+                <span className="inline-flex items-center gap-2 rounded-full border border-line bg-raised px-3 py-1 text-caption text-muted">
+                    <Icon
+                        aria-hidden="true"
+                        size={13}
+                        strokeWidth={1.6}
+                        className={
+                            message.messageType === 'CALL_STARTED'
+                                ? 'text-pos'
+                                : 'text-faint'
+                        }
+                    />
+                    <span>{message.contentText}</span>
+                    {time && (
+                        <time
+                            className="text-faint tabular-nums"
+                            dateTime={message.createdAt}
+                        >
+                            {time}
+                        </time>
+                    )}
+                </span>
+            </div>
+        );
+    }
     const menuItems: DropdownMenuItem[] = [
         ...(actions.canEdit
             ? [
