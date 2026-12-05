@@ -1,11 +1,13 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
 import { Notice } from '@/components/common/Notice';
 import { Pill } from '@/components/common/Pill';
 import { useAuth } from '@/context/useAuth';
 import {
+    authKeys,
     useChangeEmailMutation,
     useLogoutMutation,
 } from '@/features/auth/auth.hooks';
@@ -13,7 +15,9 @@ import { performAccountChange } from '@/features/profile/account-change';
 import { getApiErrorMessage } from '@/lib/api-error';
 
 export function ChangeEmailForm() {
-    const { user } = useAuth();
+    const { user, logout: signOut } = useAuth();
+    const queryClient = useQueryClient();
+    const navigate = useNavigate();
     const change = useChangeEmailMutation();
     const logout = useLogoutMutation();
     const [newEmail, setNewEmail] = useState('');
@@ -52,6 +56,18 @@ export function ChangeEmailForm() {
             );
         }
     }
+    async function handleRelogin() {
+        if (result?.logoutFailed) {
+            try {
+                await signOut();
+            } catch {
+                // AuthProvider.logout clears session in finally.
+            }
+        } else {
+            queryClient.setQueryData(authKeys.me, null);
+        }
+        navigate('/login', { replace: true });
+    }
     return (
         <div className="space-y-3">
             <h2 className="text-section font-semibold text-strong">Email</h2>
@@ -69,12 +85,13 @@ export function ChangeEmailForm() {
                             ? 'Đã gửi liên kết xác thực nhưng không thể đăng xuất. Vui lòng đăng xuất thủ công.'
                             : `Đã gửi liên kết xác thực đến ${newEmail}. Vui lòng kiểm tra email.`}
                     </Notice>
-                    <Link
-                        to="/login"
-                        className="text-label font-semibold text-accent-ink"
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => void handleRelogin()}
                     >
                         Đăng nhập lại
-                    </Link>
+                    </Button>
                 </div>
             ) : user?.accountType === 'UIT' ? (
                 <p className="text-label text-muted">

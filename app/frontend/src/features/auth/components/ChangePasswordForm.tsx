@@ -1,28 +1,24 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
 import { Notice } from '@/components/common/Notice';
 import { useAuth } from '@/context/useAuth';
-import {
-    useChangePasswordMutation,
-    useLogoutMutation,
-} from '@/features/auth/auth.hooks';
-import { performAccountChange } from '@/features/profile/account-change';
+import { authKeys, useChangePasswordMutation } from '@/features/auth/auth.hooks';
 import { getApiErrorMessage } from '@/lib/api-error';
 
 export function ChangePasswordForm() {
     const { user } = useAuth();
+    const queryClient = useQueryClient();
+    const navigate = useNavigate();
     const change = useChangePasswordMutation();
-    const logout = useLogoutMutation();
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');
     const [error, setError] = useState('');
-    const [result, setResult] = useState<{ logoutFailed: boolean } | null>(
-        null
-    );
-    const pending = change.isPending || logout.isPending;
+    const [changed, setChanged] = useState(false);
+    const pending = change.isPending;
     const valid =
         newPassword.length >= 8 &&
         /\d/.test(newPassword) &&
@@ -38,12 +34,11 @@ export function ChangePasswordForm() {
             return;
         setError('');
         try {
-            setResult(
-                await performAccountChange(
-                    () => change.mutateAsync({ currentPassword, newPassword }),
-                    () => logout.mutateAsync()
-                )
-            );
+            await change.mutateAsync({ currentPassword, newPassword });
+            setCurrentPassword('');
+            setNewPassword('');
+            setConfirmation('');
+            setChanged(true);
         } catch (failure) {
             setError(
                 getApiErrorMessage(
@@ -57,24 +52,27 @@ export function ChangePasswordForm() {
             );
         }
     }
+    function handleRelogin() {
+        queryClient.setQueryData(authKeys.me, null);
+        navigate('/login', { replace: true });
+    }
     return (
         <section className="rounded-xl border border-card bg-surface p-5 shadow-e1">
             <h2 className="mb-3 text-section font-semibold text-strong">
                 Mật khẩu
             </h2>
-            {result ? (
+            {changed ? (
                 <div className="space-y-3">
-                    <Notice tone={result.logoutFailed ? 'warn' : 'pos'}>
-                        {result.logoutFailed
-                            ? 'Đã đổi mật khẩu nhưng không thể đăng xuất. Vui lòng đăng xuất thủ công.'
-                            : 'Đã đổi mật khẩu. Vui lòng đăng nhập lại.'}
+                    <Notice tone="pos">
+                        Đã đổi mật khẩu. Vui lòng đăng nhập lại.
                     </Notice>
-                    <Link
-                        className="text-label font-semibold text-accent-ink"
-                        to="/login"
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={handleRelogin}
                     >
                         Đăng nhập lại
-                    </Link>
+                    </Button>
                 </div>
             ) : user?.accountType === 'UIT' ? (
                 <p className="text-label text-muted">

@@ -1,11 +1,14 @@
 package com.cloudian.backend.modules.user;
 
+import com.cloudian.backend.modules.auth.AuthenticationCookieService;
 import com.cloudian.backend.modules.user.dto.ChangePasswordRequest;
 import com.cloudian.backend.modules.user.dto.EmailChangeRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,6 +28,7 @@ public class UserController {
     private final UserProfileImageService userProfileImageService;
     private final EmailChangeService emailChangeService;
     private final PasswordChangeService passwordChangeService;
+    private final AuthenticationCookieService authenticationCookieService;
 
 //    public UserController(UserService userService) {
 //        this.userService = userService;
@@ -54,8 +58,13 @@ public class UserController {
     @PostMapping("/password-change")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changePassword(@AuthenticationPrincipal CustomUserDetails principal,
-                               @Valid @RequestBody ChangePasswordRequest request) {
+                               @Valid @RequestBody ChangePasswordRequest request,
+                               HttpServletResponse servletResponse) {
         passwordChangeService.change(principal.getUserId(), request);
+        if (request.shouldLogoutAllDevices()) {
+            SecurityContextHolder.clearContext();
+            authenticationCookieService.clearAuthenticationCookies(servletResponse);
+        }
     }
 
     @PostMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
