@@ -76,7 +76,7 @@ export function ForumContentEditor({
                 'aria-labelledby': labelId,
                 'aria-multiline': 'true',
                 role: 'textbox',
-                class: cn(FORUM_PROSE_CLASS, 'min-h-60 py-4 outline-none [&_img]:h-auto [&_img]:max-h-80 [&_img]:w-auto [&_img]:max-w-full sm:[&_img]:max-w-[480px] [&_img]:rounded-lg [&_img]:object-contain'),
+                class: cn(FORUM_PROSE_CLASS, 'min-h-60 py-4 outline-none'),
             },
         },
         onUpdate: ({ editor: current }) =>
