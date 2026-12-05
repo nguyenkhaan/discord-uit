@@ -1,299 +1,274 @@
-import {
-    AlertTriangle,
-    ArrowLeft,
-    Download,
-    Eye,
-    FileText,
-    RotateCcw,
-} from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-
 import { Button } from '@/components/common/Button';
+import { EmptyState } from '@/components/common/EmptyState';
+import { Pill } from '@/components/common/Pill';
 import { Skeleton } from '@/components/common/Skeleton';
+import { PageWithAside } from '@/components/layout/PageWithAside';
 import { ShareToServerButton } from '@/features/chat/components/ShareToServerButton';
+import { DocumentThumb } from '@/features/documents/components/DocumentThumb';
 import { DocumentFileViewer } from '@/features/documents/components/DocumentFileViewer';
 import { formatFileSize } from '@/features/documents/document.format';
 import {
     usePublicDocumentDownloadMutation,
     usePublicDocumentFileQuery,
     usePublicDocumentQuery,
+    usePublicDocumentsQuery,
 } from '@/features/documents/document.hooks';
 import type { PublicDocument } from '@/features/documents/document.type';
+import { getApiErrorStatus } from '@/lib/api-error';
 
-const DETAIL_GRID =
-    'grid items-start gap-6 xl:grid-cols-[minmax(20rem,0.75fr)_minmax(0,1.25fr)]';
-
-function formatPublishedAt(value: string | null): string {
-    if (!value) return 'Chưa rõ';
-    return new Intl.DateTimeFormat('vi-VN', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    }).format(new Date(value));
-}
-
-function MetadataRow({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="flex items-start justify-between gap-4 border-b border-line-subtle py-3 last:border-b-0">
-            <dt className="shrink-0 text-sm text-muted">{label}</dt>
-            <dd className="min-w-0 break-all text-right text-sm font-medium text-foreground">
-                {value}
-            </dd>
-        </div>
-    );
-}
-
-function TaxonomyGroup({
-    label,
-    slugs,
-    linkTo,
+function RelatedDocuments({
+    collectionSlug,
+    currentId,
 }: {
-    label: string;
-    slugs: string[];
-    linkTo: (slug: string) => string;
+    collectionSlug: string;
+    currentId: string;
 }) {
+    const query = usePublicDocumentsQuery({ collectionSlug, limit: 4 });
+    const items = (query.data ?? [])
+        .filter((item) => item.documentId !== currentId)
+        .slice(0, 3);
     return (
         <section>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
-                {label}
-            </h3>
-            <div className="mt-2 flex flex-wrap gap-2">
-                {slugs.length > 0 ? (
-                    slugs.map((slug) => (
+            <h2 className="text-section font-semibold text-strong">
+                Tài liệu liên quan
+            </h2>
+            {query.isPending ? (
+                <Skeleton className="mt-3 h-20" />
+            ) : query.isError ? (
+                <p className="mt-3 text-caption text-neg">
+                    Không thể tải tài liệu liên quan.
+                </p>
+            ) : items.length === 0 ? (
+                <EmptyState title="Chưa có tài liệu liên quan" />
+            ) : (
+                <div className="mt-3 space-y-3">
+                    {items.map((item) => (
                         <Link
-                            className="rounded-full bg-surface-subtle px-3 py-1.5 text-sm text-brand hover:bg-brand-subtle focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
-                            key={slug}
-                            to={linkTo(slug)}
+                            key={item.documentId}
+                            to={`/documents/${item.slug}`}
+                            className="flex items-center gap-3"
                         >
-                            {slug}
+                            <DocumentThumb
+                                fileName={item.fileName}
+                                className="w-12 shrink-0"
+                            />
+                            <span className="line-clamp-2 text-caption font-medium text-strong">
+                                {item.title}
+                            </span>
                         </Link>
-                    ))
-                ) : (
-                    <span className="text-sm text-muted">Chưa phân loại</span>
-                )}
-            </div>
+                    ))}
+                </div>
+            )}
         </section>
     );
 }
-
-function PreviewPanel({ document }: { document: PublicDocument }) {
-    const fileQuery = usePublicDocumentFileQuery(document.slug);
-
+function Info({
+    document,
+    onDownload,
+    isDownloading,
+    isError,
+}: {
+    document: PublicDocument;
+    onDownload: () => void;
+    isDownloading: boolean;
+    isError: boolean;
+}) {
+    const type = document.fileName.split('.').pop()?.toUpperCase() || 'TỆP';
     return (
-        <section
-            aria-labelledby="public-document-preview-heading"
-            className="flex flex-col overflow-hidden rounded-2xl bg-surface shadow-soft xl:sticky xl:top-6"
-        >
-            <div className="flex items-center gap-3 border-b border-line-subtle px-5 py-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-subtle text-brand">
-                    <Eye aria-hidden="true" className="size-5" />
-                </span>
-                <div className="min-w-0">
-                    <h2
-                        className="font-bold text-heading"
-                        id="public-document-preview-heading"
-                    >
-                        Xem trước
-                    </h2>
-                    <p className="truncate text-xs text-muted">
-                        {document.fileName}
-                    </p>
+        <div className="flex flex-col gap-5">
+            <div className="space-y-2.5">
+                <div className="flex gap-2">
+                    <Pill tone="pos">Đã duyệt</Pill>
+                    <Pill tone="neutral">{type}</Pill>
                 </div>
+                <h1 className="break-words text-xl leading-[1.3] font-bold text-strong">
+                    {document.title}
+                </h1>
+                {document.publishedAt && (
+                    <p className="text-caption text-faint">
+                        Công khai{' '}
+                        {new Intl.DateTimeFormat('vi-VN', {
+                            dateStyle: 'medium',
+                        }).format(new Date(document.publishedAt))}
+                    </p>
+                )}
             </div>
-            <div className="h-[clamp(28rem,75vh,56rem)] bg-surface-subtle p-4">
-                {fileQuery.isLoading ? (
-                    <Skeleton className="h-full w-full rounded-xl" />
-                ) : fileQuery.isError || !fileQuery.data ? (
-                    <div
-                        className="grid h-full place-items-center rounded-xl border border-dashed border-line-brand bg-surface p-8 text-center"
-                        role="alert"
-                    >
-                        <div>
-                            <AlertTriangle
-                                aria-hidden="true"
-                                className="mx-auto size-9 text-feedback-danger"
-                            />
-                            <p className="mt-4 text-sm text-foreground-secondary">
-                                Không tải được nội dung xem trước.
-                            </p>
-                            <Button
-                                className="mt-4"
-                                onClick={() => void fileQuery.refetch()}
-                                size="md"
-                                variant="secondary"
-                            >
-                                <RotateCcw
-                                    aria-hidden="true"
-                                    className="size-4"
-                                />
-                                Thử lại
-                            </Button>
-                        </div>
-                    </div>
-                ) : (
-                    <DocumentFileViewer
-                        file={fileQuery.data}
-                        fileName={document.fileName}
+            <div className="space-y-2">
+                <Button
+                    size="lg"
+                    fullWidth
+                    disabled={isDownloading}
+                    onClick={onDownload}
+                >
+                    <Download aria-hidden="true" size={16} />
+                    {isDownloading ? 'Đang chuẩn bị...' : 'Tải xuống'}
+                </Button>
+                {isError && (
+                    <p role="alert" className="text-label text-neg">
+                        Không thể tải tài liệu. Vui lòng thử lại.
+                    </p>
+                )}
+                {document.documentId && (
+                    <ShareToServerButton
+                        contentId={document.documentId}
+                        contentType="DOCUMENT"
+                        title={document.title}
                     />
                 )}
             </div>
-        </section>
+            <dl className="text-label">
+                <div className="flex justify-between gap-4 border-b border-rule py-2">
+                    <dt className="text-faint">Bộ sưu tập</dt>
+                    <dd className="text-right text-strong">
+                        {document.collectionSlugs.length
+                            ? document.collectionSlugs.join(', ')
+                            : 'Chưa phân loại'}
+                    </dd>
+                </div>
+                <div className="flex justify-between gap-4 border-b border-rule py-2">
+                    <dt className="text-faint">Kích thước</dt>
+                    <dd className="text-strong">
+                        {formatFileSize(document.sizeBytes)}
+                    </dd>
+                </div>
+            </dl>
+            <div className="flex flex-wrap gap-1.5">
+                {document.tagSlugs.map((tag) => (
+                    <Link
+                        key={tag}
+                        to={`/documents?tag=${encodeURIComponent(tag)}`}
+                        className="rounded-full border border-line px-2.5 py-1 text-caption text-muted hover:bg-hovered"
+                    >
+                        #{tag}
+                    </Link>
+                ))}
+            </div>
+            {document.collectionSlugs[0] ? (
+                <RelatedDocuments
+                    collectionSlug={document.collectionSlugs[0]}
+                    currentId={document.documentId}
+                />
+            ) : (
+                <section>
+                    <h2 className="text-section font-semibold text-strong">
+                        Tài liệu liên quan
+                    </h2>
+                    <EmptyState title="Chưa có tài liệu liên quan" />
+                </section>
+            )}
+        </div>
     );
 }
-
 export default function PublicDocumentDetailPage() {
     const { slug } = useParams<{ slug: string }>();
-    const documentQuery = usePublicDocumentQuery(slug);
-    const downloadMutation = usePublicDocumentDownloadMutation();
-    const document = documentQuery.data;
-
+    const query = usePublicDocumentQuery(slug);
+    const file = usePublicDocumentFileQuery(slug);
+    const download = usePublicDocumentDownloadMutation();
     async function downloadDocument() {
-        if (!slug || downloadMutation.isPending) return;
+        if (!slug || download.isPending) return;
         try {
-            const url = await downloadMutation.mutateAsync(slug);
+            const url = await download.mutateAsync(slug);
             window.location.assign(url);
         } catch {
-            // The download token is checked against the current publication state by the backend.
+            /* The mutation exposes the error to the user. */
         }
     }
-
-    if (documentQuery.isLoading) {
+    if (query.isPending)
         return (
-            <div className="space-y-5 p-4 sm:p-6" role="status">
-                <Skeleton className="h-6 w-32" />
-                <div className={DETAIL_GRID}>
-                    <div className="space-y-5">
-                        <Skeleton className="h-56 w-full rounded-2xl" />
-                        <Skeleton className="h-48 w-full rounded-2xl" />
-                    </div>
-                    <Skeleton className="h-[36rem] w-full rounded-2xl" />
-                </div>
+            <div role="status" className="space-y-4 p-4 md:p-8">
+                <Skeleton className="h-8 w-48" />
+                <Skeleton className="h-[600px] w-full" />
             </div>
         );
-    }
-
-    if (documentQuery.isError || !document) {
+    if (query.isError && getApiErrorStatus(query.error) !== 404)
         return (
-            <div className="p-10 text-center" role="alert">
-                <AlertTriangle
-                    aria-hidden="true"
-                    className="mx-auto size-9 text-feedback-danger"
-                />
-                <h1 className="mt-4 text-2xl font-bold text-heading">
-                    Không tìm thấy tài liệu
-                </h1>
-                <p className="mt-2 text-sm text-foreground-secondary">
-                    Tài liệu có thể đã được gỡ khỏi thư viện công khai.
-                </p>
-                <Link
-                    className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-brand"
-                    to="/documents"
+            <div role="alert" className="p-8 text-neg">
+                Không tải được tài liệu.{' '}
+                <button
+                    type="button"
+                    onClick={() => void query.refetch()}
+                    className="underline"
                 >
-                    <ArrowLeft aria-hidden="true" className="size-4" />
-                    Quay lại thư viện
-                </Link>
+                    Thử lại
+                </button>
             </div>
         );
-    }
-
+    if (!query.data)
+        return (
+            <EmptyState
+                icon={<FileText />}
+                title="Không tìm thấy tài liệu"
+                description="Tài liệu có thể đã được gỡ khỏi thư viện công khai."
+                action={
+                    <Link
+                        to="/documents"
+                        className="text-accent-ink hover:underline"
+                    >
+                        Quay lại thư viện
+                    </Link>
+                }
+            />
+        );
+    const document = query.data;
+    const info = (
+        <Info
+            document={document}
+            onDownload={() => void downloadDocument()}
+            isDownloading={download.isPending}
+            isError={download.isError}
+        />
+    );
     return (
-        <div className="space-y-6 p-4 sm:p-6">
-            <Link
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:text-brand-active focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
-                to="/documents"
-            >
-                <ArrowLeft aria-hidden="true" className="size-4" />
-                Quay lại thư viện
-            </Link>
-
-            <div className={DETAIL_GRID}>
-                <aside className="space-y-5">
-                    <article className="rounded-2xl bg-surface p-6 shadow-soft">
-                        <div className="flex items-start gap-4">
-                            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-subtle text-brand">
-                                <FileText
-                                    aria-hidden="true"
-                                    className="size-6"
-                                />
-                            </span>
-                            <div className="min-w-0">
-                                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">
-                                    Tài liệu công khai
-                                </p>
-                                <h1 className="mt-2 break-words text-2xl font-bold tracking-tight text-heading">
-                                    {document.title}
-                                </h1>
-                            </div>
-                        </div>
-                        <p className="mt-5 whitespace-pre-wrap break-words leading-7 text-foreground-secondary">
-                            {document.description || 'Tài liệu chưa có mô tả.'}
-                        </p>
-                        <Button
-                            className="mt-6 w-full"
-                            disabled={downloadMutation.isPending}
-                            onClick={() => void downloadDocument()}
-                        >
-                            <Download aria-hidden="true" className="size-4" />
-                            {downloadMutation.isPending
-                                ? 'Đang chuẩn bị...'
-                                : 'Tải tài liệu'}
-                        </Button>
-                        {downloadMutation.isError && (
-                            <p
-                                className="mt-3 text-sm text-feedback-danger"
+        <PageWithAside width="wide" aside={info}>
+            <div className="space-y-4">
+                <nav aria-label="Đường dẫn" className="text-label text-muted">
+                    <Link
+                        className="text-accent-ink hover:underline"
+                        to="/documents"
+                    >
+                        Thư viện tài liệu
+                    </Link>{' '}
+                    / <span>{document.title}</span>
+                </nav>
+                <div className="xl:hidden">{info}</div>
+                <section
+                    aria-label="Xem trước tài liệu"
+                    className="overflow-hidden rounded-xl border border-card bg-surface shadow-e1"
+                >
+                    <div className="flex items-center gap-2 border-b border-line px-4 py-3 text-label text-muted">
+                        <FileText size={16} aria-hidden="true" />
+                        <span className="truncate">{document.fileName}</span>
+                    </div>
+                    <div className="h-[min(80vh,900px)] min-h-[420px] bg-sunken p-4 md:p-7">
+                        {file.isPending ? (
+                            <Skeleton className="h-full w-full" />
+                        ) : file.isError || !file.data ? (
+                            <div
                                 role="alert"
+                                className="grid h-full place-items-center text-center text-muted"
                             >
-                                Không thể tải tài liệu. Tài liệu có thể vừa bị
-                                gỡ khỏi thư viện.
-                            </p>
-                        )}
-                        {document.documentId && (
-                            <div className="mt-3 flex justify-center">
-                                <ShareToServerButton
-                                    contentId={document.documentId}
-                                    contentType="DOCUMENT"
-                                    title={document.title}
-                                />
+                                <div>
+                                    <p>Không tải được nội dung xem trước.</p>
+                                    <Button
+                                        variant="secondary"
+                                        className="mt-3"
+                                        onClick={() => void file.refetch()}
+                                    >
+                                        Thử lại
+                                    </Button>
+                                </div>
                             </div>
+                        ) : (
+                            <DocumentFileViewer
+                                file={file.data}
+                                fileName={document.fileName}
+                            />
                         )}
-                    </article>
-
-                    <section className="rounded-2xl bg-surface p-6 shadow-soft">
-                        <h2 className="font-bold text-heading">
-                            Thông tin file
-                        </h2>
-                        <dl className="mt-2">
-                            <MetadataRow
-                                label="Tên file"
-                                value={document.fileName}
-                            />
-                            <MetadataRow
-                                label="Kích thước"
-                                value={formatFileSize(document.sizeBytes)}
-                            />
-                            <MetadataRow
-                                label="Ngày công khai"
-                                value={formatPublishedAt(document.publishedAt)}
-                            />
-                        </dl>
-                    </section>
-
-                    <section className="space-y-5 rounded-2xl bg-surface p-6 shadow-soft">
-                        <h2 className="font-bold text-heading">Phân loại</h2>
-                        <TaxonomyGroup
-                            label="Collections"
-                            linkTo={(value) => `/documents/collections/${value}`}
-                            slugs={document.collectionSlugs}
-                        />
-                        <TaxonomyGroup
-                            label="Tags"
-                            linkTo={() => '/documents'}
-                            slugs={document.tagSlugs}
-                        />
-                    </section>
-                </aside>
-
-                <PreviewPanel document={document} />
+                    </div>
+                </section>
             </div>
-        </div>
+        </PageWithAside>
     );
 }

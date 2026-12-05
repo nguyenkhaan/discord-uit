@@ -75,7 +75,8 @@ function DocxViewer({ file }: { file: Blob }) {
             container.replaceChildren();
         };
     }, [file]);
-    if (failed) return <ViewerMessage message="Không thể hiển thị file DOCX." />;
+    if (failed)
+        return <ViewerMessage message="Không thể hiển thị file DOCX." />;
     return <div className="min-h-full bg-white p-3" ref={containerRef} />;
 }
 
@@ -97,7 +98,7 @@ function TextViewer({ file }: { file: Blob }) {
     }, [file]);
     if (failed) return <ViewerMessage message="Không đọc được nội dung TXT." />;
     return (
-        <pre className="min-h-full whitespace-pre-wrap p-6 text-left text-sm leading-6 text-foreground">
+        <pre className="min-h-full whitespace-pre-wrap p-6 text-left text-sm leading-6 text-[#1B2236]">
             {content ?? ''}
         </pre>
     );
@@ -118,7 +119,7 @@ export function DocumentFileViewer({
     return (
         <div
             className={cn(
-                'h-full min-w-0 overflow-y-auto overscroll-contain rounded-xl border border-line-subtle bg-white',
+                'h-full min-w-0 overflow-y-auto overscroll-contain rounded-sm border border-line bg-white shadow-e1',
                 className
             )}
         >

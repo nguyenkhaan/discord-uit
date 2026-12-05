@@ -16,6 +16,9 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - [U03] Ảnh bìa bộ sưu tập, số môn học và số tài liệu có đáp án — cần dữ liệu tương ứng từ API — hiện tại: ảnh placeholder và chỉ hiển thị tổng tài liệu.
 - [U03] Sắp xếp theo lượt tải — cần API cung cấp số lượt tải — hiện tại: hiển thị theo thứ tự API.
 
+- [U04] Tác giả, số trang và lượt tải — cần dữ liệu trong API chi tiết tài liệu — hiện tại: không hiển thị.
+- [U04] Lưu tài liệu và báo cáo tài liệu — cần chức năng lưu/báo cáo từ trang tài liệu — hiện tại: chưa hiển thị nút.
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.

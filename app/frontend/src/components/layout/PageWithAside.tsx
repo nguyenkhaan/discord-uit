@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { cn } from '@/lib/utils';
 export function PageWithAside({
     children,
     aside,
@@ -12,9 +11,7 @@ export function PageWithAside({
     return (
         <div className="flex min-w-0">
             <div className="min-w-0 flex-1 px-4 py-4 md:px-8 md:py-6">
-                <div
-                    className={cn(width === 'feed' && 'mx-auto max-w-[680px]')}
-                >
+                <div className="mx-auto max-w-[1200px]" data-width={width}>
                     {children}
                 </div>
             </div>

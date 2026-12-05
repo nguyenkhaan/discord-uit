@@ -82,7 +82,7 @@ export default function DocumentsPage() {
                     <Upload size={16} />
                 </Link>
             </header>
-            <div className="mx-auto max-w-[1440px] space-y-5 px-3 py-3 md:px-8 md:py-6">
+            <div className="mx-auto max-w-[1200px] space-y-5 px-3 py-3 md:px-8 md:py-6">
                 <div className="hidden items-center justify-between gap-4 md:flex">
                     <div>
                         <h1 className="text-title text-strong">
