@@ -24,6 +24,8 @@ import { useRecentForumPosts } from '@/features/forum/forum-recent.hooks';
 import { copyForumPostLink } from '@/features/forum/forum-link';
 import { formatForumTime } from '@/features/forum/forum.utils';
 import { getApiErrorStatus } from '@/lib/api-error';
+import { COVER_POSITION_CLASS, readCoverPosition } from '@/features/forum/forum-image.utils';
+import { cn } from '@/lib/utils';
 
 export default function ForumPostPage() {
     const { postId = '' } = useParams<{ postId: string }>();
@@ -236,7 +238,7 @@ export default function ForumPostPage() {
                     <h1 className="break-words text-[28px] leading-[1.25] font-bold tracking-[-.02em] text-strong md:text-[32px]">
                         {post.title}
                     </h1>
-                    {post.coverImageUrl && <img src={post.coverImageUrl} alt="Ảnh bìa bài viết" className="h-[220px] w-full rounded-[14px] object-cover md:h-[340px]" />}
+                    {post.coverImageUrl && <img src={post.coverImageUrl} alt="Ảnh bìa bài viết" className={cn('h-[300px] w-full rounded-[14px] object-cover', COVER_POSITION_CLASS[readCoverPosition(post.content)])} />}
                     <div className="text-section leading-[1.75] [&_.tiptap]:text-[15px] [&_.tiptap]:leading-[1.75]">
                         <ForumContentView content={post.content} />
                     </div>

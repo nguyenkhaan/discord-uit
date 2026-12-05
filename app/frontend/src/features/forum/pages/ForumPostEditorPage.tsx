@@ -33,7 +33,8 @@ import {
     parseForumContent,
 } from '@/features/forum/forum.utils';
 import { getApiErrorMessage, getApiErrorStatus } from '@/lib/api-error';
-import { stripForumImageSources } from '@/features/forum/forum-image.utils';
+import { COVER_POSITION_CLASS, readCoverPosition, withCoverPosition, type CoverPosition } from '@/features/forum/forum-image.utils';
+import { cn } from '@/lib/utils';
 
 const SAVE_ERROR_MESSAGES: Partial<Record<number, string>> = {
     400: 'Tiêu đề, nội dung hoặc chủ đề chưa hợp lệ. Vui lòng kiểm tra lại.',
@@ -114,6 +115,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
     const [cover, setCover] = useState(() => post?.coverMediaId && post.coverImageUrl
         ? { mediaId: post.coverMediaId, url: post.coverImageUrl } : null);
     const [coverError, setCoverError] = useState('');
+    const [coverPosition, setCoverPosition] = useState<CoverPosition>(() => readCoverPosition(post?.content));
     const coverInput = useRef<HTMLInputElement>(null);
     const [pendingDraft, setPendingDraft] = useState<ForumPostDraft | null>(
         () => readForumDraft(draftKey)
@@ -142,7 +144,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
             if (hasMeaningfulDraft({ title, hasText, topics })) {
                 const saved = writeForumDraft(draftKey, {
                     title,
-                    content,
+                    content: { ...content, attrs: { coverPosition } },
                     topics,
                     anonymous,
                     savedAt: new Date().toISOString(),
@@ -157,6 +159,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
     }, [
         anonymous,
         content,
+        coverPosition,
         draftKey,
         hasText,
         mutation.isPending,
@@ -173,6 +176,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
         if (!isEdit) setAnonymous(pendingDraft.anonymous);
         setEditorInitialContent(pendingDraft.content);
         setContent(pendingDraft.content);
+        setCoverPosition(readCoverPosition(JSON.stringify(pendingDraft.content)));
         setHasText(hasForumContentText(pendingDraft.content));
         setEditorVersion((v) => v + 1);
         setPendingDraft(null);
@@ -198,7 +202,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
 
         const body = {
             title: trimmedTitle,
-            content: JSON.stringify(stripForumImageSources(content)),
+            content: JSON.stringify(withCoverPosition(content, coverPosition)),
             topics,
             coverMediaId: cover?.mediaId ?? null,
         };
@@ -248,11 +252,16 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                         </div>
                     </Notice>
                 )}
-                <div className="relative flex h-[150px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 border-dashed border-control text-muted">
-                    {cover ? <img src={cover.url} alt="Ảnh bìa bài viết" className="h-full w-full object-cover" /> : <ImagePlus aria-hidden="true" className="size-6" />}
+                <div className="relative flex h-[300px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 border-dashed border-control text-muted">
+                    {cover ? <img src={cover.url} alt="Ảnh bìa bài viết" className={cn('absolute inset-0 h-full w-full object-cover', COVER_POSITION_CLASS[coverPosition])} /> : <ImagePlus aria-hidden="true" className="size-6" />}
                     <input ref={coverInput} type="file" accept="image/png,image/jpeg,image/webp" aria-label="Chọn ảnh bìa" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadCover(file); event.target.value = ''; }} />
-                    <Button type="button" variant="secondary" size="sm" disabled={mediaUpload.isPending || mutation.isPending} onClick={() => coverInput.current?.click()}>{cover ? 'Đổi ảnh bìa' : 'Thêm ảnh bìa'}</Button>
-                    {cover && <Button type="button" variant="secondary" size="sm" disabled={mutation.isPending} onClick={() => setCover(null)}>Xóa ảnh bìa</Button>}
+                    {cover ? <div className="absolute bottom-2 left-2 flex gap-1 rounded-lg bg-surface/90 p-1 shadow-e1">
+                        <Button type="button" variant="secondary" size="sm" disabled={mediaUpload.isPending || mutation.isPending} onClick={() => coverInput.current?.click()}>Đổi ảnh bìa</Button>
+                        <Button type="button" variant="secondary" size="sm" disabled={mutation.isPending} onClick={() => setCover(null)}>Xóa ảnh bìa</Button>
+                    </div> : <Button type="button" variant="secondary" size="sm" disabled={mediaUpload.isPending || mutation.isPending} onClick={() => coverInput.current?.click()}>Thêm ảnh bìa</Button>}
+                    {cover && <div role="group" aria-label="Vị trí ảnh bìa" className="absolute right-2 bottom-2 flex gap-1 rounded-lg bg-surface/90 p-1 shadow-e1">
+                        {(['top', 'center', 'bottom'] as const).map((position) => <Button key={position} type="button" size="sm" variant={coverPosition === position ? 'primary' : 'secondary'} aria-pressed={coverPosition === position} disabled={mutation.isPending} onClick={() => { setCoverPosition(position); hasEditedRef.current = true; }}>{position === 'top' ? 'Trên' : position === 'center' ? 'Giữa' : 'Dưới'}</Button>)}
+                    </div>}
                     {!cover && <span className="text-caption text-faint">Tỉ lệ 2:1 · JPG, PNG, WEBP tối đa 5 MB</span>}
                 </div>
                 {coverError && <p role="alert" className="text-caption text-neg">{coverError}</p>}

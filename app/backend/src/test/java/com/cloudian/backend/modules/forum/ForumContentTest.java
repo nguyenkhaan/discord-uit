@@ -16,4 +16,11 @@ class ForumContentTest {
         assertThrows(RuntimeException.class, () -> ForumContent.validate(valid.replace("\"alt\":\"Figure\"", "\"src\":\"javascript:alert(1)\"")));
         assertThrows(RuntimeException.class, () -> ForumContent.validate(valid.replace(MEDIA, "invalid")));
     }
+
+    @Test
+    void coverPositionAllowsOnlyThreeAlignments() {
+        String content = "{\"type\":\"doc\",\"attrs\":{\"coverPosition\":\"top\"},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Hello\"}]}]}";
+        assertEquals("Hello", ForumContent.validate(content));
+        assertThrows(RuntimeException.class, () -> ForumContent.validate(content.replace("\"top\"", "\"outside\"")));
+    }
 }

@@ -17,13 +17,14 @@ const auth: AuthContextValue = {
     refreshUser: async () => undefined,
 };
 
-function render(mine: boolean) {
+function render(mine: boolean, coverImageUrl?: string, position?: string) {
     const client = new QueryClient();
     client.setQueryData(forumKeys.detail('abc'), {
         id: 'abc',
         title: 'Bài viết kiểm thử',
         content: JSON.stringify({
             type: 'doc',
+            attrs: position ? { coverPosition: position } : undefined,
             content: [
                 {
                     type: 'paragraph',
@@ -35,6 +36,7 @@ function render(mine: boolean) {
         status: 'APPROVED',
         authorName: 'Minh',
         topics: ['react'],
+        coverImageUrl,
     });
     client.setQueryData(forumKeys.comments('abc'), {
         comments: [],
@@ -65,4 +67,11 @@ it('shows post, accessible comment and author actions only for owner', () => {
     assert.match(owner, /max-w-\[1440px\]/);
     assert.match(owner, /Cùng chủ đề/);
     assert.doesNotMatch(owner, /Ảnh bìa bài viết/);
+});
+
+it('shows the cover at the editor height and keeps its saved position', () => {
+    const html = render(false, 'https://signed.example/cover', 'bottom');
+    assert.match(html, /h-\[300px\]/);
+    assert.match(html, /object-bottom/);
+    assert.doesNotMatch(html, /Vị trí ảnh bìa/);
 });

@@ -49,6 +49,11 @@ public final class ForumContent {
         if (root == null || !"doc".equals(root.path("type").asString(""))) {
             throw invalid();
         }
+        JsonNode coverPosition = root.path("attrs").path("coverPosition");
+        if (!coverPosition.isMissingNode()
+                && !Set.of("top", "center", "bottom").contains(coverPosition.asString(""))) {
+            throw invalid();
+        }
         validateNode(root, 0);
 
         String text = plainText(root).strip();

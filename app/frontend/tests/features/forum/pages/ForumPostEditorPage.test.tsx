@@ -18,7 +18,7 @@ const auth: AuthContextValue = {
     refreshUser: async () => {},
 };
 
-function render(edit = false) {
+function render(edit = false, withCover = false) {
     const client = new QueryClient();
     if (edit)
         client.setQueryData(forumKeys.detail('abc'), {
@@ -29,6 +29,7 @@ function render(edit = false) {
             content: JSON.stringify({ type: 'doc', content: [] }),
             topics: ['react'],
             anonymous: true,
+            ...(withCover ? { coverMediaId: 'media-1', coverImageUrl: 'https://signed.example/cover' } : {}),
         });
     return renderToStaticMarkup(
         <AuthContext.Provider value={auth}>
@@ -56,6 +57,7 @@ test('create form offers publishing, image upload, topics and anonymous switch',
     const html = render();
     assert.match(html, /Gửi duyệt/);
     assert.match(html, /Thêm ảnh bìa/);
+    assert.match(html, /h-\[300px\]/);
     assert.match(html, /aria-label="Chọn ảnh bìa"/);
     assert.match(html, /Thêm chủ đề…/);
     assert.match(html, /role="switch"/);
@@ -68,4 +70,13 @@ test('edit form prefills the title and locks anonymity', () => {
     const html = render(true);
     assert.match(html, /value="Tiêu đề đã lưu"/);
     assert.match(html, /role="switch"[^>]*disabled|disabled[^>]*role="switch"/);
+});
+
+test('cover alignment controls appear only inside the editor when a cover exists', () => {
+    const html = render(true, true);
+    assert.match(html, /aria-label="Vị trí ảnh bìa"/);
+    assert.match(html, />Trên</);
+    assert.match(html, />Giữa</);
+    assert.match(html, />Dưới</);
+    assert.match(html, /object-center/);
 });
