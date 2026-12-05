@@ -19,6 +19,7 @@ interface ChatPanelProps {
     getSenderName: (userId: string) => string;
     /** Lý do khóa ô nhập */
     lockedReason?: string;
+    compact?: boolean;
     /** Người đang xem là owner server */
     isServerOwner: boolean;
     /** Kiểm tra một user có phải owner server không */
@@ -33,6 +34,7 @@ export function ChatPanel({
     currentUserId,
     getSenderName,
     lockedReason,
+    compact = false,
     isServerOwner,
     isOwnerUser,
 }: ChatPanelProps) {
@@ -150,6 +152,7 @@ export function ChatPanel({
                 serverId={chat.serverId}
             />
             <ChatComposer
+                compact={compact}
                 disabledReason={disabledReason}
                 editError={editError}
                 editTarget={editingMessage}

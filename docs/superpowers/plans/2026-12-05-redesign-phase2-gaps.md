@@ -48,6 +48,11 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - [U12] Chọn loa đầu ra — phụ thuộc trình duyệt hỗ trợ lựa chọn thiết bị âm thanh đầu ra; khi không hỗ trợ dùng loa mặc định.
 - [U13] Quyền tắt mic — backend chỉ cho người điều phối cuộc gọi đang hiện diện, không dựa trên vai trò chủ server — hiện tại: chỉ hiện điều khiển khi người điều phối đủ điều kiện.
 
+- [U14] Lọc thông báo theo tab — API chỉ hỗ trợ phân trang, chưa lọc theo loại hoặc trạng thái — hiện tại: lọc trong trang đã tải; cần chuyển sang lọc ở server để phân trang chính xác theo tab.
+- [U14] Đánh dấu tất cả đã đọc — chưa có API tương ứng — hiện tại: nút placeholder bị vô hiệu hóa.
+- [U14] Tên, ảnh người gửi và hình thu nhỏ đối tượng — API thông báo chỉ trả actorUserId và relatedEntityId — hiện tại: dùng avatar và hình minh họa placeholder.
+- [U14] Thông báo trạng thái tài liệu — API chỉ trả ID submission, chưa có trang đích phù hợp; hiện tại chỉ đánh dấu đã đọc, riêng tài liệu bị từ chối liên kết tới trang tải lên.
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.

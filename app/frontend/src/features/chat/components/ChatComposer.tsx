@@ -32,6 +32,7 @@ const COUNTER_VISIBLE_FROM = MAX_CHAT_MESSAGE_LENGTH - 200;
 
 interface ChatComposerProps {
     serverName?: string;
+    compact?: boolean;
     disabledReason?: string;
     onSend: (content: string, attachments: ChatAttachmentDraft[]) => void;
     /** Tin đang được trả lời */
@@ -48,6 +49,7 @@ interface ChatComposerProps {
 
 export function ChatComposer({
     serverName,
+    compact = false,
     disabledReason,
     onSend,
     replyTarget,
@@ -180,7 +182,10 @@ export function ChatComposer({
 
     return (
         <form
-            className="bg-surface px-3 pb-4 pt-2 sm:px-6"
+            className={cn(
+                'bg-surface pb-4 pt-2',
+                compact ? 'px-2' : 'px-3 sm:px-6'
+            )}
             onSubmit={handleSubmit}
         >
             <label className="sr-only" htmlFor={inputId}>
@@ -225,7 +230,8 @@ export function ChatComposer({
             />
             <div
                 className={cn(
-                    'flex items-end gap-2 rounded-xl border border-line bg-surface px-3 py-2 shadow-e2 transition-colors focus-within:border-brand focus-within:ring-3 focus-within:ring-focus/20',
+                    'flex items-end rounded-xl border border-line bg-surface shadow-e2 transition-colors focus-within:border-brand focus-within:ring-3 focus-within:ring-focus/20',
+                    compact ? 'gap-1 px-1.5 py-1' : 'gap-2 px-3 py-2',
                     isDisabled && 'opacity-70'
                 )}
             >
@@ -235,7 +241,10 @@ export function ChatComposer({
                     disabled
                     size="icon"
                     variant="ghost"
-                    className="hidden size-9 min-h-9 shrink-0 sm:inline-flex"
+                    className={cn(
+                        'hidden size-9 min-h-9 shrink-0',
+                        !compact && 'sm:inline-flex'
+                    )}
                 >
                     <Paperclip aria-hidden="true" className="size-5" />
                 </Button>
@@ -251,7 +260,7 @@ export function ChatComposer({
                 </Button>
                 <textarea
                     aria-describedby={hintId}
-                    className="max-h-40 min-h-6 flex-1 resize-none bg-transparent py-1.5 text-body text-foreground outline-none placeholder:text-placeholder disabled:cursor-not-allowed"
+                    className="max-h-40 min-h-6 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-body text-foreground outline-none placeholder:text-placeholder disabled:cursor-not-allowed"
                     disabled={isDisabled || isSavingEdit}
                     id={inputId}
                     onChange={(event) => setContent(event.target.value)}

@@ -47,6 +47,7 @@ export function CallChat({
     const isOwnerUser = useCallback((id: string) => owners.has(id), [owners]);
     return (
         <ChatPanel
+            compact
             chat={chat}
             currentUserId={user?.id}
             getSenderName={getSenderName}

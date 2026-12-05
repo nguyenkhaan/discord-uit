@@ -16,6 +16,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
+import { Notice } from '@/components/common/Notice';
 import { useAuth } from '@/context/useAuth';
 import { CallChat } from '@/features/call/components/CallChat';
 import { CallSidePanel } from '@/features/call/components/CallSidePanel';
@@ -459,9 +460,12 @@ export default function CallRoomPage() {
                     )}
 
                     {(call.error || actionError) && call.status !== 'error' && (
-                        <div className="mx-auto mb-3 max-w-2xl rounded-xl bg-rose-500/10 px-4 py-3 text-center text-sm text-rose-200">
+                        <Notice
+                            tone="neg"
+                            className="mx-auto mb-3 w-full max-w-2xl"
+                        >
                             {actionError || call.error}
-                        </div>
+                        </Notice>
                     )}
 
                     <footer className="flex flex-col items-center gap-3 px-4 py-4">
