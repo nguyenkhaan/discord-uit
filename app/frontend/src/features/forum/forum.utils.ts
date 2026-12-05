@@ -2,7 +2,6 @@ import type { JSONContent } from '@tiptap/react';
 
 import type {
     ForumComment,
-    ForumPostSort,
     ForumReactionSummary,
     ForumReactionType,
 } from '@/features/forum/forum.type';
@@ -101,16 +100,6 @@ export function formatForumTime(
 }
 
 export const MAX_FORUM_COMMENT_LENGTH = 5_000;
-
-export const FORUM_SORT_OPTIONS: { value: ForumPostSort; label: string }[] = [
-    { value: 'NEWEST', label: 'Mới nhất' },
-    { value: 'ACTIVE', label: 'Hoạt động gần đây' },
-    { value: 'TOP', label: 'Nhiều bình luận' },
-];
-
-export function isForumPostSort(value: string | null): value is ForumPostSort {
-    return FORUM_SORT_OPTIONS.some((option) => option.value === value);
-}
 
 export interface ForumCommentReply {
     comment: ForumComment;

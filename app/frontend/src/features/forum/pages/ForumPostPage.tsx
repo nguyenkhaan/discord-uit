@@ -1,5 +1,5 @@
 import { ArrowLeft, Pencil } from 'lucide-react';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { buttonVariants } from '@/components/common/buttonVariants';
@@ -17,6 +17,8 @@ import { useForumComments } from '@/features/forum/forum-comment.hooks';
 import { usePostReactionMutation } from '@/features/forum/forum-reaction.hooks';
 import { useForumPost } from '@/features/forum/forum.hooks';
 import { FORUM_POST_STATUS_META } from '@/features/forum/forum.status';
+import { toRecentForumPost } from '@/features/forum/forum-feed.utils';
+import { useRecentForumPosts } from '@/features/forum/forum-recent.hooks';
 import { getApiErrorStatus } from '@/lib/api-error';
 
 /** U09 — Đọc bài, bình luận và timeline */
@@ -31,6 +33,14 @@ export default function ForumPostPage() {
         Boolean(post) && (status === undefined || status === 'APPROVED');
     const commentsQuery = useForumComments(postId, isPublic);
     const reactionMutation = usePostReactionMutation(postId);
+    const { remember } = useRecentForumPosts();
+
+    // Lưu bài công khai vào "Bài viết gần đây" của trang Diễn đàn
+    useEffect(() => {
+        if (!post || !isPublic) return;
+        const entry = toRecentForumPost(post);
+        if (entry) remember(entry);
+    }, [post, isPublic, remember]);
 
     // Bình luận còn hiện theo thời gian, dùng cho timeline
     const timelineComments = useMemo(

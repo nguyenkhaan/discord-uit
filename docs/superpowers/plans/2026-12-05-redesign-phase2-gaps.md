@@ -22,9 +22,18 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - [U05] Số trang tệp đang tải lên — cần trích số trang (client hoặc API) — hiện tại: chỉ hiển thị dung lượng và loại tệp.
 - [U05] Giới hạn tệp — thiết kế ghi "PDF, DOCX · tối đa 20 MB", backend/validate hiện cho PDF, DOCX, PPTX, TXT tối đa 5 MB — hiện tại: hiển thị đúng giới hạn thật, cần chốt lại giới hạn ở Phase 2.
 
+- [U06] Số vote và ảnh trên thẻ bài viết — cần `reactions` và ảnh đại diện trong `ForumPostSummaryResponse` — hiện tại: nút vote dẫn vào bài viết để bình chọn, không hiện số; không có ảnh.
+- [U06] Báo cáo bài viết — cần API báo cáo nội dung — hiện tại: nút báo cáo bị khoá.
+- [U06] Tab "Chưa có trả lời" — cần API lọc bài chưa có bình luận — hiện tại: lọc trên các trang đã tải.
+- [U06] Thống kê "Bài của tôi" — cần endpoint đếm bài của tôi theo trạng thái — hiện tại: đếm trên trang đầu của danh sách bài của tôi.
+- [U06] "Bài viết gần đây" — chưa có lịch sử xem phía server — hiện tại: lưu trong trình duyệt (localStorage `uitc-forum-recent`).
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.
 - Giữ header điện thoại trên thư viện và server cho đến khi các header riêng được triển khai ở Task 9 và Task 17, để không mất quyền truy cập tài khoản.
 - U05 bỏ ô Slug (không có trong thiết kế); slug do backend sinh vì trường này tuỳ chọn.
 - Từ U02 trở đi khung trong trang rộng tối đa 1440px (U02–U05 đã áp); chữ và component có thể lớn hơn HTML một chút cho desktop. U01 Trang chủ giữ nguyên.
+- U06 aside làm theo thiết kế (Bài của tôi + Bài viết gần đây) thay cho mô tả trong plan (chủ đề phổ biến + bài nổi bật); chủ đề phổ biến hiển thị thành hàng chip phía trên.
+- U06 bỏ cột lọc cũ; từ khoá tìm qua ô tìm kiếm trên header (`/forum?q=`), có dòng "Kết quả cho …" để xoá từ khoá.
+- Pill vote (`ForumReactionButtons`) hiển thị điểm = thích − không thích; số thích/không thích riêng nằm trong `aria-label`.

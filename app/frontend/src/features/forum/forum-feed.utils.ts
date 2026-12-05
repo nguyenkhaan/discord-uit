@@ -1,0 +1,119 @@
+import type {
+    ForumPost,
+    ForumPostSort,
+    ForumPostStatus,
+    ForumPostSummary,
+    MyForumPost,
+} from '@/features/forum/forum.type';
+
+/** Tab của feed (U06): mới nhất, sôi nổi (nhiều bình luận), chưa có trả lời. */
+export type ForumFeedTab = 'newest' | 'hot' | 'unanswered';
+
+const FEED_TABS: readonly ForumFeedTab[] = ['newest', 'hot', 'unanswered'];
+
+/** Đọc tab từ `?tab=`; giá trị lạ hoặc thiếu là `newest`. */
+export function parseForumFeedTab(value: string | null): ForumFeedTab {
+    return FEED_TABS.includes(value as ForumFeedTab)
+        ? (value as ForumFeedTab)
+        : 'newest';
+}
+
+/** Thứ tự gửi lên API cho từng tab. */
+export function forumFeedTabSort(tab: ForumFeedTab): ForumPostSort {
+    return tab === 'hot' ? 'TOP' : 'NEWEST';
+}
+
+/**
+ * API chưa lọc được bài chưa có bình luận, nên tab "Chưa có trả lời" lọc trên
+ * các trang đã tải.
+ */
+export function filterForumFeedPosts(
+    posts: ForumPostSummary[],
+    tab: ForumFeedTab
+): ForumPostSummary[] {
+    return tab === 'unanswered'
+        ? posts.filter((post) => (post.commentCount ?? 0) === 0)
+        : posts;
+}
+
+export type MyForumPostCounts = Record<
+    Extract<ForumPostStatus, 'APPROVED' | 'PENDING_REVIEW' | 'REJECTED'>,
+    number
+>;
+
+/** Đếm bài của tôi theo trạng thái cho khối "Bài của tôi". */
+export function countMyForumPosts(posts: MyForumPost[]): MyForumPostCounts {
+    const counts: MyForumPostCounts = {
+        APPROVED: 0,
+        PENDING_REVIEW: 0,
+        REJECTED: 0,
+    };
+    for (const post of posts) {
+        if (post.status && post.status in counts) {
+            counts[post.status as keyof MyForumPostCounts] += 1;
+        }
+    }
+    return counts;
+}
+
+/** Bài đã xem gần đây, lưu trong trình duyệt. */
+export interface RecentForumPost {
+    id: string;
+    title: string;
+    topic?: string;
+    authorName?: string;
+    anonymous: boolean;
+}
+
+export const RECENT_FORUM_POSTS_KEY = 'uitc-forum-recent';
+export const MAX_RECENT_FORUM_POSTS = 4;
+
+function isRecentForumPost(value: unknown): value is RecentForumPost {
+    if (typeof value !== 'object' || value === null) return false;
+    const entry = value as Record<string, unknown>;
+    return (
+        typeof entry.id === 'string' &&
+        typeof entry.title === 'string' &&
+        typeof entry.anonymous === 'boolean'
+    );
+}
+
+/** Đọc danh sách đã lưu; dữ liệu hỏng thì coi như rỗng. */
+export function parseRecentForumPosts(raw: string | null): RecentForumPost[] {
+    if (!raw) return [];
+    try {
+        const value: unknown = JSON.parse(raw);
+        return Array.isArray(value)
+            ? value.filter(isRecentForumPost).slice(0, MAX_RECENT_FORUM_POSTS)
+            : [];
+    } catch {
+        return [];
+    }
+}
+
+/** Đưa bài vừa xem lên đầu, bỏ bản trùng và giữ tối đa `MAX_RECENT_FORUM_POSTS`. */
+export function addRecentForumPost(
+    list: RecentForumPost[],
+    entry: RecentForumPost
+): RecentForumPost[] {
+    return [entry, ...list.filter((item) => item.id !== entry.id)].slice(
+        0,
+        MAX_RECENT_FORUM_POSTS
+    );
+}
+
+/**
+ * Rút gọn chi tiết bài thành mục lịch sử. Chỉ lưu bài đã duyệt; bài ẩn danh
+ * chỉ có biệt danh nên không lộ danh tính.
+ */
+export function toRecentForumPost(post: ForumPost): RecentForumPost | null {
+    if (!post.id || !post.title) return null;
+    if (post.status && post.status !== 'APPROVED') return null;
+    return {
+        id: post.id,
+        title: post.title,
+        topic: post.topics?.[0],
+        authorName: post.authorName,
+        anonymous: Boolean(post.anonymous),
+    };
+}

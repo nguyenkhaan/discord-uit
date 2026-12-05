@@ -1,5 +1,6 @@
-import { Hash } from 'lucide-react';
 import { Link } from 'react-router-dom';
+
+import { cn } from '@/lib/utils';
 
 interface ForumTopicTagsProps {
     topics: string[] | undefined;
@@ -7,7 +8,10 @@ interface ForumTopicTagsProps {
     isLinkable?: boolean;
 }
 
-/** Các chủ đề của bài */
+const tagClass =
+    'inline-flex h-6 items-center rounded-full border border-line bg-surface px-2.5 text-caption text-muted';
+
+/** Các chủ đề của bài dạng chip `#chu-de`. */
 export function ForumTopicTags({
     topics,
     isLinkable = false,
@@ -16,30 +20,23 @@ export function ForumTopicTags({
 
     return (
         <ul aria-label="Chủ đề" className="flex flex-wrap gap-1.5">
-            {topics.map((topic) => {
-                const content = (
-                    <>
-                        <Hash aria-hidden="true" className="size-3" />
-                        {topic}
-                    </>
-                );
-                const className =
-                    'inline-flex items-center gap-0.5 rounded-full bg-brand-subtle px-2 py-0.5 text-caption font-medium text-brand';
-                return (
-                    <li key={topic}>
-                        {isLinkable ? (
-                            <Link
-                                className={`${className} hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus`}
-                                to={`/forum?topic=${encodeURIComponent(topic)}`}
-                            >
-                                {content}
-                            </Link>
-                        ) : (
-                            <span className={className}>{content}</span>
-                        )}
-                    </li>
-                );
-            })}
+            {topics.map((topic) => (
+                <li key={topic}>
+                    {isLinkable ? (
+                        <Link
+                            className={cn(
+                                tagClass,
+                                'transition-colors hover:bg-hovered hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+                            )}
+                            to={`/forum?topic=${encodeURIComponent(topic)}`}
+                        >
+                            #{topic}
+                        </Link>
+                    ) : (
+                        <span className={tagClass}>#{topic}</span>
+                    )}
+                </li>
+            ))}
         </ul>
     );
 }

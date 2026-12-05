@@ -1,87 +1,163 @@
-import { Clock, MessageSquare } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import {
+    ArrowDown,
+    ArrowUp,
+    Ellipsis,
+    Flag,
+    Link2,
+    MessageCircle,
+    Pencil,
+    Share,
+} from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 
-import { ForumAuthor } from '@/features/forum/components/ForumAuthor';
-import { ForumTopicTags } from '@/features/forum/components/ForumTopicTags';
+import {
+    DropdownMenu,
+    type DropdownMenuItem,
+} from '@/components/common/DropdownMenu';
+import { UserAvatar } from '@/components/common/UserAvatar';
+import { forumActionVariants } from '@/features/forum/components/forumActionVariants';
 import type { ForumPostSummary } from '@/features/forum/forum.type';
 import { formatForumTime } from '@/features/forum/forum.utils';
+import { showToast } from '@/lib/toast';
 
 interface ForumPostCardProps {
     post: ForumPostSummary;
 }
 
-/** Một bài trong danh sách: nội dung bên trái, số bình luận và hoạt động gần nhất bên phải */
+async function copyPostLink(postId: string) {
+    try {
+        await navigator.clipboard.writeText(
+            `${window.location.origin}/forum/${postId}`
+        );
+        showToast('Đã sao chép liên kết bài viết.');
+    } catch {
+        showToast('Không thể sao chép liên kết.');
+    }
+}
+
+/** Một bài trong feed (`.frow`): tác giả, tiêu đề, trích đoạn và hàng hành động. */
 export function ForumPostCard({ post }: ForumPostCardProps) {
-    const commentCount = post.commentCount ?? 0;
+    const navigate = useNavigate();
+    const postId = post.id ?? '';
+    const href = `/forum/${postId}`;
+    const author = post.authorName || 'Thành viên';
+    const topics = post.topics ?? [];
+    const menuItems: DropdownMenuItem[] = [
+        {
+            key: 'copy',
+            label: 'Sao chép liên kết',
+            icon: Link2,
+            onSelect: () => void copyPostLink(postId),
+        },
+        ...(post.mine
+            ? [
+                  {
+                      key: 'edit',
+                      label: 'Sửa bài',
+                      icon: Pencil,
+                      onSelect: () => navigate(`${href}/edit`),
+                  },
+              ]
+            : []),
+    ];
 
     return (
-        <article className="relative flex gap-4 rounded-xl border border-line-subtle bg-surface p-4 transition-colors focus-within:ring-2 focus-within:ring-focus hover:border-line-brand sm:p-5">
-            <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="min-w-0 text-lg font-bold text-heading">
-                        {/* Cả thẻ bấm được nhờ after:absolute */}
-                        <Link
-                            className="outline-none after:absolute after:inset-0 hover:text-brand"
-                            to={`/forum/${post.id}`}
-                        >
-                            {post.title}
-                        </Link>
-                    </h2>
-                    {post.mine && (
-                        <span className="rounded-md bg-brand-subtle px-2 py-0.5 text-xs font-medium text-brand">
-                            Của bạn
-                        </span>
+        <article className="relative rounded-xl border-b border-line p-4 transition-[background,box-shadow,border-color] focus-within:border-transparent focus-within:bg-surface focus-within:shadow-e1 hover:border-transparent hover:bg-surface hover:shadow-e1">
+            <div className="flex items-center gap-2 text-label">
+                <UserAvatar
+                    name={author}
+                    size={24}
+                    anonymous={post.anonymous}
+                    className={post.anonymous ? 'text-[10px]' : undefined}
+                />
+                <span className="min-w-0 truncate font-semibold text-strong">
+                    {author}
+                </span>
+                <span className="min-w-0 truncate text-faint">
+                    {topics.map((topic) => ` · #${topic}`).join('')}
+                    {post.createdAt && (
+                        <>
+                            {' · '}
+                            <time dateTime={post.createdAt}>
+                                {formatForumTime(post.createdAt)}
+                            </time>
+                        </>
                     )}
-                </div>
+                </span>
+                {post.mine && (
+                    <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-accent-soft px-2 text-caption font-semibold text-accent-ink">
+                        Của bạn
+                    </span>
+                )}
+                <DropdownMenu
+                    label="Tuỳ chọn bài viết"
+                    items={menuItems}
+                    triggerIcon={Ellipsis}
+                    className="relative z-10 ml-auto text-faint"
+                />
+            </div>
+
+            <div className="mt-2 flex flex-col gap-1.5">
+                <h2 className="text-[17px] leading-[1.4] font-semibold text-strong">
+                    {/* Cả thẻ bấm được nhờ after:absolute; hàng hành động nằm trên lớp này. */}
+                    <Link
+                        className="outline-none after:absolute after:inset-0 after:rounded-xl hover:text-accent-ink"
+                        to={href}
+                    >
+                        {post.title}
+                    </Link>
+                </h2>
                 {post.excerpt && (
-                    <p className="mt-1.5 line-clamp-2 text-body-sm text-muted">
+                    <p className="line-clamp-2 text-section text-muted">
                         {post.excerpt}
                     </p>
                 )}
-                <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <ForumAuthor
-                        anonymous={post.anonymous}
-                        createdAt={post.createdAt}
-                        name={post.authorName}
-                    />
-                    <ForumTopicTags isLinkable topics={post.topics} />
-                </div>
-                {/* Trên màn hình nhỏ, số liệu nằm dưới */}
-                <p className="mt-3 flex items-center gap-4 text-caption text-muted sm:hidden">
-                    <span className="inline-flex items-center gap-1">
-                        <MessageSquare
-                            aria-hidden="true"
-                            className="size-3.5"
-                        />
-                        {commentCount} bình luận
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                        <Clock aria-hidden="true" className="size-3.5" />
-                        {formatForumTime(post.lastActivityAt)}
-                    </span>
-                </p>
             </div>
 
-            <dl className="hidden w-32 shrink-0 flex-col items-end justify-center gap-2 border-l border-line-subtle pl-4 text-right sm:flex">
-                <div>
-                    <dt className="sr-only">Bình luận</dt>
-                    <dd className="flex items-center justify-end gap-1.5 text-lg font-bold text-heading">
-                        <MessageSquare
-                            aria-hidden="true"
-                            className="size-4 text-muted"
-                        />
-                        {commentCount}
-                    </dd>
-                </div>
-                <div>
-                    <dt className="text-caption text-muted">Hoạt động</dt>
-                    <dd className="text-sm text-foreground-secondary">
-                        <time dateTime={post.lastActivityAt}>
-                            {formatForumTime(post.lastActivityAt)}
-                        </time>
-                    </dd>
-                </div>
-            </dl>
+            <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2">
+                {/* Danh sách chưa có số reaction; bình chọn ngay trong bài viết. */}
+                <Link
+                    to={href}
+                    aria-label="Bình chọn trong bài viết"
+                    className={forumActionVariants({
+                        className: 'gap-1 px-2.5',
+                    })}
+                >
+                    <ArrowUp size={14} strokeWidth={1.6} aria-hidden="true" />
+                    <ArrowDown size={14} strokeWidth={1.6} aria-hidden="true" />
+                </Link>
+                <Link
+                    to={`${href}#binh-luan`}
+                    aria-label={`${post.commentCount ?? 0} bình luận`}
+                    className={forumActionVariants()}
+                >
+                    <MessageCircle
+                        size={14}
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                    />
+                    <span className="tabular-nums">
+                        {post.commentCount ?? 0}
+                    </span>
+                </Link>
+                <button
+                    type="button"
+                    onClick={() => void copyPostLink(postId)}
+                    className={forumActionVariants()}
+                >
+                    <Share size={14} strokeWidth={1.6} aria-hidden="true" />
+                    Chia sẻ
+                </button>
+                <button
+                    type="button"
+                    disabled
+                    aria-label="Báo cáo"
+                    title="Báo cáo (sắp có)"
+                    className={forumActionVariants({ iconOnly: true })}
+                >
+                    <Flag size={14} strokeWidth={1.6} aria-hidden="true" />
+                </button>
+            </div>
         </article>
     );
 }

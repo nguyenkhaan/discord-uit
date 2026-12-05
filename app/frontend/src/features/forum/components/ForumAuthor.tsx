@@ -1,5 +1,3 @@
-import { VenetianMask } from 'lucide-react';
-
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { formatForumTime } from '@/features/forum/forum.utils';
 
@@ -9,27 +7,23 @@ interface ForumAuthorProps {
     createdAt: string | undefined;
 }
 
-/** Tác giả và thời gian đăng; ẩn danh hiện mặt nạ và biệt danh trong bài */
+/** Tác giả và thời gian đăng; bài ẩn danh chỉ hiện biệt danh với avatar "?". */
 export function ForumAuthor({ name, anonymous, createdAt }: ForumAuthorProps) {
     const displayName = name || 'Thành viên';
 
     return (
-        <p className="flex min-w-0 items-center gap-2 text-sm text-muted">
-            {anonymous ? (
-                <span
-                    aria-hidden="true"
-                    className="grid size-8 shrink-0 place-items-center rounded-full bg-heading text-on-brand"
-                >
-                    <VenetianMask className="size-4" />
-                </span>
-            ) : (
-                <UserAvatar name={displayName} size={32} />
-            )}
-            <span className="truncate font-semibold text-foreground-secondary">
+        <p className="flex min-w-0 items-center gap-2 text-label text-faint">
+            <UserAvatar
+                name={displayName}
+                size={28}
+                anonymous={anonymous}
+                className={anonymous ? 'text-caption' : undefined}
+            />
+            <span className="truncate font-semibold text-strong">
                 {displayName}
             </span>
             {anonymous && (
-                <span className="shrink-0 rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-muted">
+                <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-raised px-2 text-caption font-semibold text-muted">
                     Ẩn danh
                 </span>
             )}

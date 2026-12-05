@@ -19,9 +19,16 @@ export interface DropdownMenuProps {
     label: string;
     items: DropdownMenuItem[];
     className?: string;
+    /** Icon của nút mở menu; mặc định dấu ba chấm dọc. */
+    triggerIcon?: LucideIcon;
 }
 
-export function DropdownMenu({ label, items, className }: DropdownMenuProps) {
+export function DropdownMenu({
+    label,
+    items,
+    className,
+    triggerIcon: TriggerIcon = EllipsisVertical,
+}: DropdownMenuProps) {
     const menuId = useId();
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -81,7 +88,7 @@ export function DropdownMenu({ label, items, className }: DropdownMenuProps) {
                 size="icon"
                 variant="ghost"
             >
-                <EllipsisVertical aria-hidden="true" className="size-4" />
+                <TriggerIcon aria-hidden="true" className="size-4" />
             </Button>
 
             {isOpen && (
@@ -98,8 +105,8 @@ export function DropdownMenu({ label, items, className }: DropdownMenuProps) {
                                 className={cn(
                                     'flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none',
                                     item.tone === 'danger'
-                                        ? 'text-feedback-danger hover:bg-danger-subtle focus-visible:bg-danger-subtle'
-                                        : 'text-foreground hover:bg-hovered focus-visible:bg-hovered'
+                                        ? 'text-neg hover:bg-neg-bg focus-visible:bg-neg-bg'
+                                        : 'text-default hover:bg-hovered focus-visible:bg-hovered'
                                 )}
                                 key={item.key}
                                 onClick={() => {

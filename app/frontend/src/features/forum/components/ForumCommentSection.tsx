@@ -68,6 +68,7 @@ export function ForumCommentSection({
 
     return (
         <section
+            id="binh-luan"
             aria-labelledby="forum-comments-title"
             className="mt-6 rounded-xl border border-line-subtle bg-surface p-5 sm:p-7"
         >
@@ -112,11 +113,7 @@ export function ForumCommentSection({
                         role="alert"
                     >
                         <span>Không tải được bình luận.</span>
-                        <Button
-                            onClick={onRetry}
-                            size="md"
-                            variant="ghost"
-                        >
+                        <Button onClick={onRetry} size="md" variant="ghost">
                             Thử lại
                         </Button>
                     </div>
