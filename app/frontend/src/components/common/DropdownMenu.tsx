@@ -19,9 +19,19 @@ export interface DropdownMenuProps {
     label: string;
     items: DropdownMenuItem[];
     className?: string;
+    /** Icon của nút mở menu, mặc định là ⋮ */
+    icon?: LucideIcon;
+    /** Chữ hiện cạnh icon; bỏ trống thì nút chỉ có icon */
+    triggerLabel?: string;
 }
 
-export function DropdownMenu({ label, items, className }: DropdownMenuProps) {
+export function DropdownMenu({
+    label,
+    items,
+    className,
+    icon: TriggerIcon = EllipsisVertical,
+    triggerLabel,
+}: DropdownMenuProps) {
     const menuId = useId();
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -75,13 +85,14 @@ export function DropdownMenu({ label, items, className }: DropdownMenuProps) {
                 aria-expanded={isOpen}
                 aria-haspopup="menu"
                 aria-label={label}
-                className="size-8 min-h-8"
+                className={triggerLabel ? 'min-h-9' : 'size-8 min-h-8'}
                 onClick={() => setIsOpen((open) => !open)}
                 ref={triggerRef}
-                size="icon"
+                size={triggerLabel ? 'compact' : 'icon'}
                 variant="ghost"
             >
-                <EllipsisVertical aria-hidden="true" className="size-4" />
+                <TriggerIcon aria-hidden="true" className="size-4" />
+                {triggerLabel && <span aria-hidden="true">{triggerLabel}</span>}
             </Button>
 
             {isOpen && (

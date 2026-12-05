@@ -158,6 +158,8 @@ export function ForumCommentItem({
                         {isEditing ? (
                             <div className="mt-2">
                                 <ForumCommentForm
+                                    actionLabel="Sửa"
+                                    authorName={name}
                                     autoFocus
                                     errorMessage={
                                         updateMutation.isError
@@ -174,7 +176,8 @@ export function ForumCommentItem({
                                     onSubmit={(content) => saveEdit(content)}
                                     placeholder="Nội dung bình luận"
                                     showAnonymousOption={false}
-                                    submitLabel="Lưu"
+                                    showAvatar={false}
+                                    submitLabel="Lưu bình luận"
                                 />
                             </div>
                         ) : (
@@ -244,8 +247,8 @@ export function ForumCommentItem({
                 confirmLabel="Xoá bình luận"
                 description={
                     <>
-                        Bình luận sẽ bị ẩn. Nếu đã có người trả lời, chỗ này hiện
-                        “Bình luận đã bị xoá” để giữ mạch trả lời.
+                        Bình luận sẽ bị ẩn. Nếu đã có người trả lời, chỗ này
+                        hiện “Bình luận đã bị xoá” để giữ mạch trả lời.
                         {deleteMutation.isError && (
                             <span
                                 className="mt-2 block text-feedback-danger"
