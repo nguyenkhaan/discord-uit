@@ -55,6 +55,7 @@ Mỗi task màn hình làm theo các bước sau; task chỉ ghi phần riêng (
 ### Task 1: Design tokens, font và theme (dark/light)
 
 **Files:**
+
 - Modify: `app/frontend/src/index.css` (viết lại)
 - Modify: `app/frontend/index.html` (lang `vi`, title `UIT Connect`, Google Fonts, script chống nháy theme)
 - Create: `app/frontend/src/lib/theme.ts`
@@ -65,6 +66,7 @@ Mỗi task màn hình làm theo các bước sau; task chỉ ghi phần riêng (
 - Test: `app/frontend/tests/lib/theme.test.ts`, `app/frontend/tests/context/ThemeProvider.test.tsx`, `app/frontend/tests/lib/utils.test.ts` (thêm case)
 
 **Interfaces:**
+
 - Produces (`@/lib/theme`):
   - `type ThemePreference = 'light' | 'dark' | 'system'`
   - `type ResolvedTheme = 'light' | 'dark'`
@@ -119,7 +121,7 @@ describe('resolveTheme', () => {
   - màu: `page→app-bg`, `surface-subtle→raised`, `heading→strong`, `foreground→text`, `foreground-secondary→text`, `subtle→faint`, `placeholder→faint`, `on-brand→on-accent`, `brand→accent`, `brand-start→accent`, `brand-active→accent-hover`, `brand-subtle→accent-soft`, `brand-subtle-hover→accent-soft`, `brand-panel→accent`, `focus→accent`, `line-muted→rule`, `line-subtle→rule`, `line-brand→accent-soft`, `line-brand-hover→accent`, `danger-subtle→neg-bg`, `success-subtle→pos-bg`, `warning-subtle→warn-bg`, `info-subtle→info-bg`, `violet-subtle→accent-soft`, `feedback-danger→neg`, `feedback-danger-border→neg`, `feedback-success→pos`, `feedback-warning→warn`, `feedback-warning-accent→warn`, `feedback-violet→accent-ink`, `info-accent→info`;
   - shadow: `auth-card→e2`, `soft→e1`, `auth-action→e1`, `auth-focus→0 0 0 3px var(--accent-soft)`, `auth-focus-danger→0 0 0 3px var(--neg-bg)`;
   - cỡ chữ: `body-sm→13px`, `body-lg→15px`, `display→28px` (giữ `body`/`title`/`caption` với giá trị mới); font `heading→sans`; `tracking-tightest→-0.02em`; `leading-tight|normal|relaxed` giữ nguyên.
-  Ghi danh sách tên alias này vào comment đầu khối — Task 29 dùng đúng danh sách đó để grep.
+    Ghi danh sách tên alias này vào comment đầu khối — Task 29 dùng đúng danh sách đó để grep.
 - [ ] **Step 8: Chạy** `bun test && bun run type-check && bun run lint` → sạch. Mở `bun run dev`, đổi `localStorage.uitc-theme` giữa `dark`/`light`/`system`, reload: không nháy, màu nền đúng `#121212` / `#F3F5FA`.
 - [ ] **Step 9: Commit** `feat(ui): add design tokens and dark/light theme`.
 
@@ -128,6 +130,7 @@ describe('resolveTheme', () => {
 ### Task 2: Primitive components theo thiết kế
 
 **Files:**
+
 - Modify: `src/components/common/buttonVariants.ts`, `Button.tsx`, `inputVariants.ts`, `Input.tsx`, `Modal.tsx`, `modalVariants.ts`, `Tabs.tsx`, `Skeleton.tsx`, `SelectBox.tsx`, `MultiSelectBox.tsx`, `SearchableSelectMenu.tsx`, `DropdownMenu.tsx`, `ConfirmDialog.tsx`, `UserAvatar.tsx`
 - Create: `src/components/common/Pill.tsx` + `pillVariants.ts`, `Chip.tsx`, `Card.tsx` + `cardVariants.ts`, `Toggle.tsx`, `Checkbox.tsx`, `CountBadge.tsx`, `Kbd.tsx`, `PlaceholderPic.tsx`, `EmptyState.tsx`, `Notice.tsx`, `Progress.tsx`
 - Create: `src/lib/hue.ts`
@@ -137,18 +140,19 @@ describe('resolveTheme', () => {
 
 **Bảng ánh xạ call site:**
 
-| Component | Cũ | Mới |
-|---|---|---|
-| Button | mặc định `variant` = `primary` | giữ `primary` làm mặc định |
-| Button | mặc định `size` = `default` (56px) | mặc định `md` (32px) — call site không ghi `size` sẽ nhỏ lại; kiểm tra trực quan các form auth/upload/editor ở các task màn hình |
-| Button | `size="compact"` / `"default"` / `"icon"` / `"tab"` | `md` / `lg` / `icon` / dùng `Tabs` |
-| Button | `variant="secondary"` (viền brand) | `secondary` = `.btn` viền `control` trung tính (đổi hình thức là chủ ý) |
-| Button | `variant="tab"` | dùng `Tabs` |
-| Input | `size="compact"` / `"default"` | `md` (36px) / `lg` (44px, radius 12px, `shadow-e1`) |
-| Input | `status`, `startIcon`, `endAdornment` | **giữ nguyên tên prop**; `status="error"` → viền `neg` |
-| UserAvatar | `size="sm"` / `"md"`, prop `tone` | `size={32}` / `size={40}`, bỏ `tone` |
+| Component  | Cũ                                                         | Mới                                                                                                                                                |
+| ---------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Button     | mặc định `variant` = `primary`                       | giữ `primary` làm mặc định                                                                                                                   |
+| Button     | mặc định `size` = `default` (56px)                   | mặc định `md` (32px) — call site không ghi `size` sẽ nhỏ lại; kiểm tra trực quan các form auth/upload/editor ở các task màn hình |
+| Button     | `size="compact"` / `"default"` / `"icon"` / `"tab"` | `md` / `lg` / `icon` / dùng `Tabs`                                                                                                         |
+| Button     | `variant="secondary"` (viền brand)                       | `secondary` = `.btn` viền `control` trung tính (đổi hình thức là chủ ý)                                                              |
+| Button     | `variant="tab"`                                           | dùng `Tabs`                                                                                                                                      |
+| Input      | `size="compact"` / `"default"`                          | `md` (36px) / `lg` (44px, radius 12px, `shadow-e1`)                                                                                           |
+| Input      | `status`, `startIcon`, `endAdornment`                 | **giữ nguyên tên prop**; `status="error"` → viền `neg`                                                                               |
+| UserAvatar | `size="sm"` / `"md"`, prop `tone`                     | `size={32}` / `size={40}`, bỏ `tone`                                                                                                         |
 
 **Interfaces:**
+
 - Produces:
   - `Button` props: `variant: 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-fill'` (mặc định `primary`; `secondary` = viền `control`, nền trong suốt như `.btn`), `size: 'sm' | 'md' | 'lg' | 'icon' | 'icon-lg'` (28 / 32 / 40 / 32×32 / 40×40 tròn như `.ibtn`; mặc định `md`), `shape: 'default' | 'pill'`, `fullWidth: boolean`, cộng mọi prop `button`.
   - `Input` props: `size: 'md' | 'lg'` (mặc định `md`), `status: 'default' | 'error'`, `startIcon?`, `endAdornment?`; focus = `border-accent` + `ring-3 ring-accent-soft`.
@@ -190,11 +194,13 @@ describe('resolveTheme', () => {
 **Thiết kế:** `.hdr`, `.side`, `.center`, `.aside` trong `U01-trang-chu.html`; điện thoại `P01a/b/c` (`.tabbar`).
 
 **Files:**
+
 - Create: `src/components/layout/AppShell.tsx` (thay `MainLayout`), `AppHeader.tsx`, `AppSidebar.tsx`, `MobileTabBar.tsx`, `HeaderSearch.tsx`, `CreateMenu.tsx`, `ThemeToggleButton.tsx`, `UserMenu.tsx`, `PageWithAside.tsx`, `UploadPromoCard.tsx`, `src/components/layout/navigation.ts`, `src/lib/keyboard.ts`
 - Delete: `src/components/layout/MainLayout.tsx`, `src/components/layout/Sidebar.tsx`, `src/components/Header/Header.tsx`, `src/components/Avatar.tsx`, `src/pages/TestMainLayout.tsx`; test cũ `tests/components/Header/Header.test.tsx`, `tests/components/layout/Sidebar.test.tsx`, `tests/components/layout/MainLayout.test.tsx`, `tests/components/Avatar.test.tsx` (viết lại nội dung tương đương trong test mới); cập nhật `src/routes/AppRoutes.tsx` dùng `AppShell`
 - Test: `tests/lib/keyboard.test.ts`, `tests/components/layout/AppShell.test.tsx`, `tests/components/layout/AppSidebar.test.tsx`
 
 **Interfaces:**
+
 - Consumes: primitive Task 2; `useServerList` (`@/features/server/server.hooks`), `useHomeOverview().data.callingServerIds` (`@/features/dashboard/dashboard.hooks` — danh sách server đang có cuộc gọi), `useUnreadNotificationCount` (`@/features/notification/notification.hooks`), `usePopularForumTopics` (`@/features/forum/forum.hooks`, phần tử dạng `{ topic, postCount }`), `useAuth` (vai trò ở `user.systemRole`), `useTheme`, `CreateServerModal`.
 - Produces:
   - `AppShell` — route element có `<Outlet/>`; cấu trúc: `AppHeader` (sticky, `h-16`), dưới là `flex`: `AppSidebar` (`hidden md:flex w-64`) + `<main id="main-content" className="min-w-0 flex-1 pb-16 md:pb-0">`; `MobileTabBar` (`fixed bottom-0 md:hidden`).
@@ -225,6 +231,7 @@ describe('resolveTheme', () => {
 ### Task 4: Routing & luồng điều hướng
 
 **Files:**
+
 - Modify: `src/routes/AppRoutes.tsx` → tách `export function AppRouteTree()` (chỉ `<Routes>`) và `AppRoutes` (bọc `BrowserRouter`)
 - Create: `src/routes/route-guards.ts` (hàm thuần), `src/routes/GuestOnly.tsx`, `src/routes/LandingRoute.tsx`
 - Modify: `src/components/layout/AuthGuardLayout.tsx` → chỉ còn xử lý trạng thái `isInitializing` (màn tải dùng `bg-app`); việc đẩy người đã đăng nhập khỏi `/`, `/login`, `/register`, `/forgot-password` chuyển hết sang `GuestOnly` (tạm render placeholder có chữ "UIT Connect" + link Đăng nhập/Đăng ký; Task 5 thay bằng trang thật)
@@ -234,19 +241,20 @@ describe('resolveTheme', () => {
 - Test: `tests/routes/AppRouteTree.test.tsx`
 
 **Interfaces:**
+
 - Produces: `AppRouteTree()`; `route-guards.ts`: `resolveGuestRedirect(isAuthenticated: boolean): string | null` (đã đăng nhập → `'/home'`, chưa → `null`) và `LEGACY_REDIRECTS: Readonly<Record<string, string>>` = `{ '/change-password': '/settings', '/change-email': '/settings' }`; `GuestOnly` dùng `resolveGuestRedirect` để trả `<Navigate replace/>`; bảng route cuối cùng:
 
-| Route | Element | Layout |
-|---|---|---|
-| `/` | `LandingRoute` trong `GuestOnly` | không |
-| `/login`, `/register`, `/forgot-password` | page auth trong `GuestOnly` | không |
-| `/reset-password` | `ResetPasswordPage` (không bọc GuestOnly) | không |
-| `/invite/:token` | `InviteJoinPage` trong `AuthGuard` | không |
-| `/servers/:serverId/call` | `CallRoomPage` trong `AuthGuard` | không |
-| `/home`, `/documents`, `/documents/upload`, `/documents/:slug`, `/documents/collections/:slug`, `/forum`, `/forum/new`, `/forum/:postId`, `/forum/:postId/edit`, `/servers`, `/servers/:serverId`, `/notifications`, `/settings` | page tương ứng | `AppShell` trong `AuthGuard` |
-| `/change-password`, `/change-email` | `<Navigate to="/settings" replace/>` | — |
-| `/admin/*` | như hiện tại | `AdminLayout` |
-| `*` | `NotFound` | `AppShell` nếu đã đăng nhập, đứng riêng nếu chưa |
+| Route                                                                                                                                                                                                                                                      | Element                                       | Layout                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------- |
+| `/`                                                                                                                                                                                                                                                      | `LandingRoute` trong `GuestOnly`          | không                                                        |
+| `/login`, `/register`, `/forgot-password`                                                                                                                                                                                                            | page auth trong `GuestOnly`                 | không                                                        |
+| `/reset-password`                                                                                                                                                                                                                                        | `ResetPasswordPage` (không bọc GuestOnly) | không                                                        |
+| `/invite/:token`                                                                                                                                                                                                                                         | `InviteJoinPage` trong `AuthGuard`        | không                                                        |
+| `/servers/:serverId/call`                                                                                                                                                                                                                                | `CallRoomPage` trong `AuthGuard`          | không                                                        |
+| `/home`, `/documents`, `/documents/upload`, `/documents/:slug`, `/documents/collections/:slug`, `/forum`, `/forum/new`, `/forum/:postId`, `/forum/:postId/edit`, `/servers`, `/servers/:serverId`, `/notifications`, `/settings` | page tương ứng                             | `AppShell` trong `AuthGuard`                              |
+| `/change-password`, `/change-email`                                                                                                                                                                                                                    | `<Navigate to="/settings" replace/>`        | —                                                            |
+| `/admin/*`                                                                                                                                                                                                                                               | như hiện tại                               | `AdminLayout`                                               |
+| `*`                                                                                                                                                                                                                                                      | `NotFound`                                  | `AppShell` nếu đã đăng nhập, đứng riêng nếu chưa |
 
 - Quyết định: sau đăng nhập thành công giữ logic `auth.redirect.ts` hiện tại (về trang đang định vào, mặc định `/home`).
 
@@ -268,11 +276,12 @@ describe('resolveTheme', () => {
 **Thiết kế:** `docs/html/L01-landing-page.html` (khung cố định 1440×4060; các class `.lp-*`).
 **Files:** Create `src/features/landing/pages/LandingPage.tsx` + `src/features/landing/components/*` (mỗi section 1 file: `LandingNav`, `LandingHero`, `LandingFeatureSection`, `LandingFaq`, `LandingFooter`); thay `LandingRoute` của Task 4 render `LandingPage`. Token `--l-*` của landing khai báo trong `index.css` theo theme.
 **Quyết định:**
+
 - Thiết kế dùng định vị tuyệt đối trên khung 1440px; triển khai bằng flex/grid responsive, giữ đúng thứ tự section, copy, màu và tỉ lệ ở 1440px; ở `< lg` các cột xếp dọc, phần minh hoạ thu nhỏ hoặc ẩn bớt phần trang trí.
 - Ô email ở hero: submit → `/register?email=<email>`; `RegisterPage` điền sẵn email từ query (thay đổi nhỏ, làm trong task này).
 - Nav: các link section cuộn tới anchor; nút Đăng nhập → `/login`, Đăng ký → `/register`. FAQ: accordion (`button` + `aria-expanded`), mục đầu mở sẵn.
-**Test** (`tests/features/landing/pages/LandingPage.test.tsx`): có `<h1` chứa tiêu đề hero nguyên văn; `href="/login"` và `href="/register"`; form email có `<label` gắn `htmlFor`; FAQ đầu `aria-expanded="true"`, các mục sau `"false"`.
-**Commit:** `feat(ui): landing page`.
+  **Test** (`tests/features/landing/pages/LandingPage.test.tsx`): có `<h1` chứa tiêu đề hero nguyên văn; `href="/login"` và `href="/register"`; form email có `<label` gắn `htmlFor`; FAQ đầu `aria-expanded="true"`, các mục sau `"false"`.
+  **Commit:** `feat(ui): landing page`.
 
 ---
 
@@ -298,11 +307,11 @@ describe('resolveTheme', () => {
 
 ### Task 8: Trang chủ (U01) + điện thoại P01a
 
-**Thiết kế:** `U01-trang-chu.html`, `P01a-dien-thoai-trang-chu.html`.
-**Files:** `src/features/dashboard/pages/HomePage.tsx`; thay `src/features/dashboard/components/*` bằng: `ServerStoriesRow` (vòng `.ring`, `livetag` theo `callingServerIds`, ô "Tạo server" `.ring.add`, **và nhóm người** "Anh, Bảo, Huy, Trâm, Khoa" sau các server — nguồn dữ liệu người: thành viên các server của tôi nếu hook có sẵn, nếu không thì ẩn nhóm người + gap), `HomeFeed` + `FeedPostItem` + `FeedDocumentItem` (`.frow`), `HomeAside` gồm `LiveCallCard`, `ContinueReadingList` ("Tiếp tục xem"), `MyContentList` ("Nội dung của tôi" với `Pill` trạng thái Chờ duyệt / Đã duyệt / Bị từ chối).
-**Quyết định:** dùng `PageWithAside width="feed"`; dữ liệu từ `useHomeOverview`, `useServerList`, `useForumFeed`, `useMySubmissionsQuery`, `useMyForumPosts`. Cuộc gọi đang diễn ra lấy từ `callingServerIds`. Khối nào API chưa có (ví dụ "Tiếp tục xem", thời lượng/người đang chia sẻ màn hình của cuộc gọi) → `EmptyState` hoặc ẩn phần chi tiết + gap. Bấm bài viết → `/forum/:id`; tài liệu → `/documents/:slug`; "Tham gia" cuộc gọi → `/servers/:id/call`.
-**Test:** có `Tiếp tục xem`, `Nội dung của tôi`; item bài viết có `href="/forum/<id>"`; feed rỗng → empty state; tiêu đề dài có class `line-clamp-2`.
-**Commit:** `feat(ui): redesign home page`.
+> **Thiết kế:** `U01-trang-chu.html`, `P01a-dien-thoai-trang-chu.html`.
+> **Files:** `src/features/dashboard/pages/HomePage.tsx`; thay `src/features/dashboard/components/*` bằng: `ServerStoriesRow` (vòng `.ring`, `livetag` theo `callingServerIds`, ô "Tạo server" `.ring.add`, **và nhóm người** "Anh, Bảo, Huy, Trâm, Khoa" sau các server — nguồn dữ liệu người: thành viên các server của tôi nếu hook có sẵn, nếu không thì ẩn nhóm người + gap), `HomeFeed` + `FeedPostItem` + `FeedDocumentItem` (`.frow`), `HomeAside` gồm `LiveCallCard`, `ContinueReadingList` ("Tiếp tục xem"), `MyContentList` ("Nội dung của tôi" với `Pill` trạng thái Chờ duyệt / Đã duyệt / Bị từ chối).
+> **Quyết định:** dùng `PageWithAside width="feed"`; dữ liệu từ `useHomeOverview`, `useServerList`, `useForumFeed`, `useMySubmissionsQuery`, `useMyForumPosts`. Cuộc gọi đang diễn ra lấy từ `callingServerIds`. Khối nào API chưa có (ví dụ "Tiếp tục xem", thời lượng/người đang chia sẻ màn hình của cuộc gọi) → `EmptyState` hoặc ẩn phần chi tiết + gap. Bấm bài viết → `/forum/:id`; tài liệu → `/documents/:slug`; "Tham gia" cuộc gọi → `/servers/:id/call`.
+> **Test:** có `Tiếp tục xem`, `Nội dung của tôi`; item bài viết có `href="/forum/<id>"`; feed rỗng → empty state; tiêu đề dài có class `line-clamp-2`.
+> **Commit:** `feat(ui): redesign home page`.
 
 ---
 
@@ -391,10 +400,11 @@ describe('resolveTheme', () => {
 
 **Thiết kế:** `U12-sanh-cuoc-goi.html`, `U13-cuoc-goi.html`. **Files:** `src/features/call/pages/CallRoomPage.tsx`, `components/CallLobby.tsx`, `ParticipantTile.tsx` (`.vtile`, `.vlbl`, `speaking`), `ScreenShareTile.tsx`, `ParticipantControls.tsx` (`.ctrl`, `.ctrl.off`, `.ctrl.leave`), `LeaveCallButton.tsx`; xoá `src/components/common/ParticipantTile.tsx` nếu trùng.
 **Quyết định:** sân khấu luôn nền tối (`bg-stage`) ở cả hai theme như thiết kế.
+
 - U12 (lobby): thanh trên "Quay lại server" (→ `/servers/:id`) + "UIT Connect"; ô xem trước camera, khi tắt hiện "Camera đang tắt" + nhãn "Bạn"; tên server + "N người đang gọi · mm:ss" (số người từ dữ liệu phòng nếu có, thời lượng thiếu → gap); chọn Microphone / Loa / Camera bằng `SelectBox`; lỗi quyền → `Notice tone="warn"` "Không truy cập được camera. Hãy cấp quyền cho trình duyệt."; nút "Tham gia cuộc gọi".
 - U13 (phòng): lưới `.vtile` + panel phải có `Tabs` **"Chat"** / **"Người tham gia · N"**; tab Chat dùng lại chat của server (`ChatPanel`) ở chế độ gọn; tab Người tham gia liệt kê người trong phòng, chủ server thấy nút **"Tắt mic"** gọi `forceMute` sẵn có trong `call.service.ts`.
-**Test:** lobby có `Tham gia cuộc gọi`, `Quay lại server` với `href="/servers/<id>"` và ba label thiết bị gắn `htmlFor`; phòng có hai `role="tab"` `Chat` và `Người tham gia · <n>`; nút điều khiển có `aria-label` + `aria-pressed`; người không phải chủ server không thấy `Tắt mic`.
-**Commit:** `feat(ui): redesign call lobby and room`.
+  **Test:** lobby có `Tham gia cuộc gọi`, `Quay lại server` với `href="/servers/<id>"` và ba label thiết bị gắn `htmlFor`; phòng có hai `role="tab"` `Chat` và `Người tham gia · <n>`; nút điều khiển có `aria-label` + `aria-pressed`; người không phải chủ server không thấy `Tắt mic`.
+  **Commit:** `feat(ui): redesign call lobby and room`.
 
 ---
 
@@ -428,14 +438,15 @@ describe('resolveTheme', () => {
 
 **Thiết kế:** `M01-tong-quan.html` (`.adm-top`, `.adm-side`, `.kpis`). **Files:** `src/features/admin/components/AdminLayout.tsx`, `AdminHeader.tsx`, `AdminSidebar.tsx`, `AdminAccountMenu.tsx`, `admin.navigation.ts`, `AdminStatCard.tsx`, `AdminPageHeader.tsx`; tạo `src/features/admin/pages/AdminOverviewPage.tsx` (thay `AdminComingSoonPage` ở route index).
 **Quyết định:**
+
 - Header: "UIT Connect" + "Admin Console", ô tìm `Ctrl K` (dùng lại `HeaderSearch` của Task 3 với placeholder "Tìm người dùng, tài liệu, báo cáo…"; chưa có API tìm kiếm admin → gap, Enter tạm chuyển `/admin/accounts?q=`), "Về ứng dụng" → `/home`, `ThemeToggleButton`, avatar.
 - Sidebar: mục đứng riêng **Tổng quan** (`/admin`, `end`); nhóm **Kiểm duyệt**: Báo cáo vi phạm (`/admin/reports`), Tài liệu chờ duyệt, Diễn đàn (`/admin/forum`); nhóm **Nội dung**: Danh sách tài liệu (`/admin/documents/list`), Collections & tags (`/admin/documents`, `end`); nhóm **Cộng đồng**: Tài khoản, Server, Gửi thông báo; mục đứng riêng **Cài đặt**.
 - "Tài liệu chờ duyệt": `AdminDocumentListPage` hiện chỉ đọc `?collection` → task này thêm đọc `?status=<giá trị status chờ duyệt thực tế của API>` vào trang đó. Vì `NavLink` bỏ qua query string, tính trạng thái active thủ công bằng hàm thuần `isAdminNavItemActive(item, location: { pathname: string; search: string }): boolean` trong `admin.navigation.ts`, để "Tài liệu chờ duyệt" và "Danh sách tài liệu" không sáng cùng lúc.
 - Số đếm: Diễn đàn từ `useAdminForumPostStatusCounts`; Tài liệu chờ duyệt từ `useAdminSubmissionsQuery` (tổng phần tử trạng thái chờ); **không** dùng `useServerStatusCounts` (đếm server của người dùng, không phải toàn hệ thống). Báo cáo vi phạm hiện lấy `PENDING_REPORT_COUNT` từ `admin.mock.ts` → giữ tạm + gap. Còn lại không có dữ liệu → không hiện số + gap.
 - Tổng quan: 4 KPI, biểu đồ cột "Nội dung gửi lên · 14 ngày" (SVG thuần), "Tài liệu chờ lâu nhất", "Báo cáo mới nhất". Có dữ liệu thì dùng: **"Bài viết chờ duyệt"** từ `useAdminForumPostStatusCounts`, **"Tài liệu chờ duyệt"** và **"Tài liệu chờ lâu nhất"** từ `useAdminSubmissionsQuery` (sắp xếp theo ngày gửi cũ nhất, 4 mục). Phần không có API (báo cáo, tài khoản mới, biểu đồ 14 ngày) → empty state + gap.
 - Xoá / viết lại `tests/components/layout/AdminLayout.test.tsx` theo cấu trúc mới.
-**Test:** sidebar có `Tổng quan`, 3 tiêu đề nhóm `Kiểm duyệt` / `Nội dung` / `Cộng đồng` theo thứ tự, rồi `Cài đặt`; "Về ứng dụng" có `href="/home"`; `isAdminNavItemActive` — tại `/admin/documents/list?status=<pending>` chỉ "Tài liệu chờ duyệt" active, tại `/admin/documents/list` chỉ "Danh sách tài liệu" active, tại `/admin/documents/abc` "Collections & tags" không active; overview có 4 tiêu đề KPI nguyên văn và "Tài liệu chờ lâu nhất" liệt kê tối đa 4 mục theo thứ tự cũ nhất trước.
-**Commit:** `feat(ui): admin shell and overview`.
+  **Test:** sidebar có `Tổng quan`, 3 tiêu đề nhóm `Kiểm duyệt` / `Nội dung` / `Cộng đồng` theo thứ tự, rồi `Cài đặt`; "Về ứng dụng" có `href="/home"`; `isAdminNavItemActive` — tại `/admin/documents/list?status=<pending>` chỉ "Tài liệu chờ duyệt" active, tại `/admin/documents/list` chỉ "Danh sách tài liệu" active, tại `/admin/documents/abc` "Collections & tags" không active; overview có 4 tiêu đề KPI nguyên văn và "Tài liệu chờ lâu nhất" liệt kê tối đa 4 mục theo thứ tự cũ nhất trước.
+  **Commit:** `feat(ui): admin shell and overview`.
 
 ---
 

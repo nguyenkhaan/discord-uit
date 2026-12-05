@@ -97,7 +97,7 @@ export function ForumCommentForm({
                 {label}
             </label>
             <textarea
-                className="block max-h-60 min-h-20 w-full resize-none rounded-lg border border-line bg-surface px-3 py-2 text-body text-foreground outline-none placeholder:text-placeholder focus:border-brand focus:ring-3 focus:ring-focus/20 disabled:cursor-not-allowed"
+                className="block max-h-60 min-h-11 w-full resize-none rounded-lg border border-control bg-surface px-3 py-2 text-[15px] text-default outline-none placeholder:text-placeholder focus:border-brand focus:ring-3 focus:ring-focus/20 disabled:cursor-not-allowed"
                 disabled={isPending}
                 id={inputId}
                 onChange={(event) => setContent(event.target.value)}

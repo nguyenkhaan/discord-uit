@@ -114,75 +114,78 @@ export function ForumCommentItem({
                     </p>
                 ) : (
                     <>
-                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                            <span className="font-semibold text-heading">
-                                {name}
-                            </span>
-                            {comment.anonymous && (
-                                <span className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-muted">
-                                    Ẩn danh
+                        <div className="rounded-xl bg-raised px-3.5 py-2.5">
+                            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                                <span className="font-semibold text-heading">
+                                    {name}
                                 </span>
-                            )}
-                            {comment.byPostAuthor && (
-                                <span className="rounded bg-brand-subtle px-1.5 py-0.5 text-xs font-medium text-brand">
-                                    Tác giả
-                                </span>
-                            )}
-                            {comment.mine && (
-                                <span className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-foreground-secondary">
-                                    Bạn
-                                </span>
-                            )}
-                            <time
-                                className="text-caption text-muted"
-                                dateTime={comment.createdAt}
-                            >
-                                {formatForumTime(comment.createdAt)}
-                            </time>
-                            {comment.edited && (
-                                <span className="text-caption text-muted">
-                                    (đã sửa)
-                                </span>
-                            )}
-                        </p>
-                        {replyToName && (
-                            <p className="mt-0.5 flex items-center gap-1 text-caption text-muted">
-                                <CornerDownRight
-                                    aria-hidden="true"
-                                    className="size-3.5"
-                                />
-                                Trả lời {replyToName}
+                                {comment.anonymous && (
+                                    <span className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-muted">
+                                        Ẩn danh
+                                    </span>
+                                )}
+                                {comment.byPostAuthor && (
+                                    <span className="rounded bg-brand-subtle px-1.5 py-0.5 text-xs font-medium text-brand">
+                                        Tác giả
+                                    </span>
+                                )}
+                                {comment.mine && (
+                                    <span className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-foreground-secondary">
+                                        Bạn
+                                    </span>
+                                )}
+                                <time
+                                    className="text-caption text-muted"
+                                    dateTime={comment.createdAt}
+                                >
+                                    {formatForumTime(comment.createdAt)}
+                                </time>
+                                {comment.edited && (
+                                    <span className="text-caption text-muted">
+                                        (đã sửa)
+                                    </span>
+                                )}
                             </p>
-                        )}
+                            {replyToName && (
+                                <p className="mt-0.5 flex items-center gap-1 text-caption text-muted">
+                                    <CornerDownRight
+                                        aria-hidden="true"
+                                        className="size-3.5"
+                                    />
+                                    Trả lời {replyToName}
+                                </p>
+                            )}
 
-                        {isEditing ? (
-                            <div className="mt-2">
-                                <ForumCommentForm
-                                    autoFocus
-                                    errorMessage={
-                                        updateMutation.isError
-                                            ? 'Không lưu được bình luận. Vui lòng thử lại.'
-                                            : undefined
-                                    }
-                                    initialValue={comment.content ?? ''}
-                                    isPending={updateMutation.isPending}
-                                    label="Sửa bình luận"
-                                    onCancel={() => {
-                                        setIsEditing(false);
-                                        updateMutation.reset();
-                                    }}
-                                    onSubmit={(content) => saveEdit(content)}
-                                    placeholder="Nội dung bình luận"
-                                    showAnonymousOption={false}
-                                    submitLabel="Lưu"
-                                />
-                            </div>
-                        ) : (
-                            <p className="mt-1 whitespace-pre-wrap break-words text-body text-foreground">
-                                {comment.content}
-                            </p>
-                        )}
-
+                            {isEditing ? (
+                                <div className="mt-2">
+                                    <ForumCommentForm
+                                        autoFocus
+                                        errorMessage={
+                                            updateMutation.isError
+                                                ? 'Không lưu được bình luận. Vui lòng thử lại.'
+                                                : undefined
+                                        }
+                                        initialValue={comment.content ?? ''}
+                                        isPending={updateMutation.isPending}
+                                        label="Sửa bình luận"
+                                        onCancel={() => {
+                                            setIsEditing(false);
+                                            updateMutation.reset();
+                                        }}
+                                        onSubmit={(content) =>
+                                            saveEdit(content)
+                                        }
+                                        placeholder="Nội dung bình luận"
+                                        showAnonymousOption={false}
+                                        submitLabel="Lưu"
+                                    />
+                                </div>
+                            ) : (
+                                <p className="mt-1 whitespace-pre-wrap break-words text-body text-foreground">
+                                    {comment.content}
+                                </p>
+                            )}
+                        </div>
                         {!isEditing && (
                             <div className="mt-1 flex flex-wrap items-center gap-1">
                                 <ForumReactionButtons
@@ -244,8 +247,8 @@ export function ForumCommentItem({
                 confirmLabel="Xoá bình luận"
                 description={
                     <>
-                        Bình luận sẽ bị ẩn. Nếu đã có người trả lời, chỗ này hiện
-                        “Bình luận đã bị xoá” để giữ mạch trả lời.
+                        Bình luận sẽ bị ẩn. Nếu đã có người trả lời, chỗ này
+                        hiện “Bình luận đã bị xoá” để giữ mạch trả lời.
                         {deleteMutation.isError && (
                             <span
                                 className="mt-2 block text-feedback-danger"

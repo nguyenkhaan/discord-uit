@@ -28,6 +28,10 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - [U06] Thống kê "Bài của tôi" — cần endpoint đếm bài của tôi theo trạng thái — hiện tại: đếm trên trang đầu của danh sách bài của tôi.
 - [U06] "Bài viết gần đây" — chưa có lịch sử xem phía server — hiện tại: lưu trong trình duyệt (localStorage `uitc-forum-recent`).
 
+- [U07] Ảnh bìa bài viết — cần dữ liệu ảnh bìa từ API bài viết — hiện tại: hình placeholder theo thiết kế.
+- [U07] Hồ sơ tác giả và thống kê bài viết/bình luận — cần API hồ sơ và thống kê công khai — hiện tại: avatar placeholder, tên hoặc biệt danh và nhãn thành viên.
+- [U07] Bài liên quan — cần API đề xuất liên quan — hiện tại: bài công khai cùng chủ đề đầu tiên.
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.

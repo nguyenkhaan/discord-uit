@@ -70,7 +70,7 @@ export function ForumCommentSection({
         <section
             id="binh-luan"
             aria-labelledby="forum-comments-title"
-            className="mt-6 rounded-xl border border-line-subtle bg-surface p-5 sm:p-7"
+            className="mt-4 space-y-4"
         >
             <h2
                 className="flex items-center gap-2 text-lg font-bold text-heading"
@@ -90,9 +90,9 @@ export function ForumCommentSection({
                     label="Viết bình luận"
                     mustBeAnonymous={mustBeAnonymous}
                     onSubmit={(content, anonymous) => send(content, anonymous)}
-                    placeholder="Viết bình luận của bạn... (Ctrl + Enter để gửi)"
+                    placeholder="Viết bình luận…"
                     showAnonymousOption
-                    submitLabel="Bình luận"
+                    submitLabel="Gửi"
                 />
             </div>
 
@@ -128,10 +128,7 @@ export function ForumCommentSection({
                     const threadId = thread.comment.id ?? '';
                     const isReplying = replyTarget?.threadId === threadId;
                     return (
-                        <div
-                            className="space-y-3 border-t border-line-subtle pt-4 first:border-t-0 first:pt-0"
-                            key={threadId}
-                        >
+                        <div className="space-y-3" key={threadId}>
                             <ForumCommentItem
                                 comment={thread.comment}
                                 onReply={(comment) =>
