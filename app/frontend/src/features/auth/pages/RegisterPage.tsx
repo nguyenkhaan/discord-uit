@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
 import { buttonVariants } from '@/components/common/buttonVariants';
@@ -16,6 +16,7 @@ import {
 import { cn } from '@/lib/utils';
 
 export default function RegisterPage() {
+    const [searchParams] = useSearchParams();
     const [showPassword, setShowPassword] = useState(false);
     const [showRepeat, setShowRepeat] = useState(false);
 
@@ -88,6 +89,7 @@ export default function RegisterPage() {
                             <Input
                                 aria-describedby="register-email-help"
                                 autoComplete="email"
+                                defaultValue={searchParams.get('email') ?? ''}
                                 id="register-email"
                                 maxLength={254}
                                 name="email"
