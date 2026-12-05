@@ -1,19 +1,20 @@
-import { ArrowLeft, PanelRight, Users, Video } from 'lucide-react';
+import { ArrowLeft, PanelRight, UserPlus, Video } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
 import { buttonVariants } from '@/components/common/buttonVariants';
+import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { ServerAvatar } from '@/features/server/components/ServerAvatar';
-import { ServerStatusBadge } from '@/features/server/components/ServerStatusBadge';
 import { getServerStatus } from '@/features/server/server.status';
-import { cn } from '@/lib/utils';
 import type { ServerResponse } from '@/features/server/server.type';
+import { cn } from '@/lib/utils';
 
 interface ServerDetailHeaderProps {
     server: ServerResponse;
     serverId: string;
     isPanelOpen: boolean;
     onTogglePanel: () => void;
+    onInvite: () => void;
 }
 
 export function ServerDetailHeader({
@@ -21,76 +22,74 @@ export function ServerDetailHeader({
     serverId,
     isPanelOpen,
     onTogglePanel,
+    onInvite,
 }: ServerDetailHeaderProps) {
     return (
-        <header className="flex items-center gap-3 border-b border-line-subtle px-3 py-3 sm:px-4">
+        <header className="flex h-[60px] shrink-0 items-center gap-3 border-b border-line bg-surface px-3 md:px-6">
             <Link
                 aria-label="Quay lại danh sách server"
-                className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-brand-subtle hover:text-brand focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
                 to="/servers"
+                className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent md:hidden"
             >
                 <ArrowLeft aria-hidden="true" className="size-5" />
             </Link>
-
-            <ServerAvatar imageUrl={server.groupImageUrl} name={server.name} />
-
+            {server.groupImageUrl ? (
+                <ServerAvatar
+                    imageUrl={server.groupImageUrl}
+                    name={server.name}
+                    className="size-8 rounded-[9px]"
+                />
+            ) : (
+                <PlaceholderPic
+                    seed={serverId}
+                    variant="server"
+                    className="size-8 rounded-[9px]"
+                />
+            )}
             <div className="min-w-0 flex-1">
-                <h1 className="truncate text-base font-bold text-heading sm:text-lg">
+                <h1 className="truncate text-section font-semibold text-strong">
                     {server.name || 'Server chưa đặt tên'}
                 </h1>
-
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-muted">
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                        <Users aria-hidden="true" className="size-3.5" />
-                        {server.memberCount ?? 0} thành viên
-                    </span>
-
-                    <ServerStatusBadge
-                        className="px-1.5 py-0.5"
-                        status={getServerStatus(server)}
-                    />
+                <p className="text-caption text-faint">
+                    {server.memberCount != null
+                        ? `${server.memberCount} thành viên`
+                        : 'Chưa có số thành viên'}
                 </p>
             </div>
-
-            {getServerStatus(server) === 'ACTIVE' ? (
-                <Link
-                    aria-label="Vào phòng gọi"
-                    className={cn(
-                        buttonVariants({
-                            variant: 'secondary',
-                            size: 'md',
-                        }),
-                        'min-h-9 shrink-0 px-3 text-sm'
-                    )}
-                    rel="noopener"
-                    target="_blank"
-                    title="Mở phòng gọi trong tab mới"
-                    to={`/servers/${serverId}/call`}
-                >
-                    <Video aria-hidden="true" className="size-4" />
-                    <span className="hidden sm:inline">Vào phòng gọi</span>
-                    <span className="sm:hidden">Gọi</span>
-                </Link>
-            ) : (
+            {server.myRole === 'OWNER' && (
                 <Button
-                    className="min-h-9 shrink-0 px-3 text-sm"
-                    disabled
+                    aria-label="Mời thành viên"
+                    onClick={onInvite}
                     size="md"
                     variant="secondary"
                 >
-                    <Video aria-hidden="true" className="size-4" />
-                    <span className="hidden sm:inline">Vào phòng gọi</span>
-                    <span className="sm:hidden">Gọi</span>
+                    <UserPlus aria-hidden="true" className="size-4" />
+                    <span className="hidden sm:inline">Mời thành viên</span>
                 </Button>
             )}
-
+            {getServerStatus(server) === 'ACTIVE' ? (
+                <Link
+                    aria-label="Vào phòng gọi"
+                    className={cn(buttonVariants({ size: 'md' }), 'shrink-0')}
+                    to={`/servers/${serverId}/call`}
+                >
+                    <Video aria-hidden="true" className="size-4" />
+                    <span className="hidden sm:inline">Bắt đầu gọi</span>
+                    <span className="sm:hidden">Gọi</span>
+                </Link>
+            ) : (
+                <Button disabled size="md">
+                    <Video aria-hidden="true" className="size-4" />
+                    Gọi
+                </Button>
+            )}
             <Button
                 aria-expanded={isPanelOpen}
                 aria-label="Mở bảng thành viên và thông tin"
-                className="size-9 min-h-9 lg:hidden"
                 onClick={onTogglePanel}
                 size="icon"
                 variant="ghost"
+                className="lg:hidden"
             >
                 <PanelRight aria-hidden="true" className="size-5" />
             </Button>

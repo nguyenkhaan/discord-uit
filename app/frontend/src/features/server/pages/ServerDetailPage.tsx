@@ -10,6 +10,7 @@ import {
     extractSharedLinks,
 } from '@/features/chat/chat.utils';
 import { InviteStatusMessage } from '@/features/server/components/InviteStatusMessage';
+import { ServerInviteModal } from '@/features/server/components/ServerInviteModal';
 import { ServerDetailHeader } from '@/features/server/components/ServerDetailHeader';
 import { ServerSidePanel } from '@/features/server/components/ServerSidePanel';
 import { useServerMembers } from '@/features/server/server-member.hooks';
@@ -29,6 +30,7 @@ export default function ServerDetailPage() {
     const { serverId = '' } = useParams<{ serverId: string }>();
     const { user } = useAuth();
     const [isPanelOpen, setIsPanelOpen] = useState(false);
+    const [isInviteOpen, setIsInviteOpen] = useState(false);
 
     const serverQuery = useServer(serverId);
     const membersQuery = useServerMembers(serverId);
@@ -77,7 +79,7 @@ export default function ServerDetailPage() {
         return (
             <div
                 aria-busy="true"
-                className="h-[calc(100svh-4rem)] animate-pulse bg-surface"
+                className="h-[calc(100dvh-4rem)] animate-pulse bg-surface"
             />
         );
     }
@@ -97,10 +99,11 @@ export default function ServerDetailPage() {
     const server = serverQuery.data;
 
     return (
-        <div className="flex h-[calc(100svh-4rem)] flex-col overflow-hidden bg-surface">
+        <div className="flex h-[calc(100dvh-4rem)] w-full flex-col overflow-hidden bg-surface">
             <ServerDetailHeader
                 isPanelOpen={isPanelOpen}
                 serverId={serverId}
+                onInvite={() => setIsInviteOpen(true)}
                 onTogglePanel={() => setIsPanelOpen((open) => !open)}
                 server={server}
             />
@@ -146,6 +149,10 @@ export default function ServerDetailPage() {
                     />
                 </div>
             </div>
+            <ServerInviteModal
+                server={isInviteOpen ? server : null}
+                onClose={() => setIsInviteOpen(false)}
+            />
         </div>
     );
 }

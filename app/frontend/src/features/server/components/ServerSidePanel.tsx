@@ -1,8 +1,10 @@
-import { Info, Users, X } from 'lucide-react';
-import { useState } from 'react';
+import { Phone, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
-import { Tabs } from '@/components/common/Tabs';
+import { PlaceholderPic } from '@/components/common/PlaceholderPic';
+import { useHomeOverview } from '@/features/dashboard/dashboard.hooks';
+import { ServerAvatar } from '@/features/server/components/ServerAvatar';
 import { ServerInfoTab } from '@/features/server/components/ServerInfoTab';
 import { ServerMembersTab } from '@/features/server/components/ServerMembersTab';
 import type {
@@ -13,8 +15,6 @@ import type {
     SharedChatImage,
     SharedChatLink,
 } from '@/features/chat/chat.utils';
-
-type SidePanelTab = 'members' | 'info';
 
 interface ServerSidePanelProps {
     server: ServerResponse;
@@ -42,7 +42,10 @@ export function ServerSidePanel({
     getSenderName,
     onClose,
 }: ServerSidePanelProps) {
-    const [activeTab, setActiveTab] = useState<SidePanelTab>('members');
+    const overview = useHomeOverview();
+    const live = Boolean(
+        server.id && overview.data?.callingServerIds?.includes(server.id)
+    );
 
     return (
         <aside
@@ -61,42 +64,74 @@ export function ServerSidePanel({
                 </Button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:pt-3">
-                <Tabs<SidePanelTab>
-                    items={[
-                        {
-                            value: 'members',
-                            label: 'Thành viên',
-                            icon: Users,
-                            content: (
-                                <ServerMembersTab
-                                    canManage={server.myRole === 'OWNER'}
-                                    currentUserId={currentUserId}
-                                    isError={isMembersError}
-                                    isLoading={isMembersLoading}
-                                    members={members}
-                                    onRetry={onRetryMembers}
-                                    serverId={server.id ?? ''}
+                <div className="space-y-5">
+                    <div className="overflow-hidden rounded-xl border border-line">
+                        <PlaceholderPic
+                            seed={server.id || ''}
+                            className="h-[120px] w-full"
+                        />
+                        <div className="relative -mt-7 px-4 pb-4">
+                            {server.groupImageUrl ? (
+                                <ServerAvatar
+                                    name={server.name}
+                                    imageUrl={server.groupImageUrl}
+                                    size="lg"
+                                    className="size-14 border-[3px] border-surface"
                                 />
-                            ),
-                        },
-                        {
-                            value: 'info',
-                            label: 'Thông tin',
-                            icon: Info,
-                            content: (
-                                <ServerInfoTab
-                                    getSenderName={getSenderName}
-                                    server={server}
-                                    sharedImages={sharedImages}
-                                    sharedLinks={sharedLinks}
+                            ) : (
+                                <PlaceholderPic
+                                    seed={server.id || ''}
+                                    variant="server"
+                                    className="size-14 rounded-2xl border-[3px] border-surface"
                                 />
-                            ),
-                        },
-                    ]}
-                    label="Thông tin server"
-                    onValueChange={setActiveTab}
-                    value={activeTab}
-                />
+                            )}
+                            <h2 className="mt-2 font-bold text-strong">
+                                {server.name || 'Server'}
+                            </h2>
+                            <p className="text-label text-muted">
+                                {server.description ||
+                                    'Server này chưa có mô tả.'}
+                            </p>
+                        </div>
+                    </div>
+                    {live && (
+                        <div className="rounded-xl border border-accent bg-surface p-4">
+                            <p className="text-label font-semibold text-strong">
+                                <span className="mr-2 rounded-full bg-neg px-2 py-1 text-caption text-on-accent">
+                                    LIVE
+                                </span>
+                                Cuộc gọi đang diễn ra
+                            </p>
+                            <Link
+                                className="mt-3 inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-2 text-label text-on-accent hover:bg-accent-hover"
+                                to={`/servers/${server.id}/call`}
+                            >
+                                <Phone aria-hidden="true" className="size-4" />
+                                Tham gia
+                            </Link>
+                        </div>
+                    )}
+                    <section>
+                        <h2 className="mb-3 text-section font-semibold text-strong">
+                            Thành viên · {server.memberCount ?? members.length}
+                        </h2>
+                        <ServerMembersTab
+                            canManage={server.myRole === 'OWNER'}
+                            currentUserId={currentUserId}
+                            isError={isMembersError}
+                            isLoading={isMembersLoading}
+                            members={members}
+                            onRetry={onRetryMembers}
+                            serverId={server.id ?? ''}
+                        />
+                    </section>
+                    <ServerInfoTab
+                        getSenderName={getSenderName}
+                        server={server}
+                        sharedImages={sharedImages}
+                        sharedLinks={sharedLinks}
+                    />
+                </div>
             </div>
         </aside>
     );

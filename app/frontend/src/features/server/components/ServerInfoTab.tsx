@@ -40,7 +40,7 @@ function InfoSection({
 }) {
     return (
         <section className="border-b border-line-subtle pb-4 last:border-b-0">
-            <h3 className="mb-2 text-caption font-semibold uppercase tracking-wide text-muted">
+            <h3 className="mb-3 text-section font-semibold text-strong">
                 {title}
             </h3>
             {children}
@@ -82,14 +82,14 @@ export function ServerInfoTab({
                 </p>
             </InfoSection>
 
-            <InfoSection title="Link đã gửi">
+            <InfoSection title="Liên kết đã gửi">
                 <ServerSharedLinks
                     getSenderName={getSenderName}
                     links={sharedLinks}
                 />
             </InfoSection>
 
-            <InfoSection title="Ảnh đã gửi">
+            <InfoSection title="Ảnh & tệp">
                 <ServerSharedImages images={sharedImages} />
             </InfoSection>
 

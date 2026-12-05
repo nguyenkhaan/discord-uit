@@ -1,16 +1,13 @@
 import { cva } from 'class-variance-authority';
 
 /** Kiểu bong bóng tin nhắn */
-export const chatBubbleVariants = cva(
-    'max-w-full break-words rounded-2xl px-3 py-2 text-body',
-    {
-        variants: {
-            tone: {
-                own: 'rounded-br-md bg-brand text-on-brand',
-                other: 'rounded-bl-md bg-surface-subtle text-foreground',
-                deleted: 'border border-line bg-transparent italic text-muted',
-            },
+export const chatBubbleVariants = cva('max-w-full break-words text-body', {
+    variants: {
+        tone: {
+            own: 'text-default',
+            other: 'text-default',
+            deleted: 'italic text-muted',
         },
-        defaultVariants: { tone: 'other' },
-    }
-);
+    },
+    defaultVariants: { tone: 'other' },
+});

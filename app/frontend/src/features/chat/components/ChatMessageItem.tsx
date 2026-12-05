@@ -1,4 +1,10 @@
-import { CircleAlert, CornerUpLeft, Pencil, RotateCw, Undo2 } from 'lucide-react';
+import {
+    CircleAlert,
+    CornerUpLeft,
+    Pencil,
+    RotateCw,
+    Undo2,
+} from 'lucide-react';
 
 import { Button } from '@/components/common/Button';
 import { UserAvatar } from '@/components/common/UserAvatar';
@@ -18,7 +24,10 @@ import {
     formatChatTime,
     toReplyTarget,
 } from '@/features/chat/chat.utils';
-import { DropdownMenu, type DropdownMenuItem } from '@/components/common/DropdownMenu';
+import {
+    DropdownMenu,
+    type DropdownMenuItem,
+} from '@/components/common/DropdownMenu';
 import type { ChatMessageActions } from '@/features/chat/chat.utils';
 import { cn } from '@/lib/utils';
 
@@ -37,7 +46,7 @@ interface ChatMessageItemProps {
     onRecall: (message: ChatMessageView) => void;
 }
 
-/** Một tin nhắn: của mình bên phải, người khác bên trái */
+/** Tin nhắn cùng người gửi liền nhau dùng chung avatar và tên. */
 export function ChatMessageItem({
     serverId,
     message,
@@ -49,7 +58,7 @@ export function ChatMessageItem({
     replySenderName,
     actions,
     onEdit,
-    onRecall
+    onRecall,
 }: ChatMessageItemProps) {
     const time = formatChatTime(message.createdAt);
     const bubbleTone = message.isDeleted ? 'deleted' : isOwn ? 'own' : 'other';
@@ -57,19 +66,28 @@ export function ChatMessageItem({
     // Chỉ tin đã gửi xong và chưa thu hồi mới có reaction
     const reactions = useChatReactions(serverId, message.messageId, canReply);
     const menuItems: DropdownMenuItem[] = [
-    ...(actions.canEdit
-        ? [{ key: 'edit', label: 'Sửa', icon: Pencil, onSelect: () => onEdit(message) }]
-        : []),
-    ...(actions.canRecall
-        ? [{
-              key: 'recall',
-              label: 'Thu hồi',
-              icon: Undo2,
-              tone: 'danger' as const,
-              onSelect: () => onRecall(message),
-          }]
-        : []),
-];
+        ...(actions.canEdit
+            ? [
+                  {
+                      key: 'edit',
+                      label: 'Sửa',
+                      icon: Pencil,
+                      onSelect: () => onEdit(message),
+                  },
+              ]
+            : []),
+        ...(actions.canRecall
+            ? [
+                  {
+                      key: 'recall',
+                      label: 'Thu hồi',
+                      icon: Undo2,
+                      tone: 'danger' as const,
+                      onSelect: () => onRecall(message),
+                  },
+              ]
+            : []),
+    ];
     const attachments = message.isDeleted ? [] : (message.attachments ?? []);
     const linkedContent = message.isDeleted ? undefined : message.linkedContent;
     // Tin chỉ có ảnh thì không hiện bong bóng chữ rỗng
@@ -86,36 +104,27 @@ export function ChatMessageItem({
             tabIndex={-1}
             className={cn(
                 'group flex scroll-mt-4 gap-2 rounded-xl outline-none transition-colors focus:bg-brand-subtle/60',
-                isOwn ? 'justify-end' : 'justify-start',
+                'justify-start hover:bg-hovered',
                 isGroupStart ? 'mt-3' : 'mt-0.5'
             )}
         >
-            {!isOwn && (
-                <div className="w-8 shrink-0">
-                    {isGroupStart && <UserAvatar name={senderName} size={32} />}
-                </div>
-            )}
+            <div className="w-9 shrink-0">
+                {isGroupStart && <UserAvatar name={senderName} size={36} />}
+            </div>
 
-            <div
-                className={cn(
-                    'flex min-w-0 max-w-[80%] flex-col sm:max-w-[70%]',
-                    isOwn ? 'items-end' : 'items-start'
-                )}
-            >
+            <div className={cn('flex min-w-0 flex-1 flex-col items-start')}>
                 {isGroupStart && (
                     <p className="mb-1 flex items-baseline gap-2 px-1 text-caption text-muted">
-                        {!isOwn && (
-                            <span className="truncate font-semibold text-foreground-secondary">
-                                {senderName}
-                            </span>
-                        )}
+                        <span className="truncate font-semibold text-strong">
+                            {senderName}
+                        </span>
                         <time dateTime={message.createdAt}>{time}</time>
                     </p>
                 )}
 
                 {message.replyTo && (
                     <ChatReplyQuote
-                        isOwn={isOwn}
+                        isOwn={false}
                         reply={message.replyTo}
                         senderName={replySenderName ?? 'Thành viên'}
                     />
@@ -130,16 +139,11 @@ export function ChatMessageItem({
                     </p>
                 )}
 
-                <div
-                    className={cn(
-                        'flex max-w-full items-center gap-1',
-                        isOwn && 'flex-row-reverse'
-                    )}
-                >
+                <div className={cn('flex max-w-full items-center gap-1')}>
                     <div
                         className={cn(
                             'flex min-w-0 flex-col gap-1',
-                            isOwn ? 'items-end' : 'items-start',
+                            'items-start',
                             message.status === 'sending' && 'opacity-60'
                         )}
                         title={time}
@@ -161,7 +165,7 @@ export function ChatMessageItem({
                                 ) : (
                                     <ChatMessageContent
                                         content={message.contentText}
-                                        tone={isOwn ? 'onBrand' : 'default'}
+                                        tone="default"
                                     />
                                 )}
                             </div>

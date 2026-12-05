@@ -1,4 +1,4 @@
-import { Check, ImagePlus, SendHorizontal } from 'lucide-react'; 
+import { Check, ImagePlus, Paperclip, SendHorizontal } from 'lucide-react';
 import {
     useEffect,
     useId,
@@ -11,18 +11,18 @@ import {
 
 import { Button } from '@/components/common/Button';
 import { ChatAttachmentPreview } from '@/features/chat/components/ChatAttachmentPreview';
-import { ChatEditBar } from '@/features/chat/components/ChatEditBar'; 
+import { ChatEditBar } from '@/features/chat/components/ChatEditBar';
 import { ChatEmojiPicker } from '@/features/chat/components/ChatEmojiPicker';
 import { ChatReplyBar } from '@/features/chat/components/ChatReplyBar';
 import { CHAT_ATTACHMENT_TYPES } from '@/features/chat/chat.attachments';
 import { useChatAttachments } from '@/features/chat/chat.hooks';
 import type {
     ChatAttachmentDraft,
-    ChatMessageView, 
+    ChatMessageView,
     ChatReplyView,
 } from '@/features/chat/chat.type';
 import {
-    isEditChanged, 
+    isEditChanged,
     MAX_CHAT_MESSAGE_LENGTH,
 } from '@/features/chat/chat.utils';
 import { cn } from '@/lib/utils';
@@ -53,11 +53,11 @@ export function ChatComposer({
     replyTarget,
     replySenderName,
     onCancelReply,
-    editTarget, 
-    isSavingEdit = false, 
-    editError, 
-    onSubmitEdit, 
-    onCancelEdit, 
+    editTarget,
+    isSavingEdit = false,
+    editError,
+    onSubmitEdit,
+    onCancelEdit,
 }: ChatComposerProps) {
     const inputId = useId();
     const hintId = useId();
@@ -180,13 +180,12 @@ export function ChatComposer({
 
     return (
         <form
-            className="border-t border-line-subtle bg-surface px-3 py-3 sm:px-4"
+            className="bg-surface px-3 pb-4 pt-2 sm:px-6"
             onSubmit={handleSubmit}
         >
             <label className="sr-only" htmlFor={inputId}>
                 {isEditing ? 'Sửa tin nhắn' : 'Nhập tin nhắn'}
             </label>
-            {}
             {editTarget && onCancelEdit && (
                 <ChatEditBar
                     errorMessage={editError}
@@ -226,10 +225,20 @@ export function ChatComposer({
             />
             <div
                 className={cn(
-                    'flex items-end gap-2 rounded-xl border border-line bg-surface-subtle px-3 py-2 transition-colors focus-within:border-brand focus-within:ring-3 focus-within:ring-focus/20',
+                    'flex items-end gap-2 rounded-xl border border-line bg-surface px-3 py-2 shadow-e2 transition-colors focus-within:border-brand focus-within:ring-3 focus-within:ring-focus/20',
                     isDisabled && 'opacity-70'
                 )}
             >
+                <Button
+                    aria-label="Đính kèm tệp chưa được hỗ trợ"
+                    title="Chưa hỗ trợ đính kèm tệp"
+                    disabled
+                    size="icon"
+                    variant="ghost"
+                    className="hidden size-9 min-h-9 shrink-0 sm:inline-flex"
+                >
+                    <Paperclip aria-hidden="true" className="size-5" />
+                </Button>
                 <Button
                     aria-label="Đính kèm ảnh"
                     className="size-9 min-h-9 shrink-0 rounded-lg"

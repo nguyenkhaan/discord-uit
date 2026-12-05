@@ -39,6 +39,12 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - [U09] Số người trong cuộc gọi — API tổng quan chỉ trả danh sách server đang gọi, chưa có số người — hiện tại: hiện LIVE và nút tham gia khi có cuộc gọi, chưa hiện số người.
 - [U09] Lời mời server — API chỉ trả tên server, email người mời và thời gian, không có ảnh server hoặc số thành viên — hiện tại: dùng placeholder và nhãn thông tin chưa có.
 
+- [U10/P01c] Ảnh bìa server, trạng thái online, số người và thời lượng cuộc gọi — API chưa cung cấp đầy đủ — hiện tại: ảnh bìa placeholder, hiển thị LIVE nếu có cuộc gọi mà không giả lập số liệu.
+- [U10] Ảnh và link đã chia sẻ — hiện tại chỉ tổng hợp từ các tin nhắn đã tải, chưa có API danh sách đầy đủ.
+- [U10] Tệp đính kèm khác ảnh — chat hiện chỉ hỗ trợ PNG, JPEG, WEBP — hiện tại: nút đính kèm tệp là placeholder, nút ảnh vẫn hoạt động.
+- [U10] Sự kiện hệ thống cuộc gọi trong hội thoại — chưa có nguồn sự kiện trong lịch sử chat — hiện tại: chưa hiển thị.
+- [U11] Tìm và gợi ý người theo tên/MSSV hoặc danh sách đã mời — API chỉ hỗ trợ tìm chính xác email — hiện tại: giữ tìm email và hiển thị người tìm được.
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.
