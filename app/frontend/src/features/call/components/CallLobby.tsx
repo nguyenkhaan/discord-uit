@@ -1,4 +1,5 @@
 import {
+    AlertTriangle,
     ArrowLeft,
     LoaderCircle,
     Mic,
@@ -11,6 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
+import { Card } from '@/components/common/Card';
 import { Notice } from '@/components/common/Notice';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { SelectBox } from '@/components/common/SelectBox';
@@ -18,7 +20,12 @@ import { UserAvatar } from '@/components/common/UserAvatar';
 import { Logo } from '@/components/Logo';
 import { AudioLevelBars } from '@/features/call/components/AudioLevelBars';
 import { useAudioLevel } from '@/features/call/hooks/useAudioLevel';
+import { useCallDuration } from '@/features/call/hooks/useCallDuration';
 import type { ActiveCallResponse } from '@/features/call/call.type';
+import { cn } from '@/lib/utils';
+
+const CONTROL_CLASS =
+    'grid size-11 place-items-center rounded-full shadow-e1 transition-[background,transform] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
 export interface CallDevices {
     microphone: string | null;
@@ -99,7 +106,6 @@ export function CallLobby({
 }: CallLobbyProps) {
     const videoRef = useRef<HTMLVideoElement>(null);
     const [available, setAvailable] = useState<MediaDeviceInfo[]>([]);
-    const [now, setNow] = useState(() => Date.now());
     const video = usePreviewStream('video', camera, devices.camera);
     const audio = usePreviewStream('audio', microphone, devices.microphone);
     const micLevel = useAudioLevel(
@@ -135,26 +141,8 @@ export function CallLobby({
                 value: device.deviceId,
                 label: device.label || `Thiết bị ${index + 1}`,
             }));
-    useEffect(() => {
-        if (!activeCall?.startedAt) return;
-        const interval = window.setInterval(() => setNow(Date.now()), 1000);
-        return () => window.clearInterval(interval);
-    }, [activeCall?.startedAt]);
-    const start = activeCall?.startedAt
-        ? Date.parse(activeCall.startedAt)
-        : NaN;
-    const elapsed = Number.isNaN(start)
-        ? null
-        : Math.max(0, Math.floor((now - start) / 1000));
-    const duration =
-        elapsed === null
-            ? ''
-            : ` · ${Math.floor(elapsed / 60)
-                  .toString()
-                  .padStart(
-                      2,
-                      '0'
-                  )}:${(elapsed % 60).toString().padStart(2, '0')}`;
+    const elapsed = useCallDuration(activeCall?.startedAt);
+    const duration = elapsed ? ` · ${elapsed}` : '';
     const count = activeCall?.participantCount ?? 0;
     const isFull = count >= (activeCall?.maxParticipants ?? 30);
     const error = video.error || audio.error;
@@ -185,13 +173,18 @@ export function CallLobby({
                             <UserAvatar name={userName} size={140} />
                         )}
                         {!video.stream && (
-                            <span className="absolute bottom-3.5 left-3.5 rounded-full bg-black/60 px-3 py-1 text-caption text-white">
+                            <span className="absolute bottom-3.5 left-3.5 inline-flex h-5 items-center gap-1 rounded-full bg-black/60 px-2 text-caption font-semibold text-white">
+                                <VideoOff
+                                    aria-hidden="true"
+                                    size={12}
+                                    strokeWidth={1.6}
+                                />
                                 {camera && !video.error
                                     ? 'Đang mở camera...'
                                     : 'Camera đang tắt'}
                             </span>
                         )}
-                        <span className="absolute bottom-3.5 right-3.5 text-label text-white">
+                        <span className="absolute right-3.5 bottom-3.5 text-caption text-stage-ink">
                             Bạn
                         </span>
                     </div>
@@ -203,7 +196,12 @@ export function CallLobby({
                             }
                             aria-pressed={microphone}
                             onClick={() => onMicrophoneChange(!microphone)}
-                            className={`grid size-11 place-items-center rounded-full ${microphone ? 'bg-stage-control text-stage-ink' : 'bg-stage-ink text-stage'}`}
+                            className={cn(
+                                CONTROL_CLASS,
+                                microphone
+                                    ? 'bg-stage-control text-stage-ink hover:bg-stage-control-hover'
+                                    : 'bg-stage-ink text-stage'
+                            )}
                         >
                             {microphone ? (
                                 <span className="flex flex-col items-center">
@@ -222,7 +220,12 @@ export function CallLobby({
                             aria-label={camera ? 'Tắt camera' : 'Bật camera'}
                             aria-pressed={camera}
                             onClick={() => onCameraChange(!camera)}
-                            className={`grid size-11 place-items-center rounded-full ${camera ? 'bg-stage-control text-stage-ink' : 'bg-stage-ink text-stage'}`}
+                            className={cn(
+                                CONTROL_CLASS,
+                                camera
+                                    ? 'bg-stage-control text-stage-ink hover:bg-stage-control-hover'
+                                    : 'bg-stage-ink text-stage'
+                            )}
                         >
                             {camera ? (
                                 <Video className="size-5" />
@@ -232,14 +235,17 @@ export function CallLobby({
                         </button>
                         <span
                             title="Chọn thiết bị ở bên cạnh"
-                            className="grid size-11 place-items-center rounded-full bg-stage-control text-stage-ink"
+                            className={cn(
+                                CONTROL_CLASS,
+                                'bg-stage-control text-stage-ink'
+                            )}
                         >
                             <Settings2 className="size-5" aria-hidden="true" />
                         </span>
                     </div>
                 </div>
                 <div className="flex w-full flex-col gap-4 lg:w-[360px] lg:shrink-0">
-                    <div className="overflow-hidden rounded-xl border border-line bg-surface">
+                    <Card padding="none" className="overflow-hidden">
                         <PlaceholderPic
                             seed={serverId}
                             className="h-24 w-full"
@@ -248,12 +254,12 @@ export function CallLobby({
                             <PlaceholderPic
                                 seed={serverId}
                                 variant="server"
-                                className="size-12 rounded-xl border-[3px] border-surface"
+                                className="relative box-content size-12 rounded-[13px] border-4 border-surface"
                             />
-                            <h1 className="mt-2 font-bold text-strong">
+                            <h1 className="mt-1.5 font-bold text-strong">
                                 {serverName}
                             </h1>
-                            <p className="mt-1 flex items-center gap-2 text-label text-faint">
+                            <p className="mt-1.5 flex items-center gap-2 text-caption text-faint">
                                 {isLoadingActiveCall && (
                                     <LoaderCircle className="size-4 animate-spin" />
                                 )}
@@ -262,7 +268,7 @@ export function CallLobby({
                                     : `${count} người đang gọi${duration}`}
                             </p>
                         </div>
-                    </div>
+                    </Card>
                     <SelectBox
                         id="call-microphone"
                         label="Microphone"
@@ -293,7 +299,22 @@ export function CallLobby({
                         }
                         placeholder="Mặc định"
                     />
-                    {error && <Notice tone="warn">{error}</Notice>}
+                    {error && (
+                        <Notice
+                            tone="neg"
+                            className="text-caption"
+                            icon={
+                                <AlertTriangle
+                                    aria-hidden="true"
+                                    size={16}
+                                    strokeWidth={1.6}
+                                    className="shrink-0"
+                                />
+                            }
+                        >
+                            {error}
+                        </Notice>
+                    )}
                     <Button disabled={isFull} onClick={onJoin} size="lg">
                         Tham gia cuộc gọi
                     </Button>

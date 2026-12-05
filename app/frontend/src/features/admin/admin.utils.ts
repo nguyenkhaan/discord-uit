@@ -100,3 +100,21 @@ export function downloadCsv(
     link.click();
     URL.revokeObjectURL(url);
 }
+
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+/** Thời gian đã chờ, rút gọn kiểu "12 phút", "6 giờ", "3 ngày"; rỗng nếu ngày sai. */
+export function formatAdminAge(
+    value: string,
+    now: number = Date.now()
+): string {
+    const time = Date.parse(value);
+    if (Number.isNaN(time)) return '';
+    const elapsed = Math.max(0, now - time);
+    if (elapsed < HOUR_MS)
+        return `${Math.max(1, Math.floor(elapsed / MINUTE_MS))} phút`;
+    if (elapsed < DAY_MS) return `${Math.floor(elapsed / HOUR_MS)} giờ`;
+    return `${Math.floor(elapsed / DAY_MS)} ngày`;
+}

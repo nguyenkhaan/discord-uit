@@ -24,6 +24,8 @@ interface ChatPanelProps {
     isServerOwner: boolean;
     /** Kiểm tra một user có phải owner server không */
     isOwnerUser: (userId: string) => boolean;
+    /** Ghi đè gợi ý trong ô nhập (vd chat trong cuộc gọi). */
+    placeholder?: string;
 }
 
 const CONNECTION_DISABLED_REASON = 'Đang chờ kết nối tới phòng chat...';
@@ -37,6 +39,7 @@ export function ChatPanel({
     compact = false,
     isServerOwner,
     isOwnerUser,
+    placeholder,
 }: ChatPanelProps) {
     const [replyTarget, setReplyTarget] = useState<ChatReplyView | null>(null);
     // Trạng thái sửa tin
@@ -132,7 +135,7 @@ export function ChatPanel({
     return (
         <section
             aria-label="Khung chat"
-            className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface"
+            className="flex min-h-0 min-w-0 flex-1 flex-col"
         >
             <ChatConnectionBanner
                 onReconnect={chat.reconnect}
@@ -168,6 +171,7 @@ export function ChatPanel({
                 }
                 replyTarget={replyTarget}
                 serverName={serverName}
+                placeholder={placeholder}
             />
             {/*Hộp thoại thu hồi */}
             {recallingMessage && (

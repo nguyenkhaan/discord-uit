@@ -1,11 +1,14 @@
 import { Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { buttonVariants } from '@/components/common/buttonVariants';
+import { Card } from '@/components/common/Card';
 import { Pill } from '@/components/common/Pill';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { ServerAvatar } from '@/features/server/components/ServerAvatar';
 import type { ServerResponse } from '@/features/server/server.type';
+import { cn } from '@/lib/utils';
 
 export function ServerCard({
     server,
@@ -18,11 +21,16 @@ export function ServerCard({
     const seed = server.id || name;
     const href = `/servers/${server.id}`;
     return (
-        <article className="overflow-hidden rounded-xl border border-line bg-surface">
+        <Card
+            as="article"
+            padding="none"
+            interactive
+            className="overflow-hidden"
+        >
             <div className="relative">
                 <PlaceholderPic seed={seed} className="h-[132px] w-full" />
                 {live && (
-                    <span className="absolute left-3 top-3 rounded-full bg-neg px-2 py-1 text-caption font-bold text-on-accent">
+                    <span className="absolute top-3 left-3 inline-flex h-5 items-center rounded-[5px] bg-neg-fill px-[7px] text-[10.5px] font-extrabold tracking-[.04em] text-white">
                         LIVE
                     </span>
                 )}
@@ -34,13 +42,13 @@ export function ServerCard({
                             name={name}
                             imageUrl={server.groupImageUrl}
                             size="lg"
-                            className="size-[60px] border-[3px] border-surface"
+                            className="box-content size-[60px] rounded-[17px] border-4 border-surface"
                         />
                     ) : (
                         <PlaceholderPic
                             seed={seed}
                             variant="server"
-                            className="size-[60px] rounded-[17px] border-[3px] border-surface"
+                            className="box-content size-[60px] rounded-[17px] border-4 border-surface"
                         />
                     )}
                     <div className="flex gap-1">
@@ -63,21 +71,24 @@ export function ServerCard({
                         {name}
                     </Link>
                 </h2>
-                <p className="mt-0.5 min-h-10 line-clamp-2 text-label text-muted">
+                <p className="mt-0.5 line-clamp-2 min-h-9 text-caption text-muted">
                     {server.description || 'Chưa có mô tả.'}
                 </p>
                 <div className="mt-3 flex items-center gap-2">
-                    <div aria-hidden="true" className="flex -space-x-1.5">
+                    <div aria-hidden="true" className="flex">
                         {[0, 1, 2, 3].map((i) => (
                             <UserAvatar
                                 key={i}
                                 name={`${seed}-${i}`}
                                 size={24}
-                                className="border-2 border-surface"
+                                className={cn(
+                                    'shadow-[0_0_0_2px_var(--surface)]',
+                                    i > 0 && '-ml-2'
+                                )}
                             />
                         ))}
                     </div>
-                    <span className="text-caption text-faint">
+                    <span className="text-caption text-faint tabular-nums">
                         {server.memberCount != null
                             ? `${server.memberCount} thành viên`
                             : 'Chưa có số thành viên'}
@@ -86,17 +97,19 @@ export function ServerCard({
                         to={live ? `${href}/call` : href}
                         target={live ? '_blank' : undefined}
                         rel="noopener noreferrer"
-                        className={
-                            live
-                                ? 'ml-auto inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-label font-medium text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent'
-                                : 'ml-auto rounded-lg border border-control px-3 py-1.5 text-label font-medium text-default hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent'
-                        }
+                        className={buttonVariants({
+                            size: 'sm',
+                            variant: live ? 'primary' : 'secondary',
+                            shape: live ? 'pill' : 'default',
+                            className: 'ml-auto',
+                        })}
                     >
                         {live ? (
                             <>
                                 <Phone
                                     aria-hidden="true"
-                                    className="size-3.5"
+                                    size={13}
+                                    strokeWidth={1.6}
                                 />
                                 Tham gia
                             </>
@@ -106,6 +119,6 @@ export function ServerCard({
                     </Link>
                 </div>
             </div>
-        </article>
+        </Card>
     );
 }

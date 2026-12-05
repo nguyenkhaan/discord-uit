@@ -63,9 +63,9 @@ export function ForumTopicInput({
     }
 
     return (
-        <div>
+        <div className="flex flex-col gap-2.5">
             <label
-                className="mb-1.5 block text-sm font-semibold text-heading"
+                className="text-section font-semibold text-strong"
                 htmlFor={inputId}
             >
                 {label}{' '}
@@ -76,24 +76,24 @@ export function ForumTopicInput({
             <div className="flex flex-wrap items-center gap-1.5">
                 {topics.map((topic) => (
                     <span
-                        className="inline-flex items-center gap-1 rounded-full bg-brand-subtle py-0.5 pl-2.5 pr-1 text-sm text-brand"
+                        className="inline-flex h-6 items-center gap-1 rounded-full border border-accent bg-accent pr-1 pl-2.5 text-caption text-on-accent"
                         key={topic}
                     >
                         #{topic}
                         <button
                             aria-label={`Bỏ chủ đề ${topic}`}
-                            className="grid size-5 cursor-pointer place-items-center rounded-full hover:bg-brand hover:text-on-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                            className="grid size-4 cursor-pointer place-items-center rounded-full hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white disabled:cursor-not-allowed"
                             disabled={disabled}
                             onClick={() => removeTopic(topic)}
                             type="button"
                         >
-                            <X aria-hidden="true" className="size-3" />
+                            <X aria-hidden="true" size={12} strokeWidth={1.6} />
                         </button>
                     </span>
                 ))}
                 <input
                     aria-describedby={hintId}
-                    className="mt-1 min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-label outline-none placeholder:text-faint focus:border-brand disabled:cursor-not-allowed"
+                    className="h-9 w-full rounded-lg border border-control bg-surface px-2.5 text-label text-default outline-none transition-[border-color,box-shadow] placeholder:text-faint focus:border-accent focus:ring-3 focus:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={disabled || isFull}
                     id={inputId}
                     onBlur={addTopic}
@@ -105,9 +105,7 @@ export function ForumTopicInput({
             </div>
             <p
                 className={
-                    error
-                        ? 'mt-1 text-caption text-feedback-danger'
-                        : 'mt-1 text-caption text-muted'
+                    error ? 'text-caption text-neg' : 'text-caption text-faint'
                 }
                 id={hintId}
                 role={error ? 'alert' : undefined}

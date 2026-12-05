@@ -57,7 +57,7 @@ export function SelectBox({
         <div className={cn('relative min-w-0', className)} ref={rootRef}>
             {label && (
                 <label
-                    className="mb-2 block text-sm font-semibold text-heading"
+                    className="mb-1.5 block text-label font-medium text-default"
                     htmlFor={controlId}
                     id={labelId}
                 >

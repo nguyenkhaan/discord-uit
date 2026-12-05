@@ -13,7 +13,7 @@ export function ParticipantControls({
     onForceStopScreenShare,
 }: ParticipantControlsProps) {
     const buttonClass =
-        'grid size-8 place-items-center rounded-full bg-black/50 text-white transition hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-black/50';
+        'grid size-8 place-items-center rounded-full bg-black/50 text-white transition hover:bg-neg-fill disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-black/50';
 
     return (
         <div className="flex gap-1.5">

@@ -58,9 +58,11 @@ export function AdminReportDetail({
                     {formatAdminDate(report.createdAt)}
                 </time>
             </div>
-            <h2 className="text-xl font-bold text-strong">
-                {VIOLATION_TYPE_META[report.violationType].label} ·{' '}
-                {REPORT_TARGET_META[report.targetType].label}
+            <h2 className="text-xl leading-tight font-bold tracking-[-0.02em] text-strong">
+                {VIOLATION_TYPE_META[report.violationType].label} trong{' '}
+                {REPORT_TARGET_META[report.targetType].label.toLocaleLowerCase(
+                    'vi'
+                )}
             </h2>
             <div className="space-y-2">
                 <p className="text-caption text-faint">

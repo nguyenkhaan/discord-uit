@@ -1,17 +1,10 @@
-import {
-    CornerDownRight,
-    Pencil,
-    Reply,
-    Trash2,
-    VenetianMask,
-} from 'lucide-react';
+import { CornerDownRight, Pencil, ThumbsUp, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button } from '@/components/common/Button';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { Pill } from '@/components/common/Pill';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { ForumCommentForm } from '@/features/forum/components/ForumCommentForm';
-import { ForumReactionButtons } from '@/features/forum/components/ForumReactionButtons';
 import {
     useDeleteForumCommentMutation,
     useUpdateForumCommentMutation,
@@ -74,6 +67,11 @@ export function ForumCommentItem({
         });
     }
 
+    const liked = comment.reactions?.myReaction === 'LIKE';
+    const likeCount = comment.reactions?.likeCount ?? 0;
+    const actionClass =
+        'inline-flex items-center gap-1 rounded text-caption text-faint transition-colors hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50';
+
     return (
         <article
             aria-label={
@@ -82,75 +80,64 @@ export function ForumCommentItem({
                     : `Bình luận của ${name}`
             }
             className={cn(
-                'flex scroll-mt-24 gap-3 rounded-lg outline-none transition-colors focus:bg-brand-subtle/60',
-                isReply && 'pl-4 sm:pl-11'
+                'flex scroll-mt-24 items-start gap-3 rounded-xl outline-none transition-colors focus:bg-accent-soft/60',
+                isReply && 'ml-6 sm:ml-12'
             )}
             data-timeline-index={timelineIndex}
             id={forumCommentElementId(comment.id)}
             tabIndex={-1}
         >
-            <div className="shrink-0">
-                {comment.deleted ? (
-                    <span
-                        aria-hidden="true"
-                        className="block size-8 rounded-full bg-surface-subtle"
-                    />
-                ) : comment.anonymous ? (
-                    <span
-                        aria-hidden="true"
-                        className="grid size-8 place-items-center rounded-full bg-heading text-on-brand"
-                    >
-                        <VenetianMask className="size-4" />
-                    </span>
-                ) : (
-                    <UserAvatar name={name} size={32} />
-                )}
-            </div>
+            {comment.deleted ? (
+                <span
+                    aria-hidden="true"
+                    className="block size-9 shrink-0 rounded-full bg-raised"
+                />
+            ) : (
+                <UserAvatar
+                    name={name}
+                    size={36}
+                    anonymous={comment.anonymous}
+                    className={comment.anonymous ? 'text-[15px]' : undefined}
+                />
+            )}
 
-            <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {comment.deleted ? (
-                    <p className="rounded-lg border border-dashed border-line px-3 py-2 text-body-sm italic text-muted">
+                    <p className="rounded-xl border border-dashed border-line px-3.5 py-2.5 text-label text-muted italic">
                         Bình luận đã bị xoá.
                     </p>
                 ) : (
                     <>
                         <div className="rounded-xl bg-raised px-3.5 py-2.5">
-                            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                                <span className="font-semibold text-heading">
+                            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption">
+                                <span className="font-semibold text-strong">
                                     {name}
                                 </span>
-                                {comment.anonymous && (
-                                    <span className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-muted">
-                                        Ẩn danh
-                                    </span>
-                                )}
                                 {comment.byPostAuthor && (
-                                    <span className="rounded bg-brand-subtle px-1.5 py-0.5 text-xs font-medium text-brand">
-                                        Tác giả
-                                    </span>
+                                    <Pill tone="accent">Tác giả</Pill>
+                                )}
+                                {comment.anonymous && (
+                                    <Pill tone="neutral">Ẩn danh</Pill>
                                 )}
                                 {comment.mine && (
-                                    <span className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-foreground-secondary">
-                                        Bạn
-                                    </span>
+                                    <Pill tone="neutral">Bạn</Pill>
                                 )}
                                 <time
-                                    className="text-caption text-muted"
+                                    className="text-faint"
                                     dateTime={comment.createdAt}
                                 >
                                     {formatForumTime(comment.createdAt)}
                                 </time>
                                 {comment.edited && (
-                                    <span className="text-caption text-muted">
-                                        (đã sửa)
-                                    </span>
+                                    <span className="text-faint">(đã sửa)</span>
                                 )}
                             </p>
                             {replyToName && (
                                 <p className="mt-0.5 flex items-center gap-1 text-caption text-muted">
                                     <CornerDownRight
                                         aria-hidden="true"
-                                        className="size-3.5"
+                                        size={14}
+                                        strokeWidth={1.6}
                                     />
                                     Trả lời {replyToName}
                                 </p>
@@ -181,60 +168,75 @@ export function ForumCommentItem({
                                     />
                                 </div>
                             ) : (
-                                <p className="mt-1 whitespace-pre-wrap break-words text-body text-foreground">
+                                <p className="mt-0.5 whitespace-pre-wrap break-words text-body text-default">
                                     {comment.content}
                                 </p>
                             )}
                         </div>
                         {!isEditing && (
-                            <div className="mt-1 flex flex-wrap items-center gap-1">
-                                <ForumReactionButtons
-                                    onChange={(next) =>
-                                        reactionMutation.mutate(next)
+                            <div className="flex flex-wrap items-center gap-4 pl-1.5">
+                                <button
+                                    type="button"
+                                    aria-label={`Thích (${likeCount})`}
+                                    aria-pressed={liked}
+                                    disabled={reactionMutation.isPending}
+                                    onClick={() =>
+                                        reactionMutation.mutate(
+                                            liked ? null : 'LIKE'
+                                        )
                                     }
-                                    size="sm"
-                                    summary={comment.reactions}
-                                />
-                                <Button
-                                    className="min-h-8 px-2 text-caption"
-                                    onClick={() => onReply(comment)}
-                                    size="md"
-                                    variant="ghost"
+                                    className={cn(
+                                        actionClass,
+                                        liked && 'text-accent-ink'
+                                    )}
                                 >
-                                    <Reply
+                                    <ThumbsUp
                                         aria-hidden="true"
-                                        className="size-3.5"
+                                        size={14}
+                                        strokeWidth={1.6}
                                     />
+                                    <span className="tabular-nums">
+                                        {likeCount}
+                                    </span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onReply(comment)}
+                                    className={actionClass}
+                                >
                                     Trả lời
-                                </Button>
+                                </button>
                                 {comment.mine && (
                                     <>
-                                        <Button
-                                            className="min-h-8 px-2 text-caption"
+                                        <button
+                                            type="button"
                                             onClick={() => setIsEditing(true)}
-                                            size="md"
-                                            variant="ghost"
+                                            className={actionClass}
                                         >
                                             <Pencil
                                                 aria-hidden="true"
-                                                className="size-3.5"
+                                                size={13}
+                                                strokeWidth={1.6}
                                             />
                                             Sửa
-                                        </Button>
-                                        <Button
-                                            className="min-h-8 px-2 text-caption text-feedback-danger hover:bg-danger-subtle hover:text-feedback-danger"
+                                        </button>
+                                        <button
+                                            type="button"
                                             onClick={() =>
                                                 setIsDeleteOpen(true)
                                             }
-                                            size="md"
-                                            variant="ghost"
+                                            className={cn(
+                                                actionClass,
+                                                'hover:text-neg'
+                                            )}
                                         >
                                             <Trash2
                                                 aria-hidden="true"
-                                                className="size-3.5"
+                                                size={13}
+                                                strokeWidth={1.6}
                                             />
                                             Xoá
-                                        </Button>
+                                        </button>
                                     </>
                                 )}
                             </div>
@@ -250,10 +252,7 @@ export function ForumCommentItem({
                         Bình luận sẽ bị ẩn. Nếu đã có người trả lời, chỗ này
                         hiện “Bình luận đã bị xoá” để giữ mạch trả lời.
                         {deleteMutation.isError && (
-                            <span
-                                className="mt-2 block text-feedback-danger"
-                                role="alert"
-                            >
+                            <span className="mt-2 block text-neg" role="alert">
                                 Không xoá được bình luận. Vui lòng thử lại.
                             </span>
                         )}

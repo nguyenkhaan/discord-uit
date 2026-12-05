@@ -157,10 +157,10 @@ export default function AdminServersPage() {
                             </>
                         }
                     />
-                    <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+                    <div className="overflow-x-auto">
                         <table className="w-full min-w-[720px] border-collapse">
                             <thead>
-                                <tr className="border-b border-rule">
+                                <tr className="border-b border-line">
                                     {[
                                         'Server',
                                         'Chủ server',

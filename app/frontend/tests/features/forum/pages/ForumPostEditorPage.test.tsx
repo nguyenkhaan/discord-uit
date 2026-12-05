@@ -40,7 +40,7 @@ function render(edit = false) {
 
 test('create form offers publishing, topics, cover placeholder and anonymous switch', () => {
     const html = render();
-    assert.match(html, /Đăng bài/);
+    assert.match(html, /Gửi duyệt/);
     assert.match(html, /Thêm ảnh bìa/);
     assert.match(html, /Thêm chủ đề…/);
     assert.match(html, /role="switch"/);

@@ -1,4 +1,4 @@
-import { Check, ImagePlus, Paperclip, SendHorizontal } from 'lucide-react';
+import { Check, ImagePlus, Paperclip, Send } from 'lucide-react';
 import {
     useEffect,
     useId,
@@ -32,6 +32,8 @@ const COUNTER_VISIBLE_FROM = MAX_CHAT_MESSAGE_LENGTH - 200;
 
 interface ChatComposerProps {
     serverName?: string;
+    /** Ghi đè gợi ý mặc định "Nhắn tin tới …". */
+    placeholder?: string;
     compact?: boolean;
     disabledReason?: string;
     onSend: (content: string, attachments: ChatAttachmentDraft[]) => void;
@@ -60,6 +62,7 @@ export function ChatComposer({
     editError,
     onSubmitEdit,
     onCancelEdit,
+    placeholder,
 }: ChatComposerProps) {
     const inputId = useId();
     const hintId = useId();
@@ -182,10 +185,7 @@ export function ChatComposer({
 
     return (
         <form
-            className={cn(
-                'bg-surface pb-4 pt-2',
-                compact ? 'px-2' : 'px-3 sm:px-6'
-            )}
+            className={cn('pt-2 pb-4', compact ? 'px-2' : 'px-3 sm:px-6')}
             onSubmit={handleSubmit}
         >
             <label className="sr-only" htmlFor={inputId}>
@@ -213,10 +213,7 @@ export function ChatComposer({
                 />
             )}
             {attachmentError && (
-                <p
-                    className="mb-2 text-caption text-feedback-danger"
-                    role="alert"
-                >
+                <p className="mb-2 text-caption text-neg" role="alert">
                     {attachmentError}
                 </p>
             )}
@@ -230,8 +227,8 @@ export function ChatComposer({
             />
             <div
                 className={cn(
-                    'flex items-end rounded-xl border border-line bg-surface shadow-e2 transition-colors focus-within:border-brand focus-within:ring-3 focus-within:ring-focus/20',
-                    compact ? 'gap-1 px-1.5 py-1' : 'gap-2 px-3 py-2',
+                    'flex items-end rounded-xl border border-card bg-surface shadow-e2 transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft',
+                    compact ? 'gap-1 px-1.5 py-1' : 'gap-2 px-2.5 py-2',
                     isDisabled && 'opacity-70'
                 )}
             >
@@ -242,31 +239,32 @@ export function ChatComposer({
                     size="icon"
                     variant="ghost"
                     className={cn(
-                        'hidden size-9 min-h-9 shrink-0',
+                        'hidden size-7 shrink-0',
                         !compact && 'sm:inline-flex'
                     )}
                 >
-                    <Paperclip aria-hidden="true" className="size-5" />
+                    <Paperclip aria-hidden="true" size={16} strokeWidth={1.6} />
                 </Button>
                 <Button
                     aria-label="Đính kèm ảnh"
-                    className="size-9 min-h-9 shrink-0 rounded-lg"
+                    className="size-7 shrink-0"
                     disabled={isDisabled || isEditing}
                     onClick={() => fileInputRef.current?.click()}
                     size="icon"
                     variant="ghost"
                 >
-                    <ImagePlus aria-hidden="true" className="size-5" />
+                    <ImagePlus aria-hidden="true" size={16} strokeWidth={1.6} />
                 </Button>
                 <textarea
                     aria-describedby={hintId}
-                    className="max-h-40 min-h-6 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-body text-foreground outline-none placeholder:text-placeholder disabled:cursor-not-allowed"
+                    className="max-h-40 min-h-7 min-w-0 flex-1 resize-none bg-transparent py-1 text-body text-default outline-none placeholder:text-faint disabled:cursor-not-allowed"
                     disabled={isDisabled || isSavingEdit}
                     id={inputId}
                     onChange={(event) => setContent(event.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder={
                         disabledReason ??
+                        placeholder ??
                         `Nhắn tin tới ${serverName || 'server'}`
                     }
                     ref={textareaRef}
@@ -276,23 +274,23 @@ export function ChatComposer({
                 <ChatEmojiPicker disabled={isDisabled} onSelect={insertEmoji} />
                 <Button
                     aria-label={isEditing ? 'Lưu thay đổi' : 'Gửi tin nhắn'}
-                    className="size-9 min-h-9 shrink-0 rounded-lg"
+                    className="size-7 shrink-0"
                     disabled={!canSend}
                     size="icon"
                     type="submit"
                 >
                     {isEditing ? (
-                        <Check aria-hidden="true" className="size-4" />
+                        <Check aria-hidden="true" size={14} strokeWidth={1.6} />
                     ) : (
-                        <SendHorizontal aria-hidden="true" className="size-4" />
+                        <Send aria-hidden="true" size={14} strokeWidth={1.6} />
                     )}
                 </Button>
             </div>
             <div
-                className="mt-1 flex justify-between gap-3 text-caption text-muted"
+                className="mt-1 flex justify-between gap-3 text-caption text-faint empty:hidden"
                 id={hintId}
             >
-                <span className="hidden sm:inline">
+                <span className="sr-only">
                     {isEditing
                         ? isSavingEdit
                             ? 'Đang lưu...'
@@ -305,7 +303,7 @@ export function ChatComposer({
                     <span
                         className={cn(
                             'ml-auto',
-                            isTooLong && 'font-semibold text-feedback-danger'
+                            isTooLong && 'font-semibold text-neg'
                         )}
                     >
                         {length}/{MAX_CHAT_MESSAGE_LENGTH}

@@ -1,4 +1,12 @@
-import { Download, FileText } from 'lucide-react';
+import {
+    Bookmark,
+    ChevronRight,
+    Download,
+    FileText,
+    Flag,
+    Maximize,
+} from 'lucide-react';
+import { useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -8,7 +16,10 @@ import { PageWithAside } from '@/components/layout/PageWithAside';
 import { ShareToServerButton } from '@/features/chat/components/ShareToServerButton';
 import { DocumentThumb } from '@/features/documents/components/DocumentThumb';
 import { DocumentFileViewer } from '@/features/documents/components/DocumentFileViewer';
-import { formatFileSize } from '@/features/documents/document.format';
+import {
+    documentFileType,
+    formatFileSize,
+} from '@/features/documents/document.format';
 import {
     usePublicDocumentDownloadMutation,
     usePublicDocumentFileQuery,
@@ -16,13 +27,16 @@ import {
     usePublicDocumentsQuery,
 } from '@/features/documents/document.hooks';
 import type { PublicDocument } from '@/features/documents/document.type';
+import { usePublicCollectionQuery } from '@/features/taxonomy/taxonomy.hooks';
 import { getApiErrorStatus } from '@/lib/api-error';
 
 function RelatedDocuments({
     collectionSlug,
+    collectionName,
     currentId,
 }: {
     collectionSlug: string;
+    collectionName: string;
     currentId: string;
 }) {
     const query = usePublicDocumentsQuery({ collectionSlug, limit: 4 });
@@ -30,55 +44,92 @@ function RelatedDocuments({
         .filter((item) => item.documentId !== currentId)
         .slice(0, 3);
     return (
-        <section>
-            <h2 className="text-section font-semibold text-strong">
+        <section aria-labelledby="related-documents">
+            <h2
+                id="related-documents"
+                className="mb-3 text-section font-semibold text-strong"
+            >
                 Tài liệu liên quan
             </h2>
             {query.isPending ? (
-                <Skeleton className="mt-3 h-20" />
+                <div className="flex flex-col gap-3">
+                    {[0, 1, 2].map((key) => (
+                        <div key={key} className="flex items-center gap-3">
+                            <Skeleton className="h-16 w-12" />
+                            <Skeleton className="h-4 flex-1" />
+                        </div>
+                    ))}
+                </div>
             ) : query.isError ? (
-                <p className="mt-3 text-caption text-neg">
+                <p className="text-caption text-neg">
                     Không thể tải tài liệu liên quan.
                 </p>
             ) : items.length === 0 ? (
                 <EmptyState title="Chưa có tài liệu liên quan" />
             ) : (
-                <div className="mt-3 space-y-3">
+                <ul>
                     {items.map((item) => (
-                        <Link
-                            key={item.documentId}
-                            to={`/documents/${item.slug}`}
-                            className="flex items-center gap-3"
-                        >
-                            <DocumentThumb
-                                fileName={item.fileName}
-                                className="w-12 shrink-0"
-                            />
-                            <span className="line-clamp-2 text-caption font-medium text-strong">
-                                {item.title}
-                            </span>
-                        </Link>
+                        <li key={item.documentId}>
+                            <Link
+                                to={`/documents/${item.slug}`}
+                                className="flex items-center gap-3 rounded-lg py-1.5 focus-visible:outline-2 focus-visible:outline-accent"
+                            >
+                                <DocumentThumb
+                                    fileName={item.fileName}
+                                    title={item.title}
+                                    label=""
+                                    className="w-12 shrink-0"
+                                />
+                                <span className="flex min-w-0 flex-col">
+                                    <span className="line-clamp-2 text-caption font-medium text-strong hover:text-accent-ink">
+                                        {item.title}
+                                    </span>
+                                    <span className="text-caption text-faint">
+                                        {[
+                                            collectionName,
+                                            documentFileType(item.fileName),
+                                        ]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                    </span>
+                                </span>
+                            </Link>
+                        </li>
                     ))}
-                </div>
+                </ul>
             )}
         </section>
     );
 }
+
+const dateFormatter = new Intl.DateTimeFormat('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+});
+
 function Info({
     document,
+    collectionName,
     onDownload,
     isDownloading,
     isError,
 }: {
     document: PublicDocument;
+    collectionName: string;
     onDownload: () => void;
     isDownloading: boolean;
     isError: boolean;
 }) {
-    const type = document.fileName.split('.').pop()?.toUpperCase() || 'TỆP';
+    const type = documentFileType(document.fileName) || 'TỆP';
+    const rows = [
+        { label: 'Bộ sưu tập', value: collectionName || 'Chưa phân loại' },
+        { label: 'Loại tệp', value: type },
+        { label: 'Kích thước', value: formatFileSize(document.sizeBytes) },
+    ];
     return (
-        <div className="flex flex-col gap-5">
-            <div className="space-y-2.5">
+        <>
+            <div className="flex flex-col gap-2.5">
                 <div className="flex gap-2">
                     <Pill tone="pos">Đã duyệt</Pill>
                     <Pill tone="neutral">{type}</Pill>
@@ -89,76 +140,99 @@ function Info({
                 {document.publishedAt && (
                     <p className="text-caption text-faint">
                         Công khai{' '}
-                        {new Intl.DateTimeFormat('vi-VN', {
-                            dateStyle: 'medium',
-                        }).format(new Date(document.publishedAt))}
+                        {dateFormatter.format(new Date(document.publishedAt))}
                     </p>
                 )}
             </div>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
                 <Button
                     size="lg"
                     fullWidth
                     disabled={isDownloading}
                     onClick={onDownload}
                 >
-                    <Download aria-hidden="true" size={16} />
-                    {isDownloading ? 'Đang chuẩn bị...' : 'Tải xuống'}
+                    <Download aria-hidden="true" size={16} strokeWidth={1.6} />
+                    {isDownloading ? 'Đang chuẩn bị…' : 'Tải tài liệu'}
                 </Button>
                 {isError && (
                     <p role="alert" className="text-label text-neg">
                         Không thể tải tài liệu. Vui lòng thử lại.
                     </p>
                 )}
-                {document.documentId && (
+                <div className="flex gap-2">
                     <ShareToServerButton
                         contentId={document.documentId}
                         contentType="DOCUMENT"
                         title={document.title}
+                        className="flex-1"
                     />
-                )}
-            </div>
-            <dl className="text-label">
-                <div className="flex justify-between gap-4 border-b border-rule py-2">
-                    <dt className="text-faint">Bộ sưu tập</dt>
-                    <dd className="text-right text-strong">
-                        {document.collectionSlugs.length
-                            ? document.collectionSlugs.join(', ')
-                            : 'Chưa phân loại'}
-                    </dd>
-                </div>
-                <div className="flex justify-between gap-4 border-b border-rule py-2">
-                    <dt className="text-faint">Kích thước</dt>
-                    <dd className="text-strong">
-                        {formatFileSize(document.sizeBytes)}
-                    </dd>
-                </div>
-            </dl>
-            <div className="flex flex-wrap gap-1.5">
-                {document.tagSlugs.map((tag) => (
-                    <Link
-                        key={tag}
-                        to={`/documents?tag=${encodeURIComponent(tag)}`}
-                        className="rounded-full border border-line px-2.5 py-1 text-caption text-muted hover:bg-hovered"
+                    <Button
+                        size="icon"
+                        variant="secondary"
+                        disabled
+                        aria-label="Lưu tài liệu"
+                        title="Lưu tài liệu (sắp có)"
                     >
-                        #{tag}
-                    </Link>
-                ))}
+                        <Bookmark
+                            size={16}
+                            strokeWidth={1.6}
+                            aria-hidden="true"
+                        />
+                    </Button>
+                    <Button
+                        size="icon"
+                        variant="secondary"
+                        disabled
+                        aria-label="Báo cáo"
+                        title="Báo cáo (sắp có)"
+                    >
+                        <Flag size={16} strokeWidth={1.6} aria-hidden="true" />
+                    </Button>
+                </div>
+            </div>
+            <div className="flex flex-col">
+                <dl>
+                    {rows.map(({ label, value }) => (
+                        <div
+                            key={label}
+                            className="flex gap-4 border-b border-rule py-[9px] text-label"
+                        >
+                            <dt className="flex-1 text-faint">{label}</dt>
+                            <dd className="text-right text-strong tabular-nums">
+                                {value}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+                {document.tagSlugs.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-2.5">
+                        {document.tagSlugs.map((tag) => (
+                            <Link
+                                key={tag}
+                                to={`/documents?tag=${encodeURIComponent(tag)}`}
+                                className="inline-flex h-6 items-center rounded-full border border-line bg-surface px-2.5 text-caption text-muted transition-colors hover:bg-hovered hover:text-strong focus-visible:outline-2 focus-visible:outline-accent"
+                            >
+                                #{tag}
+                            </Link>
+                        ))}
+                    </div>
+                )}
             </div>
             {document.collectionSlugs[0] ? (
                 <RelatedDocuments
                     collectionSlug={document.collectionSlugs[0]}
+                    collectionName={collectionName}
                     currentId={document.documentId}
                 />
             ) : (
                 <section>
-                    <h2 className="text-section font-semibold text-strong">
+                    <h2 className="mb-3 text-section font-semibold text-strong">
                         Tài liệu liên quan
                     </h2>
                     <EmptyState title="Chưa có tài liệu liên quan" />
                 </section>
             )}
-        </div>
+        </>
     );
 }
 export default function PublicDocumentDetailPage() {
@@ -166,6 +240,8 @@ export default function PublicDocumentDetailPage() {
     const query = usePublicDocumentQuery(slug);
     const file = usePublicDocumentFileQuery(slug);
     const download = usePublicDocumentDownloadMutation();
+    const collection = usePublicCollectionQuery(query.data?.collectionSlugs[0]);
+    const viewerRef = useRef<HTMLDivElement>(null);
     async function downloadDocument() {
         if (!slug || download.isPending) return;
         try {
@@ -212,63 +288,100 @@ export default function PublicDocumentDetailPage() {
             />
         );
     const document = query.data;
+    const collectionSlug = document.collectionSlugs[0];
+    const collectionName = collection.data?.name ?? collectionSlug ?? '';
     const info = (
         <Info
             document={document}
+            collectionName={collectionName}
             onDownload={() => void downloadDocument()}
             isDownloading={download.isPending}
             isError={download.isError}
         />
     );
     return (
-        <PageWithAside width="desktop" aside={info}>
-            <div className="space-y-4">
-                <nav aria-label="Đường dẫn" className="text-label text-muted">
-                    <Link
-                        className="text-accent-ink hover:underline"
-                        to="/documents"
-                    >
-                        Thư viện tài liệu
-                    </Link>{' '}
-                    / <span>{document.title}</span>
-                </nav>
-                <div className="xl:hidden">{info}</div>
-                <section
-                    aria-label="Xem trước tài liệu"
-                    className="overflow-hidden rounded-xl border border-card bg-surface shadow-e1"
-                >
-                    <div className="flex items-center gap-2 border-b border-line px-4 py-3 text-label text-muted">
-                        <FileText size={16} aria-hidden="true" />
-                        <span className="truncate">{document.fileName}</span>
-                    </div>
-                    <div className="h-[min(80vh,900px)] min-h-[420px] bg-sunken p-4 md:p-7">
-                        {file.isPending ? (
-                            <Skeleton className="h-full w-full" />
-                        ) : file.isError || !file.data ? (
-                            <div
-                                role="alert"
-                                className="grid h-full place-items-center text-center text-muted"
-                            >
-                                <div>
-                                    <p>Không tải được nội dung xem trước.</p>
-                                    <Button
-                                        variant="secondary"
-                                        className="mt-3"
-                                        onClick={() => void file.refetch()}
-                                    >
-                                        Thử lại
-                                    </Button>
-                                </div>
-                            </div>
-                        ) : (
-                            <DocumentFileViewer
-                                file={file.data}
-                                fileName={document.fileName}
-                            />
-                        )}
-                    </div>
-                </section>
+        <PageWithAside width="desktop" flush asideWidth="lg" aside={info}>
+            <div className="flex flex-col gap-5 p-4 md:p-6 xl:hidden">
+                {info}
             </div>
+            <section
+                aria-label="Xem trước tài liệu"
+                ref={viewerRef}
+                className="flex h-[calc(100dvh-4rem)] min-h-[480px] flex-col bg-surface"
+            >
+                <div className="flex h-[52px] shrink-0 items-center gap-2 border-b border-line px-5">
+                    <nav
+                        aria-label="Đường dẫn"
+                        className="flex min-w-0 items-center gap-1.5 text-label text-faint"
+                    >
+                        <Link
+                            to="/documents"
+                            className="hover:text-strong hover:underline"
+                        >
+                            Tài liệu
+                        </Link>
+                        <ChevronRight
+                            size={14}
+                            strokeWidth={1.6}
+                            aria-hidden="true"
+                        />
+                        {collectionSlug ? (
+                            <Link
+                                to={`/documents/collections/${collectionSlug}`}
+                                className="truncate hover:text-strong hover:underline"
+                            >
+                                {collectionName}
+                            </Link>
+                        ) : (
+                            <span className="truncate">{document.title}</span>
+                        )}
+                    </nav>
+                    <span className="ml-auto truncate text-caption text-faint">
+                        {document.fileName}
+                    </span>
+                    <Button
+                        size="icon"
+                        variant="secondary"
+                        aria-label="Xem toàn màn hình"
+                        onClick={() =>
+                            void viewerRef.current?.requestFullscreen?.()
+                        }
+                        className="h-7 w-7"
+                    >
+                        <Maximize
+                            size={14}
+                            strokeWidth={1.6}
+                            aria-hidden="true"
+                        />
+                    </Button>
+                </div>
+                <div className="min-h-0 flex-1 overflow-auto bg-sunken p-4 md:p-7">
+                    {file.isPending ? (
+                        <Skeleton className="mx-auto h-full w-full max-w-[540px]" />
+                    ) : file.isError || !file.data ? (
+                        <div
+                            role="alert"
+                            className="grid h-full place-items-center text-center text-muted"
+                        >
+                            <div>
+                                <p>Không tải được nội dung xem trước.</p>
+                                <Button
+                                    variant="secondary"
+                                    className="mt-3"
+                                    onClick={() => void file.refetch()}
+                                >
+                                    Thử lại
+                                </Button>
+                            </div>
+                        </div>
+                    ) : (
+                        <DocumentFileViewer
+                            file={file.data}
+                            fileName={document.fileName}
+                        />
+                    )}
+                </div>
+            </section>
         </PageWithAside>
     );
 }

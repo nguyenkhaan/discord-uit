@@ -1,6 +1,7 @@
 import { Clock, Link2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
+import { buttonVariants } from '@/components/common/buttonVariants';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { formatInviteExpiry } from '@/features/server/server-invite.utils';
 import type { InviteLinkDetailsResponse } from '@/features/server/server.type';
@@ -47,11 +48,11 @@ export function InviteJoinCard({
                 </h1>
                 <div className="mt-4 flex flex-wrap gap-4 border-t border-rule pt-3.5 text-caption text-faint">
                     <span className="flex items-center gap-1.5">
-                        <Clock size={14} />
+                        <Clock size={14} strokeWidth={1.6} aria-hidden="true" />
                         {formatInviteExpiry(invite.expiresAt)}
                     </span>
                     <span className="flex items-center gap-1.5">
-                        <Link2 size={14} />
+                        <Link2 size={14} strokeWidth={1.6} aria-hidden="true" />
                         Còn{' '}
                         {Math.max(
                             0,
@@ -68,7 +69,11 @@ export function InviteJoinCard({
                 <div className="mt-5 flex gap-2">
                     <Link
                         to="/home"
-                        className="flex h-10 flex-1 items-center justify-center rounded-lg border border-control text-body text-default hover:bg-hovered"
+                        className={buttonVariants({
+                            variant: 'secondary',
+                            size: 'lg',
+                            className: 'flex-1',
+                        })}
                     >
                         Để sau
                     </Link>

@@ -103,9 +103,8 @@ export function ChatMessageItem({
             }
             tabIndex={-1}
             className={cn(
-                'group flex scroll-mt-4 gap-2 rounded-xl outline-none transition-colors focus:bg-brand-subtle/60',
-                'justify-start hover:bg-hovered',
-                isGroupStart ? 'mt-3' : 'mt-0.5'
+                'group flex scroll-mt-4 justify-start gap-3 px-4 outline-none transition-colors hover:bg-hovered focus:bg-accent-soft/60 sm:px-6',
+                isGroupStart ? 'pt-1.5 pb-1.5' : 'pb-1.5'
             )}
         >
             <div className="w-9 shrink-0">
@@ -114,11 +113,24 @@ export function ChatMessageItem({
 
             <div className={cn('flex min-w-0 flex-1 flex-col items-start')}>
                 {isGroupStart && (
-                    <p className="mb-1 flex items-baseline gap-2 px-1 text-caption text-muted">
-                        <span className="truncate font-semibold text-strong">
+                    <p className="flex items-baseline gap-2">
+                        <span className="truncate text-label font-semibold text-strong">
                             {senderName}
                         </span>
-                        <time dateTime={message.createdAt}>{time}</time>
+                        <time
+                            className="text-caption text-faint"
+                            dateTime={message.createdAt}
+                        >
+                            {time}
+                        </time>
+                        {message.editedAt && !message.isDeleted && (
+                            <span
+                                className="text-caption text-faint"
+                                title={`Đã sửa lúc ${formatChatTime(message.editedAt)}`}
+                            >
+                                {EDITED_MESSAGE_LABEL}
+                            </span>
+                        )}
                     </p>
                 )}
 
@@ -130,9 +142,9 @@ export function ChatMessageItem({
                     />
                 )}
 
-                {message.editedAt && !message.isDeleted && (
+                {!isGroupStart && message.editedAt && !message.isDeleted && (
                     <p
-                        className="mb-0.5 px-1 text-caption text-info-accent"
+                        className="text-caption text-faint"
                         title={`Đã sửa lúc ${formatChatTime(message.editedAt)}`}
                     >
                         {EDITED_MESSAGE_LABEL}
@@ -217,23 +229,20 @@ export function ChatMessageItem({
                 )}
 
                 {reactions.isError && (
-                    <p
-                        className="mt-0.5 px-1 text-caption text-feedback-danger"
-                        role="alert"
-                    >
+                    <p className="mt-0.5 text-caption text-neg" role="alert">
                         Không thả được cảm xúc. Vui lòng thử lại.
                     </p>
                 )}
 
                 {message.status === 'sending' && (
-                    <p className="mt-0.5 px-1 text-caption text-muted">
+                    <p className="mt-0.5 text-caption text-faint">
                         Đang gửi...
                     </p>
                 )}
 
                 {message.status === 'failed' && message.clientRequestId && (
                     <div
-                        className="mt-0.5 flex flex-wrap items-center gap-x-2 text-caption text-feedback-danger"
+                        className="mt-0.5 flex flex-wrap items-center gap-x-2 text-caption text-neg"
                         role="alert"
                     >
                         <CircleAlert aria-hidden="true" className="size-3.5" />

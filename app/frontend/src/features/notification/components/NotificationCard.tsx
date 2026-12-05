@@ -8,6 +8,7 @@ import {
     Trash2,
     X,
 } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
@@ -18,6 +19,7 @@ import type { NotificationResponse } from '@/features/notification/notification.
 import { notificationDestination } from '@/features/notification/notification.utils';
 import { cn } from '@/lib/utils';
 import { hueFromString } from '@/lib/hue';
+import { formatForumTime } from '@/features/forum/forum.utils';
 
 interface NotificationCardProps {
     notification: NotificationResponse;
@@ -26,10 +28,6 @@ interface NotificationCardProps {
     onDelete: (id: string) => void;
     onMarkAsRead: (id: string) => void;
 }
-const formatter = new Intl.DateTimeFormat('vi-VN', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-});
 export function NotificationCard({
     notification,
     isDeleting,
@@ -44,7 +42,7 @@ export function NotificationCard({
         : null;
     const dateLabel =
         date && !Number.isNaN(date.getTime())
-            ? formatter.format(date)
+            ? formatForumTime(notification.createdAt)
             : 'Không rõ thời gian';
     const destination = notificationDestination(notification);
     const markRead = () => {
@@ -64,7 +62,7 @@ export function NotificationCard({
                     : FileText;
     const body = (
         <>
-            <span className="block text-label leading-6 text-default">
+            <span className="block text-body text-default">
                 {notification.content?.trim() || 'Thông báo không có nội dung.'}
             </span>
             <time
@@ -79,8 +77,8 @@ export function NotificationCard({
         <article
             aria-label={unread ? 'Thông báo chưa đọc' : 'Thông báo đã đọc'}
             className={cn(
-                'flex items-start gap-3.5 border-b border-rule px-4 py-3.5 last:border-b-0 hover:bg-hovered',
-                unread ? 'bg-accent-soft' : 'bg-surface'
+                'group flex items-start gap-3.5 px-4 py-3.5 transition-colors hover:bg-hovered',
+                unread && 'bg-accent-soft'
             )}
         >
             <span className="relative shrink-0">
@@ -93,7 +91,10 @@ export function NotificationCard({
                         size={44}
                     />
                 ) : (
-                    <span className="grid size-11 place-items-center rounded-full bg-accent-soft">
+                    <span
+                        style={{ '--h': 215 } as CSSProperties}
+                        className="grid size-11 place-items-center rounded-full bg-[hsl(var(--h)_var(--ph-s)_var(--ph-l))]"
+                    >
                         <svg
                             width="22"
                             height="22"
@@ -104,16 +105,21 @@ export function NotificationCard({
                                 width="36"
                                 height="36"
                                 rx="10"
-                                fill="#2453D6"
+                                className="fill-accent"
                             />
                             <path
                                 d="M11 10v9a7 7 0 0 0 14 0v-9"
                                 fill="none"
-                                stroke="#fff"
+                                className="stroke-white"
                                 strokeWidth="3"
                                 strokeLinecap="round"
                             />
-                            <circle cx="25" cy="10" r="2.6" fill="#fff" />
+                            <circle
+                                cx="25"
+                                cy="10"
+                                r="2.6"
+                                className="fill-white"
+                            />
                         </svg>
                     </span>
                 )}
@@ -128,7 +134,7 @@ export function NotificationCard({
                               : 'bg-accent'
                     )}
                 >
-                    <Icon aria-hidden="true" className="size-3" />
+                    <Icon aria-hidden="true" size={12} strokeWidth={2} />
                 </span>
             </span>
             <div className="min-w-0 flex-1">
@@ -159,7 +165,7 @@ export function NotificationCard({
             {notification.relatedEntityId &&
             notification.kind === 'DOCUMENT_STATUS_CHANGED' ? (
                 <DocumentThumb
-                    fileName=""
+                    label=""
                     className="hidden w-11 shrink-0 sm:block"
                 />
             ) : (
@@ -176,7 +182,7 @@ export function NotificationCard({
                 )
             )}
             {id && (
-                <div className="flex shrink-0 items-center gap-0.5">
+                <div className="flex shrink-0 items-center gap-0.5 opacity-100 transition-opacity focus-within:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
                     {unread && (
                         <Button
                             aria-label="Đánh dấu thông báo đã đọc"

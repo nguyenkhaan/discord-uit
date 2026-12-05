@@ -37,7 +37,7 @@ export function ProfileHeader() {
                     title="Chưa hỗ trợ đổi ảnh bìa"
                     className="absolute right-4 top-4 bg-surface md:right-6"
                 >
-                    <ImagePlus aria-hidden="true" className="size-3.5" />
+                    <ImagePlus aria-hidden="true" size={14} strokeWidth={1.6} />
                     Đổi ảnh bìa
                 </Button>
             </div>
@@ -53,16 +53,20 @@ export function ProfileHeader() {
                         disabled
                         size="icon"
                         variant="secondary"
-                        className="absolute bottom-0 right-0 rounded-full bg-surface"
+                        className="absolute right-0.5 bottom-0.5 size-7 rounded-full bg-surface"
                     >
-                        <Pencil aria-hidden="true" className="size-3.5" />
+                        <Pencil
+                            aria-hidden="true"
+                            size={14}
+                            strokeWidth={1.6}
+                        />
                     </Button>
                 </span>
                 <div className="min-w-0 flex-1 pb-1">
                     <h1 className="text-title font-bold text-strong">
                         {user?.fullName || 'Thành viên'}
                     </h1>
-                    <p className="text-label text-faint">
+                    <p className="text-caption text-faint">
                         {user?.email || 'Chưa có email'} ·{' '}
                         {user?.accountType === 'UIT'
                             ? 'Tài khoản UIT'

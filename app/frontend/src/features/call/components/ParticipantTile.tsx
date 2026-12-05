@@ -10,6 +10,7 @@ import {
     SPEAKING_THRESHOLD,
     useAudioLevel,
 } from '@/features/call/hooks/useAudioLevel';
+import { cn } from '@/lib/utils';
 
 export type TileVariant = 'grid' | 'stage' | 'strip';
 
@@ -112,7 +113,13 @@ export function ParticipantTile({
 
     return (
         <article
-            className={`relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl border bg-stage shadow-lg ${isSpeaking ? 'border-accent ring-2 ring-accent' : isSharingScreen ? 'border-indigo-400/50' : 'border-white/10'} ${TILE_SIZE_CLASS[variant]}`}
+            className={cn(
+                'relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl bg-tile shadow-e1',
+                isSpeaking
+                    ? 'shadow-[0_0_0_3px_var(--accent)]'
+                    : isSharingScreen && 'ring-2 ring-accent/50',
+                TILE_SIZE_CLASS[variant]
+            )}
         >
             {hasVideo ? (
                 <video
@@ -148,7 +155,7 @@ export function ParticipantTile({
                     )}
                     {isCoordinator && (
                         <span
-                            className="grid size-8 place-items-center rounded-full bg-amber-400/20 text-amber-300"
+                            className="grid size-8 place-items-center rounded-full bg-warn-bg text-warn"
                             title="Người điều phối"
                         >
                             <Crown className="size-4" />
@@ -156,7 +163,7 @@ export function ParticipantTile({
                     )}
                     {isSharingScreen && (
                         <span
-                            className="grid size-8 place-items-center rounded-full bg-indigo-500/30 text-indigo-200"
+                            className="grid size-8 place-items-center rounded-full bg-accent-soft text-accent-ink"
                             title="Đang chia sẻ màn hình"
                         >
                             <ScreenShare className="size-4" />
@@ -190,7 +197,7 @@ export function ParticipantTile({
                             <AudioLevelBars level={micLevel} />
                         </>
                     ) : (
-                        <MicOff className="size-4 text-rose-300" />
+                        <MicOff className="size-4 text-neg" />
                     )}
                 </div>
             </div>

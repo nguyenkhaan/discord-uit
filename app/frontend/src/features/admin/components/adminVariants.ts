@@ -68,6 +68,6 @@ export const ADMIN_CHECKBOX_CLASS =
     'size-4 cursor-pointer rounded border-line accent-brand focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus';
 
 export const ADMIN_TH_CLASS =
-    'px-3 py-3 text-left text-xs font-semibold whitespace-nowrap text-foreground-secondary';
+    'px-3 pt-0 pb-2.5 text-left text-caption font-medium whitespace-nowrap text-faint';
 
-export const ADMIN_TD_CLASS = 'px-3 py-3 align-middle';
+export const ADMIN_TD_CLASS = 'px-3 py-2.5 align-middle text-label';

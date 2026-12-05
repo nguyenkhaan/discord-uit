@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { documentKeys } from '@/features/documents/document.hooks';
 import { taxonomyKeys } from '@/features/taxonomy/taxonomy.keys';
 import CollectionDetailPage from '@/features/documents/pages/CollectionDetailPage';
-it('shows collection, breadcrumb and document links', () => {
+it('shows the collection card with stats, sort tabs and document links', () => {
     const q = new QueryClient();
     q.setQueryData(taxonomyKeys.publicCollection('exam'), {
         id: '1',
@@ -26,7 +26,7 @@ it('shows collection, breadcrumb and document links', () => {
                 slug: 'tai-lieu',
                 title: 'Tài liệu',
                 fileName: 'test.pdf',
-                tagSlugs: [],
+                tagSlugs: ['co-dap-an'],
                 collectionSlugs: ['exam'],
             },
         ]
@@ -44,7 +44,10 @@ it('shows collection, breadcrumb and document links', () => {
         </QueryClientProvider>
     );
     assert.match(html, /Đề thi/);
-    assert.match(html, /href="\/documents"/);
+    assert.match(html, /có đáp án/);
+    assert.match(html, /<dd[^>]*>1<\/dd>/);
+    assert.match(html, /aria-pressed="true"[^>]*>Mới nhất</);
+    assert.match(html, /disabled=""[^>]*>Tải nhiều</);
     assert.match(html, /href="\/documents\/tai-lieu"/);
     assert.match(html, /aspect-\[3\/4\]/);
 });

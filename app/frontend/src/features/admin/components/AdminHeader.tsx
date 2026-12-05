@@ -14,7 +14,7 @@ export function AdminHeader({
     onMenuClick: () => void;
 }) {
     return (
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface px-4 md:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface px-4 shadow-e1 md:gap-4 md:px-5">
             <Button
                 aria-controls="admin-sidebar"
                 aria-expanded={isMenuOpen}
@@ -37,22 +37,27 @@ export function AdminHeader({
                     viewBox="0 0 36 36"
                     aria-hidden="true"
                 >
-                    <rect width="36" height="36" rx="10" fill="#2453D6" />
+                    <rect
+                        width="36"
+                        height="36"
+                        rx="10"
+                        className="fill-accent"
+                    />
                     <path
                         d="M11 10v9a7 7 0 0 0 14 0v-9"
                         fill="none"
-                        stroke="#fff"
+                        className="stroke-white"
                         strokeWidth="3"
                         strokeLinecap="round"
                     />
-                    <circle cx="25" cy="10" r="2.6" fill="#fff" />
+                    <circle cx="25" cy="10" r="2.6" className="fill-white" />
                 </svg>
                 <span className="hidden text-lg font-bold tracking-tight text-strong sm:inline">
                     UIT Connect
                 </span>
             </Link>
-            <span className="hidden items-center gap-1 rounded-full border border-line bg-raised px-2 py-1 text-caption font-semibold text-muted sm:inline-flex">
-                <Shield aria-hidden="true" className="size-3" />
+            <span className="hidden h-5 items-center gap-1 rounded-full border border-line bg-raised px-2 text-caption font-semibold text-muted sm:inline-flex">
+                <Shield aria-hidden="true" size={12} strokeWidth={1.6} />
                 Admin Console
             </span>
             <HeaderSearch scope="admin" />
@@ -61,7 +66,7 @@ export function AdminHeader({
                 to="/home"
                 className={buttonVariants({ variant: 'secondary', size: 'sm' })}
             >
-                <ArrowLeft aria-hidden="true" className="size-3.5" />
+                <ArrowLeft aria-hidden="true" size={14} strokeWidth={1.6} />
                 <span className="hidden sm:inline">Về ứng dụng</span>
                 <span className="sr-only sm:hidden">Về ứng dụng</span>
             </Link>

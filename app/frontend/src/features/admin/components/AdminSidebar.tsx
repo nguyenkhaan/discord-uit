@@ -59,14 +59,21 @@ export function AdminSidebar({
                 onClick={onClose}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                    'flex min-h-10 items-center gap-3 rounded-lg px-3 text-label font-medium text-muted hover:bg-hovered hover:text-strong focus-visible:outline-2 focus-visible:outline-accent',
-                    active && 'bg-accent-soft text-accent-ink'
+                    'flex h-8 shrink-0 items-center gap-2.5 rounded-lg px-2 text-label text-muted transition-colors hover:bg-hovered hover:text-default focus-visible:outline-2 focus-visible:outline-accent',
+                    active && 'bg-accent-soft font-semibold text-accent-ink'
                 )}
             >
-                <item.icon aria-hidden="true" className="size-4 shrink-0" />
+                <item.icon
+                    aria-hidden="true"
+                    size={16}
+                    strokeWidth={1.6}
+                    className="shrink-0"
+                />
                 <span className="min-w-0 flex-1">{item.label}</span>
                 {typeof count === 'number' && count > 0 && (
-                    <Pill tone="warn">{count}</Pill>
+                    <Pill tone="warn" className="h-[18px] tabular-nums">
+                        {count}
+                    </Pill>
                 )}
             </Link>
         );
@@ -84,7 +91,7 @@ export function AdminSidebar({
             <aside
                 id="admin-sidebar"
                 className={cn(
-                    'invisible fixed inset-y-0 left-0 z-50 flex w-60 -translate-x-full flex-col border-r border-line bg-surface transition-transform lg:sticky lg:top-16 lg:z-auto lg:h-[calc(100dvh-4rem)] lg:visible lg:translate-x-0',
+                    'invisible fixed inset-y-0 left-0 z-50 flex w-60 -translate-x-full flex-col border-r border-line bg-surface transition-transform lg:visible lg:sticky lg:top-[68px] lg:z-auto lg:h-[calc(100dvh-80px)] lg:w-[236px] lg:shrink-0 lg:translate-x-0 lg:rounded-2xl lg:border lg:border-card lg:shadow-e1',
                     isOpen && 'visible translate-x-0'
                 )}
             >
@@ -94,20 +101,23 @@ export function AdminSidebar({
                         aria-label="Đóng menu quản trị"
                         onClick={onClose}
                         type="button"
-                        className="grid size-9 place-items-center rounded-lg text-muted hover:bg-hovered"
+                        className="grid size-9 place-items-center rounded-lg text-muted hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent"
                     >
                         <X aria-hidden="true" className="size-5" />
                     </button>
                 </div>
                 <nav
                     aria-label="Điều hướng quản trị"
-                    className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-4"
+                    className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-3"
                 >
                     {itemLink(adminNavigationItems[0])}
                     {(['Kiểm duyệt', 'Nội dung', 'Cộng đồng'] as const).map(
                         (group) => (
-                            <section key={group}>
-                                <h2 className="px-3 pb-1 pt-3 text-caption font-semibold uppercase tracking-wide text-faint">
+                            <section
+                                key={group}
+                                className="flex flex-col gap-0.5"
+                            >
+                                <h2 className="px-2 pt-3.5 pb-1.5 text-caption text-faint">
                                     {group}
                                 </h2>
                                 {adminNavigationItems

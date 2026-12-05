@@ -7,7 +7,7 @@ import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { FitBox } from '@/features/landing/components/FitBox';
 import { Planet } from '@/features/landing/components/LandingDecor';
-import { DocThumb } from '@/features/landing/components/LandingDocPage';
+import { DocumentPageThumb } from '@/components/common/DocumentPageThumb';
 import {
     MockAction,
     MockBubble,
@@ -139,7 +139,7 @@ function HeroIllustration() {
                 live="LIVE · 3 người"
             />
             <MockCard className="top-[330px] -left-5 z-[3] w-[170px] -rotate-7 p-3">
-                <DocThumb kind="slide" label="PDF · 48 tr" />
+                <DocumentPageThumb kind="slide" label="PDF · 48 tr" />
                 <div className="mt-2 line-clamp-2 text-caption font-semibold text-strong">
                     Slide Chương 3 – React Hooks và quản lý state
                 </div>

@@ -72,7 +72,7 @@ test('shows profile tabs, account forms and theme options', () => {
         assert.ok(html.includes(label), label);
     assert.match(
         html,
-        /aria-selected="true"[^>]*>[^]*?<span>Theo hệ thống<\/span><\/button>/
+        /aria-selected="true"[^>]*>[^]*?<span[^>]*>Theo hệ thống<\/span><\/button>/
     );
     assert.match(
         html,

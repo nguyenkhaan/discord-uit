@@ -1,37 +1,37 @@
-import { cn } from '@/lib/utils';
+import type { ReactNode } from 'react';
+
+import { DocumentPageThumb } from '@/components/common/DocumentPageThumb';
+import {
+    documentFileType,
+    documentPageKind,
+} from '@/features/documents/document.format';
+
+/**
+ * Thumbnail tài liệu (`.thumb`): kiểu trang suy từ tiêu đề/tên tệp, nhãn là loại
+ * tệp. API chưa có ảnh xem trước nên dùng trang minh hoạ.
+ */
 export function DocumentThumb({
     fileName,
+    title,
+    label,
     className,
+    children,
 }: {
-    fileName: string;
+    fileName?: string;
+    title?: string;
+    /** Ghi đè nhãn góc dưới; mặc định là loại tệp. */
+    label?: string;
     className?: string;
+    children?: ReactNode;
 }) {
-    const type = fileName.split('.').pop()?.toUpperCase() || 'TỆP';
+    const type = documentFileType(fileName);
     return (
-        <div
-            aria-hidden="true"
-            className={cn(
-                'relative aspect-[3/4] overflow-hidden rounded-lg border border-thumb bg-white p-[11%] shadow-e1',
-                className
-            )}
+        <DocumentPageThumb
+            kind={documentPageKind(title, fileName)}
+            label={label ?? (type || undefined)}
+            className={className}
         >
-            <div className="space-y-[5%]">
-                {[70, 86, 50, 34, 94, 88, 64, 34, 90, 82].map(
-                    (width, index) => (
-                        <i
-                            key={index}
-                            className="block h-[3px] rounded-sm bg-[#DDE2EA]"
-                            style={{
-                                width: `${width}%`,
-                                background: index === 1 ? '#3A4256' : undefined,
-                            }}
-                        />
-                    )
-                )}
-            </div>
-            <span className="absolute bottom-1.5 left-1.5 rounded bg-slate-900/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white">
-                {type}
-            </span>
-        </div>
+            {children}
+        </DocumentPageThumb>
     );
 }

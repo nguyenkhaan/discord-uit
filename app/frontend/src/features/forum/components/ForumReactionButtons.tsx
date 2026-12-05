@@ -12,7 +12,6 @@ interface ForumReactionButtonsProps {
     /** null là bỏ reaction */
     onChange: (next: ForumReactionType | null) => void;
     disabled?: boolean;
-    size?: 'sm' | 'md';
 }
 
 const voteButtonClass =
@@ -26,27 +25,26 @@ export function ForumReactionButtons({
     summary,
     onChange,
     disabled = false,
-    size = 'md',
 }: ForumReactionButtonsProps) {
     const mine = summary?.myReaction;
     const likes = summary?.likeCount ?? 0;
     const dislikes = summary?.dislikeCount ?? 0;
-    const iconSize = size === 'sm' ? 13 : 14;
 
     return (
         <div
             role="group"
             aria-label="Đánh giá"
-            className={forumActionVariants({
-                size,
-                tone:
-                    mine === 'LIKE'
-                        ? 'up'
-                        : mine === 'DISLIKE'
-                          ? 'down'
-                          : 'default',
-                className: 'gap-1 px-2',
-            })}
+            className={cn(
+                forumActionVariants({
+                    tone:
+                        mine === 'LIKE'
+                            ? 'up'
+                            : mine === 'DISLIKE'
+                              ? 'down'
+                              : 'default',
+                }),
+                'gap-1 px-2'
+            )}
         >
             <button
                 type="button"
@@ -56,7 +54,7 @@ export function ForumReactionButtons({
                 onClick={() => onChange(mine === 'LIKE' ? null : 'LIKE')}
                 className={voteButtonClass}
             >
-                <ArrowUp size={iconSize} strokeWidth={1.6} aria-hidden="true" />
+                <ArrowUp size={14} strokeWidth={1.6} aria-hidden="true" />
             </button>
             <b
                 className={cn(
@@ -74,11 +72,7 @@ export function ForumReactionButtons({
                 onClick={() => onChange(mine === 'DISLIKE' ? null : 'DISLIKE')}
                 className={voteButtonClass}
             >
-                <ArrowDown
-                    size={iconSize}
-                    strokeWidth={1.6}
-                    aria-hidden="true"
-                />
+                <ArrowDown size={14} strokeWidth={1.6} aria-hidden="true" />
             </button>
         </div>
     );

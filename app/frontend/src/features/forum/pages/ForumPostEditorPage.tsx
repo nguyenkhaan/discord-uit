@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
+import { Card } from '@/components/common/Card';
 import { Input } from '@/components/common/Input';
 import { Notice } from '@/components/common/Notice';
 import { Toggle } from '@/components/common/Toggle';
@@ -130,7 +131,10 @@ function ForumPostForm({ post }: ForumPostFormProps) {
             noValidate
             onSubmit={handleSubmit}
         >
-            <div className="space-y-4 rounded-xl border border-line bg-surface p-5 sm:px-7 sm:py-6">
+            <Card
+                padding="none"
+                className="flex flex-col gap-4 p-5 sm:px-7 sm:py-6"
+            >
                 <div className="flex h-[150px] flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-control text-muted">
                     <ImagePlus aria-hidden="true" className="size-6" />
                     <span className="text-label font-semibold">
@@ -189,19 +193,19 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                         </p>
                     )}
                 </div>
-            </div>
+            </Card>
             <aside className="flex flex-col gap-5">
-                <div className="rounded-xl border border-line bg-surface p-4">
+                <Card>
                     <ForumTopicInput
                         disabled={mutation.isPending}
                         label="Chủ đề"
                         onChange={setTopics}
                         topics={topics}
                     />
-                </div>
-                <div className="space-y-2 rounded-xl border border-line bg-surface p-4">
+                </Card>
+                <Card className="flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-3">
-                        <span className="font-semibold text-strong">
+                        <span className="text-section font-semibold text-strong">
                             Đăng ẩn danh
                         </span>
                         <Toggle
@@ -211,7 +215,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                             onCheckedChange={setAnonymous}
                         />
                     </div>
-                    <p className="text-label text-muted">
+                    <p className="text-caption text-muted">
                         Tên của bạn được ẩn với mọi thành viên. Trong bài này
                         bạn hiện bằng một biệt danh riêng.
                     </p>
@@ -226,7 +230,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                     >
                         Không đổi được sau khi đăng.
                     </Notice>
-                </div>
+                </Card>
                 <Notice
                     tone="info"
                     icon={
@@ -258,7 +262,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                             ? 'Đang gửi...'
                             : isEdit
                               ? 'Lưu và gửi duyệt lại'
-                              : 'Đăng bài'}
+                              : 'Gửi duyệt'}
                     </Button>
                     <Button
                         onClick={() => navigate(-1)}

@@ -55,6 +55,7 @@ export function CallChat({
             isServerOwner={isServerOwner}
             lockedReason={lockedReason}
             serverName={serverName}
+            placeholder="Nhắn trong cuộc gọi…"
         />
     );
 }

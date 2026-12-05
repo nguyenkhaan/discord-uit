@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
+import { Card } from '@/components/common/Card';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Input } from '@/components/common/Input';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
@@ -16,6 +17,7 @@ import {
     useMyDirectInvites,
 } from '@/features/server/server-invite.hooks';
 import { useServerList } from '@/features/server/server.hooks';
+import { formatForumTime } from '@/features/forum/forum.utils';
 import type { MyDirectInviteResponse } from '@/features/server/server.type';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { showToast } from '@/lib/toast';
@@ -38,7 +40,11 @@ function InviteCard({ invite }: { invite: MyDirectInviteResponse }) {
             )
         );
     return (
-        <article className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-surface p-3 sm:flex-nowrap">
+        <Card
+            as="article"
+            padding="none"
+            className="flex flex-wrap items-center gap-4 p-3 sm:flex-nowrap"
+        >
             <PlaceholderPic
                 seed={invite.serverId || invite.serverName || ''}
                 className="h-[84px] w-full rounded-[10px] sm:w-[180px]"
@@ -48,15 +54,12 @@ function InviteCard({ invite }: { invite: MyDirectInviteResponse }) {
                     Lời mời từ {invite.invitedBy || 'thành viên'}
                     {invite.createdAt &&
                     !Number.isNaN(Date.parse(invite.createdAt))
-                        ? ` · ${new Date(invite.createdAt).toLocaleDateString('vi-VN')}`
+                        ? ` · ${formatForumTime(invite.createdAt)}`
                         : ''}
                 </p>
                 <h2 className="mt-1 text-base font-bold text-strong">
                     {invite.serverName || 'Server'}
                 </h2>
-                <p className="mt-1 text-caption text-faint">
-                    Thông tin thành viên chưa có
-                </p>
             </div>
             <div className="flex gap-2">
                 <Button
@@ -88,7 +91,7 @@ function InviteCard({ invite }: { invite: MyDirectInviteResponse }) {
                     Chấp nhận
                 </Button>
             </div>
-        </article>
+        </Card>
     );
 }
 
@@ -131,7 +134,13 @@ export default function ServerListPage() {
                         aria-label="Lọc theo tên"
                         placeholder="Lọc theo tên…"
                         value={query}
-                        startIcon={<Search className="size-4" />}
+                        startIcon={
+                            <Search
+                                size={16}
+                                strokeWidth={1.6}
+                                aria-hidden="true"
+                            />
+                        }
                         onChange={(event) => {
                             const next = new URLSearchParams(searchParams);
                             if (event.target.value)
@@ -142,7 +151,7 @@ export default function ServerListPage() {
                     />
                 </div>
                 <Button onClick={() => setCreateOpen(true)}>
-                    <Plus aria-hidden="true" className="size-4" />
+                    <Plus aria-hidden="true" size={16} strokeWidth={1.6} />
                     Tạo server
                 </Button>
             </div>
@@ -165,7 +174,7 @@ export default function ServerListPage() {
                 ))
             )}
             {servers.isPending ? (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {[1, 2, 3].map((i) => (
                         <Skeleton key={i} className="h-[300px]" />
                     ))}
@@ -185,7 +194,7 @@ export default function ServerListPage() {
                     </button>
                 </div>
             ) : (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {matches.map(
                         (server) =>
                             server.id && (
@@ -227,7 +236,11 @@ export default function ServerListPage() {
                         className="flex min-h-[300px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-control text-muted hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent"
                     >
                         <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-ink">
-                            <Plus aria-hidden="true" className="size-6" />
+                            <Plus
+                                aria-hidden="true"
+                                size={16}
+                                strokeWidth={1.6}
+                            />
                         </span>
                         <span className="font-semibold text-strong">
                             Tạo server mới

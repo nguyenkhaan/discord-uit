@@ -51,7 +51,7 @@ export function LeaveCallButton({
                 aria-expanded={isCoordinator ? open : undefined}
                 aria-haspopup={isCoordinator ? 'menu' : undefined}
                 aria-label="Rời cuộc gọi"
-                className="grid h-11 w-16 place-items-center rounded-full bg-neg-fill text-white transition hover:bg-rose-700 disabled:opacity-50"
+                className="grid h-11 w-16 place-items-center rounded-full bg-neg-fill text-white shadow-e1 transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
                 disabled={disabled}
                 onClick={handleClick}
                 title="Rời cuộc gọi"
@@ -62,7 +62,7 @@ export function LeaveCallButton({
 
             {isCoordinator && open && (
                 <div
-                    className="absolute bottom-full right-0 z-20 mb-3 w-72 overflow-hidden rounded-xl border border-white/10 bg-slate-900 p-1 text-white shadow-2xl"
+                    className="absolute bottom-full right-0 z-20 mb-3 w-72 overflow-hidden rounded-xl border border-line bg-surface p-1 text-default shadow-e3"
                     role="menu"
                 >
                     <button
@@ -74,18 +74,18 @@ export function LeaveCallButton({
                         role="menuitem"
                         type="button"
                     >
-                        <LogOut className="mt-0.5 size-4 shrink-0 text-slate-300" />
+                        <LogOut className="mt-0.5 size-4 shrink-0 text-muted" />
                         <span>
                             <span className="block text-sm font-semibold">
                                 Rời cuộc gọi
                             </span>
-                            <span className="block text-xs text-slate-400">
+                            <span className="block text-xs text-muted">
                                 Cuộc gọi vẫn tiếp tục với những người khác
                             </span>
                         </span>
                     </button>
                     <button
-                        className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition hover:bg-rose-500/15 disabled:opacity-50"
+                        className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition hover:bg-neg-bg disabled:opacity-50"
                         disabled={!canEnd}
                         onClick={() => {
                             setOpen(false);
@@ -94,12 +94,12 @@ export function LeaveCallButton({
                         role="menuitem"
                         type="button"
                     >
-                        <PhoneOff className="mt-0.5 size-4 shrink-0 text-rose-400" />
+                        <PhoneOff className="mt-0.5 size-4 shrink-0 text-neg" />
                         <span>
-                            <span className="block text-sm font-semibold text-rose-300">
+                            <span className="block text-sm font-semibold text-neg">
                                 Kết thúc cuộc gọi
                             </span>
-                            <span className="block text-xs text-slate-400">
+                            <span className="block text-xs text-muted">
                                 Ngắt kết nối tất cả mọi người
                             </span>
                         </span>

@@ -2,11 +2,15 @@ import { LoaderCircle, MessagesSquare } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 import { Button } from '@/components/common/Button';
+import { Skeleton } from '@/components/common/Skeleton';
 import { ChatDayDivider } from '@/features/chat/components/ChatDayDivider';
 import { ChatMessageItem } from '@/features/chat/components/ChatMessageItem';
 import type { ServerChat } from '@/features/chat/chat.hooks';
 import type { ChatMessageView } from '@/features/chat/chat.type';
-import { buildChatTimeline, getMessageActions } from '@/features/chat/chat.utils';
+import {
+    buildChatTimeline,
+    getMessageActions,
+} from '@/features/chat/chat.utils';
 
 /** Khoảng cách tới đáy để tự cuộn */
 const STICK_TO_BOTTOM_PX = 120;
@@ -36,7 +40,7 @@ export function ChatMessageList({
     isServerOwner,
     isOwnerUser,
     onEdit,
-    onRecall
+    onRecall,
 }: ChatMessageListProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const topSentinelRef = useRef<HTMLDivElement>(null);
@@ -103,14 +107,14 @@ export function ChatMessageList({
             <div
                 aria-busy="true"
                 aria-label="Đang tải tin nhắn"
-                className="flex min-h-0 flex-1 flex-col justify-end gap-4 px-4 py-4"
+                className="flex min-h-0 flex-1 flex-col justify-end gap-4 px-6 py-4"
             >
                 {[0, 1, 2].map((key) => (
-                    <div className="flex animate-pulse gap-3" key={key}>
-                        <span className="size-10 rounded-full bg-surface-subtle" />
-                        <div className="flex-1 space-y-2">
-                            <span className="block h-3 w-32 rounded bg-surface-subtle" />
-                            <span className="block h-3 w-3/4 rounded bg-surface-subtle" />
+                    <div className="flex gap-3" key={key}>
+                        <Skeleton className="size-9 rounded-full" />
+                        <div className="flex flex-1 flex-col gap-2">
+                            <Skeleton className="h-3 w-32" />
+                            <Skeleton className="h-3 w-3/4" />
                         </div>
                     </div>
                 ))}
@@ -122,19 +126,15 @@ export function ChatMessageList({
         <div
             aria-label="Tin nhắn"
             aria-live="polite"
-            className="min-h-0 flex-1 overflow-y-auto px-2 py-3 sm:px-4"
+            className="min-h-0 flex-1 overflow-y-auto py-2"
             onScroll={handleScroll}
             ref={containerRef}
             role="log"
         >
             {history.isError && (
-                <div className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-danger-subtle px-3 py-2 text-body-sm text-feedback-danger">
+                <div className="mx-6 mb-3 flex items-center justify-between gap-3 rounded-lg bg-neg-bg px-3 py-2.5 text-label text-neg">
                     <span>Không tải được tin nhắn cũ.</span>
-                    <Button
-                        onClick={history.retry}
-                        size="md"
-                        variant="ghost"
-                    >
+                    <Button onClick={history.retry} size="md" variant="ghost">
                         Thử lại
                     </Button>
                 </div>
@@ -167,13 +167,13 @@ export function ChatMessageList({
 
             {messages.length === 0 && !history.isError ? (
                 <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-                    <span className="grid size-14 place-items-center rounded-2xl bg-brand-subtle text-brand">
+                    <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-ink">
                         <MessagesSquare aria-hidden="true" className="size-7" />
                     </span>
-                    <p className="mt-3 font-semibold text-heading">
+                    <p className="mt-3 font-semibold text-strong">
                         Chưa có tin nhắn nào
                     </p>
-                    <p className="mt-1 max-w-sm text-body-sm text-muted">
+                    <p className="mt-1 max-w-sm text-label text-muted">
                         Gửi lời chào để bắt đầu cuộc trò chuyện với mọi người
                         trong server.
                     </p>
@@ -199,9 +199,12 @@ export function ChatMessageList({
                             )}
                             serverId={serverId}
                             actions={getMessageActions(item.message, {
-                                isOwn: item.message.senderUserId === currentUserId,
+                                isOwn:
+                                    item.message.senderUserId === currentUserId,
                                 isServerOwner,
-                                isSenderOwner: isOwnerUser(item.message.senderUserId),
+                                isSenderOwner: isOwnerUser(
+                                    item.message.senderUserId
+                                ),
                             })}
                             onEdit={onEdit}
                             onRecall={onRecall}

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 
 import { Button } from '@/components/common/Button';
+import { Notice } from '@/components/common/Notice';
+import { Skeleton } from '@/components/common/Skeleton';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { ServerMemberItem } from '@/features/server/components/ServerMemberItem';
 import {
@@ -87,12 +89,12 @@ export function ServerMembersTab({
 
     if (isLoading) {
         return (
-            <div aria-busy="true" className="space-y-2">
+            <div aria-busy="true" className="flex flex-col gap-2.5">
                 {[0, 1, 2, 3].map((key) => (
-                    <div
-                        className="h-12 animate-pulse rounded-lg bg-surface-subtle"
-                        key={key}
-                    />
+                    <div className="flex items-center gap-2.5" key={key}>
+                        <Skeleton className="size-8 rounded-full" />
+                        <Skeleton className="h-3.5 flex-1" />
+                    </div>
                 ))}
             </div>
         );
@@ -100,21 +102,18 @@ export function ServerMembersTab({
 
     if (isError) {
         return (
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-danger-subtle px-3 py-2.5 text-sm text-feedback-danger">
+            <Notice tone="neg" className="items-center justify-between">
                 <span>Không tải được danh sách thành viên.</span>
-                <Button onClick={onRetry} size="md" variant="ghost">
+                <Button onClick={onRetry} size="sm" variant="secondary">
                     Thử lại
                 </Button>
-            </div>
+            </Notice>
         );
     }
 
     return (
         <section aria-label="Danh sách thành viên">
-            <p className="mb-2 text-caption font-semibold uppercase tracking-wide text-muted">
-                {members.length} thành viên
-            </p>
-            <ul className="space-y-0.5">
+            <ul className="flex flex-col gap-0.5">
                 {sortMembers(members).map((member) => (
                     <ServerMemberItem
                         canManage={canManage}

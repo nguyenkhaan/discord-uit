@@ -18,7 +18,7 @@ export function ChatReactionBar({
     if (reactions.length === 0) return null;
 
     return (
-        <ul aria-label="Cảm xúc" className="mt-1 flex flex-wrap gap-1">
+        <ul aria-label="Cảm xúc" className="mt-1.5 flex flex-wrap gap-1.5">
             {reactions.map((reaction) => (
                 <li key={reaction.iconId}>
                     <button
@@ -27,10 +27,10 @@ export function ChatReactionBar({
                         }`}
                         aria-pressed={reaction.reactedByMe}
                         className={cn(
-                            'inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-full border px-2 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed',
+                            'inline-flex h-6 cursor-pointer items-center gap-1 rounded-xl border px-2 text-caption transition-colors focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed',
                             reaction.reactedByMe
-                                ? 'border-brand bg-brand-subtle text-brand'
-                                : 'border-line bg-surface text-foreground-secondary hover:bg-surface-subtle'
+                                ? 'border-transparent bg-accent-soft text-accent-ink'
+                                : 'border-line text-muted hover:bg-hovered'
                         )}
                         disabled={disabled}
                         onClick={() =>
@@ -44,7 +44,7 @@ export function ChatReactionBar({
                         <span aria-hidden="true" className="text-sm">
                             {reaction.iconImage}
                         </span>
-                        <span aria-hidden="true" className="font-semibold">
+                        <span aria-hidden="true" className="tabular-nums">
                             {reaction.count}
                         </span>
                     </button>

@@ -17,22 +17,12 @@ import {
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { forumActionVariants } from '@/features/forum/components/forumActionVariants';
 import type { ForumPostSummary } from '@/features/forum/forum.type';
+import { copyForumPostLink } from '@/features/forum/forum-link';
 import { formatForumTime } from '@/features/forum/forum.utils';
-import { showToast } from '@/lib/toast';
+import { cn } from '@/lib/utils';
 
 interface ForumPostCardProps {
     post: ForumPostSummary;
-}
-
-async function copyPostLink(postId: string) {
-    try {
-        await navigator.clipboard.writeText(
-            `${window.location.origin}/forum/${postId}`
-        );
-        showToast('Đã sao chép liên kết bài viết.');
-    } catch {
-        showToast('Không thể sao chép liên kết.');
-    }
 }
 
 /** Một bài trong feed (`.frow`): tác giả, tiêu đề, trích đoạn và hàng hành động. */
@@ -47,7 +37,7 @@ export function ForumPostCard({ post }: ForumPostCardProps) {
             key: 'copy',
             label: 'Sao chép liên kết',
             icon: Link2,
-            onSelect: () => void copyPostLink(postId),
+            onSelect: () => void copyForumPostLink(postId),
         },
         ...(post.mine
             ? [
@@ -119,9 +109,7 @@ export function ForumPostCard({ post }: ForumPostCardProps) {
                 <Link
                     to={href}
                     aria-label="Bình chọn trong bài viết"
-                    className={forumActionVariants({
-                        className: 'gap-1 px-2.5',
-                    })}
+                    className={cn(forumActionVariants(), 'gap-1 px-2.5')}
                 >
                     <ArrowUp size={14} strokeWidth={1.6} aria-hidden="true" />
                     <ArrowDown size={14} strokeWidth={1.6} aria-hidden="true" />
@@ -142,7 +130,7 @@ export function ForumPostCard({ post }: ForumPostCardProps) {
                 </Link>
                 <button
                     type="button"
-                    onClick={() => void copyPostLink(postId)}
+                    onClick={() => void copyForumPostLink(postId)}
                     className={forumActionVariants()}
                 >
                     <Share size={14} strokeWidth={1.6} aria-hidden="true" />

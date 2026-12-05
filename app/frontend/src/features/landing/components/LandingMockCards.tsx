@@ -4,9 +4,9 @@ import type { ReactNode } from 'react';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import {
-    DocThumb,
-    type DocPageKind,
-} from '@/features/landing/components/LandingDocPage';
+    DocumentPageThumb,
+    type DocumentPageKind,
+} from '@/components/common/DocumentPageThumb';
 import { cn } from '@/lib/utils';
 
 /**
@@ -239,7 +239,7 @@ export function MockDocCard({
     className?: string;
     hue: number;
     heading: string;
-    kind: DocPageKind;
+    kind: DocumentPageKind;
     type: string;
     pages: string;
 }) {
@@ -255,7 +255,7 @@ export function MockDocCard({
                 className="px-[18px] pt-3.5 pb-1.5"
                 style={{ background: `hsl(${hue} 45% 92%)` }}
             >
-                <DocThumb kind={kind} />
+                <DocumentPageThumb kind={kind} />
             </div>
             <div className="flex gap-1.5 px-3 py-2.5">
                 <span className="inline-flex h-5 items-center rounded-full bg-raised px-2 text-caption font-semibold text-muted">

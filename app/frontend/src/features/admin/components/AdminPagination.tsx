@@ -16,7 +16,7 @@ interface AdminPaginationProps {
 }
 
 const PAGE_BUTTON_CLASS =
-    'grid size-9 cursor-pointer place-items-center rounded-lg border border-line bg-surface text-sm text-foreground-secondary transition-colors hover:border-line-brand-hover hover:text-brand focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50';
+    'grid size-7 cursor-pointer place-items-center rounded-lg border border-control text-caption text-default transition-colors hover:border-faint hover:bg-hovered focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45';
 
 export function AdminPagination({
     compact = false,
@@ -39,10 +39,13 @@ export function AdminPagination({
         <div
             className={cn(
                 'flex flex-col items-center justify-between gap-3 sm:flex-row',
-                compact ? 'px-0 py-3' : 'border-t border-line-subtle px-4 py-4'
+                compact ? 'px-0 py-3' : 'border-t border-rule px-4 py-4'
             )}
         >
-            <p aria-live="polite" className="text-sm text-muted">
+            <p
+                aria-live="polite"
+                className="text-caption text-faint tabular-nums"
+            >
                 {summary}
             </p>
             <nav

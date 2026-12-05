@@ -45,27 +45,27 @@ export function ChatEmojiPicker({ disabled, onSelect }: ChatEmojiPickerProps) {
                 aria-controls={isOpen ? panelId : undefined}
                 aria-expanded={isOpen}
                 aria-label="Chọn emoji"
-                className="size-9 min-h-9 shrink-0 rounded-lg"
+                className="size-7 shrink-0"
                 disabled={disabled}
                 onClick={() => setIsOpen((open) => !open)}
                 ref={triggerRef}
                 size="icon"
                 variant="ghost"
             >
-                <Smile aria-hidden="true" className="size-5" />
+                <Smile aria-hidden="true" size={16} strokeWidth={1.6} />
             </Button>
 
             {isOpen && (
                 <div
                     aria-label="Bảng emoji"
-                    className="absolute bottom-full right-0 z-30 mb-2 grid w-72 grid-cols-8 gap-1 rounded-xl border border-line-subtle bg-surface p-2 shadow-auth-card"
+                    className="absolute bottom-full right-0 z-30 mb-2 grid w-72 grid-cols-8 gap-1 rounded-xl border border-line bg-surface p-2 shadow-e3"
                     id={panelId}
                     role="dialog"
                 >
                     {CHAT_EMOJIS.map((emoji) => (
                         <button
                             aria-label={`Chèn ${emoji}`}
-                            className="grid size-8 cursor-pointer place-items-center rounded-lg text-xl hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                            className="grid size-8 cursor-pointer place-items-center rounded-lg text-xl hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent"
                             key={emoji}
                             onClick={() => onSelect(emoji)}
                             type="button"

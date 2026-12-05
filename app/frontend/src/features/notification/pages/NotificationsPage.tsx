@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
+import { Card } from '@/components/common/Card';
 import { Tabs } from '@/components/common/Tabs';
 import { NotificationCard } from '@/features/notification/components/NotificationCard';
 import {
@@ -47,7 +48,7 @@ export default function NotificationsPage() {
                 : notificationTabOf(item.kind) === tab)
     );
     const content = (
-        <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <Card padding="none" className="overflow-hidden py-1">
             {query.isPending ? (
                 <NotificationLoadingState />
             ) : query.isError ? (
@@ -66,7 +67,7 @@ export default function NotificationsPage() {
                     />
                 ))
             )}
-        </div>
+        </Card>
     );
     return (
         <div className="mx-auto w-full max-w-[1440px] space-y-4 px-4 py-4 md:px-8 md:py-6">

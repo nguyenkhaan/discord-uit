@@ -1,8 +1,10 @@
 import { ChevronRight, FolderOpen } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Button } from '@/components/common/Button';
 import { Chip } from '@/components/common/Chip';
 import { EmptyState } from '@/components/common/EmptyState';
+import { Notice } from '@/components/common/Notice';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { Skeleton } from '@/components/common/Skeleton';
 import { DocumentCard } from '@/features/documents/components/DocumentCard';
@@ -12,6 +14,9 @@ import {
     usePublicTagsQuery,
 } from '@/features/taxonomy/taxonomy.hooks';
 import { getApiErrorStatus } from '@/lib/api-error';
+
+/** Tag đánh dấu tài liệu có đáp án (thiết kế: "Đề có đáp án được gắn tag #co-dap-an"). */
+const ANSWERED_TAG = 'co-dap-an';
 export default function CollectionDetailPage() {
     const { slug } = useParams<{ slug: string }>();
     const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -87,39 +92,56 @@ export default function CollectionDetailPage() {
     const related = (tags.data?.items ?? []).filter((tag) =>
         item.tagSlugs.includes(tag.slug)
     );
-    const filtered = (documents.data ?? []).filter(
+    const allDocuments = documents.data ?? [];
+    const filtered = allDocuments.filter(
         (doc) => !selectedTag || doc.tagSlugs.includes(selectedTag)
     );
+    const answeredCount = allDocuments.filter((doc) =>
+        doc.tagSlugs.includes(ANSWERED_TAG)
+    ).length;
+    const stats = [
+        { value: item.documentCount, label: 'tài liệu' },
+        { value: answeredCount, label: 'có đáp án' },
+    ];
     return (
-        <div className="mx-auto max-w-[1440px] pb-6">
+        <div className="mx-auto max-w-[1440px]">
             <PlaceholderPic
                 seed={item.slug}
                 caption="Ảnh bìa bộ sưu tập · 16:3"
                 className="h-[200px] w-full"
             />
-            <div className="space-y-5 px-4 md:px-8">
-                {' '}
+            <div className="flex flex-col gap-5 px-4 pb-6 md:px-8">
                 <div className="relative -mt-14 flex flex-wrap items-center gap-5 rounded-xl border border-card bg-surface px-6 py-5 shadow-e2">
                     <PlaceholderPic
                         seed={item.slug}
                         className="-mt-11 size-[88px] shrink-0 rounded-2xl border-4 border-surface"
                     />
-                    <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <h1 className="text-title text-strong">{item.name}</h1>
-                        <p className="mt-1 text-body text-muted">
-                            {item.description}
-                        </p>
+                        {item.description && (
+                            <p className="text-body text-muted">
+                                {item.description}
+                            </p>
+                        )}
                     </div>
-                    <div className="text-center">
-                        <span className="block text-title text-strong">
-                            {item.documentCount}
-                        </span>
-                        <span className="text-caption text-faint">
-                            tài liệu
-                        </span>
-                    </div>
+                    <dl className="flex gap-6">
+                        {stats.map(({ value, label }) => (
+                            <div
+                                key={label}
+                                className="flex flex-col-reverse items-center"
+                            >
+                                <dt className="text-caption text-faint">
+                                    {label}
+                                </dt>
+                                <dd className="text-[22px] leading-tight font-bold text-strong tabular-nums">
+                                    {documents.isPending && label !== 'tài liệu'
+                                        ? '–'
+                                        : value}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
                 </div>
-                {breadcrumb}
                 <div className="flex flex-wrap items-center gap-2">
                     {tags.isPending ? (
                         <Skeleton className="h-6 w-24" />
@@ -144,6 +166,28 @@ export default function CollectionDetailPage() {
                             </Chip>
                         ))
                     )}
+                    <div
+                        role="group"
+                        aria-label="Sắp xếp tài liệu"
+                        className="ml-auto flex gap-4"
+                    >
+                        <button
+                            type="button"
+                            aria-pressed="true"
+                            className="-mb-px border-b-2 border-accent py-1.5 text-label font-semibold text-strong focus-visible:outline-2 focus-visible:outline-accent"
+                        >
+                            Mới nhất
+                        </button>
+                        <button
+                            type="button"
+                            aria-pressed="false"
+                            disabled
+                            title="Cần số lượt tải từ API (sắp có)"
+                            className="-mb-px border-b-2 border-transparent py-1.5 text-label text-muted disabled:cursor-not-allowed"
+                        >
+                            Tải nhiều
+                        </button>
+                    </div>
                 </div>
                 {documents.isPending ? (
                     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
@@ -155,16 +199,16 @@ export default function CollectionDetailPage() {
                         ))}
                     </div>
                 ) : documents.isError ? (
-                    <div role="alert" className="text-neg">
-                        Không tải được tài liệu.{' '}
-                        <button
-                            type="button"
+                    <Notice tone="neg" className="items-center justify-between">
+                        <span>Không tải được tài liệu.</span>
+                        <Button
+                            size="sm"
+                            variant="secondary"
                             onClick={() => void documents.refetch()}
-                            className="underline"
                         >
                             Thử lại
-                        </button>
-                    </div>
+                        </Button>
+                    </Notice>
                 ) : filtered.length === 0 ? (
                     <EmptyState title="Bộ sưu tập chưa có tài liệu phù hợp" />
                 ) : (

@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { cn } from '@/lib/utils';
 
-export type DocPageKind = 'exam' | 'slide' | 'exercise' | 'project';
+export type DocumentPageKind = 'exam' | 'slide' | 'exercise' | 'project';
 
 /** Một dòng chữ giả trên trang tài liệu (`.ln2` của thiết kế). */
 function Line({
@@ -90,22 +90,28 @@ function ProjectPage() {
     );
 }
 
-const PAGES: Record<DocPageKind, () => ReactNode> = {
+const PAGES: Record<DocumentPageKind, () => ReactNode> = {
     exam: ExamPage,
     slide: SlidePage,
     exercise: ExercisePage,
     project: ProjectPage,
 };
 
-/** Ảnh thu nhỏ trang tài liệu tỉ lệ 3:4 (`.thumb`), kèm nhãn loại tệp nếu có. */
-export function DocThumb({
+/**
+ * Ảnh thu nhỏ trang tài liệu tỉ lệ 3:4 (`.thumb` của thiết kế) với bốn kiểu
+ * trang: đề thi, slide, bài tập, đồ án. `label` là nhãn loại tệp góc dưới trái
+ * (vd "PDF · 12 tr"); `children` cho phần phủ thêm như pill "Xem trước".
+ */
+export function DocumentPageThumb({
     kind,
     label,
     className,
+    children,
 }: {
-    kind: DocPageKind;
+    kind: DocumentPageKind;
     label?: string;
     className?: string;
+    children?: ReactNode;
 }) {
     const Page = PAGES[kind];
     return (
@@ -115,7 +121,7 @@ export function DocThumb({
                 className
             )}
         >
-            <div className="absolute inset-0 p-[11%]">
+            <div aria-hidden="true" className="absolute inset-0 p-[11%]">
                 <Page />
             </div>
             {label && (
@@ -123,6 +129,7 @@ export function DocThumb({
                     {label}
                 </span>
             )}
+            {children}
         </div>
     );
 }

@@ -45,6 +45,8 @@ export function MyDocumentsTab() {
                 >
                     <DocumentThumb
                         fileName={item.fileName}
+                        title={item.title}
+                        label=""
                         className="w-16 shrink-0"
                     />
                     <div className="min-w-0">

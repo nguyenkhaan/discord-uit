@@ -1,37 +1,40 @@
-import { ArrowLeft, PanelRight, UserPlus, Video } from 'lucide-react';
+import { ArrowLeft, PanelRight, Phone, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
 import { buttonVariants } from '@/components/common/buttonVariants';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
+import { useHomeOverview } from '@/features/dashboard/dashboard.hooks';
 import { ServerAvatar } from '@/features/server/components/ServerAvatar';
 import { getServerStatus } from '@/features/server/server.status';
 import type { ServerResponse } from '@/features/server/server.type';
-import { cn } from '@/lib/utils';
 
 interface ServerDetailHeaderProps {
     server: ServerResponse;
     serverId: string;
     isPanelOpen: boolean;
     onTogglePanel: () => void;
-    onInvite: () => void;
 }
 
+/** Header của khung chat server (U10): ảnh, tên, số thành viên, gọi, tìm kiếm, bật/tắt cột phải. */
 export function ServerDetailHeader({
     server,
     serverId,
     isPanelOpen,
     onTogglePanel,
-    onInvite,
 }: ServerDetailHeaderProps) {
+    const overview = useHomeOverview();
+    const live = Boolean(overview.data?.callingServerIds?.includes(serverId));
+    const canCall = getServerStatus(server) === 'ACTIVE';
+
     return (
-        <header className="flex h-[60px] shrink-0 items-center gap-3 border-b border-line bg-surface px-3 md:px-6">
+        <header className="flex h-[60px] shrink-0 items-center gap-3 border-b border-line px-3 md:px-6">
             <Link
                 aria-label="Quay lại danh sách server"
                 to="/servers"
                 className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent md:hidden"
             >
-                <ArrowLeft aria-hidden="true" className="size-5" />
+                <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.6} />
             </Link>
             {server.groupImageUrl ? (
                 <ServerAvatar
@@ -46,8 +49,8 @@ export function ServerDetailHeader({
                     className="size-8 rounded-[9px]"
                 />
             )}
-            <div className="min-w-0 flex-1">
-                <h1 className="truncate text-section font-semibold text-strong">
+            <div className="flex min-w-0 flex-1 flex-col">
+                <h1 className="truncate font-semibold text-strong">
                     {server.name || 'Server chưa đặt tên'}
                 </h1>
                 <p className="text-caption text-faint">
@@ -56,44 +59,44 @@ export function ServerDetailHeader({
                         : 'Chưa có số thành viên'}
                 </p>
             </div>
-            {server.myRole === 'OWNER' && (
-                <Button
-                    aria-label="Mời thành viên"
-                    onClick={onInvite}
-                    size="md"
-                    variant="secondary"
-                >
-                    <UserPlus aria-hidden="true" className="size-4" />
-                    <span className="hidden sm:inline">Mời thành viên</span>
-                </Button>
-            )}
-            {getServerStatus(server) === 'ACTIVE' ? (
+            {canCall ? (
                 <Link
-                    aria-label="Vào phòng gọi"
-                    className={cn(buttonVariants({ size: 'md' }), 'shrink-0')}
+                    className={buttonVariants({ size: 'sm', shape: 'pill' })}
                     to={`/servers/${serverId}/call`}
-                    target={'_blank'}
+                    target="_blank"
                     rel="noopener noreferrer"
                 >
-                    <Video aria-hidden="true" className="size-4" />
-                    <span className="hidden sm:inline">Bắt đầu gọi</span>
+                    <Phone aria-hidden="true" size={13} strokeWidth={1.6} />
+                    <span className="hidden sm:inline">
+                        {live ? 'Tham gia cuộc gọi' : 'Bắt đầu cuộc gọi'}
+                    </span>
                     <span className="sm:hidden">Gọi</span>
                 </Link>
             ) : (
-                <Button disabled size="md">
-                    <Video aria-hidden="true" className="size-4" />
+                <Button disabled size="sm" shape="pill">
+                    <Phone aria-hidden="true" size={13} strokeWidth={1.6} />
                     Gọi
                 </Button>
             )}
             <Button
-                aria-expanded={isPanelOpen}
-                aria-label="Mở bảng thành viên và thông tin"
-                onClick={onTogglePanel}
-                size="icon"
+                aria-label="Tìm trong cuộc trò chuyện"
+                title="Tìm trong cuộc trò chuyện (sắp có)"
+                disabled
+                size="sm"
                 variant="ghost"
-                className="lg:hidden"
+                className="w-7 px-0"
             >
-                <PanelRight aria-hidden="true" className="size-5" />
+                <Search aria-hidden="true" size={16} strokeWidth={1.6} />
+            </Button>
+            <Button
+                aria-expanded={isPanelOpen}
+                aria-label="Ẩn/hiện bảng thông tin server"
+                onClick={onTogglePanel}
+                size="sm"
+                variant="ghost"
+                className="w-7 px-0"
+            >
+                <PanelRight aria-hidden="true" size={16} strokeWidth={1.6} />
             </Button>
         </header>
     );

@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import DocumentsPage from '@/features/documents/pages/DocumentsPage';
-it('uses the header search query in the document search field', () => {
+it('shows the header search query as an active result filter', () => {
     const html = renderToStaticMarkup(
         <QueryClientProvider client={new QueryClient()}>
             <MemoryRouter initialEntries={['/documents?q=abc']}>
@@ -12,5 +12,7 @@ it('uses the header search query in the document search field', () => {
             </MemoryRouter>
         </QueryClientProvider>
     );
-    assert.match(html, /value="abc"/);
+    assert.match(html, /Kết quả cho “<span[^>]*>abc<\/span>”/);
+    assert.match(html, /aria-label="Xoá từ khoá tìm kiếm"/);
+    assert.doesNotMatch(html, /id="document-search"/);
 });

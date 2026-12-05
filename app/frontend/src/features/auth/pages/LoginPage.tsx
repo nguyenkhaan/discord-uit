@@ -40,7 +40,7 @@ export default function LoginPage() {
         <AuthLayout>
             <div className="space-y-5">
                 <div>
-                    <h1 className="text-[36px] font-bold tracking-[-.02em] text-strong">
+                    <h1 className="text-[28px] font-bold tracking-[-.02em] text-strong">
                         Chào mừng trở lại
                     </h1>
                     <p className="mt-1.5 text-muted">

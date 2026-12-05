@@ -35,6 +35,8 @@ it('shows document title, download action, and prefixed tags', () => {
         </QueryClientProvider>
     );
     assert.match(html, /Đề thi/);
-    assert.match(html, /Tải xuống/);
+    assert.match(html, /Tải tài liệu/);
+    assert.match(html, /href="\/documents"[^>]*>Tài liệu</);
+    assert.match(html, /aria-label="Xem toàn màn hình"/);
     assert.match(html, /#sql/);
 });

@@ -201,7 +201,7 @@ export default function AdminAccountsPage() {
                     }
                 />
                 {selected.selectedIds.size > 0 && (
-                    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md bg-accent-soft p-2 text-label">
+                    <div className="mb-3 flex flex-wrap items-center gap-3 rounded-md bg-accent-soft px-3 py-2 text-label">
                         <span className="font-semibold text-strong">
                             Đã chọn {selected.selectedIds.size}
                         </span>
@@ -229,20 +229,19 @@ export default function AdminAccountsPage() {
                         >
                             Khóa tài khoản
                         </Button>
-                        <Button
-                            className="ml-auto"
-                            size="sm"
-                            variant="ghost"
+                        <button
+                            type="button"
+                            className="ml-auto text-caption text-accent-ink hover:underline focus-visible:outline-2 focus-visible:outline-accent"
                             onClick={selected.clear}
                         >
                             Bỏ chọn
-                        </Button>
+                        </button>
                     </div>
                 )}
-                <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+                <div className="overflow-x-auto">
                     <table className="w-full min-w-[960px] border-collapse">
                         <thead>
-                            <tr className="border-b border-rule">
+                            <tr className="border-b border-line">
                                 <th scope="col" className={ADMIN_TH_CLASS}>
                                     <AdminSelectAllCheckbox
                                         checked={selected.isAllPageSelected}

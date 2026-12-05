@@ -16,6 +16,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
+import { PlaceholderPic } from '@/components/common/PlaceholderPic';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import { Notice } from '@/components/common/Notice';
 import { useAuth } from '@/context/useAuth';
 import { CallChat } from '@/features/call/components/CallChat';
@@ -31,11 +33,16 @@ import {
 } from '@/features/call/components/ParticipantTile';
 import { ScreenShareTile } from '@/features/call/components/ScreenShareTile';
 import { useActiveCall } from '@/features/call/hooks/useActiveCall';
+import { useCallDuration } from '@/features/call/hooks/useCallDuration';
 import { useLiveKitCall } from '@/features/call/hooks/useLiveKitCall';
 import { useServer } from '@/features/server/server.hooks';
 import { useServerMembers } from '@/features/server/server-member.hooks';
 import { ParticipantMicLevel } from '@/features/call/components/AudioLevelBars';
 import { LeaveCallButton } from '@/features/call/components/LeaveCallButton';
+import { cn } from '@/lib/utils';
+
+const CONTROL_CLASS =
+    'grid size-11 place-items-center rounded-full shadow-e1 transition-[background,transform] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50';
 
 interface StageItem {
     key: string;
@@ -250,6 +257,7 @@ export default function CallRoomPage() {
     };
 
     const title = serverQuery.data?.name || 'Cuộc gọi trong Server';
+    const duration = useCallDuration(activeCallQuery.data?.startedAt);
     const isConnected =
         call.status === 'connected' || call.status === 'reconnecting';
 
@@ -273,66 +281,93 @@ export default function CallRoomPage() {
     }
 
     return (
-        <main className="flex min-h-dvh w-full flex-col bg-app text-default">
-            <header className="flex min-h-[60px] items-center gap-3 border-b border-line bg-surface px-6 py-3">
+        <main className="theme-dark flex min-h-dvh w-full flex-col bg-app text-default">
+            <header className="flex h-[60px] shrink-0 items-center gap-3 border-b border-line bg-surface px-4 sm:px-6">
                 <button
-                    aria-label="Quay lại Server"
-                    className="grid size-10 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-hovered hover:text-strong"
+                    aria-label="Quay lại server"
+                    className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-hovered hover:text-strong focus-visible:outline-2 focus-visible:outline-accent"
                     onClick={() =>
                         void (call.room ? handleLeave() : closeCallTab())
                     }
                     type="button"
                 >
-                    <ArrowLeft className="size-5" />
+                    <ArrowLeft aria-hidden="true" size={18} strokeWidth={1.6} />
                 </button>
-                <div className="min-w-0 flex-1">
-                    <h1 className="truncate text-base font-bold sm:text-lg">
-                        {title}
-                    </h1>
-                    <p className="flex items-center gap-2 text-xs text-muted">
+                <PlaceholderPic
+                    seed={serverId}
+                    variant="server"
+                    className="size-8 rounded-[9px]"
+                />
+                <h1 className="min-w-0 truncate font-semibold text-strong">
+                    {title}
+                </h1>
+                {call.status === 'connected' ? (
+                    <span className="inline-flex h-5 shrink-0 items-center rounded-[5px] bg-neg-fill px-[7px] text-[10.5px] font-extrabold tracking-[.04em] text-white">
+                        LIVE{duration && ` · ${duration}`}
+                    </span>
+                ) : (
+                    <span className="flex shrink-0 items-center gap-1.5 text-caption text-muted">
                         <span
-                            className={`size-2 rounded-full ${call.status === 'connected' ? 'bg-emerald-400' : call.status === 'reconnecting' ? 'bg-amber-400' : 'bg-slate-500'}`}
+                            aria-hidden="true"
+                            className={cn(
+                                'size-2 rounded-full',
+                                call.status === 'reconnecting'
+                                    ? 'bg-warn'
+                                    : call.status === 'error'
+                                      ? 'bg-neg'
+                                      : 'bg-faint'
+                            )}
                         />
-                        {call.status === 'connecting' &&
-                            'Đang kết nối LiveKit...'}
-                        {call.status === 'connected' && 'Đang trong cuộc gọi'}
-                        {call.status === 'reconnecting' &&
-                            'Đang kết nối lại...'}
+                        {call.status === 'connecting' && 'Đang kết nối…'}
+                        {call.status === 'reconnecting' && 'Đang kết nối lại…'}
                         {call.status === 'disconnected' && 'Đã ngắt kết nối'}
                         {call.status === 'error' && 'Không thể kết nối'}
-                    </p>
-                </div>
+                    </span>
+                )}
                 {screenItem && (
-                    <div className="hidden items-center gap-2 rounded-xl bg-indigo-500/15 px-3 py-2 text-sm text-indigo-200 md:flex">
-                        <ScreenShare className="size-4" />
+                    <span className="hidden min-w-0 truncate text-caption text-muted md:inline">
                         {someoneElseSharing
                             ? `${getName(screenItem.participant)} đang chia sẻ màn hình`
                             : 'Bạn đang chia sẻ màn hình'}
-                    </div>
+                    </span>
                 )}
-                <div className="hidden items-center gap-2 rounded-xl bg-raised px-3 py-2 text-sm text-muted sm:flex">
-                    <Users className="size-4" />
-                    {call.participants.length} / 30
-                </div>
+                <span className="ml-auto hidden sm:inline-flex">
+                    {call.participants.slice(0, 4).map((participant, index) => (
+                        <UserAvatar
+                            key={participant.identity}
+                            name={getName(participant)}
+                            size={26}
+                            className={cn(
+                                'shadow-[0_0_0_2px_var(--surface)]',
+                                index > 0 && '-ml-2'
+                            )}
+                        />
+                    ))}
+                </span>
+                <span className="ml-auto inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-control px-2.5 text-caption font-medium text-default sm:ml-0">
+                    <Users aria-hidden="true" size={14} strokeWidth={1.6} />
+                    <span className="sr-only">Người tham gia: </span>
+                    {call.participants.length}
+                </span>
             </header>
 
-            <div className="flex min-h-0 flex-1 flex-col gap-4 px-6 py-4 lg:h-[calc(100dvh-60px)] lg:flex-row">
+            <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 lg:h-[calc(100dvh-60px)] lg:flex-row">
                 <div className="flex min-w-0 flex-1 flex-col">
-                    <section className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto rounded-2xl bg-stage px-4 py-5 text-stage-ink">
+                    <section className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto">
                         {call.status === 'connecting' && (
-                            <div className="flex flex-col items-center gap-4 text-slate-300">
-                                <LoaderCircle className="size-10 animate-spin text-indigo-400" />
+                            <div className="flex flex-col items-center gap-4 text-muted">
+                                <LoaderCircle className="size-10 animate-spin text-accent-ink" />
                                 <p>Đang kết nối tới phòng gọi...</p>
                             </div>
                         )}
 
                         {call.status === 'error' && (
-                            <div className="max-w-lg rounded-2xl border border-rose-400/20 bg-rose-400/10 p-6 text-center">
-                                <Video className="mx-auto mb-3 size-9 text-rose-300" />
+                            <div className="max-w-lg rounded-2xl border border-neg/30 bg-neg-bg p-6 text-center">
+                                <Video className="mx-auto mb-3 size-9 text-neg" />
                                 <h2 className="text-lg font-bold">
                                     Không thể vào cuộc gọi
                                 </h2>
-                                <p className="mt-2 text-sm leading-6 text-rose-100/90">
+                                <p className="mt-2 text-sm leading-6 text-default">
                                     {call.error || 'Đã xảy ra lỗi khi kết nối.'}
                                 </p>
                                 <div className="mt-5 flex justify-center gap-3">
@@ -355,14 +390,14 @@ export default function CallRoomPage() {
                         )}
 
                         {call.status === 'disconnected' && (
-                            <div className="max-w-lg rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
-                                <PhoneOff className="mx-auto mb-3 size-9 text-slate-300" />
+                            <div className="max-w-lg rounded-2xl border border-line bg-raised p-6 text-center">
+                                <PhoneOff className="mx-auto mb-3 size-9 text-muted" />
                                 <h2 className="text-lg font-bold">
                                     {call.endedByCoordinator
                                         ? 'Cuộc gọi đã kết thúc'
                                         : 'Bạn đã rời cuộc gọi'}
                                 </h2>
-                                <p className="mt-2 text-sm text-slate-300">
+                                <p className="mt-2 text-sm text-muted">
                                     {call.notice ||
                                         'Cuộc gọi đã kết thúc hoặc kết nối bị ngắt.'}
                                 </p>
@@ -388,7 +423,7 @@ export default function CallRoomPage() {
                         {isConnected && (
                             <div className="w-full">
                                 {call.status === 'reconnecting' && (
-                                    <div className="mb-4 rounded-xl bg-amber-400/10 px-4 py-3 text-center text-sm text-amber-200">
+                                    <div className="mb-4 rounded-xl bg-warn-bg px-4 py-3 text-center text-sm text-warn">
                                         Kết nối không ổn định. Đang thử kết nối
                                         lại với LiveKit...
                                     </div>
@@ -396,7 +431,7 @@ export default function CallRoomPage() {
                                 {coordinatorUserId &&
                                     !coordinatorPresent &&
                                     call.status === 'connected' && (
-                                        <div className="mb-4 rounded-xl bg-amber-400/10 px-4 py-3 text-center text-sm text-amber-200">
+                                        <div className="mb-4 rounded-xl bg-warn-bg px-4 py-3 text-center text-sm text-warn">
                                             Người điều phối đang vắng mặt. Quyền
                                             điều khiển cuộc gọi tạm khoá cho tới
                                             khi {coordinatorName} quay lại.
@@ -434,7 +469,7 @@ export default function CallRoomPage() {
                                     </div>
                                 )}
                                 {call.participants.length <= 1 && (
-                                    <p className="mt-6 text-center text-sm text-slate-400">
+                                    <p className="mt-6 text-center text-sm text-muted">
                                         Bạn đã vào phòng. Đang chờ người khác
                                         tham gia...
                                     </p>
@@ -444,13 +479,13 @@ export default function CallRoomPage() {
                     </section>
 
                     {call.notice && call.status !== 'disconnected' && (
-                        <div className="mx-auto mb-3 flex w-full max-w-2xl items-center gap-3 rounded-xl bg-sky-500/10 px-4 py-3 text-sm text-sky-200">
+                        <div className="mx-auto mb-3 flex w-full max-w-2xl items-center gap-3 rounded-xl bg-info-bg px-4 py-3 text-sm text-info">
                             <span className="flex-1 text-center">
                                 {call.notice}
                             </span>
                             <button
                                 aria-label="Đóng thông báo"
-                                className="text-sky-200/70 hover:text-sky-100"
+                                className="text-info/70 hover:text-info"
                                 onClick={call.clearNotice}
                                 type="button"
                             >
@@ -476,7 +511,12 @@ export default function CallRoomPage() {
                                         ? 'Tắt microphone'
                                         : 'Bật microphone'
                                 }
-                                className={`grid size-11 place-items-center rounded-full transition ${call.isMicrophoneEnabled ? 'bg-stage-control text-stage-ink hover:opacity-80' : 'bg-stage-ink text-stage hover:opacity-80'}`}
+                                className={cn(
+                                    CONTROL_CLASS,
+                                    call.isMicrophoneEnabled
+                                        ? 'bg-stage-control text-stage-ink hover:bg-stage-control-hover'
+                                        : 'bg-stage-ink text-stage'
+                                )}
                                 aria-pressed={call.isMicrophoneEnabled}
                                 disabled={!isConnected || call.isBusy}
                                 onClick={() => void call.toggleMicrophone()}
@@ -504,7 +544,12 @@ export default function CallRoomPage() {
                                         ? 'Tắt camera'
                                         : 'Bật camera'
                                 }
-                                className={`grid size-11 place-items-center rounded-full transition ${call.isCameraEnabled ? 'bg-stage-control text-stage-ink hover:opacity-80' : 'bg-stage-ink text-stage hover:opacity-80'}`}
+                                className={cn(
+                                    CONTROL_CLASS,
+                                    call.isCameraEnabled
+                                        ? 'bg-stage-control text-stage-ink hover:bg-stage-control-hover'
+                                        : 'bg-stage-ink text-stage'
+                                )}
                                 aria-pressed={call.isCameraEnabled}
                                 disabled={!isConnected || call.isBusy}
                                 onClick={() => void call.toggleCamera()}
@@ -523,7 +568,12 @@ export default function CallRoomPage() {
                                             ? 'Dừng chia sẻ màn hình'
                                             : 'Chia sẻ màn hình'
                                     }
-                                    className={`grid size-11 place-items-center rounded-full transition disabled:opacity-50 ${call.isScreenSharing ? 'bg-accent text-on-accent' : 'bg-stage-control text-stage-ink hover:opacity-80'}`}
+                                    className={cn(
+                                        CONTROL_CLASS,
+                                        call.isScreenSharing
+                                            ? 'bg-accent text-on-accent'
+                                            : 'bg-stage-control text-stage-ink hover:bg-stage-control-hover'
+                                    )}
                                     aria-pressed={call.isScreenSharing}
                                     disabled={
                                         !isConnected ||
@@ -560,7 +610,7 @@ export default function CallRoomPage() {
                                 onLeave={() => void handleLeave()}
                             />
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-caption text-faint">
                             {isCoordinator
                                 ? 'Bạn là người điều phối cuộc gọi'
                                 : coordinatorPresent

@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Button } from '@/components/common/Button';
+import { CountBadge } from '@/components/common/CountBadge';
 import { Input } from '@/components/common/Input';
 import { Pill } from '@/components/common/Pill';
 import { Tabs } from '@/components/common/Tabs';
@@ -11,9 +11,19 @@ import {
     VIOLATION_TYPE_META,
 } from '@/features/admin/admin.meta';
 import type { AdminReport, ReportStatus } from '@/features/admin/admin.type';
-import { formatAdminDate, toTimestamp } from '@/features/admin/admin.utils';
+import { formatAdminAge, toTimestamp } from '@/features/admin/admin.utils';
 import { showToast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
+
+const OVERDUE_MS = 48 * 60 * 60 * 1000;
+
+/** Báo cáo chờ xử lý quá 48 giờ được đánh dấu đỏ như M04. */
+function isOverdue(report: AdminReport) {
+    return (
+        report.status === 'PENDING' &&
+        Date.now() - toTimestamp(report.createdAt) > OVERDUE_MS
+    );
+}
 
 export default function AdminReportsPage() {
     const [reports, setReports] = useState<AdminReport[]>(mockReports);
@@ -63,7 +73,7 @@ export default function AdminReportsPage() {
             <div
                 key={report.id}
                 className={cn(
-                    'flex items-center gap-3 border-b border-rule px-5 py-3 hover:bg-hovered',
+                    'flex items-center gap-3 border-b border-rule px-5 py-3 transition-colors hover:bg-hovered',
                     selected?.id === report.id &&
                         'bg-raised shadow-[inset_2px_0_var(--accent)]'
                 )}
@@ -89,18 +99,16 @@ export default function AdminReportsPage() {
                     </span>
                 </button>
                 <time
-                    className="hidden shrink-0 text-caption text-faint sm:block"
+                    className={cn(
+                        'shrink-0 text-caption',
+                        isOverdue(report) ? 'text-neg' : 'text-faint'
+                    )}
                     dateTime={report.createdAt}
                 >
-                    {formatAdminDate(report.createdAt)}
+                    {isOverdue(report)
+                        ? 'Quá 48 giờ'
+                        : formatAdminAge(report.createdAt)}
                 </time>
-                <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => setSelectedId(report.id)}
-                >
-                    Xử lý
-                </Button>
             </div>
         ))
     ) : (
@@ -112,20 +120,24 @@ export default function AdminReportsPage() {
         </p>
     );
     return (
-        <div className="-my-6 flex min-h-[calc(100dvh-4rem)] w-full flex-col overflow-hidden bg-surface lg:flex-row">
+        <div className="-my-6 flex min-h-[calc(100dvh-3.5rem)] w-full flex-col overflow-hidden bg-surface lg:my-0 lg:min-h-[calc(100dvh-5rem)] lg:flex-row lg:rounded-2xl lg:border lg:border-card lg:shadow-e1">
             <section
                 aria-label="Danh sách báo cáo vi phạm"
                 className="flex w-full min-w-0 flex-col border-b border-line lg:w-[520px] lg:shrink-0 lg:border-b-0 lg:border-r"
             >
-                <div className="space-y-3 px-5 pt-5">
-                    <h1 className="text-title font-bold text-strong">
-                        Báo cáo vi phạm
-                    </h1>
+                <div className="flex flex-col gap-3 px-5 pt-5">
+                    <h1 className="text-title text-strong">Báo cáo vi phạm</h1>
                     <Input
                         aria-label="Tìm báo cáo"
                         placeholder="Tìm báo cáo, tiêu đề, người dùng…"
                         type="search"
-                        startIcon={<Search className="size-4" />}
+                        startIcon={
+                            <Search
+                                size={16}
+                                strokeWidth={1.6}
+                                aria-hidden="true"
+                            />
+                        }
                         value={search}
                         onChange={(event) => {
                             setSearch(event.target.value);
@@ -143,7 +155,15 @@ export default function AdminReportsPage() {
                         items={[
                             {
                                 value: 'PENDING',
-                                label: `Chờ xử lý · ${pendingCount}`,
+                                label: (
+                                    <>
+                                        Chờ xử lý
+                                        <CountBadge
+                                            count={pendingCount}
+                                            tone="neutral"
+                                        />
+                                    </>
+                                ),
                                 content: null,
                             },
                             {

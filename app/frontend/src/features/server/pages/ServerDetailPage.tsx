@@ -29,7 +29,9 @@ const UNKNOWN_SENDER = 'Thành viên đã rời';
 export default function ServerDetailPage() {
     const { serverId = '' } = useParams<{ serverId: string }>();
     const { user } = useAuth();
+    // Mobile: cột phải mở dạng overlay; desktop: cột phải hiện sẵn, có thể ẩn.
     const [isPanelOpen, setIsPanelOpen] = useState(false);
+    const [isPanelHidden, setIsPanelHidden] = useState(false);
     const [isInviteOpen, setIsInviteOpen] = useState(false);
 
     const serverQuery = useServer(serverId);
@@ -86,7 +88,7 @@ export default function ServerDetailPage() {
 
     if (serverQuery.isError) {
         return (
-            <div className="mx-auto mt-10 max-w-md rounded-2xl bg-surface p-8 shadow-auth-card">
+            <div className="mx-auto mt-10 max-w-md rounded-2xl bg-surface p-8 shadow-e2">
                 <InviteStatusMessage
                     description="Server có thể đã bị xóa, hoặc bạn không còn là thành viên."
                     icon={ServerOff}
@@ -98,17 +100,23 @@ export default function ServerDetailPage() {
 
     const server = serverQuery.data;
 
-    return (
-        <div className="flex h-[calc(100dvh-4rem)] w-full flex-col overflow-hidden bg-surface">
-            <ServerDetailHeader
-                isPanelOpen={isPanelOpen}
-                serverId={serverId}
-                onInvite={() => setIsInviteOpen(true)}
-                onTogglePanel={() => setIsPanelOpen((open) => !open)}
-                server={server}
-            />
+    function togglePanel() {
+        if (window.matchMedia('(min-width: 1024px)').matches) {
+            setIsPanelHidden((hidden) => !hidden);
+        } else {
+            setIsPanelOpen((open) => !open);
+        }
+    }
 
-            <div className="relative flex min-h-0 flex-1">
+    return (
+        <div className="relative flex h-[calc(100dvh-4rem)] w-full overflow-hidden bg-app">
+            <div className="flex min-w-0 flex-1 flex-col">
+                <ServerDetailHeader
+                    isPanelOpen={isPanelOpen || !isPanelHidden}
+                    serverId={serverId}
+                    onTogglePanel={togglePanel}
+                    server={server}
+                />
                 {/* Đổi server thì tạo lại khung chat, bỏ tin đang trả lời */}
                 <ChatPanel
                     chat={chat}
@@ -120,34 +128,35 @@ export default function ServerDetailPage() {
                     lockedReason={LOCKED_REASONS[getServerStatus(server)]}
                     serverName={server.name}
                 />
+            </div>
 
-                {isPanelOpen && (
-                    <div
-                        aria-hidden="true"
-                        className="absolute inset-0 z-10 bg-heading/30 lg:hidden"
-                        onClick={() => setIsPanelOpen(false)}
-                    />
-                )}
+            {isPanelOpen && (
                 <div
-                    className={cn(
-                        'border-l border-line-subtle',
-                        'absolute inset-y-0 right-0 z-20 w-full max-w-sm shadow-auth-card lg:static lg:z-auto lg:block lg:w-80 lg:shadow-none',
-                        isPanelOpen ? 'block' : 'hidden'
-                    )}
-                >
-                    <ServerSidePanel
-                        currentUserId={user?.id}
-                        getSenderName={getSenderName}
-                        isMembersError={membersQuery.isError}
-                        isMembersLoading={membersQuery.isPending}
-                        members={membersQuery.data ?? []}
-                        onClose={() => setIsPanelOpen(false)}
-                        onRetryMembers={() => void membersQuery.refetch()}
-                        server={server}
-                        sharedImages={sharedImages}
-                        sharedLinks={sharedLinks}
-                    />
-                </div>
+                    aria-hidden="true"
+                    className="absolute inset-0 z-10 bg-scrim lg:hidden"
+                    onClick={() => setIsPanelOpen(false)}
+                />
+            )}
+            <div
+                className={cn(
+                    'absolute inset-y-0 right-0 z-20 w-full max-w-sm border-l border-line shadow-e3 lg:static lg:z-auto lg:w-80 lg:shadow-none',
+                    isPanelOpen ? 'block' : 'hidden',
+                    !isPanelHidden && 'lg:block'
+                )}
+            >
+                <ServerSidePanel
+                    currentUserId={user?.id}
+                    getSenderName={getSenderName}
+                    isMembersError={membersQuery.isError}
+                    isMembersLoading={membersQuery.isPending}
+                    members={membersQuery.data ?? []}
+                    onClose={() => setIsPanelOpen(false)}
+                    onInvite={() => setIsInviteOpen(true)}
+                    onRetryMembers={() => void membersQuery.refetch()}
+                    server={server}
+                    sharedImages={sharedImages}
+                    sharedLinks={sharedLinks}
+                />
             </div>
             <ServerInviteModal
                 server={isInviteOpen ? server : null}

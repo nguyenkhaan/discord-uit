@@ -3,8 +3,20 @@ import { it } from 'node:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { AuthContext, type AuthContextValue } from '@/context/auth-context';
 import { forumKeys } from '@/features/forum/forum.keys';
 import ForumPostPage from '@/features/forum/pages/ForumPostPage';
+const auth: AuthContextValue = {
+    user: null,
+    isAuthenticated: true,
+    isInitializing: false,
+    isLoggingIn: false,
+    login: async () => undefined,
+    logout: async () => undefined,
+    logoutAll: async () => undefined,
+    refreshUser: async () => undefined,
+};
+
 function render(mine: boolean) {
     const client = new QueryClient();
     client.setQueryData(forumKeys.detail('abc'), {
@@ -29,13 +41,18 @@ function render(mine: boolean) {
         visibleCount: 0,
     });
     return renderToStaticMarkup(
-        <QueryClientProvider client={client}>
-            <MemoryRouter initialEntries={['/forum/abc']}>
-                <Routes>
-                    <Route path="/forum/:postId" element={<ForumPostPage />} />
-                </Routes>
-            </MemoryRouter>
-        </QueryClientProvider>
+        <AuthContext.Provider value={auth}>
+            <QueryClientProvider client={client}>
+                <MemoryRouter initialEntries={['/forum/abc']}>
+                    <Routes>
+                        <Route
+                            path="/forum/:postId"
+                            element={<ForumPostPage />}
+                        />
+                    </Routes>
+                </MemoryRouter>
+            </QueryClientProvider>
+        </AuthContext.Provider>
     );
 }
 it('shows post, accessible comment and author actions only for owner', () => {

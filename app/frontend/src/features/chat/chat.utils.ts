@@ -199,6 +199,11 @@ const dayFormatter = new Intl.DateTimeFormat('vi-VN', {
     year: 'numeric',
 });
 
+const shortDateFormatter = new Intl.DateTimeFormat('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+});
+
 const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
     hour: '2-digit',
     minute: '2-digit',
@@ -208,8 +213,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function formatChatDay(date: Date, now: Date = new Date()): string {
     const diffDays = Math.round((startOfDay(now) - startOfDay(date)) / DAY_MS);
-    if (diffDays === 0) return 'Hôm nay';
-    if (diffDays === 1) return 'Hôm qua';
+    if (diffDays === 0) return `Hôm nay, ${shortDateFormatter.format(date)}`;
+    if (diffDays === 1) return `Hôm qua, ${shortDateFormatter.format(date)}`;
     return dayFormatter.format(date);
 }
 
@@ -415,7 +420,10 @@ export interface ChatMessageActions {
     canRecall: boolean;
 }
 
-const NO_MESSAGE_ACTIONS: ChatMessageActions = { canEdit: false, canRecall: false };
+const NO_MESSAGE_ACTIONS: ChatMessageActions = {
+    canEdit: false,
+    canRecall: false,
+};
 
 export function getMessageActions(
     message: ChatMessageView,
@@ -428,11 +436,12 @@ export function getMessageActions(
     // Người gửi: sửa và thu hồi (kể cả khi người gửi là owner)
     if (isOwn) return { canEdit: true, canRecall: true };
     // Owner: chỉ thu hồi tin của member, không đụng tin owner khác
-    if (isServerOwner && !isSenderOwner) return { canEdit: false, canRecall: true };
+    if (isServerOwner && !isSenderOwner)
+        return { canEdit: false, canRecall: true };
     return NO_MESSAGE_ACTIONS;
 }
 
-export const EDITED_MESSAGE_LABEL = 'Đã thay đổi';
+export const EDITED_MESSAGE_LABEL = '(đã sửa)';
 
 /** Phần thay đổi của một tin sau khi sửa hoặc thu hồi */
 export type ChatMessagePatch = Pick<
@@ -441,7 +450,9 @@ export type ChatMessagePatch = Pick<
 >;
 
 /** Chuyển kết quả PATCH / DELETE từ BE thành phần thay đổi */
-export function toMessagePatch(response: ChatMessageResponse): ChatMessagePatch {
+export function toMessagePatch(
+    response: ChatMessageResponse
+): ChatMessagePatch {
     return {
         contentText: response.contentText ?? '',
         editedAt: response.editedAt,
@@ -456,7 +467,9 @@ export function applyMessagePatches(
 ): ChatMessageView[] {
     if (Object.keys(patches).length === 0) return messages;
     return messages.map((message) => {
-        const patch = message.messageId ? patches[message.messageId] : undefined;
+        const patch = message.messageId
+            ? patches[message.messageId]
+            : undefined;
         const replyPatch = message.replyTo
             ? patches[message.replyTo.messageId]
             : undefined;

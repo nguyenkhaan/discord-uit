@@ -62,13 +62,17 @@ export function HeaderSearch({ scope = 'user' }: { scope?: 'user' | 'admin' }) {
             role="search"
             onSubmit={submit}
             className={cn(
-                'hidden h-[42px] min-w-0 flex-[0_1_520px] items-center gap-2.5 border border-control bg-app pr-2 pl-4 text-faint focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft md:flex',
+                'hidden min-w-0 items-center border border-control text-faint transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft md:flex',
                 scope === 'admin'
-                    ? 'max-w-[420px] rounded-lg'
-                    : 'mx-auto max-w-[520px] rounded-full'
+                    ? 'ml-6 h-9 max-w-[420px] flex-[0_1_420px] gap-2 rounded-lg bg-surface px-2.5'
+                    : 'mx-auto h-[42px] max-w-[520px] flex-[0_1_520px] gap-2.5 rounded-full bg-app pr-2 pl-4'
             )}
         >
-            <Search aria-hidden="true" size={18} strokeWidth={1.6} />
+            <Search
+                aria-hidden="true"
+                size={scope === 'admin' ? 16 : 18}
+                strokeWidth={1.6}
+            />
             <input
                 ref={inputRef}
                 aria-label={
@@ -81,7 +85,10 @@ export function HeaderSearch({ scope = 'user' }: { scope?: 'user' | 'admin' }) {
                         ? 'Tìm người dùng, tài liệu, báo cáo…'
                         : 'Tìm tài liệu, bài viết, server…'
                 }
-                className="min-w-0 flex-1 bg-transparent text-body text-default outline-none placeholder:text-faint"
+                className={cn(
+                    'min-w-0 flex-1 bg-transparent text-default outline-none placeholder:text-faint',
+                    scope === 'admin' ? 'text-label' : 'text-body'
+                )}
                 value={value}
                 maxLength={100}
                 onChange={(event) => setValue(event.target.value)}

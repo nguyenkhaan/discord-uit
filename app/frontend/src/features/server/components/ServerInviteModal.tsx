@@ -1,4 +1,3 @@
-import { Link2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 
 import { Modal } from '@/components/common/Modal';
@@ -21,13 +20,16 @@ export function ServerInviteTabs({ serverId }: { serverId: string }) {
                 {
                     value: 'direct',
                     label: 'Mời trực tiếp',
-                    icon: UserPlus,
-                    content: <DirectInviteForm serverId={serverId} />,
+                    content: (
+                        <DirectInviteForm
+                            serverId={serverId}
+                            onShowLinks={() => setActiveTab('link')}
+                        />
+                    ),
                 },
                 {
                     value: 'link',
                     label: 'Link mời',
-                    icon: Link2,
                     content: (
                         <InviteLinkTab
                             createdInviteUrl={createdInviteUrl}
@@ -40,6 +42,7 @@ export function ServerInviteTabs({ serverId }: { serverId: string }) {
             label="Cách mời thành viên"
             onValueChange={setActiveTab}
             value={activeTab}
+            className="px-6 pb-5 [&>[role=tabpanel]]:pt-5"
         />
     );
 }
@@ -52,28 +55,38 @@ export function ServerInviteModal({
     onClose: () => void;
 }) {
     const serverId = server?.id;
+    const title = `Mời vào ${server?.name || 'server'}`;
     return (
         <Modal
             isOpen={Boolean(serverId)}
             onClose={onClose}
-            size="lg"
-            title={`Mời vào ${server?.name || 'server'}`}
+            title={title}
+            className="max-w-[560px]"
+            bodyClassName="p-0"
+            renderHeader={(titleId) => (
+                <>
+                    <PlaceholderPic
+                        seed={serverId ?? 'server'}
+                        className="h-[110px] w-full"
+                    />
+                    <div className="-mt-7 flex items-start gap-3 px-6">
+                        <PlaceholderPic
+                            seed={serverId ?? 'server'}
+                            variant="server"
+                            className="relative box-content size-14 rounded-2xl border-4 border-surface"
+                        />
+                        <h2
+                            id={titleId}
+                            className="mt-9 min-w-0 truncate text-[17px] font-semibold text-strong"
+                        >
+                            {title}
+                        </h2>
+                    </div>
+                </>
+            )}
         >
             {serverId && (
-                <>
-                    <div className="relative mb-4">
-                        <PlaceholderPic
-                            seed={serverId}
-                            className="h-[110px] w-full rounded-xl"
-                        />
-                        <PlaceholderPic
-                            seed={serverId}
-                            variant="server"
-                            className="relative -mt-7 ml-4 size-14 rounded-2xl border-[3px] border-surface"
-                        />
-                    </div>
-                    <ServerInviteTabs key={serverId} serverId={serverId} />
-                </>
+                <ServerInviteTabs key={serverId} serverId={serverId} />
             )}
         </Modal>
     );

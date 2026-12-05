@@ -16,12 +16,12 @@ export function AdminLayout() {
                     isMenuOpen={open}
                     onMenuClick={() => setOpen(true)}
                 />
-                <div className="flex min-h-[calc(100dvh-4rem)]">
+                <div className="flex min-h-[calc(100dvh-3.5rem)] gap-3 lg:p-3">
                     <AdminSidebar isOpen={open} onClose={close} />
                     <main
                         id="admin-content"
                         className={cn(
-                            'mx-auto w-full min-w-0 flex-1 py-6',
+                            'mx-auto w-full min-w-0 flex-1 py-6 lg:py-3',
                             pathname === '/admin/reports'
                                 ? 'px-0'
                                 : 'max-w-[1440px] px-4 md:px-8'

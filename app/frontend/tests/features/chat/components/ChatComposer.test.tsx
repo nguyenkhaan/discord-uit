@@ -9,6 +9,7 @@ test('compact composer leaves room for the message input', () => {
     );
     assert.match(html, /placeholder="Nhắn tin tới Server admin"/);
     assert.match(html, /min-w-0 flex-1 resize-none/);
-    assert.match(html, /bg-surface pb-4 pt-2 px-2/);
+    assert.match(html, /pt-2 pb-4 px-2/);
+    assert.doesNotMatch(html, /bg-surface pt-2/);
     assert.doesNotMatch(html, /sm:inline-flex/);
 });

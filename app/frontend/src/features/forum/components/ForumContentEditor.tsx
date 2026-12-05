@@ -218,7 +218,7 @@ function EditorToolbar({
         <div>
             <div
                 aria-label="Định dạng nội dung"
-                className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-line p-1"
+                className="inline-flex flex-wrap items-center gap-1 rounded-[10px] border border-line p-1.5"
                 role="toolbar"
             >
                 {TOOLBAR_ACTIONS.map((action, index) => (

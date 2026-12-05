@@ -1,24 +1,36 @@
 import { Tabs } from '@/components/common/Tabs';
 import { useTheme } from '@/context/useTheme';
 import type { ThemePreference } from '@/lib/theme';
+import { cn } from '@/lib/utils';
 
 function ThemePreview({
     label,
     background,
+    bar,
 }: {
     label: string;
     background: string;
+    /** Màu thanh giả lập thẻ trong ô xem trước. */
+    bar: string;
 }) {
     return (
         <>
             <span
                 aria-hidden="true"
-                className={`theme-preview relative block h-16 w-full rounded-[10px] border border-line ${background}`}
+                className={cn(
+                    'theme-preview relative block h-16 w-full rounded-[10px] border border-line',
+                    background
+                )}
             >
-                <span className="absolute left-2 right-[30%] top-2 h-3 rounded border border-neutral-400/25 bg-white/20" />
+                <span
+                    className={cn(
+                        'absolute top-2 right-[30%] left-2 h-3 rounded border border-[rgb(128_128_128/.25)]',
+                        bar
+                    )}
+                />
                 <span className="absolute bottom-2 left-2 h-3 w-[34px] rounded bg-accent" />
             </span>
-            <span>{label}</span>
+            <span className="text-caption">{label}</span>
         </>
     );
 }
@@ -42,6 +54,7 @@ export function ThemePreferenceField() {
                             <ThemePreview
                                 label="Sáng"
                                 background="bg-[#F3F5FA]"
+                                bar="bg-white"
                             />
                         ),
                         content: null,
@@ -52,6 +65,7 @@ export function ThemePreferenceField() {
                             <ThemePreview
                                 label="Tối"
                                 background="bg-[#121212]"
+                                bar="bg-[#1A1A1A]"
                             />
                         ),
                         content: null,
@@ -62,6 +76,7 @@ export function ThemePreferenceField() {
                             <ThemePreview
                                 label="Theo hệ thống"
                                 background="bg-[linear-gradient(90deg,#F3F5FA_50%,#121212_50%)]"
+                                bar="bg-transparent"
                             />
                         ),
                         content: null,

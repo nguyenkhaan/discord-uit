@@ -21,6 +21,8 @@ export interface DropdownMenuProps {
     className?: string;
     /** Icon của nút mở menu; mặc định dấu ba chấm dọc. */
     triggerIcon?: LucideIcon;
+    /** `secondary` = nút icon có viền (`.btn-icon`); mặc định nút trong suốt. */
+    triggerVariant?: 'ghost' | 'secondary';
 }
 
 export function DropdownMenu({
@@ -28,6 +30,7 @@ export function DropdownMenu({
     items,
     className,
     triggerIcon: TriggerIcon = EllipsisVertical,
+    triggerVariant = 'ghost',
 }: DropdownMenuProps) {
     const menuId = useId();
     const [isOpen, setIsOpen] = useState(false);
@@ -86,7 +89,7 @@ export function DropdownMenu({
                 onClick={() => setIsOpen((open) => !open)}
                 ref={triggerRef}
                 size="icon"
-                variant="ghost"
+                variant={triggerVariant}
             >
                 <TriggerIcon aria-hidden="true" className="size-4" />
             </Button>

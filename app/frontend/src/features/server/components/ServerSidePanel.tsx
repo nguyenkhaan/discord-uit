@@ -1,20 +1,23 @@
-import { Phone, X } from 'lucide-react';
+import { Phone, Plus, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
+import { buttonVariants } from '@/components/common/buttonVariants';
+import { Card } from '@/components/common/Card';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
+import type {
+    SharedChatImage,
+    SharedChatLink,
+} from '@/features/chat/chat.utils';
 import { useHomeOverview } from '@/features/dashboard/dashboard.hooks';
 import { ServerAvatar } from '@/features/server/components/ServerAvatar';
-import { ServerInfoTab } from '@/features/server/components/ServerInfoTab';
+import { ServerManageMenu } from '@/features/server/components/ServerManageMenu';
+import { ServerMediaSection } from '@/features/server/components/ServerMediaSection';
 import { ServerMembersTab } from '@/features/server/components/ServerMembersTab';
 import type {
     ServerMemberResponse,
     ServerResponse,
 } from '@/features/server/server.type';
-import type {
-    SharedChatImage,
-    SharedChatLink,
-} from '@/features/chat/chat.utils';
 
 interface ServerSidePanelProps {
     server: ServerResponse;
@@ -26,10 +29,12 @@ interface ServerSidePanelProps {
     sharedLinks: SharedChatLink[];
     sharedImages: SharedChatImage[];
     getSenderName: (userId: string) => string;
+    onInvite: () => void;
     /** Đóng panel trên màn hình nhỏ */
     onClose: () => void;
 }
 
+/** Cột phải của server (U10): thẻ server, cuộc gọi đang diễn ra, thành viên, ảnh & tệp. */
 export function ServerSidePanel({
     server,
     members,
@@ -40,12 +45,14 @@ export function ServerSidePanel({
     sharedLinks,
     sharedImages,
     getSenderName,
+    onInvite,
     onClose,
 }: ServerSidePanelProps) {
     const overview = useHomeOverview();
     const live = Boolean(
         server.id && overview.data?.callingServerIds?.includes(server.id)
     );
+    const seed = server.id || server.name || 'server';
 
     return (
         <aside
@@ -55,85 +62,111 @@ export function ServerSidePanel({
             <div className="flex items-center justify-end px-2 pt-2 lg:hidden">
                 <Button
                     aria-label="Đóng bảng thông tin"
-                    className="size-9 min-h-9"
                     onClick={onClose}
                     size="icon"
                     variant="ghost"
                 >
-                    <X aria-hidden="true" className="size-5" />
+                    <X aria-hidden="true" size={18} strokeWidth={1.6} />
                 </Button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:pt-3">
-                <div className="space-y-5">
-                    <div className="overflow-hidden rounded-xl border border-line">
-                        <PlaceholderPic
-                            seed={server.id || ''}
-                            className="h-[120px] w-full"
-                        />
-                        <div className="relative -mt-7 px-4 pb-4">
-                            {server.groupImageUrl ? (
-                                <ServerAvatar
-                                    name={server.name}
-                                    imageUrl={server.groupImageUrl}
-                                    size="lg"
-                                    className="size-14 border-[3px] border-surface"
-                                />
-                            ) : (
-                                <PlaceholderPic
-                                    seed={server.id || ''}
-                                    variant="server"
-                                    className="size-14 rounded-2xl border-[3px] border-surface"
-                                />
+            <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto p-5">
+                <Card padding="none" className="overflow-hidden">
+                    <PlaceholderPic seed={seed} className="h-[120px] w-full" />
+                    <div className="-mt-7 px-4 pb-4">
+                        {server.groupImageUrl ? (
+                            <ServerAvatar
+                                name={server.name}
+                                imageUrl={server.groupImageUrl}
+                                size="lg"
+                                className="relative box-content size-14 rounded-2xl border-4 border-surface"
+                            />
+                        ) : (
+                            <PlaceholderPic
+                                seed={seed}
+                                variant="server"
+                                className="relative box-content size-14 rounded-2xl border-4 border-surface"
+                            />
+                        )}
+                        <h2 className="mt-2 font-bold text-strong">
+                            {server.name || 'Server'}
+                        </h2>
+                        <p className="text-caption text-muted">
+                            {server.description?.trim() ||
+                                'Server này chưa có mô tả.'}
+                        </p>
+                        <div className="mt-2.5 flex gap-2">
+                            {server.myRole === 'OWNER' && (
+                                <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    className="flex-1"
+                                    onClick={onInvite}
+                                >
+                                    <Plus
+                                        aria-hidden="true"
+                                        size={14}
+                                        strokeWidth={1.6}
+                                    />
+                                    Mời
+                                </Button>
                             )}
-                            <h2 className="mt-2 font-bold text-strong">
-                                {server.name || 'Server'}
-                            </h2>
-                            <p className="text-label text-muted">
-                                {server.description ||
-                                    'Server này chưa có mô tả.'}
-                            </p>
+                            <ServerManageMenu server={server} />
                         </div>
                     </div>
-                    {live && (
-                        <div className="rounded-xl border border-accent bg-surface p-4">
-                            <p className="text-label font-semibold text-strong">
-                                <span className="mr-2 rounded-full bg-neg px-2 py-1 text-caption text-on-accent">
-                                    LIVE
-                                </span>
+                </Card>
+                {live && (
+                    <Card className="flex flex-col gap-2.5 border-accent">
+                        <div className="flex items-center gap-2">
+                            <span className="inline-flex h-5 items-center rounded-[5px] bg-neg-fill px-[7px] text-[10.5px] font-extrabold tracking-[.04em] text-white">
+                                LIVE
+                            </span>
+                            <span className="text-caption font-semibold text-strong">
                                 Cuộc gọi đang diễn ra
-                            </p>
+                            </span>
+                        </div>
+                        <div className="flex">
                             <Link
-                                className="mt-3 inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-2 text-label text-on-accent hover:bg-accent-hover"
+                                className={buttonVariants({
+                                    size: 'sm',
+                                    shape: 'pill',
+                                    className: 'ml-auto',
+                                })}
                                 to={`/servers/${server.id}/call`}
-                                target={'_blank'}
+                                target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                <Phone aria-hidden="true" className="size-4" />
+                                <Phone
+                                    aria-hidden="true"
+                                    size={13}
+                                    strokeWidth={1.6}
+                                />
                                 Tham gia
                             </Link>
                         </div>
-                    )}
-                    <section>
-                        <h2 className="mb-3 text-section font-semibold text-strong">
-                            Thành viên · {server.memberCount ?? members.length}
-                        </h2>
-                        <ServerMembersTab
-                            canManage={server.myRole === 'OWNER'}
-                            currentUserId={currentUserId}
-                            isError={isMembersError}
-                            isLoading={isMembersLoading}
-                            members={members}
-                            onRetry={onRetryMembers}
-                            serverId={server.id ?? ''}
-                        />
-                    </section>
-                    <ServerInfoTab
-                        getSenderName={getSenderName}
-                        server={server}
-                        sharedImages={sharedImages}
-                        sharedLinks={sharedLinks}
+                    </Card>
+                )}
+                <section aria-labelledby="server-members">
+                    <h2
+                        id="server-members"
+                        className="mb-3 text-section font-semibold text-strong"
+                    >
+                        Thành viên · {server.memberCount ?? members.length}
+                    </h2>
+                    <ServerMembersTab
+                        canManage={server.myRole === 'OWNER'}
+                        currentUserId={currentUserId}
+                        isError={isMembersError}
+                        isLoading={isMembersLoading}
+                        members={members}
+                        onRetry={onRetryMembers}
+                        serverId={server.id ?? ''}
                     />
-                </div>
+                </section>
+                <ServerMediaSection
+                    getSenderName={getSenderName}
+                    sharedImages={sharedImages}
+                    sharedLinks={sharedLinks}
+                />
             </div>
         </aside>
     );

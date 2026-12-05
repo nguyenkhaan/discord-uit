@@ -58,7 +58,7 @@ export function ChangePasswordForm() {
         }
     }
     return (
-        <section className="rounded-xl border border-line bg-surface p-5">
+        <section className="rounded-xl border border-card bg-surface p-5 shadow-e1">
             <h2 className="mb-3 text-section font-semibold text-strong">
                 Mật khẩu
             </h2>

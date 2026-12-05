@@ -1,9 +1,48 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+
+import { Button } from '@/components/common/Button';
+import { Card } from '@/components/common/Card';
+import { Pill } from '@/components/common/Pill';
+import { Skeleton } from '@/components/common/Skeleton';
+import { AdminFileType } from '@/features/admin/components/AdminFileType';
 import { AdminPageHeader } from '@/features/admin/components/AdminPageHeader';
+import { formatAdminAge } from '@/features/admin/admin.utils';
 import { useAdminSubmissionsQuery } from '@/features/documents/document.hooks';
 import { useAdminForumPostStatusCounts } from '@/features/forum/forum-admin.hooks';
+import { cn } from '@/lib/utils';
+
+const updatedFormatter = new Intl.DateTimeFormat('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+});
+
+const CHART_GRID = [
+    { y: 170, label: '0' },
+    { y: 120, label: '10' },
+    { y: 70, label: '20' },
+    { y: 20, label: '30' },
+] as const;
+
+function timeOf(value: string) {
+    const time = Date.parse(value);
+    return Number.isNaN(time) ? Infinity : time;
+}
+
+/** Ngày giờ dạng "09:42, 05/12/2026" như dòng "Cập nhật lúc" của M01. */
+function formatUpdatedAt(time: number) {
+    const parts = updatedFormatter.formatToParts(new Date(time));
+    const get = (type: Intl.DateTimeFormatPartTypes) =>
+        parts.find((part) => part.type === type)?.value ?? '';
+    return `${get('hour')}:${get('minute')}, ${get('day')}/${get('month')}/${get('year')}`;
+}
 
 export default function AdminOverviewPage() {
+    // Thời điểm mở trang, dùng khi dữ liệu chưa có lần cập nhật nào.
+    const [openedAt] = useState(() => Date.now());
     const documents = useAdminSubmissionsQuery();
     const forum = useAdminForumPostStatusCounts();
     const pending = (documents.data ?? [])
@@ -12,187 +51,216 @@ export default function AdminOverviewPage() {
                 item.submissionStatus === 'PENDING_REVIEW' &&
                 item.visibilityStatus !== 'REMOVED'
         )
-        .sort((a, b) => {
-            const aTime = Date.parse(a.submittedAt);
-            const bTime = Date.parse(b.submittedAt);
-            return (
-                (Number.isNaN(aTime) ? Infinity : aTime) -
-                (Number.isNaN(bTime) ? Infinity : bTime)
-            );
-        });
+        .sort((a, b) => timeOf(a.submittedAt) - timeOf(b.submittedAt));
     const pendingPosts = forum.data
         ? (forum.data.find((item) => item.status === 'PENDING_REVIEW')?.count ??
           0)
         : undefined;
-    const metrics = [
-        { label: 'Báo cáo chờ xử lý', value: undefined },
+    const oldestAge = pending[0] ? formatAdminAge(pending[0].submittedAt) : '';
+    const metrics: ReadonlyArray<{
+        label: string;
+        value: number | undefined;
+        note: string;
+        tone: string;
+    }> = [
+        {
+            label: 'Báo cáo chờ xử lý',
+            value: undefined,
+            note: 'Chưa có dữ liệu',
+            tone: 'text-faint',
+        },
         {
             label: 'Tài liệu chờ duyệt',
             value: documents.data ? pending.length : undefined,
+            note: oldestAge ? `Lâu nhất: ${oldestAge}` : ' ',
+            tone: 'text-faint',
         },
-        { label: 'Bài viết chờ duyệt', value: pendingPosts },
-        { label: 'Tài khoản mới (7 ngày)', value: undefined },
+        {
+            label: 'Bài viết chờ duyệt',
+            value: pendingPosts,
+            note: ' ',
+            tone: 'text-faint',
+        },
+        {
+            label: 'Tài khoản mới (7 ngày)',
+            value: undefined,
+            note: 'Chưa có dữ liệu',
+            tone: 'text-faint',
+        },
     ];
+    const updatedAt = documents.dataUpdatedAt || openedAt;
+
     return (
-        <div className="space-y-5">
+        <div className="flex flex-col gap-5">
             <AdminPageHeader
                 title="Tổng quan"
-                description="Theo dõi hoạt động và nội dung chờ xử lý."
+                description={`Cập nhật lúc ${formatUpdatedAt(updatedAt)}`}
             />
-            <section
+            <Card
+                as="section"
+                padding="none"
                 aria-label="Thống kê tổng quan"
-                className="grid overflow-hidden rounded-xl border border-line bg-surface sm:grid-cols-2 xl:grid-cols-4"
+                className="grid sm:grid-cols-2 xl:grid-cols-4"
             >
-                {metrics.map((metric) => (
+                {metrics.map((metric, index) => (
                     <div
                         key={metric.label}
-                        className="border-b border-rule px-5 py-4 last:border-b-0 sm:border-r xl:border-b-0"
+                        className={cn(
+                            'px-5 py-4',
+                            index > 0 && 'border-t border-rule sm:border-t-0',
+                            index % 2 === 1 && 'sm:border-l sm:border-rule',
+                            index === 2 &&
+                                'sm:border-t sm:border-rule xl:border-t-0 xl:border-l',
+                            index === 3 && 'sm:border-t xl:border-t-0'
+                        )}
                     >
-                        <h2 className="text-label text-muted">
+                        <h2 className="text-caption text-muted">
                             {metric.label}
                         </h2>
-                        <p className="mt-1 text-[28px] font-bold tabular-nums text-strong">
-                            {metric.value ?? '—'}
-                        </p>
-                        <p className="text-caption text-faint">
-                            {metric.value === undefined
-                                ? 'Chưa có dữ liệu'
-                                : '\u00a0'}
+                        {documents.isPending &&
+                        metric.value === undefined &&
+                        index === 1 ? (
+                            <Skeleton className="mt-1.5 h-8 w-16" />
+                        ) : (
+                            <p className="mt-1 text-[26px] leading-tight font-semibold text-strong tabular-nums">
+                                {metric.value ?? '—'}
+                            </p>
+                        )}
+                        <p className={cn('mt-0.5 text-caption', metric.tone)}>
+                            {metric.note}
                         </p>
                     </div>
                 ))}
-            </section>
+            </Card>
             <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-                <section className="rounded-xl border border-line bg-surface p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="text-section font-semibold text-strong">
+                <Card as="section" padding="lg" className="flex flex-col gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="flex-1 text-section font-semibold text-strong">
                             Nội dung gửi lên · 14 ngày
                         </h2>
                         <span className="text-caption text-faint">
                             Tài liệu + bài viết
                         </span>
                     </div>
-                    <div className="relative mt-3">
+                    <div className="relative">
                         <svg
                             aria-hidden="true"
                             viewBox="0 0 560 190"
                             className="h-[190px] w-full"
                         >
-                            <line
-                                x1="28"
-                                x2="560"
-                                y1="170"
-                                y2="170"
-                                stroke="var(--rule)"
-                            />
-                            <line
-                                x1="28"
-                                x2="560"
-                                y1="120"
-                                y2="120"
-                                stroke="var(--rule)"
-                            />
-                            <line
-                                x1="28"
-                                x2="560"
-                                y1="70"
-                                y2="70"
-                                stroke="var(--rule)"
-                            />
-                            <line
-                                x1="28"
-                                x2="560"
-                                y1="20"
-                                y2="20"
-                                stroke="var(--rule)"
-                            />
+                            {CHART_GRID.map(({ y, label }) => (
+                                <g key={y}>
+                                    <line
+                                        x1="28"
+                                        x2="560"
+                                        y1={y}
+                                        y2={y}
+                                        className="stroke-rule"
+                                    />
+                                    <text
+                                        x="0"
+                                        y={y + 4}
+                                        fontSize="11"
+                                        className="fill-faint"
+                                    >
+                                        {label}
+                                    </text>
+                                </g>
+                            ))}
                         </svg>
                         <p className="absolute inset-0 grid place-items-center text-label text-muted">
                             Chưa có dữ liệu thống kê 14 ngày
                         </p>
                     </div>
-                </section>
-                <section className="overflow-hidden rounded-xl border border-line bg-surface">
-                    <div className="flex items-center justify-between gap-2 px-4 py-4">
-                        <h2 className="text-section font-semibold text-strong">
+                </Card>
+                <Card
+                    as="section"
+                    padding="none"
+                    className="flex flex-col overflow-hidden"
+                >
+                    <div className="flex items-center gap-2 p-4 pb-2">
+                        <h2 className="flex-1 text-section font-semibold text-strong">
                             Tài liệu chờ lâu nhất
                         </h2>
                         <Link
                             to="/admin/documents/list?status=PENDING_REVIEW"
-                            className="text-label text-accent-ink hover:underline"
+                            className="text-caption text-accent-ink hover:underline focus-visible:outline-2 focus-visible:outline-accent"
                         >
                             Hàng đợi
                         </Link>
                     </div>
                     {documents.isPending ? (
-                        <p className="border-t border-rule p-4 text-label text-muted">
-                            Đang tải tài liệu...
-                        </p>
+                        <div className="flex flex-col">
+                            {[0, 1, 2, 3].map((key) => (
+                                <div
+                                    key={key}
+                                    className="flex items-center gap-2 border-t border-rule px-4 py-2.5"
+                                >
+                                    <Skeleton className="h-[34px] w-7" />
+                                    <Skeleton className="h-4 flex-1" />
+                                </div>
+                            ))}
+                        </div>
                     ) : documents.isError ? (
-                        <p
+                        <div
                             role="alert"
-                            className="border-t border-rule p-4 text-label text-neg"
+                            className="flex items-center justify-between gap-2 border-t border-rule px-4 py-3 text-label text-neg"
                         >
-                            Không tải được tài liệu.{' '}
-                            <button
-                                type="button"
-                                className="underline"
+                            Không tải được tài liệu.
+                            <Button
+                                size="sm"
+                                variant="secondary"
                                 onClick={() => void documents.refetch()}
                             >
                                 Thử lại
-                            </button>
-                        </p>
+                            </Button>
+                        </div>
                     ) : pending.length === 0 ? (
-                        <p className="border-t border-rule p-4 text-label text-muted">
+                        <p className="border-t border-rule px-4 py-3 text-label text-muted">
                             Không có tài liệu chờ duyệt.
                         </p>
                     ) : (
-                        pending.slice(0, 4).map((item) => (
-                            <Link
-                                key={item.submissionId}
-                                to={`/admin/documents/${item.submissionId}`}
-                                className="flex items-center gap-2 border-t border-rule px-4 py-2.5 text-label hover:bg-hovered"
-                            >
-                                <span className="rounded bg-raised px-1.5 py-1 text-caption font-semibold text-muted">
-                                    {item.fileName
-                                        .split('.')
-                                        .pop()
-                                        ?.toUpperCase() || 'TỆP'}
-                                </span>
-                                <span className="min-w-0 flex-1 truncate text-strong">
-                                    {item.title}
-                                </span>
-                                <time
-                                    dateTime={item.submittedAt}
-                                    className="shrink-0 text-caption text-faint"
+                        pending.slice(0, 4).map((item, index) => {
+                            const age = formatAdminAge(item.submittedAt) || '—';
+                            return (
+                                <Link
+                                    key={item.submissionId}
+                                    to={`/admin/documents/${item.submissionId}`}
+                                    className="flex items-center gap-2 border-t border-rule px-4 py-2.5 text-label transition-colors hover:bg-hovered focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                                 >
-                                    {Number.isNaN(Date.parse(item.submittedAt))
-                                        ? '—'
-                                        : new Intl.DateTimeFormat('vi-VN', {
-                                              dateStyle: 'short',
-                                          }).format(new Date(item.submittedAt))}
-                                </time>
-                            </Link>
-                        ))
+                                    <AdminFileType fileName={item.fileName} />
+                                    <span className="min-w-0 flex-1 truncate text-default">
+                                        {item.title}
+                                    </span>
+                                    {index === 0 ? (
+                                        <Pill tone="warn">{age}</Pill>
+                                    ) : (
+                                        <span className="shrink-0 text-caption text-faint">
+                                            {age}
+                                        </span>
+                                    )}
+                                </Link>
+                            );
+                        })
                     )}
-                </section>
+                </Card>
             </div>
-            <section className="overflow-hidden rounded-xl border border-line bg-surface">
-                <div className="flex items-center justify-between gap-2 px-4 py-4">
-                    <h2 className="text-section font-semibold text-strong">
+            <Card as="section" padding="none" className="overflow-hidden">
+                <div className="flex items-center gap-2 p-4 pb-2">
+                    <h2 className="flex-1 text-section font-semibold text-strong">
                         Báo cáo mới nhất
                     </h2>
                     <Link
                         to="/admin/reports"
-                        className="text-label text-accent-ink hover:underline"
+                        className="text-caption text-accent-ink hover:underline focus-visible:outline-2 focus-visible:outline-accent"
                     >
                         Tất cả báo cáo
                     </Link>
                 </div>
-                <p className="border-t border-rule p-4 text-label text-muted">
+                <p className="border-t border-rule px-4 py-3 text-label text-muted">
                     Chưa có dữ liệu báo cáo.
                 </p>
-            </section>
+            </Card>
         </div>
     );
 }

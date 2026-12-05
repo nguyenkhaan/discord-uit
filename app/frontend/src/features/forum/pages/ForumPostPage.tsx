@@ -1,4 +1,4 @@
-import { ArrowLeft, MessageCircle, Pencil } from 'lucide-react';
+import { ArrowLeft, Flag, MessageCircle, Pencil, Share } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { buttonVariants } from '@/components/common/buttonVariants';
@@ -15,13 +15,14 @@ import { ForumPageMessage } from '@/features/forum/components/ForumPageMessage';
 import { ForumPostStatusBadge } from '@/features/forum/components/ForumPostStatusBadge';
 import { ForumPostTimeline } from '@/features/forum/components/ForumPostTimeline';
 import { ForumReactionButtons } from '@/features/forum/components/ForumReactionButtons';
-import { ForumTopicTags } from '@/features/forum/components/ForumTopicTags';
+import { forumActionVariants } from '@/features/forum/components/forumActionVariants';
 import { useForumComments } from '@/features/forum/forum-comment.hooks';
 import { usePostReactionMutation } from '@/features/forum/forum-reaction.hooks';
 import { useForumFeed, useForumPost } from '@/features/forum/forum.hooks';
 import { FORUM_POST_STATUS_META } from '@/features/forum/forum.status';
 import { toRecentForumPost } from '@/features/forum/forum-feed.utils';
 import { useRecentForumPosts } from '@/features/forum/forum-recent.hooks';
+import { copyForumPostLink } from '@/features/forum/forum-link';
 import { formatForumTime } from '@/features/forum/forum.utils';
 import { getApiErrorStatus } from '@/lib/api-error';
 
@@ -163,7 +164,7 @@ export default function ForumPostPage() {
                     to="/forum"
                     className="inline-flex items-center gap-1.5 text-label text-muted hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-accent"
                 >
-                    <ArrowLeft size={14} />
+                    <ArrowLeft size={14} strokeWidth={1.6} aria-hidden="true" />
                     Diễn đàn
                 </Link>
                 {status && status !== 'APPROVED' && (
@@ -194,23 +195,38 @@ export default function ForumPostPage() {
                             <p className="truncate font-semibold text-strong">
                                 {name}
                             </p>
-                            <div className="flex flex-wrap items-center gap-2 text-caption text-faint">
-                                <ForumTopicTags
-                                    isLinkable={isPublic}
-                                    topics={post.topics}
-                                />
+                            <p className="text-caption text-faint">
+                                {(post.topics ?? []).map((topic) => (
+                                    <span key={topic}>
+                                        {isPublic ? (
+                                            <Link
+                                                to={`/forum?topic=${encodeURIComponent(topic)}`}
+                                                className="text-accent-ink hover:underline"
+                                            >
+                                                #{topic}
+                                            </Link>
+                                        ) : (
+                                            <span className="text-accent-ink">
+                                                #{topic}
+                                            </span>
+                                        )}
+                                        {' · '}
+                                    </span>
+                                ))}
                                 {post.createdAt && (
                                     <time dateTime={post.createdAt}>
                                         {formatForumTime(post.createdAt)}
                                     </time>
                                 )}
-                            </div>
+                            </p>
                         </div>
                         {isPublic && post.id && (
                             <ShareToServerButton
                                 contentId={post.id}
                                 contentType="FORUM_POST"
                                 title={post.title ?? ''}
+                                size="sm"
+                                label="Chia sẻ"
                             />
                         )}
                     </div>
@@ -256,11 +272,45 @@ export default function ForumPostPage() {
                             />
                             <a
                                 href="#binh-luan"
-                                className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-label text-muted hover:bg-hovered"
+                                aria-label={`${commentsQuery.data?.visibleCount ?? 0} bình luận`}
+                                className={forumActionVariants()}
                             >
-                                <MessageCircle size={14} />{' '}
-                                {commentsQuery.data?.visibleCount ?? 0}
+                                <MessageCircle
+                                    size={14}
+                                    strokeWidth={1.6}
+                                    aria-hidden="true"
+                                />
+                                <span className="tabular-nums">
+                                    {commentsQuery.data?.visibleCount ?? 0}
+                                </span>
                             </a>
+                            <button
+                                type="button"
+                                onClick={() => void copyForumPostLink(postId)}
+                                className={forumActionVariants()}
+                            >
+                                <Share
+                                    size={14}
+                                    strokeWidth={1.6}
+                                    aria-hidden="true"
+                                />
+                                Chia sẻ
+                            </button>
+                            <button
+                                type="button"
+                                disabled
+                                aria-label="Báo cáo"
+                                title="Báo cáo (sắp có)"
+                                className={forumActionVariants({
+                                    iconOnly: true,
+                                })}
+                            >
+                                <Flag
+                                    size={14}
+                                    strokeWidth={1.6}
+                                    aria-hidden="true"
+                                />
+                            </button>
                         </div>
                     )}
                 </article>
