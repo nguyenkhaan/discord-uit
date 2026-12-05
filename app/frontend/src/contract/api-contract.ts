@@ -2326,6 +2326,7 @@ export interface components {
             removalReason?: string;
             /** Format: int32 */
             pageCount?: number;
+            aiSuggestedCollectionNames?: string[];
         };
         MyDirectInviteResponse: {
             /** Format: uuid */

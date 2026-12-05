@@ -63,6 +63,7 @@ export interface DocumentSubmission {
     rejectionReason: string | null;
     removalReason: string | null;
     pageCount: number | null;
+    aiSuggestedCollectionNames: string[];
 }
 
 export interface PublicDocument {

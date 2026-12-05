@@ -213,7 +213,7 @@
   - Cập nhật `useAdminCollectionsQuery(params)` và `useAdminTagsQuery(params)` dùng `page`, `size` (vd `size = 20`), `query` (debounce 300ms cho ô `Tìm tag…`).
   - Bổ sung thanh phân trang gọn (Trang trước / Trang sau + tổng `totalElements`) ở đáy `AdminCollectionsCard` và `AdminTagsCard` bên trong khung cuộn độc lập hiện có.
 - [x] **Step 4 (Unit Test & Check):** Cập nhật `AdminDocumentsPage.test.tsx` (khớp queryKey mới + kiểm tra phân trang/tìm kiếm), chạy `bun test && bun run type-check && bun run lint && bun run build` trong `app/frontend`.
-- [ ] **Step 5 (Commit):** `feat(phase2): client-side PDF page thumbnails on U04 and server pagination on M07`.
+- [x] **Step 5 (Commit):** `feat(phase2): client-side PDF page thumbnails on U04 and server pagination on M07`.
 
 ---
 
@@ -227,10 +227,10 @@
 - Test: `DocumentServiceTest*.java`, `AdminDocumentListFilter.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Backend Batch Query & DTO):** Thêm query batch trong `AgentClassificationRepository` lấy bản ghi `AgentClassification` (kèm collection suggestions) mới nhất cho tập `List<UUID> submissionIds` trong 1 query. Mở rộng `DocumentSubmissionResponse` (kèm constructor cũ) thêm trường `aiSuggestedCollectionNames: List<String>`.
-- [ ] **Step 2 (Backend Unit Test):** Viết unit test kiểm tra `DocumentService` trả đúng gợi ý AI mới nhất cho bài đã phân loại và rỗng cho bài chưa có kết quả AI (không dùng `collectionSlugs` đã gắn làm gợi ý AI). Chạy `./gradlew test --tests "*Document*Test*"`.
-- [ ] **Step 3 (OpenAPI & Frontend M05):** Sinh lại `api-contract.ts`. Cập nhật `AdminDocumentRow.tsx` hiển thị cột `"Gợi ý phân loại"` từ `aiSuggestedCollectionNames` (hiện tên collection AI gợi ý + icon Sparkles; hiện `"Đang phân tích…"` khi `PENDING_PROCESSING`; hiện `"—"` khi chưa có gợi ý).
-- [ ] **Step 4 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
+- [x] **Step 1 (Backend Batch Query & DTO):** Thêm query batch trong `AgentClassificationRepository` lấy bản ghi `AgentClassification` (kèm collection suggestions) mới nhất cho tập `List<UUID> submissionIds` trong 1 query. Mở rộng `DocumentSubmissionResponse` (kèm constructor cũ) thêm trường `aiSuggestedCollectionNames: List<String>`.
+- [x] **Step 2 (Backend Unit Test):** Viết unit test kiểm tra `DocumentService` trả đúng gợi ý AI mới nhất cho bài đã phân loại và rỗng cho bài chưa có kết quả AI (không dùng `collectionSlugs` đã gắn làm gợi ý AI). Chạy `./gradlew test --tests "*Document*Test*"`.
+- [x] **Step 3 (OpenAPI & Frontend M05):** Sinh lại `api-contract.ts`. Cập nhật `AdminDocumentRow.tsx` hiển thị cột `"Gợi ý phân loại"` từ `aiSuggestedCollectionNames` (hiện tên collection AI gợi ý + icon Sparkles; hiện `"Đang phân tích…"` khi `PENDING_PROCESSING`; hiện `"—"` khi chưa có gợi ý).
+- [x] **Step 4 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
 - [ ] **Step 5 (Commit):** `feat(phase2): expose latest AI classification suggestions on M05 list`.
 
 ---

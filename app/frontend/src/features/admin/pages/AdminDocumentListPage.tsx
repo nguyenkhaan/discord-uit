@@ -341,13 +341,6 @@ export default function AdminDocumentListPage() {
                                         <AdminDocumentRow
                                             key={item.submissionId}
                                             submission={item}
-                                            collectionName={
-                                                item.collectionSlugs[0] &&
-                                                (collectionNameBySlug.get(
-                                                    item.collectionSlugs[0]
-                                                ) ??
-                                                    item.collectionSlugs[0])
-                                            }
                                         />
                                     ))
                                 )}

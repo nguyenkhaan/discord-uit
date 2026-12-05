@@ -17,11 +17,8 @@ import { cn } from '@/lib/utils';
 /** Một hàng của bảng M05; bấm tiêu đề để mở trang duyệt. */
 export function AdminDocumentRow({
     submission,
-    collectionName,
 }: {
     submission: DocumentSubmission;
-    /** Tên collection đã gán (thay cho gợi ý AI khi danh sách chưa có dữ liệu đó). */
-    collectionName?: string;
 }) {
     const status = DOCUMENT_LIST_STATUS[getCurrentDocumentStatus(submission)];
     const submitter = submission.submittedBy || 'Không xác định';
@@ -52,7 +49,7 @@ export function AdminDocumentRow({
                 </span>
             </td>
             <td className={cn(ADMIN_TD_CLASS, 'text-muted')}>
-                {collectionName ? (
+                {submission.aiSuggestedCollectionNames.length > 0 ? (
                     <span className="flex items-center gap-1.5">
                         <Sparkles
                             size={14}
@@ -60,10 +57,10 @@ export function AdminDocumentRow({
                             aria-hidden="true"
                             className="shrink-0"
                         />
-                        <span className="truncate">{collectionName}</span>
+                        <span className="truncate">{submission.aiSuggestedCollectionNames.join(', ')}</span>
                     </span>
                 ) : (
-                    '—'
+                    submission.submissionStatus === 'PENDING_PROCESSING' ? 'Đang phân tích…' : '—'
                 )}
             </td>
             <td

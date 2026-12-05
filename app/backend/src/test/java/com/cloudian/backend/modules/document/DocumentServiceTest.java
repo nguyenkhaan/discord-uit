@@ -33,6 +33,8 @@ import com.cloudian.backend.modules.document.dto.DocumentAdminStatus;
 import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.models.Document;
 import com.cloudian.backend.models.DocumentCollection;
+import com.cloudian.backend.models.AgentClassification;
+import com.cloudian.backend.models.AgentClassificationCollection;
 import com.cloudian.backend.models.DocumentSubmission;
 import com.cloudian.backend.models.DocumentTag;
 import com.cloudian.backend.models.Media;
@@ -56,6 +58,7 @@ import com.cloudian.backend.modules.document.dto.UploadDocumentRequest;
 import com.cloudian.backend.modules.document.messaging.ClassificationEventWriter;
 import com.cloudian.backend.modules.notification.NotificationService;
 import com.cloudian.backend.repositories.AuditLogRepository;
+import com.cloudian.backend.repositories.AgentClassificationRepository;
 
 @ExtendWith(MockitoExtension.class)
 class DocumentServiceTest {
@@ -104,6 +107,48 @@ class DocumentServiceTest {
 
     @Mock
     private AuditLogRepository auditLogRepository;
+
+    @Mock
+    private AgentClassificationRepository agentClassificationRepository;
+
+    @Test
+    void adminListUsesLatestAiSuggestionsInsteadOfAssignedCollections() {
+        Document document = new Document();
+        document.setId(DOCUMENT_ID);
+        Media media = new Media();
+        DocumentSubmission submission = new DocumentSubmission();
+        submission.setId(SUBMISSION_ID);
+        submission.setDocument(document);
+        submission.setMedia(media);
+        DocumentSubmission pending = new DocumentSubmission();
+        pending.setId(UUID.randomUUID());
+        pending.setDocument(document);
+        pending.setMedia(media);
+        AgentClassification classification = new AgentClassification();
+        classification.setDocumentSubmission(submission);
+        Collection suggestion = new Collection();
+        suggestion.setName("AI suggested");
+        AgentClassificationCollection link = new AgentClassificationCollection();
+        link.setCollection(suggestion);
+        classification.getCollectionSuggestions().add(link);
+        AgentClassification older = new AgentClassification();
+        older.setDocumentSubmission(submission);
+        Collection oldSuggestion = new Collection();
+        oldSuggestion.setName("Old suggestion");
+        AgentClassificationCollection oldLink = new AgentClassificationCollection();
+        oldLink.setCollection(oldSuggestion);
+        older.getCollectionSuggestions().add(oldLink);
+        when(submissionRepository.findAllByOrderBySubmittedAtDesc()).thenReturn(List.of(submission, pending));
+        when(agentClassificationRepository.findLatestSuggestionsForSubmissions(List.of(SUBMISSION_ID, pending.getId())))
+                .thenReturn(List.of(classification, older));
+
+        var responses = service().listAdminSubmissions();
+        var response = responses.get(0);
+
+        assertThat(response.aiSuggestedCollectionNames()).containsExactly("AI suggested");
+        assertThat(response.collectionSlugs()).isEmpty();
+        assertThat(responses.get(1).aiSuggestedCollectionNames()).isEmpty();
+    }
 
 
     @Test
@@ -754,6 +799,7 @@ class DocumentServiceTest {
                 classificationEventWriter,
                 notificationService,
                 auditLogRepository,
+                agentClassificationRepository,
                 "pdf,docx,pptx,txt",
                 5_242_880L);
     }

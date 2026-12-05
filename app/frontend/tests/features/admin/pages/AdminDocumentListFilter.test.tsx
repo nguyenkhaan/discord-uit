@@ -19,6 +19,7 @@ test('pending review URL filters out processing and approved submissions', () =>
         submittedAt: '2026-12-01T00:00:00Z',
         visibilityStatus: 'HIDDEN',
         sizeBytes: 1,
+        aiSuggestedCollectionNames: ['Gợi ý AI'],
     };
     client.setQueryData(documentKeys.adminSubmissions(), [
         {
@@ -57,6 +58,7 @@ test('pending review URL filters out processing and approved submissions', () =>
     assert.match(html, /role="tab"[^>]*>Đang xử lý</);
     assert.match(html, /aria-selected="true"[^>]*>Chờ duyệt</);
     assert.match(html, /href="\/admin\/documents\/1"/);
+    assert.match(html, /Gợi ý AI/);
     assert.doesNotMatch(html, /href="\/admin\/documents\/2"/);
     assert.doesNotMatch(html, /href="\/admin\/documents\/3"/);
 });
