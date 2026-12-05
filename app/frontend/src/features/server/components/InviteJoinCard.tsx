@@ -1,65 +1,87 @@
-import { Clock, Users } from 'lucide-react';
-
+import { Clock, Link2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
-import { ServerAvatar } from '@/features/server/components/ServerAvatar';
+import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { formatInviteExpiry } from '@/features/server/server-invite.utils';
 import type { InviteLinkDetailsResponse } from '@/features/server/server.type';
-
-interface InviteJoinCardProps {
-    invite: InviteLinkDetailsResponse;
-    isJoining: boolean;
-    errorMessage?: string;
-    onJoin: () => void;
-}
-
 export function InviteJoinCard({
     invite,
     isJoining,
     errorMessage,
     onJoin,
-}: InviteJoinCardProps) {
-    const remainingUses = Math.max(
-        0,
-        (invite.maxUses ?? 0) - (invite.useCount ?? 0)
-    );
-
+}: {
+    invite: InviteLinkDetailsResponse;
+    isJoining: boolean;
+    errorMessage?: string;
+    onJoin: () => void;
+}) {
+    const seed = invite.serverId ?? invite.serverName ?? 'server';
     return (
-        <div className="flex flex-col items-center text-center">
-            <ServerAvatar
-                imageUrl={invite.groupImageUrl}
-                name={invite.serverName}
-                size="lg"
+        <div className="overflow-hidden rounded-xl bg-surface shadow-e3">
+            <PlaceholderPic
+                seed={seed}
+                className="h-[200px] w-full"
+                caption="Ảnh bìa server · 16:6"
             />
-            <p className="mt-4 text-sm text-muted">Bạn được mời tham gia</p>
-            <h1 className="mt-1 text-2xl font-extrabold text-heading break-words">
-                {invite.serverName || 'Server chưa đặt tên'}
-            </h1>
-
-            <ul className="mt-4 flex flex-wrap justify-center gap-2 text-caption text-foreground-secondary">
-                <li className="inline-flex items-center gap-1.5 rounded-full bg-surface-subtle px-3 py-1">
-                    <Users aria-hidden="true" className="size-3.5" />
-                    Còn {remainingUses} lượt tham gia
-                </li>
-                <li className="inline-flex items-center gap-1.5 rounded-full bg-surface-subtle px-3 py-1">
-                    <Clock aria-hidden="true" className="size-3.5" />
-                    {formatInviteExpiry(invite.expiresAt)}
-                </li>
-            </ul>
-
-            {errorMessage && (
-                <p className="mt-4 text-sm text-feedback-danger" role="alert">
-                    {errorMessage}
-                </p>
-            )}
-
-            <Button
-                className="mt-6"
-                disabled={isJoining}
-                fullWidth
-                onClick={onJoin}
-            >
-                {isJoining ? 'Đang tham gia...' : 'Tham gia server'}
-            </Button>
+            <div className="px-5 pb-7 sm:px-7">
+                <div className="relative -mt-9 flex items-end gap-4">
+                    {invite.groupImageUrl ? (
+                        <img
+                            src={invite.groupImageUrl}
+                            alt=""
+                            className="size-[92px] rounded-[24px] border-4 border-surface object-cover"
+                        />
+                    ) : (
+                        <PlaceholderPic
+                            seed={seed}
+                            variant="server"
+                            className="size-[92px] rounded-[24px] border-4 border-surface"
+                        />
+                    )}
+                    <span className="mb-1.5 text-caption text-faint">
+                        Bạn được mời tham gia
+                    </span>
+                </div>
+                <h1 className="mt-3 break-words text-title text-strong">
+                    {invite.serverName || 'Server chưa đặt tên'}
+                </h1>
+                <div className="mt-4 flex flex-wrap gap-4 border-t border-rule pt-3.5 text-caption text-faint">
+                    <span className="flex items-center gap-1.5">
+                        <Clock size={14} />
+                        {formatInviteExpiry(invite.expiresAt)}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                        <Link2 size={14} />
+                        Còn{' '}
+                        {Math.max(
+                            0,
+                            (invite.maxUses ?? 0) - (invite.useCount ?? 0)
+                        )}{' '}
+                        / {invite.maxUses ?? 0} lượt
+                    </span>
+                </div>
+                {errorMessage && (
+                    <p role="alert" className="mt-3 text-label text-neg">
+                        {errorMessage}
+                    </p>
+                )}
+                <div className="mt-5 flex gap-2">
+                    <Link
+                        to="/home"
+                        className="flex h-10 flex-1 items-center justify-center rounded-lg border border-control text-body text-default hover:bg-hovered"
+                    >
+                        Để sau
+                    </Link>
+                    <Button
+                        size="lg"
+                        className="flex-1"
+                        disabled={isJoining}
+                        onClick={onJoin}
+                    >
+                        {isJoining ? 'Đang tham gia...' : 'Tham gia server'}
+                    </Button>
+                </div>
+            </div>
         </div>
     );
 }

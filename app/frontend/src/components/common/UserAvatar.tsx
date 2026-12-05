@@ -8,6 +8,8 @@ export interface UserAvatarProps {
     size: number;
     online?: boolean;
     anonymous?: boolean;
+    /** Hue cố định (0–359) thay cho hue suy ra từ `name`. */
+    hue?: number;
     className?: string;
 }
 export function UserAvatar({
@@ -16,6 +18,7 @@ export function UserAvatar({
     size,
     online,
     anonymous,
+    hue,
     className,
 }: UserAvatarProps) {
     return (
@@ -29,7 +32,7 @@ export function UserAvatar({
             )}
             style={
                 {
-                    '--h': hueFromString(name),
+                    '--h': hue ?? hueFromString(name),
                     width: size,
                     height: size,
                 } as CSSProperties

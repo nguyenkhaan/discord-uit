@@ -23,7 +23,7 @@ export function AppSidebar({ onCreateServer }: { onCreateServer: () => void }) {
     return (
         <nav
             aria-label="Điều hướng chính"
-            className="hidden w-64 shrink-0 flex-col gap-0.5 border-r border-line bg-surface px-3 py-4 md:flex"
+            className="sticky top-16 hidden h-[calc(100dvh-4rem)] self-start w-64 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-surface px-3 py-4 md:flex"
         >
             {MAIN_NAV_ITEMS.map(({ key, label, to, icon: Icon }) => (
                 <NavLink
@@ -102,7 +102,12 @@ export function AppSidebar({ onCreateServer }: { onCreateServer: () => void }) {
                 onClick={onCreateServer}
                 className={cn(row, 'text-left text-body text-accent-ink')}
             >
-                <Plus size={20} strokeWidth={1.6} aria-hidden="true" />
+                <Plus
+                    size={20}
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                    className="shrink-0 text-muted"
+                />
                 Tạo server
             </button>
             <div className="mx-1 my-2.5 h-px bg-line" />

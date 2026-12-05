@@ -28,7 +28,7 @@ export function Input({
             {startIcon && (
                 <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-muted"
+                    className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-faint"
                 >
                     {startIcon}
                 </span>

@@ -137,3 +137,133 @@ export function VisualPanel({
         </section>
     );
 }
+
+export function AuthLayout({ children }: { children: ReactNode }) {
+    return (
+        <main className="flex min-h-svh gap-4 bg-app p-4">
+            <div
+                aria-hidden="true"
+                className="relative hidden min-h-[calc(100svh-2rem)] flex-[1.15] overflow-hidden rounded-[20px] bg-[hsl(215_var(--ph-s)_var(--ph-l))] lg:block"
+            >
+                <svg
+                    viewBox="0 0 64 48"
+                    className="absolute top-1/2 left-1/2 w-[28%] max-w-[72px] -translate-x-1/2 -translate-y-1/2 fill-[hsl(215_var(--ph-s)_var(--ph-g))]"
+                >
+                    <circle cx="46" cy="13" r="6" />
+                    <path d="M0 48 L20 21 L32 35 L42 25 L64 48Z" />
+                </svg>
+                <span className="absolute bottom-2 left-2.5 text-[11px] font-semibold text-[hsl(215_30%_var(--ph-c))]">
+                    Ảnh khuôn viên UIT · 4:3
+                </span>
+                <div className="absolute top-7 left-8 flex items-center gap-2 rounded-xl bg-surface px-3 py-2 shadow-e2">
+                    <svg width="32" height="32" viewBox="0 0 36 36">
+                        <rect width="36" height="36" rx="10" fill="#2453D6" />
+                        <path
+                            d="M11 10v9a7 7 0 0 0 14 0v-9"
+                            fill="none"
+                            stroke="white"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                        />
+                        <circle cx="25" cy="10" r="2.6" fill="white" />
+                    </svg>
+                    <b className="text-lg tracking-[-.02em] text-strong">
+                        UIT Connect
+                    </b>
+                </div>
+                <div className="absolute top-[120px] right-10 w-[250px] overflow-hidden rounded-xl bg-surface shadow-e3">
+                    <div className="grid h-[86px] place-items-center bg-[hsl(160_var(--ph-s)_var(--ph-l))]">
+                        <svg
+                            viewBox="0 0 64 48"
+                            className="w-[28%] fill-[hsl(160_var(--ph-s)_var(--ph-g))]"
+                        >
+                            <circle cx="46" cy="13" r="6" />
+                            <path d="M0 48 L20 21 L32 35 L42 25 L64 48Z" />
+                        </svg>
+                    </div>
+                    <div className="px-3.5 pb-3.5">
+                        <span className="relative -mt-[22px] grid size-[52px] place-items-center rounded-xl border-4 border-surface bg-[hsl(160_var(--ph-s)_var(--ph-l))]">
+                            <svg
+                                viewBox="0 0 64 48"
+                                className="w-[46%] fill-[hsl(160_var(--ph-s)_var(--ph-g))]"
+                            >
+                                <circle cx="46" cy="13" r="6" />
+                                <path d="M0 48 L20 21 L32 35 L42 25 L64 48Z" />
+                            </svg>
+                        </span>
+                        <p className="mt-1.5 font-semibold text-strong">
+                            CLB Học thuật AI
+                        </p>
+                        <div className="flex items-center gap-2 text-caption text-faint">
+                            <span className="flex">
+                                {[150, 265, 180].map((hue) => (
+                                    <span
+                                        key={hue}
+                                        className="-ml-1.5 first:ml-0 inline-flex size-5 overflow-hidden rounded-full border-2 border-surface"
+                                        style={{
+                                            background: `hsl(${hue} var(--ph-s) var(--ph-l))`,
+                                        }}
+                                    >
+                                        <svg
+                                            viewBox="0 0 40 40"
+                                            style={{
+                                                fill: `hsl(${hue} var(--ph-s) var(--ph-g))`,
+                                            }}
+                                        >
+                                            <circle cx="20" cy="15.5" r="7.5" />
+                                            <path d="M4.5 41c1.6-9.4 7.8-14 15.5-14s13.9 4.6 15.5 14z" />
+                                        </svg>
+                                    </span>
+                                ))}
+                            </span>
+                            142 thành viên
+                        </div>
+                    </div>
+                </div>
+                <div className="absolute top-[300px] left-14 flex w-[300px] items-center gap-3 rounded-xl bg-surface p-3 shadow-e3">
+                    <div className="relative aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-lg border border-thumb bg-white p-[7px] shadow-e1">
+                        <div className="flex h-full flex-col gap-[3px]">
+                            {[70, 86, 50, 34, 94, 88, 64, 34, 90, 82].map(
+                                (width, index) => (
+                                    <span
+                                        key={index}
+                                        className="h-[3px] rounded-sm bg-[#DDE2EA]"
+                                        style={{
+                                            width: `${width}%`,
+                                            background:
+                                                index === 1
+                                                    ? '#3A4256'
+                                                    : undefined,
+                                        }}
+                                    />
+                                )
+                            )}
+                        </div>
+                    </div>
+                    <div>
+                        <span className="rounded-full bg-pos-bg px-2 py-1 text-caption font-semibold text-pos">
+                            Đã duyệt
+                        </span>
+                        <p className="mt-2 text-label font-semibold text-strong">
+                            Đề thi cuối kỳ IT004 – Cơ sở dữ liệu (HK2 2025)
+                        </p>
+                    </div>
+                </div>
+                <div className="absolute right-8 bottom-7 left-8 rounded-xl bg-surface px-6 py-[22px] shadow-e3">
+                    <h2 className="text-[26px] leading-[1.2] font-bold tracking-[-.02em] text-strong">
+                        Tài liệu, thảo luận và nhóm học tập của sinh viên UIT.
+                    </h2>
+                    <p className="mt-2.5 text-muted">
+                        Thư viện đã kiểm duyệt, diễn đàn có thể đăng ẩn danh,
+                        server riêng để chat và gọi video.
+                    </p>
+                </div>
+            </div>
+            <div className="flex min-w-0 flex-1 items-center justify-center px-2 py-8">
+                <div className="w-full max-w-[380px] text-base [&_input]:text-base [&_label]:text-body [&_button]:text-base">
+                    {children}
+                </div>
+            </div>
+        </main>
+    );
+}

@@ -10,7 +10,6 @@ export function ThemeToggleButton() {
             onClick={toggleTheme}
             size="icon-lg"
             variant="secondary"
-            className="border-line text-muted"
         >
             <Icon size={19} strokeWidth={1.6} aria-hidden="true" />
         </Button>

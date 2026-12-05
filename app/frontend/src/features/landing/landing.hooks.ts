@@ -1,0 +1,78 @@
+import { useEffect, useRef, useState } from 'react';
+
+/** Bề rộng canvas của thiết kế L01. */
+export const LANDING_CANVAS_WIDTH = 1440;
+/** Từ breakpoint `lg` trở lên landing dùng bố cục canvas tuyệt đối như thiết kế. */
+const DESKTOP_MIN_WIDTH = 1024;
+
+function isDesktopViewport() {
+    return (
+        typeof window !== 'undefined' && window.innerWidth >= DESKTOP_MIN_WIDTH
+    );
+}
+
+/**
+ * Tỉ lệ thu canvas 1440px cho vừa viewport (1024–1440px). Trả `undefined` khi
+ * không cần thu (màn hình nhỏ dùng bố cục dọc, màn hình rộng giữ nguyên 1:1).
+ */
+export function useCanvasZoom() {
+    const [zoom, setZoom] = useState<number | undefined>(undefined);
+    useEffect(() => {
+        function update() {
+            const width = document.documentElement.clientWidth;
+            setZoom(
+                isDesktopViewport() && width < LANDING_CANVAS_WIDTH
+                    ? width / LANDING_CANVAS_WIDTH
+                    : undefined
+            );
+        }
+        update();
+        window.addEventListener('resize', update);
+        return () => window.removeEventListener('resize', update);
+    }, []);
+    return zoom;
+}
+
+/**
+ * Tỉ lệ thu một khối minh hoạ có kích thước cố định cho vừa cột chứa nó trên
+ * màn hình nhỏ. Trên desktop khối nằm trong canvas nên luôn giữ tỉ lệ 1.
+ */
+export function useFitScale(baseWidth: number) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [scale, setScale] = useState(1);
+    useEffect(() => {
+        const element = ref.current;
+        if (!element || typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(([entry]) => {
+            setScale(
+                isDesktopViewport()
+                    ? 1
+                    : Math.min(1, entry.contentRect.width / baseWidth)
+            );
+        });
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [baseWidth]);
+    return { ref, scale };
+}
+
+/** Section đang nằm giữa màn hình, dùng để tô link điều hướng của landing. */
+export function useActiveSection(ids: readonly string[]) {
+    const [active, setActive] = useState(ids[0]);
+    useEffect(() => {
+        if (typeof IntersectionObserver === 'undefined') return;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const visible = entries.find((entry) => entry.isIntersecting);
+                if (visible) setActive(visible.target.id);
+            },
+            { rootMargin: '-45% 0px -50% 0px' }
+        );
+        ids.forEach((id) => {
+            const element = document.getElementById(id);
+            if (element) observer.observe(element);
+        });
+        return () => observer.disconnect();
+    }, [ids]);
+    return active;
+}

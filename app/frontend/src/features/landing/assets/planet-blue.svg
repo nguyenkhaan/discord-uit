@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120" aria-hidden="true">
-
-  <circle cx="0" cy="0" r="50" fill="#4C6FE0"></circle>
-  <path d="M-50 0 a50 50 0 0 0 100 0 a50 28 0 0 1 -100 0z" fill="#3654B8"></path>
-  <circle cx="-16" cy="-18" r="9" fill="#3654B8"></circle><circle cx="18" cy="-4" r="6" fill="#3654B8"></circle><circle cx="-4" cy="10" r="4" fill="#3654B8"></circle>
-
-</svg>

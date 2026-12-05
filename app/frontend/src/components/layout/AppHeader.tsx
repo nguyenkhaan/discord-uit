@@ -6,10 +6,22 @@ import { HeaderSearch } from '@/components/layout/HeaderSearch';
 import { ThemeToggleButton } from '@/components/layout/ThemeToggleButton';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { useUnreadNotificationCount } from '@/features/notification/notification.hooks';
-export function AppHeader({ onCreateServer }: { onCreateServer: () => void }) {
+import { cn } from '@/lib/utils';
+export function AppHeader({
+    hideOnMobile = false,
+    onCreateServer,
+}: {
+    hideOnMobile?: boolean;
+    onCreateServer: () => void;
+}) {
     const unread = useUnreadNotificationCount();
     return (
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-surface px-4 md:h-16 md:gap-3.5 md:px-5">
+        <header
+            className={cn(
+                'sticky top-0 z-30 h-14 items-center gap-2 border-b border-line bg-surface px-4 md:flex md:h-16 md:gap-3.5 md:px-5',
+                hideOnMobile ? 'hidden' : 'flex'
+            )}
+        >
             <Link
                 to="/home"
                 className="flex shrink-0 items-center gap-2 focus-visible:outline-2 focus-visible:outline-accent"

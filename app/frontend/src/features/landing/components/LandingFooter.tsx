@@ -1,49 +1,114 @@
 import { Link } from 'react-router-dom';
+
+import {
+    LandingHills,
+    LandingHouses,
+    Planet,
+    Sparkle,
+} from '@/features/landing/components/LandingDecor';
 import { LandingBrand } from '@/features/landing/components/LandingNav';
+
+const COLUMNS: ReadonlyArray<{
+    title: string;
+    links: ReadonlyArray<{ label: string; to: string }>;
+}> = [
+    {
+        title: 'Sản phẩm',
+        links: [
+            { label: 'Thư viện tài liệu', to: '#thu-vien' },
+            { label: 'Diễn đàn', to: '#dien-dan' },
+            { label: 'Server nhóm', to: '#server' },
+            { label: 'Gọi video', to: '#server' },
+        ],
+    },
+    {
+        title: 'Tài khoản',
+        links: [
+            { label: 'Đăng nhập', to: '/login' },
+            { label: 'Đăng ký', to: '/register' },
+            { label: 'Quên mật khẩu', to: '/forgot-password' },
+        ],
+    },
+    {
+        title: 'Dự án',
+        links: [
+            { label: 'Giới thiệu', to: '#tinh-nang' },
+            { label: 'Đồ án SE347', to: '#top' },
+            { label: 'Nhóm phát triển', to: '#top' },
+        ],
+    },
+    {
+        title: 'Hỗ trợ',
+        links: [
+            { label: 'Hỏi đáp', to: '#hoi-dap' },
+            { label: 'Quy tắc cộng đồng', to: '#hoi-dap' },
+            { label: 'Báo cáo vi phạm', to: '#hoi-dap' },
+        ],
+    },
+];
+
+const linkClass =
+    'self-start text-body text-l-muted transition-colors hover:text-l-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+
 export function LandingFooter() {
     return (
-        <footer className="relative overflow-hidden px-5 pt-20 pb-6">
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-32 rounded-t-[50%] bg-[var(--l-hill1)] opacity-70"
-            />
-            <div className="relative mx-auto grid max-w-[1440px] gap-10 sm:grid-cols-2 lg:grid-cols-[300px_repeat(4,1fr)]">
-                <div>
-                    <LandingBrand />
-                    <p className="mt-3 text-sm leading-[1.7] text-[var(--l-muted)]">
-                        Không gian học tập chung cho sinh viên Trường Đại học
-                        Công nghệ Thông tin.
-                    </p>
+        <footer className="relative z-[2] overflow-hidden px-5 pt-12 pb-[140px] lg:absolute lg:inset-x-0 lg:bottom-0 lg:h-[440px] lg:overflow-visible lg:p-0">
+            <LandingHills />
+            <div className="relative lg:absolute lg:inset-y-0 lg:left-1/2 lg:w-[1440px] lg:-translate-x-1/2">
+                <div className="hidden lg:contents">
+                    <LandingHouses />
+                    <Planet
+                        x={1250}
+                        y={40}
+                        size={80}
+                        fill="#DCE6F5"
+                        shade="#B9C7DD"
+                    />
+                    <Sparkle x={1220} y={30} size={14} />
+                    <Sparkle x={1330} y={120} size={12} />
                 </div>
-                <div className="flex flex-col gap-2.5 text-sm text-[var(--l-muted)]">
-                    <b className="text-[var(--l-text)]">Sản phẩm</b>
-                    <a href="#thu-vien">Thư viện tài liệu</a>
-                    <a href="#dien-dan">Diễn đàn</a>
-                    <a href="#server">Server nhóm</a>
-                    <a href="#server">Gọi video</a>
+                <div className="relative z-[2] grid grid-cols-2 gap-8 sm:grid-cols-4 lg:flex lg:items-start lg:gap-0 lg:px-[200px] lg:pt-20">
+                    <div className="col-span-2 flex flex-col gap-3 sm:col-span-4 lg:mr-[60px] lg:w-[300px] lg:flex-none">
+                        <LandingBrand size={32} />
+                        <p className="text-body leading-[1.7] text-l-muted">
+                            Không gian học tập chung cho sinh viên Trường Đại
+                            học Công nghệ Thông tin.
+                        </p>
+                    </div>
+                    {COLUMNS.map(({ title, links }) => (
+                        <div
+                            key={title}
+                            className="flex flex-col gap-2.5 lg:min-w-0 lg:flex-1"
+                        >
+                            <span className="font-bold text-l-text">
+                                {title}
+                            </span>
+                            {links.map(({ label, to }) =>
+                                to.startsWith('#') ? (
+                                    <a
+                                        key={label}
+                                        href={to}
+                                        className={linkClass}
+                                    >
+                                        {label}
+                                    </a>
+                                ) : (
+                                    <Link
+                                        key={label}
+                                        to={to}
+                                        className={linkClass}
+                                    >
+                                        {label}
+                                    </Link>
+                                )
+                            )}
+                        </div>
+                    ))}
                 </div>
-                <div className="flex flex-col gap-2.5 text-sm text-[var(--l-muted)]">
-                    <b className="text-[var(--l-text)]">Tài khoản</b>
-                    <Link to="/login">Đăng nhập</Link>
-                    <Link to="/register">Đăng ký</Link>
-                    <Link to="/forgot-password">Quên mật khẩu</Link>
-                </div>
-                <div className="flex flex-col gap-2.5 text-sm text-[var(--l-muted)]">
-                    <b className="text-[var(--l-text)]">Dự án</b>
-                    <span>Giới thiệu</span>
-                    <span>Đồ án SE347</span>
-                    <span>Nhóm phát triển</span>
-                </div>
-                <div className="flex flex-col gap-2.5 text-sm text-[var(--l-muted)]">
-                    <b className="text-[var(--l-text)]">Hỗ trợ</b>
-                    <a href="#hoi-dap">Hỏi đáp</a>
-                    <span>Quy tắc cộng đồng</span>
-                    <span>Báo cáo vi phạm</span>
-                </div>
+                <p className="relative z-[2] mt-16 text-center text-label text-l-copy lg:absolute lg:inset-x-0 lg:bottom-6 lg:mt-0">
+                    © 2026 UIT Connect · Đồ án môn SE347
+                </p>
             </div>
-            <p className="relative mt-28 text-center text-label text-[var(--l-copy)]">
-                © 2026 UIT Connect · Đồ án môn SE347
-            </p>
         </footer>
     );
 }

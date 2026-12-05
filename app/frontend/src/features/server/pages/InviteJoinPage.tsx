@@ -1,122 +1,122 @@
-import { CircleCheck, LinkIcon, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-
-import { Logo } from '@/components/Logo';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { InviteJoinCard } from '@/features/server/components/InviteJoinCard';
 import { InviteStatusMessage } from '@/features/server/components/InviteStatusMessage';
 import {
     useInviteLinkDetails,
     useJoinServerByInviteMutation,
 } from '@/features/server/server-invite.hooks';
-import { getInviteLinkUnavailableReason } from '@/features/server/server-invite.utils';
+import { getInviteStatus } from '@/features/server/server-invite.utils';
 import { getApiErrorMessage, getApiErrorStatus } from '@/lib/api-error';
 import { showToast } from '@/lib/toast';
-
 export default function InviteJoinPage() {
     const { token = '' } = useParams<{ token: string }>();
     const navigate = useNavigate();
     const [joinError, setJoinError] = useState('');
-    const [isAlreadyMember, setIsAlreadyMember] = useState(false);
-    const inviteQuery = useInviteLinkDetails(token);
-    const joinServer = useJoinServerByInviteMutation();
-
+    const [errorStatus, setErrorStatus] = useState<number>();
+    const invite = useInviteLinkDetails(token);
+    const join = useJoinServerByInviteMutation();
     function handleJoin() {
         setJoinError('');
-        joinServer.mutate(token, {
-            onSuccess: ({ serverName }) => {
+        setErrorStatus(undefined);
+        join.mutate(token, {
+            onSuccess: ({ serverId, serverName }) => {
                 showToast(`Đã tham gia ${serverName || 'server'}.`);
-                navigate('/servers', { replace: true });
+                navigate(serverId ? `/servers/${serverId}` : '/servers', {
+                    replace: true,
+                });
             },
             onError: (error) => {
                 const status = getApiErrorStatus(error);
-                if (status === 409) {
-                    setIsAlreadyMember(true);
-                    return;
-                }
-                // Link vừa hết hạn / hết lượt: tải lại để hiện đúng lý do
-                if (status === 410) void inviteQuery.refetch();
-                setJoinError(
-                    getApiErrorMessage(
-                        error,
-                        { 404: 'Server không còn tồn tại.' },
-                        'Không thể tham gia server. Vui lòng thử lại.'
-                    )
-                );
+                setErrorStatus(status);
+                if (status === 410) void invite.refetch();
+                if (status !== 409 && status !== 410)
+                    setJoinError(
+                        getApiErrorMessage(
+                            error,
+                            { 404: 'Server không còn tồn tại.' },
+                            'Không thể tham gia server. Vui lòng thử lại.'
+                        )
+                    );
             },
         });
     }
-
-    function renderContent() {
-        if (inviteQuery.isPending) {
-            return (
-                <div aria-busy="true" className="flex flex-col items-center">
-                    <div className="size-16 animate-pulse rounded-2xl bg-surface-subtle" />
-                    <div className="mt-4 h-4 w-32 animate-pulse rounded bg-surface-subtle" />
-                    <div className="mt-2 h-7 w-56 animate-pulse rounded bg-surface-subtle" />
-                    <div className="mt-6 h-14 w-full animate-pulse rounded-lg bg-surface-subtle" />
-                </div>
-            );
-        }
-
-        if (inviteQuery.isError) {
-            const isNotFound = getApiErrorStatus(inviteQuery.error) === 404;
-            return (
-                <InviteStatusMessage
-                    description={
-                        isNotFound
-                            ? 'Link có thể đã bị nhập sai. Hãy kiểm tra lại với người đã gửi cho bạn.'
-                            : 'Đã có lỗi khi tải lời mời. Vui lòng thử lại sau.'
-                    }
-                    icon={TriangleAlert}
-                    title={
-                        isNotFound
-                            ? 'Link mời không tồn tại'
-                            : 'Không tải được lời mời'
-                    }
-                />
-            );
-        }
-
-        if (isAlreadyMember) {
-            return (
-                <InviteStatusMessage
-                    description={`Bạn đã là thành viên của ${inviteQuery.data.serverName || 'server này'}.`}
-                    icon={CircleCheck}
-                    title="Bạn đã ở trong server"
-                />
-            );
-        }
-
-        const unavailableReason = getInviteLinkUnavailableReason(
-            inviteQuery.data
-        );
-        if (unavailableReason) {
-            return (
-                <InviteStatusMessage
-                    description={`${unavailableReason} Hãy xin chủ server một link mới.`}
-                    icon={LinkIcon}
-                    title="Link mời không còn hiệu lực"
-                />
-            );
-        }
-
-        return (
-            <InviteJoinCard
-                errorMessage={joinError}
-                invite={inviteQuery.data}
-                isJoining={joinServer.isPending}
-                onJoin={handleJoin}
-            />
-        );
-    }
-
+    const status = invite.data
+        ? getInviteStatus(invite.data, errorStatus)
+        : null;
     return (
-        <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-page px-4 py-10">
-            <Logo />
-            <section className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-auth-card sm:p-8">
-                {renderContent()}
-            </section>
+        <main className="relative flex min-h-svh flex-col items-center justify-center gap-5 bg-app px-4 py-20">
+            <Link
+                to="/home"
+                className="absolute top-6 left-8 flex items-center gap-2 text-lg font-bold text-strong"
+            >
+                <svg
+                    width="32"
+                    height="32"
+                    viewBox="0 0 36 36"
+                    aria-hidden="true"
+                >
+                    <rect width="36" height="36" rx="10" fill="#2453D6" />
+                    <path
+                        d="M11 10v9a7 7 0 0 0 14 0v-9"
+                        fill="none"
+                        stroke="white"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                    />
+                    <circle cx="25" cy="10" r="2.6" fill="white" />
+                </svg>
+                UIT Connect
+            </Link>
+            <div className="w-full max-w-[560px]">
+                {invite.isPending ? (
+                    <div
+                        aria-label="Đang tải lời mời"
+                        className="h-80 animate-pulse rounded-xl bg-raised"
+                    />
+                ) : invite.isError ? (
+                    <InviteStatusMessage
+                        title="Không tải được lời mời"
+                        description="Vui lòng kiểm tra liên kết và thử lại."
+                    />
+                ) : status ? (
+                    <InviteStatusMessage
+                        title={
+                            status === 'expired'
+                                ? 'Liên kết đã hết hạn'
+                                : status === 'revoked'
+                                  ? 'Liên kết đã bị thu hồi'
+                                  : status === 'member'
+                                    ? 'Bạn đã là thành viên'
+                                    : 'Liên kết không còn hiệu lực'
+                        }
+                        tone={
+                            status === 'member'
+                                ? 'info'
+                                : status === 'revoked'
+                                  ? 'neg'
+                                  : 'warn'
+                        }
+                        actionLabel={
+                            status === 'member' && invite.data.serverId
+                                ? 'Mở server'
+                                : 'Về trang chủ'
+                        }
+                        actionTo={
+                            status === 'member' && invite.data.serverId
+                                ? `/servers/${invite.data.serverId}`
+                                : '/home'
+                        }
+                    />
+                ) : (
+                    <InviteJoinCard
+                        invite={invite.data}
+                        isJoining={join.isPending}
+                        errorMessage={joinError}
+                        onJoin={handleJoin}
+                    />
+                )}
+            </div>
         </main>
     );
 }

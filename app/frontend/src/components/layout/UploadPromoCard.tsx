@@ -1,5 +1,5 @@
 import { Upload, X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 const STORAGE_KEY = 'uitc-upload-promo-dismissed';
 export function UploadPromoCard() {
@@ -25,7 +25,11 @@ export function UploadPromoCard() {
     return (
         <div className="mt-auto rounded-xl bg-raised p-3.5">
             <div className="flex items-center justify-between">
-                <span className="grid size-8 place-items-center rounded-lg bg-accent-soft text-accent-ink">
+                <span
+                    aria-hidden="true"
+                    style={{ '--h': 215 } as CSSProperties}
+                    className="grid size-8 place-items-center rounded-lg bg-[hsl(var(--h)_var(--ph-s)_var(--ph-l))] text-[hsl(var(--h)_45%_var(--ph-c))]"
+                >
                     <Upload size={16} strokeWidth={1.6} />
                 </span>
                 <button
@@ -34,7 +38,7 @@ export function UploadPromoCard() {
                     onClick={dismiss}
                     className="text-faint hover:text-strong focus-visible:outline-2 focus-visible:outline-accent"
                 >
-                    <X size={14} />
+                    <X size={14} strokeWidth={1.6} aria-hidden="true" />
                 </button>
             </div>
             <p className="mt-2.5 text-label text-muted">

@@ -6,8 +6,11 @@ export function PlaceholderPic({
     className,
     caption,
     variant = 'image',
+    hue,
 }: {
     seed: string;
+    /** Hue cố định (0–359) thay cho hue suy ra từ `seed`. */
+    hue?: number;
     className?: string;
     caption?: string;
     variant?: 'image' | 'server';
@@ -18,7 +21,7 @@ export function PlaceholderPic({
                 'relative flex shrink-0 items-center justify-center overflow-hidden bg-[hsl(var(--h)_var(--ph-s)_var(--ph-l))]',
                 className
             )}
-            style={{ '--h': hueFromString(seed) } as CSSProperties}
+            style={{ '--h': hue ?? hueFromString(seed) } as CSSProperties}
         >
             <svg
                 aria-hidden="true"

@@ -4,6 +4,8 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 
 - [U01] Chủ đề theo dõi — cần API chủ đề người dùng theo dõi — hiện tại: hiển thị tối đa ba chủ đề phổ biến.
 
+- [A05] Thông tin người mời, mô tả server và thành viên — cần dữ liệu từ endpoint chi tiết lời mời — hiện tại: chỉ hiển thị tên server và thông tin link hiện có.
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.

@@ -4,6 +4,7 @@ import { UserAvatar } from '@/components/common/UserAvatar';
 import { useDismissibleDropdown } from '@/components/common/useDismissibleDropdown';
 import { useAuth } from '@/context/useAuth';
 import { useTheme } from '@/context/useTheme';
+import { cn } from '@/lib/utils';
 export function UserMenu({ onCreateServer }: { onCreateServer: () => void }) {
     const { user, logout } = useAuth();
     const { toggleTheme } = useTheme();
@@ -46,7 +47,7 @@ export function UserMenu({ onCreateServer }: { onCreateServer: () => void }) {
                     <UserAvatar name={name} size={32} />
                 </span>
                 <span className="hidden md:block">
-                    <UserAvatar name={name} size={36} />
+                    <UserAvatar name={name} size={36} online />
                 </span>
             </button>
             {
@@ -120,7 +121,10 @@ export function UserMenu({ onCreateServer }: { onCreateServer: () => void }) {
                         role="menuitem"
                         type="button"
                         disabled={loggingOut}
-                        className={`${item} border-t border-line text-neg disabled:opacity-50`}
+                        className={cn(
+                            item,
+                            'border-t border-line text-neg disabled:opacity-50'
+                        )}
                         onClick={() => void signOut()}
                     >
                         {loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
