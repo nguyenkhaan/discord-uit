@@ -55,6 +55,11 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 
 - [U15] Đổi ảnh bìa và ảnh đại diện — chưa có API cập nhật ảnh hồ sơ — hiện tại: hiển thị placeholder và nút bị vô hiệu hóa.
 
+- [M01] Tìm kiếm admin toàn hệ thống — chưa có API tìm người dùng, tài liệu và báo cáo chung — hiện tại: chuyển từ khóa đến `/admin/accounts?q=`; trang tài khoản chưa lọc theo tham số này.
+- [M01] Báo cáo chờ xử lý ở sidebar — chưa có API báo cáo — hiện tại: dùng số mock sẵn có; KPI và bảng báo cáo mới nhất dùng placeholder.
+- [M01] Tài khoản mới trong 7 ngày và biểu đồ nội dung 14 ngày — chưa có API thống kê — hiện tại: hiển thị placeholder, không tạo dữ liệu giả.
+- [M01] Số lượng tài khoản, server và tài liệu toàn hệ thống trên sidebar — chưa có API thống kê phù hợp — hiện tại: không hiển thị số.
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.

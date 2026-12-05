@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '@/context/useAuth';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import { cn } from '@/lib/utils';
 
 export function AdminAccountMenu() {
@@ -56,19 +57,12 @@ export function AdminAccountMenu() {
                 ref={triggerRef}
                 type="button"
             >
-                <span
-                    aria-hidden="true"
-                    className="grid size-10 place-items-center rounded-full bg-brand text-base font-semibold text-on-brand"
-                >
-                    {displayName.charAt(0).toUpperCase()}
-                </span>
-                <span className="hidden max-w-40 truncate text-sm font-semibold text-heading sm:block">
-                    {displayName}
-                </span>
+                <UserAvatar name={displayName} size={30} />
+                <span className="sr-only">{displayName}</span>
                 <ChevronDown
                     aria-hidden="true"
                     className={cn(
-                        'hidden size-4 text-muted transition-transform sm:block',
+                        'hidden size-4 text-muted transition-transform',
                         isOpen && 'rotate-180'
                     )}
                 />

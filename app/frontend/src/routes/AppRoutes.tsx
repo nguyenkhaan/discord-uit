@@ -24,6 +24,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import SettingsPage from '@/features/profile/pages/SettingsPage';
 import { AdminNotificationForm } from '@/features/admin/components/AdminNotificationForm';
 import { AdminLayout } from '@/features/admin/components/AdminLayout';
+import AdminOverviewPage from '@/features/admin/pages/AdminOverviewPage';
 import AdminAccountsPage from '@/features/admin/pages/AdminAccountsPage';
 import AdminReportsPage from '@/features/admin/pages/AdminReportsPage';
 import AdminServersPage from '@/features/admin/pages/AdminServersPage';
@@ -151,10 +152,7 @@ export function AppRouteTree() {
                         </AuthGuard>
                     }
                 >
-                    <Route
-                        index
-                        element={<AdminComingSoonPage title="Tổng quan" />}
-                    />
+                    <Route index element={<AdminOverviewPage />} />
                     <Route path="accounts" element={<AdminAccountsPage />} />
                     <Route path="servers" element={<AdminServersPage />} />
                     <Route path="documents" element={<AdminDocumentsPage />} />

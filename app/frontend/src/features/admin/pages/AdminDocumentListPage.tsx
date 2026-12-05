@@ -57,13 +57,14 @@ function toAdminDocument(item: DocumentSubmission) {
         summary: item.description ?? 'Chưa có mô tả.',
         collectionSlugs: item.collectionSlugs,
         tagSlugs: item.tagSlugs,
-        status: item.visibilityStatus === 'REMOVED'
-            ? ('REMOVED' as const)
-            : item.submissionStatus === 'APPROVED'
-                ? ('APPROVED' as const)
-                : item.submissionStatus === 'REJECTED'
-                  ? ('REJECTED' as const)
-                  : ('PENDING' as const),
+        status:
+            item.visibilityStatus === 'REMOVED'
+                ? ('REMOVED' as const)
+                : item.submissionStatus === 'APPROVED'
+                  ? ('APPROVED' as const)
+                  : item.submissionStatus === 'REJECTED'
+                    ? ('REJECTED' as const)
+                    : ('PENDING' as const),
         submittedBy: item.submittedBy ?? 'Không xác định',
         submittedAt: item.submittedAt,
         fileName: item.fileName,
@@ -165,13 +166,39 @@ export default function AdminDocumentListPage() {
     );
     const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
-    const [filters, setFilters] = useState<AdminDocumentFilter>(() =>
+    const [localFilters, setFilters] = useState<AdminDocumentFilter>(() =>
         getInitialFilters(searchParams.get('collection'))
     );
     const [currentPage, setCurrentPage] = useState(1);
+    const statusParam = searchParams.get('status');
+    const selectedStatus: AdminDocumentFilter['status'] =
+        statusParam === 'PENDING_REVIEW'
+            ? 'PENDING'
+            : statusParam === 'APPROVED' ||
+                statusParam === 'REJECTED' ||
+                statusParam === 'REMOVED'
+              ? statusParam
+              : ALL_DOCUMENT_FILTER;
+    const collectionParam = searchParams.get('collection');
+    const filters = useMemo(
+        () => ({
+            ...localFilters,
+            collectionSlug: collectionParam ?? ALL_DOCUMENT_FILTER,
+            status: selectedStatus,
+        }),
+        [localFilters, collectionParam, selectedStatus]
+    );
     const documents = useMemo(
-        () => (documentsQuery.data ?? []).map(toAdminDocument),
-        [documentsQuery.data]
+        () =>
+            (documentsQuery.data ?? [])
+                .filter(
+                    (item) =>
+                        statusParam !== 'PENDING_REVIEW' ||
+                        (item.submissionStatus === 'PENDING_REVIEW' &&
+                            item.visibilityStatus !== 'REMOVED')
+                )
+                .map(toAdminDocument),
+        [documentsQuery.data, statusParam]
     );
 
     const isLoading =
@@ -233,13 +260,17 @@ export default function AdminDocumentListPage() {
     ) {
         setFilters((current) => ({ ...current, [key]: value }));
         setCurrentPage(1);
-        if (key === 'collectionSlug') {
+        if (key === 'collectionSlug' || key === 'status') {
             const nextParams = new URLSearchParams(searchParams);
-            if (value === ALL_DOCUMENT_FILTER) {
-                nextParams.delete('collection');
-            } else {
-                nextParams.set('collection', String(value));
-            }
+            const param = key === 'status' ? 'status' : 'collection';
+            if (value === ALL_DOCUMENT_FILTER) nextParams.delete(param);
+            else
+                nextParams.set(
+                    param,
+                    key === 'status' && value === 'PENDING'
+                        ? 'PENDING_REVIEW'
+                        : String(value)
+                );
             setSearchParams(nextParams, { replace: true });
         }
     }
