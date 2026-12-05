@@ -124,6 +124,14 @@ async function unpublishScreenShare(room: Room): Promise<void> {
     }
 }
 
+/** True when the browser supports routing audio output via HTMLMediaElement.setSinkId. */
+function supportsAudioOutputSelection(): boolean {
+    return (
+        typeof HTMLMediaElement !== 'undefined' &&
+        'setSinkId' in HTMLMediaElement.prototype
+    );
+}
+
 /** The user closed the browser's screen picker without choosing anything. */
 function isPickerCancelled(error: unknown): boolean {
     return (
@@ -191,6 +199,7 @@ export function useLiveKitCall(
         if (!enabled) return;
         let cancelled = false;
         let connectingRoom: Room | null = null;
+        let handleDeviceChange: (() => void) | null = null;
 
         async function connect() {
             setStatus('connecting');
@@ -201,6 +210,11 @@ export function useLiveKitCall(
             try {
                 const connection = await joinOrStartCall(serverId);
                 if (cancelled) return;
+
+                const canSelectSpeaker = supportsAudioOutputSelection();
+                const selectedSpeakerId = canSelectSpeaker
+                    ? initialDevicesRef.current.speakerDeviceId
+                    : null;
 
                 const nextRoom = new Room({
                     adaptiveStream: true,
@@ -216,11 +230,8 @@ export function useLiveKitCall(
                         .cameraDeviceId
                         ? { deviceId: initialDevicesRef.current.cameraDeviceId }
                         : undefined,
-                    audioOutput: initialDevicesRef.current.speakerDeviceId
-                        ? {
-                              deviceId:
-                                  initialDevicesRef.current.speakerDeviceId,
-                          }
+                    audioOutput: selectedSpeakerId
+                        ? { deviceId: selectedSpeakerId }
                         : undefined,
                 });
                 connectingRoom = nextRoom;
@@ -318,7 +329,7 @@ export function useLiveKitCall(
                         if (!selfEndingRef.current) {
                             setEndedByCoordinator(true);
                             setNotice(
-                                'Người chủ đã kết thúc cuộc gọi với tất cả mọi người.'
+                                'Người điều phối đã kết thúc cuộc gọi với tất cả mọi người.'
                             );
                         }
                     }
@@ -335,9 +346,49 @@ export function useLiveKitCall(
                 setStatus('connected');
                 refreshParticipants();
 
-                // Apply the microphone/camera choice from the pre-join screen.
+                // Apply the microphone/camera/speaker choice from the pre-join screen.
                 const devices = initialDevicesRef.current;
                 const deviceErrors: string[] = [];
+                if (selectedSpeakerId) {
+                    try {
+                        await nextRoom.switchActiveDevice(
+                            'audiooutput',
+                            selectedSpeakerId
+                        );
+                    } catch {
+                        await nextRoom
+                            .switchActiveDevice('audiooutput', 'default')
+                            .catch(() => undefined);
+                    }
+                    const media = navigator.mediaDevices;
+                    if (media?.enumerateDevices && media.addEventListener) {
+                        handleDeviceChange = () => {
+                            void media
+                                .enumerateDevices()
+                                .then((list) => {
+                                    const stillPresent = list.some(
+                                        (device) =>
+                                            device.kind === 'audiooutput' &&
+                                            device.deviceId ===
+                                                selectedSpeakerId
+                                    );
+                                    if (!stillPresent) {
+                                        void nextRoom
+                                            .switchActiveDevice(
+                                                'audiooutput',
+                                                'default'
+                                            )
+                                            .catch(() => undefined);
+                                    }
+                                })
+                                .catch(() => undefined);
+                        };
+                        media.addEventListener(
+                            'devicechange',
+                            handleDeviceChange
+                        );
+                    }
+                }
                 if (devices.microphone) {
                     try {
                         await nextRoom.localParticipant.setMicrophoneEnabled(
@@ -373,6 +424,12 @@ export function useLiveKitCall(
 
         return () => {
             cancelled = true;
+            if (handleDeviceChange && navigator.mediaDevices) {
+                navigator.mediaDevices.removeEventListener(
+                    'devicechange',
+                    handleDeviceChange
+                );
+            }
             if (connectingRoom) {
                 void connectingRoom.disconnect();
             }

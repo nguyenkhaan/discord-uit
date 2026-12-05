@@ -1,5 +1,4 @@
 import {
-    Bookmark,
     ChevronRight,
     Download,
     FileText,
@@ -167,19 +166,6 @@ function Info({
                         title={document.title}
                         className="flex-1"
                     />
-                    <Button
-                        size="icon"
-                        variant="secondary"
-                        disabled
-                        aria-label="Lưu tài liệu"
-                        title="Lưu tài liệu (sắp có)"
-                    >
-                        <Bookmark
-                            size={16}
-                            strokeWidth={1.6}
-                            aria-hidden="true"
-                        />
-                    </Button>
                     <Button
                         size="icon"
                         variant="secondary"

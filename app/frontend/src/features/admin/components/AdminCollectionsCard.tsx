@@ -16,7 +16,7 @@ import type {
 } from '@/features/taxonomy/taxonomy.type';
 import { cn } from '@/lib/utils';
 
-/** Bảng Collections của M07: tên, danh mục (từ tag), số tài liệu và menu thao tác. */
+/** Bảng Collections của M07: tên, tag, số tài liệu và menu thao tác. */
 export function AdminCollectionsCard({
     collections,
     tags,
@@ -79,7 +79,7 @@ export function AdminCollectionsCard({
                                         'border-b border-line bg-surface'
                                     )}
                                 >
-                                    Danh mục
+                                    Tag
                                 </th>
                                 <th
                                     scope="col"

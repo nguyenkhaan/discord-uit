@@ -8,7 +8,6 @@ import { Skeleton } from '@/components/common/Skeleton';
 import { PageWithAside } from '@/components/layout/PageWithAside';
 import { useAuth } from '@/context/useAuth';
 import {
-    HomeContinueReading,
     HomeLiveCallCard,
     HomeMyContent,
 } from '@/features/dashboard/components/HomeAside';
@@ -96,7 +95,6 @@ export default function HomePage() {
     const aside = (
         <>
             {liveServer && <HomeLiveCallCard server={liveServer} />}
-            <HomeContinueReading />
             <HomeMyContent
                 submissions={submissions.data ?? []}
                 posts={personalPosts}

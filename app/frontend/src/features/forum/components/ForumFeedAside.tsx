@@ -66,13 +66,18 @@ function RecentPosts() {
 
     return (
         <section aria-labelledby="forum-recent-posts">
-            <div className="mb-3 flex items-center">
-                <h2
-                    id="forum-recent-posts"
-                    className="flex-1 text-section font-semibold text-strong"
-                >
-                    Bài viết gần đây
-                </h2>
+            <div className="mb-3 flex items-start gap-2">
+                <div className="min-w-0 flex-1">
+                    <h2
+                        id="forum-recent-posts"
+                        className="text-section font-semibold text-strong"
+                    >
+                        Bài viết gần đây
+                    </h2>
+                    <p className="text-caption text-faint">
+                        Gần đây trên thiết bị này
+                    </p>
+                </div>
                 {posts.length > 0 && (
                     <button
                         type="button"

@@ -38,5 +38,6 @@ it('shows document title, download action, and prefixed tags', () => {
     assert.match(html, /Tải tài liệu/);
     assert.match(html, /href="\/documents"[^>]*>Tài liệu</);
     assert.match(html, /aria-label="Xem toàn màn hình"/);
+    assert.doesNotMatch(html, /Lưu tài liệu/);
     assert.match(html, /#sql/);
 });

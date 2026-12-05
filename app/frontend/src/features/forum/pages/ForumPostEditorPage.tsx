@@ -1,6 +1,6 @@
 import type { JSONContent } from '@tiptap/react';
 import { AlertTriangle, ImagePlus, Info } from 'lucide-react';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
@@ -8,9 +8,19 @@ import { Card } from '@/components/common/Card';
 import { Input } from '@/components/common/Input';
 import { Notice } from '@/components/common/Notice';
 import { Toggle } from '@/components/common/Toggle';
+import { useAuth } from '@/context/useAuth';
 import { ForumContentEditor } from '@/features/forum/components/ForumContentEditor';
 import { ForumPageMessage } from '@/features/forum/components/ForumPageMessage';
 import { ForumTopicInput } from '@/features/forum/components/ForumTopicInput';
+import {
+    buildForumDraftKey,
+    clearForumDraft,
+    hasForumContentText,
+    hasMeaningfulDraft,
+    readForumDraft,
+    writeForumDraft,
+    type ForumPostDraft,
+} from '@/features/forum/forum-draft.utils';
 import {
     useCreateForumPostMutation,
     useForumPost,
@@ -85,22 +95,78 @@ interface ForumPostFormProps {
 
 function ForumPostForm({ post }: ForumPostFormProps) {
     const navigate = useNavigate();
+    const { user } = useAuth();
     const contentLabelId = useId();
     const isEdit = Boolean(post);
+    const draftKey = buildForumDraftKey(user?.id, post?.id);
 
     const [title, setTitle] = useState(post?.title ?? '');
     const [topics, setTopics] = useState<string[]>(post?.topics ?? []);
     const [anonymous, setAnonymous] = useState(post?.anonymous ?? false);
-    const [initialContent] = useState<JSONContent>(() =>
-        parseForumContent(post?.content)
-    );
-    const [content, setContent] = useState<JSONContent>(initialContent);
+    const [editorInitialContent, setEditorInitialContent] =
+        useState<JSONContent>(() => parseForumContent(post?.content));
+    const [editorVersion, setEditorVersion] = useState(0);
+    const [content, setContent] = useState<JSONContent>(editorInitialContent);
     const [hasText, setHasText] = useState(Boolean(post));
     const [submitted, setSubmitted] = useState(false);
+    const [pendingDraft, setPendingDraft] = useState<ForumPostDraft | null>(
+        () => readForumDraft(draftKey)
+    );
+    const [draftSaved, setDraftSaved] = useState(false);
+    const hasEditedRef = useRef(false);
 
     const createMutation = useCreateForumPostMutation();
     const updateMutation = useUpdateForumPostMutation(post?.id ?? '');
     const mutation = isEdit ? updateMutation : createMutation;
+
+    useEffect(() => {
+        if (!hasEditedRef.current || pendingDraft || mutation.isPending) return;
+        const timer = window.setTimeout(() => {
+            if (hasMeaningfulDraft({ title, hasText, topics })) {
+                const saved = writeForumDraft(draftKey, {
+                    title,
+                    content,
+                    topics,
+                    anonymous,
+                    savedAt: new Date().toISOString(),
+                });
+                setDraftSaved(saved);
+            } else {
+                clearForumDraft(draftKey);
+                setDraftSaved(false);
+            }
+        }, 500);
+        return () => window.clearTimeout(timer);
+    }, [
+        anonymous,
+        content,
+        draftKey,
+        hasText,
+        mutation.isPending,
+        pendingDraft,
+        title,
+        topics,
+    ]);
+
+    function restoreDraft() {
+        if (!pendingDraft) return;
+        hasEditedRef.current = true;
+        setTitle(pendingDraft.title);
+        setTopics(pendingDraft.topics);
+        if (!isEdit) setAnonymous(pendingDraft.anonymous);
+        setEditorInitialContent(pendingDraft.content);
+        setContent(pendingDraft.content);
+        setHasText(hasForumContentText(pendingDraft.content));
+        setEditorVersion((v) => v + 1);
+        setPendingDraft(null);
+        setDraftSaved(true);
+    }
+
+    function discardDraft() {
+        clearForumDraft(draftKey);
+        setPendingDraft(null);
+        setDraftSaved(false);
+    }
 
     const trimmedTitle = title.trim();
     const titleError =
@@ -119,8 +185,10 @@ function ForumPostForm({ post }: ForumPostFormProps) {
             topics,
         };
         // Lưu xong mở trang bài để thấy trạng thái chờ duyệt
-        const onSuccess = (saved: ForumPost) =>
+        const onSuccess = (saved: ForumPost) => {
+            clearForumDraft(draftKey);
             navigate(`/forum/${saved.id}`, { replace: true });
+        };
         if (post) updateMutation.mutate(body, { onSuccess });
         else createMutation.mutate({ ...body, anonymous }, { onSuccess });
     }
@@ -135,6 +203,33 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                 padding="none"
                 className="flex flex-col gap-4 p-5 sm:px-7 sm:py-6"
             >
+                {pendingDraft && (
+                    <Notice
+                        tone="info"
+                        className="flex-wrap items-center justify-between gap-2"
+                    >
+                        <span>
+                            Tìm thấy bản nháp đã lưu trên thiết bị này.
+                        </span>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                size="sm"
+                                type="button"
+                                onClick={restoreDraft}
+                            >
+                                Khôi phục nháp
+                            </Button>
+                            <Button
+                                size="sm"
+                                type="button"
+                                variant="secondary"
+                                onClick={discardDraft}
+                            >
+                                Bỏ nháp
+                            </Button>
+                        </div>
+                    </Notice>
+                )}
                 <div className="flex h-[150px] flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-control text-muted">
                     <ImagePlus aria-hidden="true" className="size-6" />
                     <span className="text-label font-semibold">
@@ -157,7 +252,10 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                         disabled={mutation.isPending}
                         id="forum-title"
                         maxLength={MAX_FORUM_TITLE_LENGTH}
-                        onChange={(event) => setTitle(event.target.value)}
+                        onChange={(event) => {
+                            hasEditedRef.current = true;
+                            setTitle(event.target.value);
+                        }}
                         placeholder="Tiêu đề bài viết"
                         value={title}
                     />
@@ -179,10 +277,12 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                         Nội dung bài viết
                     </p>
                     <ForumContentEditor
+                        key={editorVersion}
                         disabled={mutation.isPending}
-                        initialContent={initialContent}
+                        initialContent={editorInitialContent}
                         labelId={contentLabelId}
                         onChange={(next, nextHasText) => {
+                            hasEditedRef.current = true;
                             setContent(next);
                             setHasText(nextHasText);
                         }}
@@ -199,7 +299,10 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                     <ForumTopicInput
                         disabled={mutation.isPending}
                         label="Chủ đề"
-                        onChange={setTopics}
+                        onChange={(nextTopics) => {
+                            hasEditedRef.current = true;
+                            setTopics(nextTopics);
+                        }}
                         topics={topics}
                     />
                 </Card>
@@ -212,7 +315,10 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                             checked={anonymous}
                             disabled={isEdit || mutation.isPending}
                             label="Đăng ẩn danh"
-                            onCheckedChange={setAnonymous}
+                            onCheckedChange={(checked) => {
+                                hasEditedRef.current = true;
+                                setAnonymous(checked);
+                            }}
                         />
                     </div>
                     <p className="text-caption text-muted">
@@ -272,9 +378,22 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                     >
                         Huỷ
                     </Button>
-                    <p className="text-center text-caption text-faint">
-                        Chưa hỗ trợ lưu nháp
-                    </p>
+                    <div className="flex items-center justify-center gap-2 text-caption text-faint">
+                        <span>
+                            {draftSaved
+                                ? 'Đã lưu nháp trên thiết bị này'
+                                : 'Nháp tự động lưu trên thiết bị này'}
+                        </span>
+                        {draftSaved && (
+                            <button
+                                type="button"
+                                onClick={discardDraft}
+                                className="text-accent-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            >
+                                Xoá nháp
+                            </button>
+                        )}
+                    </div>
                 </div>
             </aside>
         </form>

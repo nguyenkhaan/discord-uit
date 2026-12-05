@@ -113,7 +113,7 @@ export function AppSidebar({ onCreateServer }: { onCreateServer: () => void }) {
             </button>
             <div className="mx-1 my-2.5 h-px bg-line" />
             <div className="flex items-center justify-between px-3 pt-1 pb-1.5 text-label font-bold text-strong">
-                Chủ đề theo dõi
+                Chủ đề phổ biến
                 <ChevronDown size={16} strokeWidth={1.6} aria-hidden="true" />
             </div>
             {topics.isPending ? (

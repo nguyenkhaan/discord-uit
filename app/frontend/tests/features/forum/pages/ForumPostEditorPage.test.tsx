@@ -3,8 +3,20 @@ import { test } from 'node:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { AuthContext, type AuthContextValue } from '@/context/auth-context';
 import { forumKeys } from '@/features/forum/forum.keys';
 import ForumPostEditorPage from '@/features/forum/pages/ForumPostEditorPage';
+
+const auth: AuthContextValue = {
+    user: null,
+    isAuthenticated: false,
+    isInitializing: false,
+    isLoggingIn: false,
+    login: async () => {},
+    logout: async () => {},
+    logoutAll: async () => {},
+    refreshUser: async () => {},
+};
 
 function render(edit = false) {
     const client = new QueryClient();
@@ -19,22 +31,24 @@ function render(edit = false) {
             anonymous: true,
         });
     return renderToStaticMarkup(
-        <QueryClientProvider client={client}>
-            <MemoryRouter
-                initialEntries={[edit ? '/forum/abc/edit' : '/forum/new']}
-            >
-                <Routes>
-                    <Route
-                        path="/forum/new"
-                        element={<ForumPostEditorPage />}
-                    />
-                    <Route
-                        path="/forum/:postId/edit"
-                        element={<ForumPostEditorPage />}
-                    />
-                </Routes>
-            </MemoryRouter>
-        </QueryClientProvider>
+        <AuthContext.Provider value={auth}>
+            <QueryClientProvider client={client}>
+                <MemoryRouter
+                    initialEntries={[edit ? '/forum/abc/edit' : '/forum/new']}
+                >
+                    <Routes>
+                        <Route
+                            path="/forum/new"
+                            element={<ForumPostEditorPage />}
+                        />
+                        <Route
+                            path="/forum/:postId/edit"
+                            element={<ForumPostEditorPage />}
+                        />
+                    </Routes>
+                </MemoryRouter>
+            </QueryClientProvider>
+        </AuthContext.Provider>
     );
 }
 
@@ -45,6 +59,8 @@ test('create form offers publishing, topics, cover placeholder and anonymous swi
     assert.match(html, /Thêm chủ đề…/);
     assert.match(html, /role="switch"/);
     assert.match(html, /max-w-\[1440px\]/);
+    assert.match(html, /Nháp tự động lưu trên thiết bị này/);
+    assert.doesNotMatch(html, /Chưa hỗ trợ lưu nháp/);
 });
 
 test('edit form prefills the title and locks anonymity', () => {

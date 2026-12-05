@@ -185,8 +185,7 @@ export function CallParticipantList({
             </ul>
             {canForceMute && (
                 <p className="border-t border-rule pt-3 text-caption text-faint">
-                    Bạn là người khởi tạo cuộc gọi nên có thể tắt mic người
-                    khác.
+                    Bạn là người điều phối nên có thể tắt mic người khác.
                 </p>
             )}
         </div>

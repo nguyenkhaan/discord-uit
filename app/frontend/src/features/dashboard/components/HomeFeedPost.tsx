@@ -1,7 +1,6 @@
 import {
     ArrowDown,
     ArrowUp,
-    Bookmark,
     Ellipsis,
     Flag,
     Link2,
@@ -128,15 +127,6 @@ export function HomeFeedPost({ post }: { post: ForumPostSummary }) {
                     className={forumActionVariants({ iconOnly: true })}
                 >
                     <Flag size={14} strokeWidth={1.6} aria-hidden="true" />
-                </button>
-                <button
-                    type="button"
-                    disabled
-                    aria-label="Lưu bài viết"
-                    title="Lưu bài viết (sắp có)"
-                    className="ml-auto grid size-8 place-items-center rounded-lg text-faint disabled:cursor-not-allowed"
-                >
-                    <Bookmark size={16} strokeWidth={1.6} aria-hidden="true" />
                 </button>
             </div>
         </Card>

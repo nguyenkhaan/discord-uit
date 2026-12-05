@@ -30,6 +30,8 @@ it('shows live servers, truncates names and links topics safely', () => {
     assert.match(html, /class="[^"]*truncate[^"]*"[^>]*>D{120}/);
     assert.equal((html.match(/>LIVE</g) ?? []).length, 1);
     assert.match(html, /href="\/forum\?topic=c%2B%2B"/);
+    assert.match(html, /Chủ đề phổ biến/);
+    assert.doesNotMatch(html, /Chủ đề theo dõi/);
     assert.match(html, /aria-current="page"/);
     assert.match(render([]), /Tạo server/);
 });

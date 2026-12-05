@@ -41,7 +41,8 @@ function render(posts: object[]) {
 }
 it('shows feed links and sidebar sections', () => {
     const html = render([{ id: 'abc', title: 'Bài viết dài' }]);
-    assert.match(html, /Tiếp tục xem/);
+    assert.doesNotMatch(html, /Tiếp tục xem/);
+    assert.doesNotMatch(html, /Lưu bài viết/);
     assert.match(html, /Nội dung của tôi/);
     assert.match(html, /href="\/forum\/abc"/);
     assert.match(html, /line-clamp-2/);

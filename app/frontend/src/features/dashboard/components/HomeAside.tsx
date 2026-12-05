@@ -62,20 +62,6 @@ export function HomeLiveCallCard({ server }: { server: ServerResponse }) {
     );
 }
 
-export function HomeContinueReading() {
-    return (
-        <section aria-labelledby="home-continue">
-            <h2
-                id="home-continue"
-                className="mb-3 text-section font-semibold text-strong"
-            >
-                Tiếp tục xem
-            </h2>
-            <EmptyState title="Chưa có tài liệu đang xem" />
-        </section>
-    );
-}
-
 const SUBMISSION_STATUS = {
     APPROVED: { tone: 'pos', label: 'Đã duyệt' },
     REJECTED: { tone: 'neg', label: 'Bị từ chối' },

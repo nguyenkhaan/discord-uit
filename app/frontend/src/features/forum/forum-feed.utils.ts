@@ -157,6 +157,14 @@ export function addRecentForumPost(
     );
 }
 
+/** Xoá một bài khỏi lịch sử xem gần đây (khi bài bị xoá hoặc không còn quyền xem). */
+export function removeRecentForumPost(
+    list: RecentForumPost[],
+    id: string
+): RecentForumPost[] {
+    return list.filter((item) => item.id !== id);
+}
+
 /**
  * Rút gọn chi tiết bài thành mục lịch sử. Chỉ lưu bài đã duyệt; bài ẩn danh
  * chỉ có biệt danh nên không lộ danh tính.

@@ -76,20 +76,23 @@ describe('AdminDocumentsPage (M07)', () => {
         assert.doesNotMatch(html, /role="tablist"/);
     });
 
-    it('lists collections with category names, counts and a row menu', () => {
+    it('lists collections with tag names, counts and a row menu', () => {
         const html = renderPage();
         assert.match(html, />Đề thi</);
+        assert.match(html, />Tag<\/th>/);
+        assert.doesNotMatch(html, />Danh mục<\/th>/);
         assert.match(html, /Cơ sở dữ liệu, Mạng máy tính, \+1/);
         assert.match(html, />312</);
         assert.match(html, /aria-label="Thao tác với Đề thi"/);
     });
 
-    it('offers direct delete only for unused tags and marks the creator as unknown', () => {
+    it('offers direct delete only for unused tags and omits the removed creator column', () => {
         const html = renderPage();
         assert.match(html, />#de-cuong-cu</);
         assert.equal((html.match(/>Xóa<span/g) ?? []).length, 1);
         assert.match(html, /aria-label="Thao tác với tag co-so-du-lieu"/);
-        assert.equal((html.match(/>Chưa rõ</g) ?? []).length, 3);
+        assert.doesNotMatch(html, />Tạo bởi<\/th>/);
+        assert.doesNotMatch(html, />Chưa rõ</);
     });
 
     it('bounds each taxonomy card to the remaining viewport with independent scrolling', () => {

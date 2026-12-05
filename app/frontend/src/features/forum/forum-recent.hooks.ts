@@ -4,6 +4,7 @@ import {
     addRecentForumPost,
     parseRecentForumPosts,
     RECENT_FORUM_POSTS_KEY,
+    removeRecentForumPost,
     type RecentForumPost,
 } from '@/features/forum/forum-feed.utils';
 
@@ -38,10 +39,19 @@ export function useRecentForumPosts() {
         setPosts(next);
     }, []);
 
+    const forget = useCallback((id: string) => {
+        if (!id) return;
+        const current = readStoredPosts();
+        const next = removeRecentForumPost(current, id);
+        if (next.length === current.length) return;
+        writeStoredPosts(next);
+        setPosts(next);
+    }, []);
+
     const clear = useCallback(() => {
         writeStoredPosts([]);
         setPosts([]);
     }, []);
 
-    return { posts, remember, clear };
+    return { posts, remember, forget, clear };
 }

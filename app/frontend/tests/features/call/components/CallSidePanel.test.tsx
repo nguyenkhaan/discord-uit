@@ -35,5 +35,8 @@ test('only the permitted call coordinator can mute another participant', () => {
             />
         );
     assert.doesNotMatch(render(false), /Tắt mic/);
-    assert.match(render(true), /Tắt mic/);
+    const coordinatorHtml = render(true);
+    assert.match(coordinatorHtml, /Tắt mic/);
+    assert.match(coordinatorHtml, /người điều phối/);
+    assert.doesNotMatch(coordinatorHtml, /người khởi tạo/);
 });

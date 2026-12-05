@@ -102,6 +102,13 @@ function usePreviewStream(
     return { stream: state.stream, error: state.error };
 }
 
+function supportsAudioOutputSelection(): boolean {
+    return (
+        typeof HTMLMediaElement !== 'undefined' &&
+        'setSinkId' in HTMLMediaElement.prototype
+    );
+}
+
 export function CallLobby({
     serverId,
     serverName,
@@ -157,6 +164,7 @@ export function CallLobby({
     const duration = elapsed ? ` · ${elapsed}` : '';
     const count = activeCall?.participantCount ?? 0;
     const isFull = count >= (activeCall?.maxParticipants ?? 30);
+    const canSelectSpeaker = supportsAudioOutputSelection();
     const error = video.error || audio.error;
     return (
         <main className="flex min-h-dvh w-full flex-col bg-app text-default">
@@ -302,16 +310,18 @@ export function CallLobby({
                         }
                         placeholder="Mặc định"
                     />
-                    <SelectBox
-                        id="call-speaker"
-                        label="Loa"
-                        options={options('audiooutput')}
-                        value={devices.speaker}
-                        onChange={(value) =>
-                            onDevicesChange({ ...devices, speaker: value })
-                        }
-                        placeholder="Mặc định"
-                    />
+                    {canSelectSpeaker && (
+                        <SelectBox
+                            id="call-speaker"
+                            label="Loa"
+                            options={options('audiooutput')}
+                            value={devices.speaker}
+                            onChange={(value) =>
+                                onDevicesChange({ ...devices, speaker: value })
+                            }
+                            placeholder="Mặc định"
+                        />
+                    )}
                     <SelectBox
                         id="call-camera"
                         label="Camera"

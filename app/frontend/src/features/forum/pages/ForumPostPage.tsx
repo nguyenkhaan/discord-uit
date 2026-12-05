@@ -35,17 +35,27 @@ export default function ForumPostPage() {
         Boolean(post) && (status === undefined || status === 'APPROVED');
     const commentsQuery = useForumComments(postId, isPublic);
     const reaction = usePostReactionMutation(postId);
-    const { remember } = useRecentForumPosts();
+    const { remember, forget } = useRecentForumPosts();
     const related = useForumFeed({
         q: '',
         topics: post?.topics?.slice(0, 1) ?? [],
         sort: 'NEWEST',
     });
     useEffect(() => {
-        if (!post || !isPublic) return;
+        if (!postId) return;
+        if (isError) {
+            const code = getApiErrorStatus(error);
+            if (code === 403 || code === 404) forget(postId);
+            return;
+        }
+        if (!post) return;
+        if (!isPublic) {
+            forget(postId);
+            return;
+        }
         const entry = toRecentForumPost(post);
         if (entry) remember(entry);
-    }, [post, isPublic, remember]);
+    }, [postId, post, isPublic, isError, error, remember, forget]);
     const timelineComments = useMemo(
         () =>
             (commentsQuery.data?.comments ?? [])

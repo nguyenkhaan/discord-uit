@@ -17,7 +17,7 @@ import type { TaxonomyTag } from '@/features/taxonomy/taxonomy.type';
 import { cn } from '@/lib/utils';
 
 /**
- * Bảng Tags của M07: tìm tag, số tài liệu, người tạo và thao tác. Tag chưa được
+ * Bảng Tags của M07: tìm tag, số tài liệu và thao tác. Tag chưa được
  * dùng hiện nút "Xóa" trực tiếp như thiết kế.
  */
 export function AdminTagsCard({
@@ -73,7 +73,7 @@ export function AdminTagsCard({
                 />
             ) : (
                 <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
-                    <table className="w-full min-w-[400px] border-separate border-spacing-0">
+                    <table className="w-full min-w-[320px] border-separate border-spacing-0">
                         <thead className="sticky top-0 z-10 bg-surface">
                             <tr>
                                 <th
@@ -93,15 +93,6 @@ export function AdminTagsCard({
                                     )}
                                 >
                                     Tài liệu
-                                </th>
-                                <th
-                                    scope="col"
-                                    className={cn(
-                                        ADMIN_TH_CLASS,
-                                        'border-b border-line bg-surface'
-                                    )}
-                                >
-                                    Tạo bởi
                                 </th>
                                 <th
                                     scope="col"
@@ -151,15 +142,6 @@ export function AdminTagsCard({
                                             {formatAdminNumber(
                                                 tag.documentCount
                                             )}
-                                        </td>
-                                        <td
-                                            className={cn(
-                                                ADMIN_TD_CLASS,
-                                                'border-b border-rule text-faint group-last:border-b-0'
-                                            )}
-                                            title="API chưa trả thông tin người tạo"
-                                        >
-                                            Chưa rõ
                                         </td>
                                         <td
                                             className={cn(
