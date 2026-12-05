@@ -123,6 +123,11 @@ export default function ServerListPage() {
     const pendingInvites = (invites.data ?? []).filter(
         (invite) => !invite.status || invite.status === 'PENDING'
     );
+    const activeCallByServerId = new Map(
+        (overview.data?.activeCalls ?? [])
+            .filter((call) => Boolean(call.serverId))
+            .map((call) => [call.serverId!, call] as const)
+    );
 
     return (
         <div className="mx-auto w-full max-w-[1440px] space-y-5 px-4 py-4 md:px-8 md:py-6">
@@ -219,6 +224,9 @@ export default function ServerListPage() {
                                             server.id
                                         ) ?? false
                                     }
+                                    activeCall={activeCallByServerId.get(
+                                        server.id
+                                    )}
                                 />
                             )
                     )}

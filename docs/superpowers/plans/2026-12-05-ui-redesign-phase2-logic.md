@@ -334,17 +334,17 @@
 - Test: `HomeOverviewServiceTest*.java`, `CallLobby.test.tsx`, `ServerDetailHeader.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Backend Overview cuộc gọi từ Postgres & `Participant.avatarUrl`):**
+- [x] **Step 1 (Backend Overview cuộc gọi từ Postgres & `Participant.avatarUrl`):**
   - Thêm query lấy danh sách `CallSession` đang `ACTIVE` thuộc các server của user kèm `startedAt` và đếm `CallParticipation` đang hiện diện (`leftAt IS NULL`) trực tiếp từ Postgres (không gọi LiveKit RPC N lần). Giữ nguyên `callingServerIds` để tương thích ngược và bổ sung `activeCalls` vào `HomeOverviewResponse`.
   - Mở rộng `ActiveCallResponse.Participant` thêm `avatarUrl` (kèm constructor 2 tham số cũ) và điền từ `UserProfileImageService` trong `CallSessionLiveKitService`.
-- [ ] **Step 2 (Backend Unit Test):** Chạy `./gradlew test --tests "*HomeOverviewServiceTest*" --tests "*CallSession*Test*"` xác nhận overview không gọi LiveKit RPC, trả đúng `startedAt` và `participantCount`.
-- [ ] **Step 3 (OpenAPI & Frontend U01, U09, U10, U12/U13):**
+- [x] **Step 2 (Backend Unit Test):** Chạy `./gradlew test --tests "*HomeOverviewServiceTest*" --tests "*CallSession*Test*"` xác nhận overview không gọi LiveKit RPC, trả đúng `startedAt` và `participantCount`.
+- [x] **Step 3 (OpenAPI & Frontend U01, U09, U10, U12/U13):**
   - Sinh lại `api-contract.ts`.
   - `HomeAside.tsx` (U01) và `ServerCard.tsx` (U09): hiển thị số người đang gọi và thời lượng tính client từ `startedAt` (tái sử dụng `useCallDuration`).
   - `ServerDetailHeader.tsx` & `ServerSidePanel.tsx` (U10/P01c): gọi `useActiveCall(serverId)` khi server đang LIVE (hoặc dùng `activeCalls`) để hiện thời lượng và số người gọi.
   - `CallLobby.tsx` (U12): hiển thị danh sách avatar/tên từ `activeCall.participants`; dùng `server.groupImageUrl` thật ở `CallLobby`, `CallRoomPage` và `ServerInviteModal`.
-- [ ] **Step 4 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
-- [ ] **Step 5 (Commit):** `feat(phase2): Postgres-backed live call summaries and call lobby participant display`.
+- [x] **Step 4 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
+- [x] **Step 5 (Commit):** `feat(phase2): Postgres-backed live call summaries and call lobby participant display`.
 
 ---
 

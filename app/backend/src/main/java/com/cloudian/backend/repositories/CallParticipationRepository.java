@@ -1,16 +1,26 @@
 
 package com.cloudian.backend.repositories;
 
+import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import java.time.Instant;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 import com.cloudian.backend.models.CallParticipation;
 
 public interface CallParticipationRepository
                 extends JpaRepository<CallParticipation, UUID> {
+
+        interface CallParticipantCount {
+                UUID getCallSessionId();
+
+                long getParticipantCount();
+        }
 
         // Find an active participation of a user in a call
         Optional<CallParticipation> findByCallSession_IdAndUser_IdAndLeftAtIsNull(
@@ -19,6 +29,16 @@ public interface CallParticipationRepository
 
         // Count current active participants in a call
         long countByCallSession_IdAndLeftAtIsNull(UUID callSessionId);
+
+        @Query("""
+                        SELECT cp.callSession.id AS callSessionId, COUNT(cp.id) AS participantCount
+                        FROM CallParticipation cp
+                        WHERE cp.callSession.id IN :callSessionIds
+                          AND cp.leftAt IS NULL
+                        GROUP BY cp.callSession.id
+                        """)
+        List<CallParticipantCount> countActiveParticipantsByCallSessionIds(
+                        @Param("callSessionIds") Collection<UUID> callSessionIds);
 
         // Get all current active participants in a call
         List<CallParticipation> findAllByCallSession_IdAndLeftAtIsNullOrderByJoinedAtAsc(

@@ -75,3 +75,51 @@ test('lobby shows speaker select only when HTMLMediaElement supports setSinkId',
         });
     }
 });
+
+test('lobby displays server image and active call participants with avatars', () => {
+    const startedAt = new Date(Date.now() - 125_000).toISOString();
+    const html = renderToStaticMarkup(
+        <MemoryRouter>
+            <CallLobby
+                serverId="123"
+                serverName="Nhóm 7"
+                serverImageUrl="https://cdn.example/server-7.png"
+                userName="An"
+                activeCall={{
+                    callSessionId: 'call-1',
+                    startedAt,
+                    coordinatorUserId: 'u1',
+                    coordinatorFullName: 'Nguyễn Minh',
+                    participantCount: 2,
+                    maxParticipants: 30,
+                    activeScreenSharerUserId: null,
+                    participants: [
+                        {
+                            userId: 'u1',
+                            fullName: 'Nguyễn Minh',
+                            avatarUrl: 'https://cdn.example/minh.png',
+                        },
+                        {
+                            userId: 'u2',
+                            fullName: 'Trần Lan',
+                            avatarUrl: null,
+                        },
+                    ],
+                }}
+                isLoadingActiveCall={false}
+                microphone={false}
+                camera={false}
+                onMicrophoneChange={() => {}}
+                onCameraChange={() => {}}
+                onJoin={() => {}}
+                devices={{ microphone: null, speaker: null, camera: null }}
+                onDevicesChange={() => {}}
+            />
+        </MemoryRouter>
+    );
+    assert.match(html, /src="https:\/\/cdn\.example\/server-7\.png"/);
+    assert.match(html, /2 người đang gọi · 02:0/);
+    assert.match(html, /Nguyễn Minh/);
+    assert.match(html, /Trần Lan/);
+    assert.match(html, /src="https:\/\/cdn\.example\/minh\.png"/);
+});

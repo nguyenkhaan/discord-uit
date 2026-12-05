@@ -5,6 +5,7 @@ import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { Tabs } from '@/components/common/Tabs';
 import { DirectInviteForm } from '@/features/server/components/DirectInviteForm';
 import { InviteLinkTab } from '@/features/server/components/InviteLinkTab';
+import { ServerAvatar } from '@/features/server/components/ServerAvatar';
 import type { ServerResponse } from '@/features/server/server.type';
 
 type InviteTab = 'link' | 'direct';
@@ -70,11 +71,20 @@ export function ServerInviteModal({
                         className="h-[110px] w-full"
                     />
                     <div className="-mt-7 flex items-start gap-3 px-6">
-                        <PlaceholderPic
-                            seed={serverId ?? 'server'}
-                            variant="server"
-                            className="relative box-content size-14 rounded-2xl border-4 border-surface"
-                        />
+                        {server?.groupImageUrl ? (
+                            <ServerAvatar
+                                name={server.name}
+                                imageUrl={server.groupImageUrl}
+                                size="lg"
+                                className="relative box-content size-14 rounded-2xl border-4 border-surface"
+                            />
+                        ) : (
+                            <PlaceholderPic
+                                seed={serverId ?? 'server'}
+                                variant="server"
+                                className="relative box-content size-14 rounded-2xl border-4 border-surface"
+                            />
+                        )}
                         <h2
                             id={titleId}
                             className="mt-9 min-w-0 truncate text-[17px] font-semibold text-strong"

@@ -90,11 +90,18 @@ export default function HomePage() {
     const liveServer = servers.data?.find(
         (server) => server.id && liveIds.has(server.id)
     );
+    const liveCall = liveServer?.id
+        ? overview.data?.activeCalls?.find(
+              (call) => call.serverId === liveServer.id
+          )
+        : undefined;
     const items = mergeFeed(posts, documents.data ?? []);
 
     const aside = (
         <>
-            {liveServer && <HomeLiveCallCard server={liveServer} />}
+            {liveServer && (
+                <HomeLiveCallCard server={liveServer} activeCall={liveCall} />
+            )}
             <HomeMyContent
                 submissions={submissions.data ?? []}
                 posts={personalPosts}

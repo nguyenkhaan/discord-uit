@@ -36,6 +36,7 @@ import { useActiveCall } from '@/features/call/hooks/useActiveCall';
 import { useCallDuration } from '@/features/call/hooks/useCallDuration';
 import { useLiveKitCall } from '@/features/call/hooks/useLiveKitCall';
 import { useServer } from '@/features/server/server.hooks';
+import { ServerAvatar } from '@/features/server/components/ServerAvatar';
 import { useServerMembers } from '@/features/server/server-member.hooks';
 import { ParticipantMicLevel } from '@/features/call/components/AudioLevelBars';
 import { LeaveCallButton } from '@/features/call/components/LeaveCallButton';
@@ -290,6 +291,7 @@ export default function CallRoomPage() {
                 onCameraChange={setCameraPref}
                 onJoin={() => setJoined(true)}
                 onMicrophoneChange={setMicrophonePref}
+                serverImageUrl={serverQuery.data?.groupImageUrl}
                 serverName={title}
                 userAvatarUrl={user?.avatarUrl}
                 userName={user?.fullName || 'Bạn'}
@@ -310,11 +312,19 @@ export default function CallRoomPage() {
                 >
                     <ArrowLeft aria-hidden="true" size={18} strokeWidth={1.6} />
                 </button>
-                <PlaceholderPic
-                    seed={serverId}
-                    variant="server"
-                    className="size-8 rounded-[9px]"
-                />
+                {serverQuery.data?.groupImageUrl ? (
+                    <ServerAvatar
+                        imageUrl={serverQuery.data.groupImageUrl}
+                        name={title}
+                        className="size-8 rounded-[9px]"
+                    />
+                ) : (
+                    <PlaceholderPic
+                        seed={serverId}
+                        variant="server"
+                        className="size-8 rounded-[9px]"
+                    />
+                )}
                 <h1 className="min-w-0 truncate font-semibold text-strong">
                     {title}
                 </h1>

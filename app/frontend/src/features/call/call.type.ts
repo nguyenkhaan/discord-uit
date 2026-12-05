@@ -16,6 +16,7 @@ export interface LiveKitJoinResponse {
 export interface ActiveCallParticipant {
     userId: string;
     fullName: string | null;
+    avatarUrl?: string | null;
 }
 
 /** Snapshot of the server's active call, shown on the pre-join screen. */

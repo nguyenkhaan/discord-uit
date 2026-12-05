@@ -22,6 +22,7 @@ import { AudioLevelBars } from '@/features/call/components/AudioLevelBars';
 import { useAudioLevel } from '@/features/call/hooks/useAudioLevel';
 import { useCallDuration } from '@/features/call/hooks/useCallDuration';
 import type { ActiveCallResponse } from '@/features/call/call.type';
+import { ServerAvatar } from '@/features/server/components/ServerAvatar';
 import { cn } from '@/lib/utils';
 
 const CONTROL_CLASS =
@@ -35,6 +36,7 @@ export interface CallDevices {
 interface CallLobbyProps {
     serverId: string;
     serverName: string;
+    serverImageUrl?: string | null;
     userName: string;
     userAvatarUrl?: string | null;
     activeCall: ActiveCallResponse | null | undefined;
@@ -113,6 +115,7 @@ function supportsAudioOutputSelection(): boolean {
 export function CallLobby({
     serverId,
     serverName,
+    serverImageUrl,
     userName,
     userAvatarUrl,
     activeCall,
@@ -288,15 +291,24 @@ export function CallLobby({
                             className="h-24 w-full"
                         />
                         <div className="relative -mt-6 px-4 pb-4">
-                            <PlaceholderPic
-                                seed={serverId}
-                                variant="server"
-                                className="relative box-content size-12 rounded-[13px] border-4 border-surface"
-                            />
+                            {serverImageUrl ? (
+                                <ServerAvatar
+                                    name={serverName}
+                                    imageUrl={serverImageUrl}
+                                    size="md"
+                                    className="relative box-content size-12 rounded-[13px] border-4 border-surface"
+                                />
+                            ) : (
+                                <PlaceholderPic
+                                    seed={serverId}
+                                    variant="server"
+                                    className="relative box-content size-12 rounded-[13px] border-4 border-surface"
+                                />
+                            )}
                             <h1 className="mt-1.5 font-bold text-strong">
                                 {serverName}
                             </h1>
-                            <p className="mt-1.5 flex items-center gap-2 text-caption text-faint">
+                            <p className="mt-1.5 flex items-center gap-2 text-caption text-faint tabular-nums">
                                 {isLoadingActiveCall && (
                                     <LoaderCircle className="size-4 animate-spin" />
                                 )}
@@ -304,6 +316,46 @@ export function CallLobby({
                                     ? 'Đang kiểm tra cuộc gọi...'
                                     : `${count} người đang gọi${duration}`}
                             </p>
+                            {!isLoadingActiveCall &&
+                                (activeCall?.participants?.length ?? 0) > 0 && (
+                                    <ul
+                                        aria-label="Người đang trong cuộc gọi"
+                                        className="mt-3 flex flex-wrap gap-1.5"
+                                    >
+                                        {activeCall!.participants
+                                            .slice(0, 6)
+                                            .map((participant) => {
+                                                const displayName =
+                                                    participant.fullName ||
+                                                    'Thành viên';
+                                                return (
+                                                    <li
+                                                        key={participant.userId}
+                                                        className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-raised py-0.5 pr-2.5 pl-1 text-caption text-default"
+                                                    >
+                                                        <UserAvatar
+                                                            name={displayName}
+                                                            src={
+                                                                participant.avatarUrl
+                                                            }
+                                                            size={20}
+                                                        />
+                                                        <span className="truncate">
+                                                            {displayName}
+                                                        </span>
+                                                    </li>
+                                                );
+                                            })}
+                                        {activeCall!.participants.length >
+                                            6 && (
+                                            <li className="inline-flex items-center rounded-full border border-line bg-raised px-2 py-0.5 text-caption text-faint tabular-nums">
+                                                +
+                                                {activeCall!.participants
+                                                    .length - 6}
+                                            </li>
+                                        )}
+                                    </ul>
+                                )}
                         </div>
                     </Card>
                     <SelectBox

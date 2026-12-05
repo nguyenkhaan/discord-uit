@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 
+import { activeCallKey } from '@/features/call/hooks/useActiveCall';
+import { dashboardKeys } from '@/features/dashboard/dashboard.keys';
 import { ServerDetailHeader } from '@/features/server/components/ServerDetailHeader';
 import { ServerSidePanel } from '@/features/server/components/ServerSidePanel';
 
@@ -73,5 +75,66 @@ test('side panel shows the owner invite action, settings menu and media block', 
     assert.match(html, /Ảnh &amp; tệp/);
     assert.match(html, /0 ảnh/);
     assert.match(html, /data-online/);
+    assert.match(html, /src="https:\/\/cdn\.example\/an\.png"/);
+});
+
+test('header and side panel display live call participant count and duration', () => {
+    const startedAt = new Date(Date.now() - 65_000).toISOString();
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(dashboardKeys.overview(), {
+        callingServerIds: ['123'],
+        recentActivities: [],
+        onlinePeople: [],
+        activeCalls: [
+            {
+                callSessionId: 'c1',
+                serverId: '123',
+                startedAt,
+                participantCount: 4,
+            },
+        ],
+    });
+    queryClient.setQueryData(activeCallKey('123'), {
+        callSessionId: 'c1',
+        startedAt,
+        coordinatorUserId: 'u1',
+        coordinatorFullName: 'Minh An',
+        participantCount: 4,
+        maxParticipants: 30,
+        activeScreenSharerUserId: null,
+        participants: [
+            {
+                userId: 'u1',
+                fullName: 'Minh An',
+                avatarUrl: 'https://cdn.example/an.png',
+            },
+        ],
+    });
+    const html = renderToStaticMarkup(
+        <QueryClientProvider client={queryClient}>
+            <MemoryRouter>
+                <ServerDetailHeader
+                    server={server}
+                    serverId="123"
+                    isPanelOpen
+                    onTogglePanel={() => {}}
+                />
+                <ServerSidePanel
+                    server={server}
+                    members={[]}
+                    isMembersLoading={false}
+                    isMembersError={false}
+                    onRetryMembers={() => {}}
+                    sharedLinks={[]}
+                    sharedImages={[]}
+                    getSenderName={() => ''}
+                    onInvite={() => {}}
+                    onClose={() => {}}
+                />
+            </MemoryRouter>
+        </QueryClientProvider>
+    );
+    assert.match(html, /Tham gia cuộc gọi · 4 người · 01:0/);
+    assert.match(html, /4 người đang gọi · 01:0/);
     assert.match(html, /src="https:\/\/cdn\.example\/an\.png"/);
 });

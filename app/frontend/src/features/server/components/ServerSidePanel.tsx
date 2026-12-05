@@ -5,6 +5,9 @@ import { Button } from '@/components/common/Button';
 import { buttonVariants } from '@/components/common/buttonVariants';
 import { Card } from '@/components/common/Card';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
+import { UserAvatar } from '@/components/common/UserAvatar';
+import { useActiveCall } from '@/features/call/hooks/useActiveCall';
+import { useCallDuration } from '@/features/call/hooks/useCallDuration';
 import type {
     SharedChatImage,
     SharedChatLink,
@@ -18,6 +21,7 @@ import type {
     ServerMemberResponse,
     ServerResponse,
 } from '@/features/server/server.type';
+import { cn } from '@/lib/utils';
 
 interface ServerSidePanelProps {
     server: ServerResponse;
@@ -49,9 +53,20 @@ export function ServerSidePanel({
     onClose,
 }: ServerSidePanelProps) {
     const overview = useHomeOverview();
+    const serverId = server.id ?? '';
     const live = Boolean(
-        server.id && overview.data?.callingServerIds?.includes(server.id)
+        serverId && overview.data?.callingServerIds?.includes(serverId)
     );
+    const overviewCall = serverId
+        ? overview.data?.activeCalls?.find((call) => call.serverId === serverId)
+        : undefined;
+    const activeCall = useActiveCall(live ? serverId : '', 15000);
+    const participantCount =
+        activeCall.data?.participantCount ?? overviewCall?.participantCount;
+    const duration = useCallDuration(
+        live ? (activeCall.data?.startedAt ?? overviewCall?.startedAt) : undefined
+    );
+    const callParticipants = activeCall.data?.participants ?? [];
     const seed = server.id || server.name || 'server';
 
     return (
@@ -124,7 +139,35 @@ export function ServerSidePanel({
                                 Cuộc gọi đang diễn ra
                             </span>
                         </div>
-                        <div className="flex">
+                        {(participantCount != null || duration) && (
+                            <p className="text-caption text-faint tabular-nums">
+                                {participantCount != null
+                                    ? `${participantCount} người đang gọi${duration ? ` · ${duration}` : ''}`
+                                    : duration}
+                            </p>
+                        )}
+                        <div className="flex items-center gap-2">
+                            {callParticipants.length > 0 && (
+                                <div aria-hidden="true" className="flex">
+                                    {callParticipants
+                                        .slice(0, 4)
+                                        .map((participant, index) => (
+                                            <UserAvatar
+                                                key={participant.userId}
+                                                name={
+                                                    participant.fullName ||
+                                                    'Thành viên'
+                                                }
+                                                src={participant.avatarUrl}
+                                                size={24}
+                                                className={cn(
+                                                    'shadow-[0_0_0_2px_var(--surface)]',
+                                                    index > 0 && '-ml-2'
+                                                )}
+                                            />
+                                        ))}
+                                </div>
+                            )}
                             <Link
                                 className={buttonVariants({
                                     size: 'sm',

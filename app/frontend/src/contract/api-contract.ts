@@ -2522,6 +2522,7 @@ export interface components {
             /** Format: uuid */
             userId?: string;
             fullName?: string;
+            avatarUrl?: string;
         };
         ServerStatusCountResponse: {
             /** @enum {string} */
@@ -2568,6 +2569,16 @@ export interface components {
             /** Format: int32 */
             useCount?: number;
         };
+        HomeActiveCallResponse: {
+            /** Format: uuid */
+            callSessionId?: string;
+            /** Format: uuid */
+            serverId?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: int32 */
+            participantCount?: number;
+        };
         HomeActivityResponse: {
             /** Format: uuid */
             messageId?: string;
@@ -2592,6 +2603,7 @@ export interface components {
             callingServerIds?: string[];
             recentActivities?: components["schemas"]["HomeActivityResponse"][];
             onlinePeople?: components["schemas"]["HomeOnlinePersonResponse"][];
+            activeCalls?: components["schemas"]["HomeActiveCallResponse"][];
         };
         HealthResponse: {
             message?: string;

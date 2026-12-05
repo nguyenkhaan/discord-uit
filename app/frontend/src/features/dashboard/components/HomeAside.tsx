@@ -7,6 +7,8 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { Pill } from '@/components/common/Pill';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { Skeleton } from '@/components/common/Skeleton';
+import { useCallDuration } from '@/features/call/hooks/useCallDuration';
+import type { HomeActiveCall } from '@/features/dashboard/dashboard.type';
 import { DocumentThumb } from '@/features/documents/components/DocumentThumb';
 import type { DocumentSubmission } from '@/features/documents/document.type';
 import type { MyForumPost } from '@/features/forum/forum.type';
@@ -14,8 +16,21 @@ import type { ServerResponse } from '@/features/server/server.type';
 import { cn } from '@/lib/utils';
 
 /** Thẻ server đang có cuộc gọi (U01 aside). */
-export function HomeLiveCallCard({ server }: { server: ServerResponse }) {
+export function HomeLiveCallCard({
+    server,
+    activeCall,
+}: {
+    server: ServerResponse;
+    activeCall?: HomeActiveCall;
+}) {
     const seed = server.id ?? server.name ?? 'server';
+    const duration = useCallDuration(activeCall?.startedAt);
+    const callSummary =
+        activeCall?.participantCount != null
+            ? `${activeCall.participantCount} người đang gọi${duration ? ` · ${duration}` : ''}`
+            : duration
+              ? `Đang có cuộc gọi · ${duration}`
+              : 'Đang có cuộc gọi';
     return (
         <Card padding="none" className="overflow-hidden">
             <PlaceholderPic seed={seed} className="h-[110px] w-full" />
@@ -41,7 +56,9 @@ export function HomeLiveCallCard({ server }: { server: ServerResponse }) {
                 <p className="mt-2 truncate font-semibold text-strong">
                     {server.name}
                 </p>
-                <p className="text-caption text-faint">Đang có cuộc gọi</p>
+                <p className="text-caption text-faint tabular-nums">
+                    {callSummary}
+                </p>
                 <div className="mt-3 flex">
                     <Link
                         to={`/servers/${server.id}/call`}

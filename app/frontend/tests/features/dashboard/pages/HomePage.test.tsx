@@ -66,3 +66,41 @@ it('shows online peers with green status dots in the stories row', () => {
     assert.match(html, /src="https:\/\/cdn\.example\/binh\.png"/);
     assert.match(html, /data-online/);
 });
+
+it('shows live call participant count and duration in the aside card', () => {
+    const startedAt = new Date(Date.now() - 185_000).toISOString();
+    const q = new QueryClient();
+    q.setQueryData(serverKeys.list(), [
+        { id: 's1', name: 'Nhóm Đồ Án', status: 'ACTIVE' },
+    ]);
+    q.setQueryData(dashboardKeys.overview(), {
+        callingServerIds: ['s1'],
+        recentActivities: [],
+        onlinePeople: [],
+        activeCalls: [
+            {
+                callSessionId: 'c1',
+                serverId: 's1',
+                startedAt,
+                participantCount: 5,
+            },
+        ],
+    });
+    q.setQueryData(forumKeys.list({ q: '', topics: [], sort: 'NEWEST' }), {
+        pages: [{ items: [] }],
+        pageParams: [0],
+    });
+    q.setQueryData(documentKeys.mySubmissions(), []);
+    q.setQueryData(documentKeys.publicSearch({ limit: 4 }), []);
+    const html = renderToStaticMarkup(
+        <AuthContext.Provider value={auth}>
+            <QueryClientProvider client={q}>
+                <MemoryRouter>
+                    <HomePage />
+                </MemoryRouter>
+            </QueryClientProvider>
+        </AuthContext.Provider>
+    );
+    assert.match(html, /Nhóm Đồ Án/);
+    assert.match(html, /5 người đang gọi · 03:0/);
+});

@@ -81,3 +81,31 @@ test('shows an empty state with a create action', () => {
     assert.match(html, /Chưa có server/);
     assert.match(html, /Tạo server/);
 });
+
+test('shows active call participant count and duration on live server card', () => {
+    const startedAt = new Date(Date.now() - 125_000).toISOString();
+    const client = new QueryClient();
+    client.setQueryData(dashboardKeys.overview(), {
+        callingServerIds: ['one'],
+        activeCalls: [
+            {
+                callSessionId: 'call-1',
+                serverId: 'one',
+                startedAt,
+                participantCount: 3,
+            },
+        ],
+    });
+    client.setQueryData(serverKeys.list(), [
+        { id: 'one', name: 'SE347', memberCount: 8 },
+    ]);
+    client.setQueryData(serverKeys.myInvites(), []);
+    const html = renderToStaticMarkup(
+        <QueryClientProvider client={client}>
+            <MemoryRouter initialEntries={['/servers']}>
+                <ServerListPage />
+            </MemoryRouter>
+        </QueryClientProvider>
+    );
+    assert.match(html, /LIVE · 3 người · 02:0/);
+});

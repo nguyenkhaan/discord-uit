@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
 import { buttonVariants } from '@/components/common/buttonVariants';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
+import { useActiveCall } from '@/features/call/hooks/useActiveCall';
+import { useCallDuration } from '@/features/call/hooks/useCallDuration';
 import { useHomeOverview } from '@/features/dashboard/dashboard.hooks';
 import { ServerAvatar } from '@/features/server/components/ServerAvatar';
 import { getServerStatus } from '@/features/server/server.status';
@@ -25,6 +27,21 @@ export function ServerDetailHeader({
 }: ServerDetailHeaderProps) {
     const overview = useHomeOverview();
     const live = Boolean(overview.data?.callingServerIds?.includes(serverId));
+    const overviewCall = overview.data?.activeCalls?.find(
+        (call) => call.serverId === serverId
+    );
+    const activeCall = useActiveCall(live ? serverId : '', 15000);
+    const participantCount =
+        activeCall.data?.participantCount ?? overviewCall?.participantCount;
+    const duration = useCallDuration(
+        live ? (activeCall.data?.startedAt ?? overviewCall?.startedAt) : undefined
+    );
+    const liveMeta = [
+        participantCount != null ? `${participantCount} người` : null,
+        duration || null,
+    ]
+        .filter(Boolean)
+        .join(' · ');
     const canCall = getServerStatus(server) === 'ACTIVE';
 
     return (
@@ -69,8 +86,12 @@ export function ServerDetailHeader({
                     rel="noopener noreferrer"
                 >
                     <Phone aria-hidden="true" size={13} strokeWidth={1.6} />
-                    <span className="hidden sm:inline">
-                        {live ? 'Tham gia cuộc gọi' : 'Bắt đầu cuộc gọi'}
+                    <span className="hidden tabular-nums sm:inline">
+                        {live
+                            ? liveMeta
+                                ? `Tham gia cuộc gọi · ${liveMeta}`
+                                : 'Tham gia cuộc gọi'
+                            : 'Bắt đầu cuộc gọi'}
                     </span>
                     <span className="sm:hidden">Gọi</span>
                 </Link>

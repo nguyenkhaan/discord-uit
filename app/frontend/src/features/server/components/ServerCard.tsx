@@ -6,6 +6,8 @@ import { Card } from '@/components/common/Card';
 import { Pill } from '@/components/common/Pill';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { UserAvatar } from '@/components/common/UserAvatar';
+import { useCallDuration } from '@/features/call/hooks/useCallDuration';
+import type { HomeActiveCall } from '@/features/dashboard/dashboard.type';
 import { ServerAvatar } from '@/features/server/components/ServerAvatar';
 import type { ServerResponse } from '@/features/server/server.type';
 import { cn } from '@/lib/utils';
@@ -13,13 +15,16 @@ import { cn } from '@/lib/utils';
 export function ServerCard({
     server,
     live,
+    activeCall,
 }: {
     server: ServerResponse;
     live: boolean;
+    activeCall?: HomeActiveCall;
 }) {
     const name = server.name || 'Server';
     const seed = server.id || name;
     const href = `/servers/${server.id}`;
+    const duration = useCallDuration(live ? activeCall?.startedAt : undefined);
     return (
         <Card
             as="article"
@@ -30,8 +35,11 @@ export function ServerCard({
             <div className="relative">
                 <PlaceholderPic seed={seed} className="h-[132px] w-full" />
                 {live && (
-                    <span className="absolute top-3 left-3 inline-flex h-5 items-center rounded-[5px] bg-neg-fill px-[7px] text-[10.5px] font-extrabold tracking-[.04em] text-white">
+                    <span className="absolute top-3 left-3 inline-flex h-5 items-center rounded-[5px] bg-neg-fill px-[7px] text-[10.5px] font-extrabold tracking-[.04em] text-white tabular-nums">
                         LIVE
+                        {activeCall?.participantCount != null &&
+                            ` · ${activeCall.participantCount} người`}
+                        {duration && ` · ${duration}`}
                     </span>
                 )}
             </div>

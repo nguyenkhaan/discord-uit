@@ -1,6 +1,8 @@
 package com.cloudian.backend.modules.home;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -13,14 +15,18 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.cloudian.backend.commons.enums.MessageLinkType;
 import com.cloudian.backend.exceptions.StorageException;
+import com.cloudian.backend.models.CallSession;
 import com.cloudian.backend.models.ChatMessage;
 import com.cloudian.backend.models.UserAccount;
+import com.cloudian.backend.modules.home.dto.HomeActiveCallResponse;
 import com.cloudian.backend.modules.home.dto.HomeActivityKind;
 import com.cloudian.backend.modules.home.dto.HomeActivityResponse;
 import com.cloudian.backend.modules.home.dto.HomeOnlinePersonResponse;
 import com.cloudian.backend.modules.home.dto.HomeOverviewResponse;
 import com.cloudian.backend.modules.realtime.PresenceService;
 import com.cloudian.backend.modules.user.UserProfileImageService;
+import com.cloudian.backend.repositories.CallParticipationRepository;
+import com.cloudian.backend.repositories.CallSessionRepository;
 import com.cloudian.backend.repositories.HomeQueryRepository;
 
 /** Tổng hợp dữ liệu cho trang chủ */
@@ -37,19 +43,32 @@ public class HomeOverviewService {
     private final HomeQueryRepository homeQueryRepository;
     private final PresenceService presenceService;
     private final UserProfileImageService userProfileImageService;
+    private final CallSessionRepository callSessionRepository;
+    private final CallParticipationRepository callParticipationRepository;
 
     public HomeOverviewService(HomeQueryRepository homeQueryRepository) {
-        this(homeQueryRepository, null, null);
+        this(homeQueryRepository, null, null, null, null);
+    }
+
+    public HomeOverviewService(
+            HomeQueryRepository homeQueryRepository,
+            PresenceService presenceService,
+            UserProfileImageService userProfileImageService) {
+        this(homeQueryRepository, presenceService, userProfileImageService, null, null);
     }
 
     @Autowired
     public HomeOverviewService(
             HomeQueryRepository homeQueryRepository,
             PresenceService presenceService,
-            UserProfileImageService userProfileImageService) {
+            UserProfileImageService userProfileImageService,
+            CallSessionRepository callSessionRepository,
+            CallParticipationRepository callParticipationRepository) {
         this.homeQueryRepository = homeQueryRepository;
         this.presenceService = presenceService;
         this.userProfileImageService = userProfileImageService;
+        this.callSessionRepository = callSessionRepository;
+        this.callParticipationRepository = callParticipationRepository;
     }
 
     @Transactional(readOnly = true)
@@ -60,10 +79,40 @@ public class HomeOverviewService {
                 .map(HomeOverviewService::toActivity)
                 .toList();
         List<HomeOnlinePersonResponse> onlinePeople = findOnlinePeers(userId);
+        List<HomeActiveCallResponse> activeCalls = findActiveCalls(userId);
+        List<UUID> callingServerIds = callSessionRepository != null
+                ? activeCalls.stream().map(HomeActiveCallResponse::serverId).distinct().toList()
+                : homeQueryRepository.findCallingServerIds(userId);
         return new HomeOverviewResponse(
-                homeQueryRepository.findCallingServerIds(userId),
+                callingServerIds,
                 activities,
-                onlinePeople);
+                onlinePeople,
+                activeCalls);
+    }
+
+    private List<HomeActiveCallResponse> findActiveCalls(UUID userId) {
+        if (callSessionRepository == null) {
+            return List.of();
+        }
+        List<CallSession> sessions = callSessionRepository.findActiveCallsInUserServers(userId);
+        if (sessions.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, Integer> participantCounts = new HashMap<>();
+        if (callParticipationRepository != null) {
+            List<UUID> sessionIds = sessions.stream().map(CallSession::getId).toList();
+            for (CallParticipationRepository.CallParticipantCount row : callParticipationRepository
+                    .countActiveParticipantsByCallSessionIds(sessionIds)) {
+                participantCounts.put(row.getCallSessionId(), Math.toIntExact(row.getParticipantCount()));
+            }
+        }
+        return sessions.stream()
+                .map(session -> new HomeActiveCallResponse(
+                        session.getId(),
+                        session.getServer().getId(),
+                        session.getStartedAt(),
+                        participantCounts.getOrDefault(session.getId(), 0)))
+                .toList();
     }
 
     private List<HomeOnlinePersonResponse> findOnlinePeers(UUID userId) {
