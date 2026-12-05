@@ -1,27 +1,24 @@
-import { AlertTriangle, FolderOpen, Hash, PencilLine, Save } from 'lucide-react';
+import { FolderOpen, Hash, PencilLine, Save } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/common/Button';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { Modal } from '@/components/common/Modal';
 import type { SelectOption } from '@/components/common/select.types';
-import { SelectBox } from '@/components/common/SelectBox';
 import { Skeleton } from '@/components/common/Skeleton';
 import { AdminBadge } from '@/features/admin/components/AdminBadge';
 import { AdminTaxonomyMultiSelect } from '@/features/admin/components/AdminTaxonomyMultiSelect';
 import {
-    DOCUMENT_STATUS_DESCRIPTIONS,
     DOCUMENT_STATUS_LABELS,
-    getAssignableDocumentStatuses,
     getCurrentDocumentStatus,
-    getDocumentEditBlocker,
     getDocumentStatusTone,
 } from '@/features/admin/admin-document-status.utils';
 import { hasTaxonomySelectionChanged } from '@/features/admin/admin-document-taxonomy.utils';
-import { useUpdateAdminDocumentMutation } from '@/features/documents/document.hooks';
-import type {
-    DocumentAdminStatus,
-    DocumentSubmission,
-} from '@/features/documents/document.type';
+import {
+    useReviewAdminSubmissionMutation,
+    useUpdateAdminDocumentMutation,
+} from '@/features/documents/document.hooks';
+import type { DocumentSubmission } from '@/features/documents/document.type';
 import {
     useCreateCollectionMutation,
     useCreateTagMutation,
@@ -42,8 +39,6 @@ interface EditDraft {
     submissionId: string;
     collectionSlugs: string[];
     tagSlugs: string[];
-    target: DocumentAdminStatus | null;
-    reason: string;
 }
 
 interface AdminDocumentEditPanelProps {
@@ -87,7 +82,9 @@ function AssignedValues({
     const Icon = icon === 'collection' ? FolderOpen : Hash;
     return (
         <div>
-            <p className="text-xs font-semibold uppercase text-muted">{label}</p>
+            <p className="text-xs font-semibold uppercase text-muted">
+                {label}
+            </p>
             {values.length === 0 ? (
                 <p className="mt-2 text-sm text-muted">{emptyLabel}</p>
             ) : (
@@ -144,10 +141,13 @@ export function AdminDocumentEditPanel({
     onRetryTaxonomy,
 }: AdminDocumentEditPanelProps) {
     const updateMutation = useUpdateAdminDocumentMutation();
+    const reviewMutation = useReviewAdminSubmissionMutation();
     const createCollectionMutation = useCreateCollectionMutation();
     const createTagMutation = useCreateTagMutation();
     const [draft, setDraft] = useState<EditDraft | null>(null);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+    const [isRejectOpen, setIsRejectOpen] = useState(false);
+    const [rejectionReason, setRejectionReason] = useState('');
 
     if (isTaxonomyLoading) return <EditPanelSkeleton />;
 
@@ -180,22 +180,13 @@ export function AdminDocumentEditPanel({
                   submissionId: submission.submissionId,
                   collectionSlugs: submission.collectionSlugs,
                   tagSlugs: submission.tagSlugs,
-                  target: null,
-                  reason: '',
               };
     const currentStatus = getCurrentDocumentStatus(submission);
     const hasTaxonomyChanges = hasTaxonomySelectionChanged(currentDraft, {
         collectionSlugs: submission.collectionSlugs,
         tagSlugs: submission.tagSlugs,
     });
-    const blocker = getDocumentEditBlocker({
-        submission,
-        collectionSlugs: currentDraft.collectionSlugs,
-        hasTaxonomyChanges,
-        target: currentDraft.target,
-        reason: currentDraft.reason,
-    });
-    const hasChanges = hasTaxonomyChanges || currentDraft.target !== null;
+    const hasChanges = hasTaxonomyChanges;
 
     const collectionNames = new Map(
         collections.map((collection) => [collection.slug, collection.name])
@@ -219,22 +210,16 @@ export function AdminDocumentEditPanel({
         currentDraft.tagSlugs,
         submission.tagSlugs
     );
-    const statusOptions = getAssignableDocumentStatuses(currentStatus).map(
-        (status) => ({
-            value: status,
-            label: DOCUMENT_STATUS_LABELS[status],
-            description: DOCUMENT_STATUS_DESCRIPTIONS[status],
-        })
-    );
-    const isDestructive =
-        currentDraft.target === 'REJECTED' || currentDraft.target === 'REMOVED';
 
     function updateDraft(changes: Partial<Omit<EditDraft, 'submissionId'>>) {
         setDraft({ ...currentDraft, ...changes });
     }
 
     // Creation is async, so the selection is appended to the latest draft rather than the one rendered.
-    function selectCreated(field: 'collectionSlugs' | 'tagSlugs', slug: string) {
+    function selectCreated(
+        field: 'collectionSlugs' | 'tagSlugs',
+        slug: string
+    ) {
         setDraft((previous) => {
             const base =
                 previous?.submissionId === submission.submissionId
@@ -256,7 +241,9 @@ export function AdminDocumentEditPanel({
                 keywords: [],
             });
             selectCreated('collectionSlugs', created.slug);
-            showToast(`Đã tạo collection “${created.name}” và gán cho tài liệu.`);
+            showToast(
+                `Đã tạo collection “${created.name}” và gán cho tài liệu.`
+            );
             return true;
         } catch (error) {
             showToast(
@@ -284,52 +271,65 @@ export function AdminDocumentEditPanel({
         }
     }
 
-    function confirmDescription(): string {
-        const parts: string[] = [];
-        if (hasTaxonomyChanges) parts.push('Cập nhật collection và tag.');
-        if (currentDraft.target) {
-            parts.push(
-                `Chuyển trạng thái từ “${DOCUMENT_STATUS_LABELS[currentStatus]}” sang “${DOCUMENT_STATUS_LABELS[currentDraft.target]}”. Người gửi sẽ nhận thông báo với lý do: ${currentDraft.reason.trim()}`
-            );
-        }
-        return parts.join(' ');
-    }
-
     async function saveChanges() {
-        if (blocker) return;
+        if (!hasTaxonomyChanges) return;
         try {
             await updateMutation.mutateAsync({
                 submissionId: submission.submissionId,
-                taxonomy: hasTaxonomyChanges
-                    ? {
-                          collectionSlugs: currentDraft.collectionSlugs,
-                          tagSlugs: currentDraft.tagSlugs,
-                      }
-                    : undefined,
-                statusChange: currentDraft.target
-                    ? {
-                          status: currentDraft.target,
-                          reason: currentDraft.reason.trim(),
-                      }
-                    : undefined,
+                taxonomy: {
+                    collectionSlugs: currentDraft.collectionSlugs,
+                    tagSlugs: currentDraft.tagSlugs,
+                },
             });
             setIsConfirmOpen(false);
             setDraft(null);
-            showToast(
-                currentDraft.target
-                    ? 'Đã lưu thay đổi và gửi thông báo cho người gửi.'
-                    : 'Đã lưu collection và tag.'
-            );
+            showToast('Đã lưu collection và tag.');
         } catch (error) {
             setIsConfirmOpen(false);
             showToast(
                 getApiErrorMessage(
                     error,
-                    {
-                        400: 'Thông tin chưa hợp lệ. Kiểm tra collection, tag và lý do thay đổi.',
-                        409: 'Tài liệu vừa thay đổi hoặc đã có bản gửi mới. Hãy tải lại trang.',
-                    },
+                    {},
                     'Không thể lưu thay đổi. Vui lòng thử lại.'
+                )
+            );
+        }
+    }
+
+    async function review(decision: 'APPROVED' | 'REJECTED') {
+        if (decision === 'REJECTED' && !rejectionReason.trim()) return;
+        try {
+            if (hasTaxonomyChanges) {
+                await updateMutation.mutateAsync({
+                    submissionId: submission.submissionId,
+                    taxonomy: {
+                        collectionSlugs: currentDraft.collectionSlugs,
+                        tagSlugs: currentDraft.tagSlugs,
+                    },
+                });
+            }
+            await reviewMutation.mutateAsync({
+                submissionId: submission.submissionId,
+                decision,
+                rejectionReason:
+                    decision === 'REJECTED'
+                        ? rejectionReason.trim()
+                        : undefined,
+            });
+            setDraft(null);
+            setIsRejectOpen(false);
+            setRejectionReason('');
+            showToast(
+                decision === 'APPROVED'
+                    ? 'Đã duyệt và công khai tài liệu.'
+                    : 'Đã từ chối tài liệu.'
+            );
+        } catch (error) {
+            showToast(
+                getApiErrorMessage(
+                    error,
+                    {},
+                    'Không thể xử lý tài liệu. Vui lòng thử lại.'
                 )
             );
         }
@@ -406,54 +406,7 @@ export function AdminDocumentEditPanel({
                 />
             </div>
 
-            <div className="mt-5 grid gap-4 border-t border-line-subtle pt-5">
-                <SelectBox
-                    id="document-status-target"
-                    label="Trạng thái mới"
-                    onChange={(value) =>
-                        updateDraft({
-                            target: value as DocumentAdminStatus | null,
-                        })
-                    }
-                    options={statusOptions}
-                    placeholder="Giữ nguyên trạng thái"
-                    value={currentDraft.target}
-                />
-                <div>
-                    <label
-                        className="mb-2 block text-sm font-medium text-foreground-secondary"
-                        htmlFor="document-status-reason"
-                    >
-                        Lý do thay đổi{' '}
-                        <span className="font-normal text-muted">
-                            {currentDraft.target
-                                ? '(bắt buộc, sẽ gửi cho người gửi)'
-                                : '(bắt buộc khi đổi trạng thái)'}
-                        </span>
-                    </label>
-                    <textarea
-                        className="min-h-24 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-placeholder focus:border-brand focus:ring-3 focus:ring-focus/20"
-                        id="document-status-reason"
-                        maxLength={2000}
-                        onChange={(event) =>
-                            updateDraft({ reason: event.target.value })
-                        }
-                        placeholder="Ví dụ: Tài liệu trùng nội dung với tài liệu đã có trong thư viện"
-                        value={currentDraft.reason}
-                    />
-                </div>
-            </div>
-
             <div className="mt-5 flex flex-col gap-3 border-t border-line-subtle pt-4">
-                {hasChanges && blocker && (
-                    <p className="flex gap-2 text-sm text-feedback-warning">
-                        <AlertTriangle
-                            aria-hidden="true"
-                            className="mt-0.5 size-4 shrink-0"
-                        />
-                        {blocker}
-                    </p>
-                )}
                 <div className="flex flex-wrap justify-end gap-2">
                     {hasChanges && (
                         <Button
@@ -466,26 +419,109 @@ export function AdminDocumentEditPanel({
                         </Button>
                     )}
                     <Button
-                        disabled={Boolean(blocker) || updateMutation.isPending}
+                        disabled={!hasChanges || updateMutation.isPending}
                         onClick={() => setIsConfirmOpen(true)}
                         size="md"
                     >
                         <Save aria-hidden="true" className="size-4" />
-                        {updateMutation.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}
+                        {updateMutation.isPending
+                            ? 'Đang lưu...'
+                            : 'Lưu thay đổi'}
                     </Button>
                 </div>
+                {submission.submissionStatus === 'PENDING_REVIEW' && (
+                    <div className="flex gap-2">
+                        <Button
+                            className="flex-1"
+                            disabled={
+                                reviewMutation.isPending ||
+                                updateMutation.isPending
+                            }
+                            onClick={() => setIsRejectOpen(true)}
+                            size="md"
+                            variant="danger"
+                        >
+                            Từ chối
+                        </Button>
+                        <Button
+                            className="flex-1"
+                            disabled={
+                                reviewMutation.isPending ||
+                                updateMutation.isPending ||
+                                currentDraft.collectionSlugs.length === 0 ||
+                                submission.mediaStatus !== 'READY'
+                            }
+                            onClick={() => void review('APPROVED')}
+                            size="md"
+                        >
+                            Duyệt và công khai
+                        </Button>
+                    </div>
+                )}
             </div>
 
             <ConfirmDialog
                 confirmLabel="Lưu thay đổi"
-                description={confirmDescription()}
+                description="Lưu collection và tag đã chọn cho tài liệu này."
                 isOpen={isConfirmOpen}
                 isPending={updateMutation.isPending}
                 onClose={() => setIsConfirmOpen(false)}
                 onConfirm={() => void saveChanges()}
                 title="Xác nhận lưu thay đổi?"
-                tone={isDestructive ? 'danger' : 'primary'}
             />
+            <Modal
+                description="Lý do sẽ được gửi cho người đăng tài liệu."
+                footer={
+                    <>
+                        <Button
+                            disabled={reviewMutation.isPending}
+                            onClick={() => setIsRejectOpen(false)}
+                            size="md"
+                            variant="secondary"
+                        >
+                            Hủy
+                        </Button>
+                        <Button
+                            disabled={
+                                !rejectionReason.trim() ||
+                                reviewMutation.isPending ||
+                                updateMutation.isPending
+                            }
+                            onClick={() => void review('REJECTED')}
+                            size="md"
+                            variant="danger"
+                        >
+                            {reviewMutation.isPending
+                                ? 'Đang xử lý...'
+                                : 'Từ chối tài liệu'}
+                        </Button>
+                    </>
+                }
+                isCloseDisabled={reviewMutation.isPending}
+                isOpen={isRejectOpen}
+                onClose={() => setIsRejectOpen(false)}
+                size="sm"
+                title="Từ chối tài liệu"
+            >
+                <label
+                    className="mb-2 block text-sm font-medium text-foreground-secondary"
+                    htmlFor="document-rejection-reason"
+                >
+                    Lý do từ chối{' '}
+                    <span className="font-normal text-muted">
+                        · người gửi sẽ thấy
+                    </span>
+                </label>
+                <textarea
+                    autoFocus
+                    className="min-h-28 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-placeholder focus:border-brand focus:ring-3 focus:ring-focus/20"
+                    id="document-rejection-reason"
+                    maxLength={2000}
+                    onChange={(event) => setRejectionReason(event.target.value)}
+                    placeholder="Bắt buộc khi từ chối"
+                    value={rejectionReason}
+                />
+            </Modal>
         </section>
     );
 }

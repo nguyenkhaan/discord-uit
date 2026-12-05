@@ -89,13 +89,13 @@ export async function uploadDocument(
     if (fileError) throw new Error(fileError);
 
     const uploadMetadata = {
-            title: input.title,
-            description: input.description || undefined,
-            slug: input.slug || undefined,
-            fileName: input.file.name,
-            mimeType: input.file.type,
-            sizeBytes: input.file.size,
-            tagSlugs: input.tagSlugs ?? [],
+        title: input.title,
+        description: input.description || undefined,
+        slug: input.slug || undefined,
+        fileName: input.file.name,
+        mimeType: input.file.type,
+        sizeBytes: input.file.size,
+        tagSlugs: input.tagSlugs ?? [],
     };
     const init = input.resubmitDocumentId
         ? await privateClient.post<UploadInitResponse>(
@@ -126,6 +126,21 @@ export async function listAdminSubmissions(): Promise<DocumentSubmission[]> {
         '/admin/documents/submissions'
     );
     return response.data;
+}
+
+export async function reviewAdminSubmission({
+    submissionId,
+    decision,
+    rejectionReason,
+}: {
+    submissionId: string;
+    decision: 'APPROVED' | 'REJECTED';
+    rejectionReason?: string;
+}): Promise<void> {
+    await privateClient.post(
+        `/admin/documents/submissions/${submissionId}/review`,
+        { decision, rejectionReason }
+    );
 }
 
 export async function getAdminDocumentPreview(
@@ -179,9 +194,12 @@ export async function updateAdminDocument({
 export async function searchPublicDocuments(
     filters: PublicDocumentFilters
 ): Promise<PublicDocument[]> {
-    const response = await publicClient.get<PublicDocument[]>('/documents/public', {
-        params: filters,
-    });
+    const response = await publicClient.get<PublicDocument[]>(
+        '/documents/public',
+        {
+            params: filters,
+        }
+    );
     return response.data;
 }
 
@@ -192,7 +210,9 @@ export async function getPublicDocument(slug: string): Promise<PublicDocument> {
     return response.data;
 }
 
-export async function getPublicDocumentDownloadUrl(slug: string): Promise<string> {
+export async function getPublicDocumentDownloadUrl(
+    slug: string
+): Promise<string> {
     const response = await publicClient.get<PublicDownloadUrlResponse>(
         `/documents/public/${encodeURIComponent(slug)}/download-url`
     );

@@ -1,6 +1,6 @@
 import { ArrowLeft, FileText, RotateCcw, SearchX } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import { AdminBadge } from '@/features/admin/components/AdminBadge';
 import { AdminEmptyRow } from '@/features/admin/components/AdminTableStates';
@@ -13,7 +13,7 @@ import {
     ADMIN_TH_CLASS,
 } from '@/features/admin/components/adminVariants';
 import { formatAdminDate, paginate } from '@/features/admin/admin.utils';
-import type { AdminTone, AdminSelectOption } from '@/features/admin/admin.type';
+import type { AdminTone } from '@/features/admin/admin.type';
 import {
     useAdminCollectionsQuery,
     useAdminTagsQuery,
@@ -35,15 +35,14 @@ import { cn } from '@/lib/utils';
 const PAGE_SIZE = 6;
 const COLUMN_COUNT = 7;
 
-const statusOptions: readonly AdminSelectOption<
-    AdminDocumentStatus | typeof ALL_DOCUMENT_FILTER
->[] = [
-    { value: ALL_DOCUMENT_FILTER, label: 'Tất cả trạng thái' },
-    { value: 'PENDING', label: 'Chờ duyệt' },
+const statusTabs = [
+    { value: ALL_DOCUMENT_FILTER, label: 'Tất cả' },
+    { value: 'PENDING_PROCESSING', label: 'Đang xử lý' },
+    { value: 'PENDING_REVIEW', label: 'Chờ duyệt' },
     { value: 'APPROVED', label: 'Đã duyệt' },
-    { value: 'REJECTED', label: 'Đã từ chối' },
+    { value: 'REJECTED', label: 'Từ chối' },
     { value: 'REMOVED', label: 'Đã gỡ' },
-];
+] as const;
 
 function toAdminDocument(item: DocumentSubmission) {
     const extension = item.fileName.split('.').pop()?.toUpperCase() ?? 'FILE';
@@ -60,11 +59,13 @@ function toAdminDocument(item: DocumentSubmission) {
         status:
             item.visibilityStatus === 'REMOVED'
                 ? ('REMOVED' as const)
-                : item.submissionStatus === 'APPROVED'
-                  ? ('APPROVED' as const)
-                  : item.submissionStatus === 'REJECTED'
-                    ? ('REJECTED' as const)
-                    : ('PENDING' as const),
+                : item.submissionStatus === 'PENDING_PROCESSING'
+                  ? ('PROCESSING' as const)
+                  : item.submissionStatus === 'APPROVED'
+                    ? ('APPROVED' as const)
+                    : item.submissionStatus === 'REJECTED'
+                      ? ('REJECTED' as const)
+                      : ('PENDING' as const),
         submittedBy: item.submittedBy ?? 'Không xác định',
         submittedAt: item.submittedAt,
         fileName: item.fileName,
@@ -138,7 +139,7 @@ function AdminDocumentListSkeleton() {
 }
 
 function getStatusTone(status: AdminDocumentStatus): AdminTone {
-    if (status === 'PENDING') return 'warning';
+    if (status === 'PENDING' || status === 'PROCESSING') return 'warning';
     if (status === 'APPROVED') return 'success';
     return 'danger';
 }
@@ -165,40 +166,34 @@ export default function AdminDocumentListPage() {
         [tagsQuery.data?.items]
     );
     const [searchParams, setSearchParams] = useSearchParams();
-    const navigate = useNavigate();
     const [localFilters, setFilters] = useState<AdminDocumentFilter>(() =>
         getInitialFilters(searchParams.get('collection'))
     );
     const [currentPage, setCurrentPage] = useState(1);
     const statusParam = searchParams.get('status');
-    const selectedStatus: AdminDocumentFilter['status'] =
-        statusParam === 'PENDING_REVIEW'
-            ? 'PENDING'
-            : statusParam === 'APPROVED' ||
-                statusParam === 'REJECTED' ||
-                statusParam === 'REMOVED'
-              ? statusParam
-              : ALL_DOCUMENT_FILTER;
+    const selectedStatus = statusTabs.some((tab) => tab.value === statusParam)
+        ? (statusParam as (typeof statusTabs)[number]['value'])
+        : ALL_DOCUMENT_FILTER;
     const collectionParam = searchParams.get('collection');
     const filters = useMemo(
         () => ({
             ...localFilters,
             collectionSlug: collectionParam ?? ALL_DOCUMENT_FILTER,
-            status: selectedStatus,
+            status: ALL_DOCUMENT_FILTER,
         }),
-        [localFilters, collectionParam, selectedStatus]
+        [localFilters, collectionParam]
     );
     const documents = useMemo(
         () =>
             (documentsQuery.data ?? [])
-                .filter(
-                    (item) =>
-                        statusParam !== 'PENDING_REVIEW' ||
-                        (item.submissionStatus === 'PENDING_REVIEW' &&
-                            item.visibilityStatus !== 'REMOVED')
-                )
+                .filter((item) => {
+                    if (selectedStatus === ALL_DOCUMENT_FILTER) return true;
+                    if (selectedStatus === 'REMOVED')
+                        return item.visibilityStatus === 'REMOVED';
+                    return item.submissionStatus === selectedStatus;
+                })
                 .map(toAdminDocument),
-        [documentsQuery.data, statusParam]
+        [documentsQuery.data, selectedStatus]
     );
 
     const isLoading =
@@ -244,7 +239,7 @@ export default function AdminDocumentListPage() {
         filters.search.trim() !== '' ||
         filters.collectionSlug !== ALL_DOCUMENT_FILTER ||
         filters.tagSlug !== ALL_DOCUMENT_FILTER ||
-        filters.status !== ALL_DOCUMENT_FILTER;
+        selectedStatus !== ALL_DOCUMENT_FILTER;
     const collectionBySlug = useMemo(
         () => new Map(collections.map((item) => [item.slug, item])),
         [collections]
@@ -260,19 +255,32 @@ export default function AdminDocumentListPage() {
     ) {
         setFilters((current) => ({ ...current, [key]: value }));
         setCurrentPage(1);
-        if (key === 'collectionSlug' || key === 'status') {
+        if (key === 'collectionSlug') {
             const nextParams = new URLSearchParams(searchParams);
-            const param = key === 'status' ? 'status' : 'collection';
+            const param = 'collection';
             if (value === ALL_DOCUMENT_FILTER) nextParams.delete(param);
-            else
-                nextParams.set(
-                    param,
-                    key === 'status' && value === 'PENDING'
-                        ? 'PENDING_REVIEW'
-                        : String(value)
-                );
+            else nextParams.set(param, String(value));
             setSearchParams(nextParams, { replace: true });
         }
+    }
+
+    function selectStatus(status: (typeof statusTabs)[number]['value']) {
+        const nextParams = new URLSearchParams(searchParams);
+        if (status === ALL_DOCUMENT_FILTER) nextParams.delete('status');
+        else nextParams.set('status', status);
+        setSearchParams(nextParams, { replace: true });
+        setCurrentPage(1);
+    }
+
+    function getStatusCount(status: (typeof statusTabs)[number]['value']) {
+        const submissions = documentsQuery.data ?? [];
+        if (status === ALL_DOCUMENT_FILTER) return submissions.length;
+        if (status === 'REMOVED')
+            return submissions.filter(
+                (item) => item.visibilityStatus === 'REMOVED'
+            ).length;
+        return submissions.filter((item) => item.submissionStatus === status)
+            .length;
     }
 
     function retryLoad() {
@@ -362,6 +370,35 @@ export default function AdminDocumentListPage() {
                     </section>
 
                     <section className="mt-6 overflow-hidden rounded-xl bg-surface shadow-soft">
+                        <div
+                            aria-label="Lọc theo trạng thái tài liệu"
+                            className="flex gap-5 overflow-x-auto border-b border-line-subtle px-4 sm:px-5"
+                            role="tablist"
+                        >
+                            {statusTabs.map((tab) => {
+                                const selected = selectedStatus === tab.value;
+                                return (
+                                    <button
+                                        aria-selected={selected}
+                                        className={cn(
+                                            'flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-1 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus',
+                                            selected
+                                                ? 'border-brand text-heading'
+                                                : 'border-transparent text-muted hover:text-heading'
+                                        )}
+                                        key={tab.value}
+                                        onClick={() => selectStatus(tab.value)}
+                                        role="tab"
+                                        type="button"
+                                    >
+                                        {tab.label}
+                                        <span className="rounded-full bg-surface-subtle px-2 py-0.5 text-xs tabular-nums text-muted">
+                                            {getStatusCount(tab.value)}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
                         <AdminTableToolbar
                             filters={
                                 <>
@@ -383,14 +420,6 @@ export default function AdminDocumentListPage() {
                                         }
                                         options={tagOptions}
                                         value={filters.tagSlug}
-                                    />
-                                    <AdminFilterSelect
-                                        label="Trạng thái"
-                                        onChange={(value) =>
-                                            updateFilter('status', value)
-                                        }
-                                        options={statusOptions}
-                                        value={filters.status}
                                     />
                                 </>
                             }
@@ -486,29 +515,8 @@ export default function AdminDocumentListPage() {
 
                                                 return (
                                                     <tr
-                                                        aria-label={`Mở tài liệu ${document.title}`}
-                                                        className="cursor-pointer transition-colors hover:bg-brand-subtle/40 focus-within:bg-brand-subtle/40"
+                                                        className="transition-colors hover:bg-brand-subtle/40"
                                                         key={document.id}
-                                                        onClick={() =>
-                                                            navigate(
-                                                                `/admin/documents/${document.id}`
-                                                            )
-                                                        }
-                                                        onKeyDown={(event) => {
-                                                            if (
-                                                                event.key ===
-                                                                    'Enter' ||
-                                                                event.key ===
-                                                                    ' '
-                                                            ) {
-                                                                event.preventDefault();
-                                                                navigate(
-                                                                    `/admin/documents/${document.id}`
-                                                                );
-                                                            }
-                                                        }}
-                                                        role="link"
-                                                        tabIndex={0}
                                                     >
                                                         <td
                                                             className={cn(

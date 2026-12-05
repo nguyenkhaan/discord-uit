@@ -54,6 +54,12 @@ test('pending review URL filters out processing and approved submissions', () =>
         </QueryClientProvider>
     );
     assert.match(html, /Đợi duyệt/);
-    assert.doesNotMatch(html, /Đang xử lý/);
-    assert.doesNotMatch(html, /Đã công khai/);
+    assert.match(html, /role="tab" type="button">Đang xử lý/);
+    assert.match(
+        html,
+        /aria-selected="true"[^>]*role="tab" type="button">Chờ duyệt/
+    );
+    assert.match(html, /href="\/admin\/documents\/1"/);
+    assert.doesNotMatch(html, /href="\/admin\/documents\/2"/);
+    assert.doesNotMatch(html, /href="\/admin\/documents\/3"/);
 });

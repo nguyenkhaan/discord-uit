@@ -96,6 +96,7 @@ describe('admin document filtering', () => {
 describe('admin document decision state', () => {
     it('leaves pending documents without a selected decision', () => {
         assert.equal(getInitialDocumentDecision('PENDING'), '');
+        assert.equal(getInitialDocumentDecision('PROCESSING'), '');
     });
 
     it('keeps the current decision for already processed documents', () => {
