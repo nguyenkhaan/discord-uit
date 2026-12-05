@@ -5,17 +5,32 @@ import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
 import { Notice } from '@/components/common/Notice';
 import { useForgotPasswordMutation } from '@/features/auth/auth.hooks';
+import { getApiErrorMessage } from '@/lib/api-error';
+
 export function ForgotPasswordForm() {
     const [email, setEmail] = useState('');
     const [success, setSuccess] = useState(false);
+    const [error, setError] = useState('');
     const { mutate, isPending } = useForgotPasswordMutation();
     function submit(e: FormEvent) {
         e.preventDefault();
+        setError('');
+        setSuccess(false);
         mutate(
-            { email },
+            { email: email.trim() },
             {
                 onSuccess: () => setSuccess(true),
-                onError: () => setSuccess(true),
+                onError: (err) =>
+                    setError(
+                        getApiErrorMessage(
+                            err,
+                            {
+                                400: 'Địa chỉ email không hợp lệ.',
+                                429: 'Bạn đã gửi quá nhiều yêu cầu đặt lại mật khẩu. Vui lòng thử lại sau 15 phút.',
+                            },
+                            'Không thể gửi yêu cầu đặt lại mật khẩu. Vui lòng kiểm tra kết nối và thử lại.'
+                        )
+                    ),
             }
         );
     }
@@ -54,6 +69,7 @@ export function ForgotPasswordForm() {
                         onChange={(e) => setEmail(e.target.value)}
                     />
                 </div>
+                {error && <Notice tone="neg">{error}</Notice>}
                 <Button size="lg" type="submit" fullWidth disabled={isPending}>
                     {isPending ? 'Đang gửi...' : 'Gửi liên kết'}
                 </Button>
