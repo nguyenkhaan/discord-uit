@@ -1,5 +1,7 @@
 package com.cloudian.backend.repositories;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.Lock;
@@ -74,6 +76,21 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
     @Modifying
     @Query("update Document d set d.downloadCount = d.downloadCount + 1 where d.id = :documentId")
     int incrementDownloadCount(@Param("documentId") UUID documentId);
+
+    interface UploaderDocumentCount {
+        UUID getUserId();
+
+        long getDocumentCount();
+    }
+
+    @Query("""
+            SELECT d.uploadedBy.id AS userId, COUNT(d.id) AS documentCount
+            FROM Document d
+            WHERE d.uploadedBy.id IN :userIds
+              AND d.removedAt IS NULL
+            GROUP BY d.uploadedBy.id
+            """)
+    List<UploaderDocumentCount> countDocumentsByUploaderIds(@Param("userIds") Collection<UUID> userIds);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select document from Document document where document.id = :documentId")

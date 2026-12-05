@@ -77,12 +77,12 @@ export function HeaderSearch({ scope = 'user' }: { scope?: 'user' | 'admin' }) {
                 ref={inputRef}
                 aria-label={
                     scope === 'admin'
-                        ? 'Tìm người dùng, tài liệu, báo cáo'
+                        ? 'Tìm tài khoản theo tên, email'
                         : 'Tìm tài liệu, bài viết, server'
                 }
                 placeholder={
                     scope === 'admin'
-                        ? 'Tìm người dùng, tài liệu, báo cáo…'
+                        ? 'Tìm tài khoản theo tên, email…'
                         : 'Tìm tài liệu, bài viết, server…'
                 }
                 className={cn(

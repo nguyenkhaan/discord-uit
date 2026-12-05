@@ -454,16 +454,16 @@
 - Test: `AdminAccountServiceTest.java`, `AdminAccountsServers.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Backend API M02):** Xây `AdminAccountController` (`@PreAuthorize("hasRole('ADMIN')")`, `@PathVariable("userId")`):
+- [x] **Step 1 (Backend API M02):** Xây `AdminAccountController` (`@PreAuthorize("hasRole('ADMIN')")`, `@PathVariable("userId")`):
   - `GET /admin/accounts?q=&role=&accountType=&status=&page=&size=` tìm theo `fullName`/`email`, lọc theo `systemRole` (`USER | ADMIN`), `accountType` (`PERSONAL | UIT`), `accountStatus` (`UNVERIFIED | ACTIVE | BANNED`). Batch-load `postCount` và `documentCount` cho các `userId` trên trang hiện tại (2 query `GROUP BY`, không N+1).
   - `PATCH /admin/accounts/{userId}/status` đổi giữa `ACTIVE` và `BANNED` kèm lý do: **chặn tự khóa chính mình (`400`)**, **chặn khóa admin `ACTIVE` cuối cùng (`409`)**, gọi `RefreshSessionRepository.revokeAllActiveByUserId(userId, now)` (đã có sẵn) khi khóa, và ghi `AuditLog` (`occurredAt`, `retainUntil`).
-- [ ] **Step 2 (Backend Unit Test):** Viết `AdminAccountServiceTest.java` test phân trang/lọc, batch count bài/tài liệu, chặn tự khóa, chặn khóa admin cuối, gọi `revokeAllActiveByUserId` & ghi audit. Chạy `./gradlew test --tests "*AdminAccountServiceTest*"`.
-- [ ] **Step 3 (OpenAPI & Frontend M01/M02):**
+- [x] **Step 2 (Backend Unit Test):** Viết `AdminAccountServiceTest.java` test phân trang/lọc, batch count bài/tài liệu, chặn tự khóa, chặn khóa admin cuối, gọi `revokeAllActiveByUserId` & ghi audit. Chạy `./gradlew test --tests "*AdminAccountServiceTest*"`.
+- [x] **Step 3 (OpenAPI & Frontend M01/M02):**
   - Sinh lại `api-contract.ts`.
   - Đổi placeholder của `HeaderSearch` (`scope="admin"`) thành `"Tìm tài khoản theo tên, email…"`.
   - Nối `AdminAccountsPage.tsx` vào API thật: cập nhật bộ lọc theo đúng `UserAccount` (`Vai trò: Người dùng / Quản trị viên`, `Loại: Sinh viên UIT / Cá nhân`, `Trạng thái: Hoạt động / Chưa xác thực / Bị khóa`), hiển thị thật cột `Loại` và `Bài / tài liệu`, bỏ các nút thao tác hàng loạt chưa hỗ trợ, giữ hành động khóa/mở khóa thật (ẩn khóa với chính mình) và xóa `mockUsers` khỏi trang.
-- [ ] **Step 4 (Frontend Unit Test & Check):** Cập nhật `AdminAccountsServers.test.tsx`, chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
-- [ ] **Step 5 (Commit):** `feat(phase2): real admin account management API and M02 integration`.
+- [x] **Step 4 (Frontend Unit Test & Check):** Cập nhật `AdminAccountsServers.test.tsx`, chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
+- [x] **Step 5 (Commit):** `feat(phase2): real admin account management API and M02 integration`.
 
 ---
 

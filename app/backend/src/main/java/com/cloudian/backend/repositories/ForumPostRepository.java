@@ -1,5 +1,6 @@
 package com.cloudian.backend.repositories;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,6 +26,21 @@ public interface ForumPostRepository extends JpaRepository<ForumPost, UUID> {
 
         long getPostCount();
     }
+
+    interface AuthorPostCount {
+        UUID getUserId();
+
+        long getPostCount();
+    }
+
+    @Query("""
+            SELECT p.author.id AS userId, COUNT(p.id) AS postCount
+            FROM ForumPost p
+            WHERE p.author.id IN :userIds
+              AND p.deletedAt IS NULL
+            GROUP BY p.author.id
+            """)
+    List<AuthorPostCount> countPostsByAuthorIds(@Param("userIds") Collection<UUID> userIds);
 
     /**
      * Bài công khai: đã duyệt, chưa xoá; lọc theo từ khoá trong tiêu đề và
