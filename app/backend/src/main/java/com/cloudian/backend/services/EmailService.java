@@ -20,8 +20,6 @@ public class EmailService {
     private static final String PASSWORD_RESET_SUBJECT = "Reset your UIT Connect password";
     private static final String PASSWORD_CHANGED_TEMPLATE = "email/password-changed-notification";
     private static final String PASSWORD_CHANGED_SUBJECT = "Your UIT Connect password was changed";
-    private static final String PASSWORD_CHANGE_OTP_TEMPLATE = "email/password-change-otp";
-    private static final String PASSWORD_CHANGE_OTP_SUBJECT = "Your UIT Connect password change code";
 
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
@@ -72,15 +70,6 @@ public class EmailService {
         Context context = new Context();
         context.setVariable("fullName", fullName);
         send(recipient, PASSWORD_CHANGED_SUBJECT, templateEngine.process(PASSWORD_CHANGED_TEMPLATE, context));
-    }
-
-    public void sendPasswordChangeOtp(String recipient, String fullName, String otp, long expiresInMinutes) {
-        Context context = new Context();
-        context.setVariable("fullName", fullName);
-        context.setVariable("otp", otp);
-        context.setVariable("expiresInMinutes", expiresInMinutes);
-        send(recipient, PASSWORD_CHANGE_OTP_SUBJECT,
-                templateEngine.process(PASSWORD_CHANGE_OTP_TEMPLATE, context));
     }
 
     public void send(String recipient, String subject, String htmlBody) {

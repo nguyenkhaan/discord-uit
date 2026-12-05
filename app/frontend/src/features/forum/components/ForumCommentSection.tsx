@@ -1,7 +1,8 @@
-import { MessageSquare } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/common/Button';
+import { Notice } from '@/components/common/Notice';
+import { Skeleton } from '@/components/common/Skeleton';
 import { useAuth } from '@/context/useAuth';
 import { ForumCommentForm } from '@/features/forum/components/ForumCommentForm';
 import { ForumCommentItem } from '@/features/forum/components/ForumCommentItem';
@@ -39,34 +40,48 @@ export function ForumCommentSection({
     timelineIndexes,
 }: ForumCommentSectionProps) {
     const { user } = useAuth();
-    const createMutation = useCreateForumCommentMutation(postId);
+    const rootMutation = useCreateForumCommentMutation(postId);
+    const replyMutation = useCreateForumCommentMutation(postId);
     const [replyTarget, setReplyTarget] = useState<{
         threadId: string;
         comment: ForumComment;
     } | null>(null);
     const mustBeAnonymous = Boolean(data?.mustCommentAnonymously);
     const threads = buildCommentThreads(data?.comments ?? []);
-    const authorName = user?.fullName || 'Bạn';
-    // Biệt danh đã có trong bài (từ bình luận ẩn danh trước đó của mình)
-    const anonymousName =
-        data?.comments?.find(
-            (comment) => comment.mine && comment.anonymous && !comment.deleted
-        )?.authorName ?? 'Ẩn danh';
-    const createError = createMutation.isError
+    const rootError = rootMutation.isError
         ? getApiErrorMessage(
-              createMutation.error,
+              rootMutation.error,
+              CREATE_ERROR_MESSAGES,
+              'Không gửi được bình luận. Vui lòng thử lại.'
+          )
+        : undefined;
+    const replyError = replyMutation.isError
+        ? getApiErrorMessage(
+              replyMutation.error,
               CREATE_ERROR_MESSAGES,
               'Không gửi được bình luận. Vui lòng thử lại.'
           )
         : undefined;
 
-    async function send(
+    async function sendRoot(
         content: string,
-        anonymous: boolean,
-        parentId?: string
+        anonymous: boolean
     ): Promise<boolean> {
         try {
-            await createMutation.mutateAsync({ content, anonymous, parentId });
+            await rootMutation.mutateAsync({ content, anonymous });
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    async function sendReply(
+        content: string,
+        anonymous: boolean,
+        parentId: string | undefined
+    ): Promise<boolean> {
+        try {
+            await replyMutation.mutateAsync({ content, anonymous, parentId });
             setReplyTarget(null);
             return true;
         } catch {
@@ -74,65 +89,59 @@ export function ForumCommentSection({
         }
     }
 
+    function openReply(threadId: string, comment: ForumComment) {
+        replyMutation.reset();
+        setReplyTarget({ threadId, comment });
+    }
+
     return (
         <section
+            id="binh-luan"
             aria-labelledby="forum-comments-title"
-            className="mt-6 rounded-xl border border-line-subtle bg-surface p-5 sm:p-7"
+            className="flex scroll-mt-20 flex-col gap-4"
         >
-            <h2
-                className="flex items-center gap-2 text-lg font-bold text-heading"
-                id="forum-comments-title"
-            >
-                <MessageSquare
-                    aria-hidden="true"
-                    className="size-5 text-brand"
-                />
+            <h2 className="sr-only" id="forum-comments-title">
                 Bình luận {data ? `(${data.visibleCount ?? 0})` : ''}
             </h2>
 
-            <div className="mt-4">
+            <div>
                 <ForumCommentForm
-                    errorMessage={replyTarget ? undefined : createError}
-                    isPending={createMutation.isPending && !replyTarget}
-                    actionLabel="Bình luận"
-                    anonymousName={anonymousName}
-                    authorName={authorName}
+                    avatarName={user?.fullName?.trim() || 'Bạn'}
+                    avatarUrl={user?.avatarUrl}
+                    errorMessage={rootError}
+                    isPending={rootMutation.isPending}
                     label="Viết bình luận"
                     mustBeAnonymous={mustBeAnonymous}
-                    onSubmit={(content, anonymous) => send(content, anonymous)}
+                    onSubmit={(content, anonymous) =>
+                        sendRoot(content, anonymous)
+                    }
+                    placeholder="Viết bình luận…"
                     showAnonymousOption
-                    submitLabel="Gửi bình luận"
+                    submitLabel="Gửi"
                 />
             </div>
 
-            <div className="mt-6 space-y-5">
+            <div className="flex flex-col gap-4">
                 {isLoading && (
-                    <div aria-busy="true" className="space-y-3">
+                    <div aria-busy="true" className="flex flex-col gap-4">
                         {[0, 1].map((key) => (
-                            <div
-                                className="h-16 animate-pulse rounded-lg bg-surface-subtle"
-                                key={key}
-                            />
+                            <div className="flex gap-3" key={key}>
+                                <Skeleton className="size-9 rounded-full" />
+                                <Skeleton className="h-16 flex-1 rounded-xl" />
+                            </div>
                         ))}
                     </div>
                 )}
                 {isError && (
-                    <div
-                        className="flex items-center justify-between gap-3 rounded-xl bg-danger-subtle px-4 py-3 text-sm text-feedback-danger"
-                        role="alert"
-                    >
+                    <Notice tone="neg" className="items-center justify-between">
                         <span>Không tải được bình luận.</span>
-                        <Button
-                            onClick={onRetry}
-                            size="compact"
-                            variant="ghost"
-                        >
+                        <Button onClick={onRetry} size="sm" variant="secondary">
                             Thử lại
                         </Button>
-                    </div>
+                    </Notice>
                 )}
                 {!isLoading && !isError && threads.length === 0 && (
-                    <p className="text-body-sm text-muted">
+                    <p className="text-label text-muted">
                         Chưa có bình luận nào. Hãy là người đầu tiên bình luận!
                     </p>
                 )}
@@ -141,14 +150,11 @@ export function ForumCommentSection({
                     const threadId = thread.comment.id ?? '';
                     const isReplying = replyTarget?.threadId === threadId;
                     return (
-                        <div
-                            className="space-y-3 border-t border-line-subtle pt-4 first:border-t-0 first:pt-0"
-                            key={threadId}
-                        >
+                        <div className="flex flex-col gap-4" key={threadId}>
                             <ForumCommentItem
                                 comment={thread.comment}
                                 onReply={(comment) =>
-                                    setReplyTarget({ threadId, comment })
+                                    openReply(threadId, comment)
                                 }
                                 postId={postId}
                                 timelineIndex={timelineIndexes.get(threadId)}
@@ -159,7 +165,7 @@ export function ForumCommentSection({
                                     isReply
                                     key={reply.comment.id}
                                     onReply={(comment) =>
-                                        setReplyTarget({ threadId, comment })
+                                        openReply(threadId, comment)
                                     }
                                     postId={postId}
                                     replyToName={reply.replyToName}
@@ -169,8 +175,8 @@ export function ForumCommentSection({
                                 />
                             ))}
                             {isReplying && replyTarget && (
-                                <div className="pl-4 sm:pl-11">
-                                    <p className="mb-1 text-caption text-muted">
+                                <div className="pl-4 sm:pl-12">
+                                    <p className="mb-1.5 text-caption text-muted">
                                         Đang trả lời{' '}
                                         <span className="font-semibold">
                                             {replyTarget.comment.authorName ??
@@ -178,27 +184,25 @@ export function ForumCommentSection({
                                         </span>
                                     </p>
                                     <ForumCommentForm
-                                        actionLabel="Trả lời"
-                                        anonymousName={anonymousName}
-                                        authorName={authorName}
                                         autoFocus
-                                        errorMessage={createError}
-                                        isPending={createMutation.isPending}
+                                        errorMessage={replyError}
+                                        isPending={replyMutation.isPending}
                                         label="Viết trả lời"
                                         mustBeAnonymous={mustBeAnonymous}
                                         onCancel={() => {
                                             setReplyTarget(null);
-                                            createMutation.reset();
+                                            replyMutation.reset();
                                         }}
                                         onSubmit={(content, anonymous) =>
-                                            send(
+                                            sendReply(
                                                 content,
                                                 anonymous,
                                                 replyTarget.comment.id
                                             )
                                         }
+                                        placeholder="Viết trả lời... (Ctrl + Enter để gửi, Esc để huỷ)"
                                         showAnonymousOption
-                                        submitLabel="Gửi trả lời"
+                                        submitLabel="Trả lời"
                                     />
                                 </div>
                             )}

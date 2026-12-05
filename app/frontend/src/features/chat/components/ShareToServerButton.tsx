@@ -1,4 +1,4 @@
-import { Share2 } from 'lucide-react';
+import { Share } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/common/Button';
@@ -9,6 +9,9 @@ interface ShareToServerButtonProps {
     contentType: ChatLinkedContentType;
     contentId: string;
     title: string;
+    className?: string;
+    size?: 'sm' | 'md';
+    label?: string;
 }
 
 /** Nút "Chia sẻ vào server" dùng chung cho trang bài viết và trang tài liệu */
@@ -16,6 +19,9 @@ export function ShareToServerButton({
     contentType,
     contentId,
     title,
+    className,
+    size = 'md',
+    label = 'Chia sẻ vào server',
 }: ShareToServerButtonProps) {
     const [isOpen, setIsOpen] = useState(false);
 
@@ -23,11 +29,16 @@ export function ShareToServerButton({
         <>
             <Button
                 onClick={() => setIsOpen(true)}
-                size="compact"
+                size={size}
                 variant="secondary"
+                className={className}
             >
-                <Share2 aria-hidden="true" className="size-4" />
-                Chia sẻ vào server
+                <Share
+                    aria-hidden="true"
+                    size={size === 'sm' ? 14 : 16}
+                    strokeWidth={1.6}
+                />
+                {label}
             </Button>
             {isOpen && (
                 <ShareToServerDialog

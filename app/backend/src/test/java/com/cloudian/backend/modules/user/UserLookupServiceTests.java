@@ -19,8 +19,6 @@ import com.cloudian.backend.commons.enums.AccountStatus;
 import com.cloudian.backend.exceptions.ApiException;
 import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.repositories.UserAccountRepository;
-import com.cloudian.backend.services.ImageUploadService;
-import com.cloudian.backend.services.StorageService;
 
 class UserLookupServiceTests {
 
@@ -30,10 +28,7 @@ class UserLookupServiceTests {
     @BeforeEach
     void setUp() {
         userAccountRepository = mock(UserAccountRepository.class);
-        userService = new UserService(
-                userAccountRepository,
-                mock(ImageUploadService.class),
-                mock(StorageService.class));
+        userService = new UserService(userAccountRepository);
     }
 
     @Test
@@ -74,28 +69,6 @@ class UserLookupServiceTests {
                         assertThat(exception.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST));
 
         verify(userAccountRepository, never()).findByEmail(anyString());
-    }
-
-    @Test
-    void updatesEditableProfileFieldsAndClearsBlankOptionalValues() {
-        UserAccount user = user(AccountStatus.ACTIVE);
-        user.setDisplayName("Bob B");
-        user.setPhoneNumber("+84987654321");
-        when(userAccountRepository.findById(user.getId())).thenReturn(Optional.of(user));
-        when(userAccountRepository.saveAndFlush(user)).thenReturn(user);
-
-        var response = userService.updateMe(user.getId(), new com.cloudian.backend.modules.user.dto.UpdateMeRequest(
-                "  Bob Nguyen  ", "  bob  ", "", "  Information Technology ", " K2024 ",
-                "  Hello UIT  "));
-
-        assertThat(user.getFullName()).isEqualTo("Bob Nguyen");
-        assertThat(user.getDisplayName()).isEqualTo("bob");
-        assertThat(user.getPhoneNumber()).isNull();
-        assertThat(user.getFaculty()).isEqualTo("Information Technology");
-        assertThat(user.getCohort()).isEqualTo("K2024");
-        assertThat(user.getBio()).isEqualTo("Hello UIT");
-        assertThat(response.displayName()).isEqualTo("bob");
-        assertThat(response.phoneNumber()).isNull();
     }
 
     private static UserAccount user(AccountStatus status) {

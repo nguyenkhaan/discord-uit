@@ -39,6 +39,12 @@ const ServerAuthorizationResponseSchema = z
     })
     .strict();
 
+const MyServersResponseSchema = z
+    .object({
+        serverIds: z.array(z.guid()),
+    })
+    .strict();
+
 export type ServerAuthorizationResponse = z.infer<
     typeof ServerAuthorizationResponseSchema
 >;
@@ -156,6 +162,47 @@ export class BackendClient {
             };
         }
     }
+    async listMyServerIds(accessToken: string): Promise<string[]> {
+        let response: Response;
+
+        try {
+            response = await fetch(
+                `${this.baseUrl}/internal/realtime/me/servers`,
+                {
+                    method: "GET",
+                    headers: {
+                        accept: "application/json",
+                        Authorization: `Bearer ${accessToken}`,
+                        "X-Gateway-Token": this.gatewayServiceToken,
+                    },
+                    signal: AbortSignal.timeout(this.timeoutMs),
+                },
+            );
+        } catch {
+            throw new BackendError("unreachable");
+        }
+
+        if (!response.ok) {
+            throw new BackendError("http-error", response.status);
+        }
+
+        let body: unknown;
+
+        try {
+            body = await response.json();
+        } catch {
+            throw new BackendError("invalid-response", response.status);
+        }
+
+        const parsed = MyServersResponseSchema.safeParse(body);
+
+        if (!parsed.success) {
+            throw new BackendError("invalid-response", response.status);
+        }
+
+        return parsed.data.serverIds;
+    }
+
     async authorizeServer(
         accessToken: string,
         serverId: string,

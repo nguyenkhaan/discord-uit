@@ -90,7 +90,7 @@ public class CallSessionController {
     @PostMapping("/screen-share")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void startScreenShare(
-            @PathVariable UUID serverId,
+            @PathVariable("serverId") UUID serverId,
             @AuthenticationPrincipal CustomUserDetails principal) {
 
         callSessionLiveKitService.startScreenShare(serverId, principal.getUserId());
@@ -99,7 +99,7 @@ public class CallSessionController {
     @DeleteMapping("/screen-share")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void stopScreenShare(
-            @PathVariable UUID serverId,
+            @PathVariable("serverId") UUID serverId,
             @AuthenticationPrincipal CustomUserDetails principal) {
 
         callSessionLiveKitService.stopScreenShare(serverId, principal.getUserId());
@@ -108,8 +108,8 @@ public class CallSessionController {
     @PostMapping("/participants/{targetUserId}/force-mute")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void forceMute(
-            @PathVariable UUID serverId,
-            @PathVariable UUID targetUserId,
+            @PathVariable("serverId") UUID serverId,
+            @PathVariable("targetUserId") UUID targetUserId,
             @AuthenticationPrincipal CustomUserDetails principal) {
 
         callSessionLiveKitService.forceMute(
@@ -119,8 +119,8 @@ public class CallSessionController {
     @PostMapping("/participants/{targetUserId}/force-stop-screen-share")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void forceStopScreenShare(
-            @PathVariable UUID serverId,
-            @PathVariable UUID targetUserId,
+            @PathVariable("serverId") UUID serverId,
+            @PathVariable("targetUserId") UUID targetUserId,
             @AuthenticationPrincipal CustomUserDetails principal) {
 
         callSessionLiveKitService.forceStopScreenShare(

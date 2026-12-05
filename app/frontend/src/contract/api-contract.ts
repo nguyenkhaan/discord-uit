@@ -299,7 +299,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["list"];
         put?: never;
         post: operations["upload"];
         delete?: never;
@@ -324,38 +324,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/me/password-change/request-otp": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["requestPasswordChangeOtp"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/me/password-change/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["confirmPasswordChangeOtp"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/me/email-change": {
         parameters: {
             query?: never;
@@ -372,6 +340,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["uploadCover"];
+        delete: operations["deleteCover"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/avatar": {
         parameters: {
             query?: never;
@@ -381,8 +365,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["updateAvatar"];
-        delete?: never;
+        post: operations["uploadAvatar"];
+        delete: operations["deleteAvatar"];
         options?: never;
         head?: never;
         patch?: never;
@@ -507,9 +491,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
         post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/forum/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["upload_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -525,7 +525,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["upload_1"];
+        post: operations["upload_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -980,6 +980,22 @@ export interface paths {
         patch: operations["markAsRead"];
         trace?: never;
     };
+    "/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["markAllAsRead"];
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -994,38 +1010,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["updateMe"];
-        trace?: never;
-    };
-    "/me/forum-posts/{postId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["deleteMyPost"];
-        options?: never;
-        head?: never;
-        patch: operations["updateMyPost"];
-        trace?: never;
-    };
-    "/me/documents/{documentId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["deleteMyDocument"];
-        options?: never;
-        head?: never;
-        patch: operations["updateMyDocument"];
         trace?: never;
     };
     "/admin/tags/{id}": {
@@ -1188,6 +1172,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/servers/{serverId}/messages/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/servers/{serverId}/members": {
         parameters: {
             query?: never;
@@ -1196,6 +1196,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{serverId}/media-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMediaSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{serverId}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listLinks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{serverId}/direct-invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getServerPendingDirectInvites"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1284,38 +1332,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/me/forum-posts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listMyPosts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/me/documents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listMyDocuments"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/invites/{token}": {
         parameters: {
             query?: never;
@@ -1324,6 +1340,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getInviteLinkDetails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/realtime/me/servers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myServers"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1444,6 +1476,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/forum/posts/{postId}/author-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["authorProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/forum/posts/mine": {
         parameters: {
             query?: never;
@@ -1460,6 +1508,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/forum/posts/mine/status-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myStatusCounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/documents/public": {
         parameters: {
             query?: never;
@@ -1467,7 +1531,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["search_1"];
+        get: operations["search_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1492,6 +1556,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/documents/public/{slug}/preview-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPreviewUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/documents/public/{slug}/download-url": {
         parameters: {
             query?: never;
@@ -1500,6 +1580,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getDownloadUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/public/preview/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["preview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1595,7 +1691,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1659,7 +1755,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["preview"];
+        get: operations["preview_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1772,6 +1868,8 @@ export interface components {
             title: string;
             content: string;
             topics?: string[];
+            /** Format: uuid */
+            coverMediaId?: string;
         };
         ForumPostResponse: {
             /** Format: uuid */
@@ -1790,6 +1888,9 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
             reactions?: components["schemas"]["ForumReactionSummaryResponse"];
+            coverImageUrl?: string;
+            /** Format: uuid */
+            coverMediaId?: string;
         };
         ForumReactionSummaryResponse: {
             /** Format: int64 */
@@ -1814,6 +1915,7 @@ export interface components {
             content?: string;
             anonymous?: boolean;
             authorName?: string;
+            authorAvatarUrl?: string;
             byPostAuthor?: boolean;
             mine?: boolean;
             deleted?: boolean;
@@ -1828,6 +1930,12 @@ export interface components {
             /** Format: binary */
             image?: string;
         };
+        MemberPreview: {
+            /** Format: uuid */
+            userId?: string;
+            fullName?: string;
+            avatarUrl?: string;
+        };
         ServerResponse: {
             /** Format: uuid */
             id?: string;
@@ -1840,8 +1948,11 @@ export interface components {
             status?: "ACTIVE" | "LOCKED" | "CLOSED";
             /** Format: int64 */
             memberCount?: number;
+            /** Format: int64 */
+            onlineMemberCount?: number;
             /** Format: date-time */
             createdAt?: string;
+            memberPreviews?: components["schemas"]["MemberPreview"][];
         };
         AddMessageReactionRequest: {
             /** Format: uuid */
@@ -1912,6 +2023,8 @@ export interface components {
             replyTo?: components["schemas"]["ChatMessageReplyPreview"];
             attachments?: components["schemas"]["ChatAttachmentResponse"][];
             linkedContent?: components["schemas"]["ChatLinkedContentPreview"];
+            /** @enum {string} */
+            messageType?: "USER" | "CALL_STARTED" | "CALL_ENDED";
         };
         CreateDirectInviteRequest: {
             /** Format: uuid */
@@ -1971,12 +2084,6 @@ export interface components {
             newPassword: string;
             logoutAllDevices?: boolean;
         };
-        RequestPasswordChangeOtpRequest: {
-            newPassword: string;
-        };
-        ConfirmPasswordChangeOtpRequest: {
-            otp: string;
-        };
         EmailChangeRequest: {
             /** Format: email */
             newEmail: string;
@@ -1987,12 +2094,6 @@ export interface components {
             id?: string;
             email?: string;
             fullName?: string;
-            displayName?: string;
-            phoneNumber?: string;
-            faculty?: string;
-            cohort?: string;
-            bio?: string;
-            avatarUrl?: string;
             /** @enum {string} */
             accountType?: "PERSONAL" | "UIT";
             /** @enum {string} */
@@ -2005,6 +2106,8 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+            avatarUrl?: string;
+            coverImageUrl?: string;
         };
         JoinServerInviteResponse: {
             /** Format: uuid */
@@ -2060,12 +2163,19 @@ export interface components {
             content: string;
             topics?: string[];
             anonymous: boolean;
+            /** Format: uuid */
+            coverMediaId?: string;
         };
         CreateForumCommentRequest: {
             content: string;
             /** Format: uuid */
             parentId?: string;
             anonymous?: boolean;
+        };
+        ForumMediaUploadResponse: {
+            /** Format: uuid */
+            mediaId?: string;
+            url?: string;
         };
         UploadDocumentRequest: {
             title: string;
@@ -2196,6 +2306,9 @@ export interface components {
             id?: string;
             /** Format: uuid */
             actorUserId?: string;
+            actorName?: string;
+            actorAvatarUrl?: string;
+            thumbnailUrl?: string;
             /** @enum {string} */
             kind?: "SERVER_INVITATION" | "ADMIN_MESSAGE" | "DOCUMENT_REJECTED" | "DOCUMENT_STATUS_CHANGED" | "DOCUMENT_REPORTED" | "FORUM_POST_APPROVED";
             content?: string;
@@ -2310,6 +2423,8 @@ export interface components {
             /** Format: uuid */
             clientRequestId?: string;
             contentText?: string;
+            /** @enum {string} */
+            messageType?: "USER" | "CALL_STARTED" | "CALL_ENDED";
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -2317,52 +2432,12 @@ export interface components {
             /** Format: date-time */
             deletedAt?: string;
         };
+        UnreadNotificationCountResponse: {
+            /** Format: int64 */
+            unreadCount?: number;
+        };
         UpdateMeRequest: {
             fullName?: string;
-            displayName?: string;
-            phoneNumber?: string;
-            faculty?: string;
-            cohort?: string;
-            bio?: string;
-        };
-        UpdateMyForumPostRequest: {
-            title: string;
-            content: string;
-            topics?: string[];
-        };
-        MyForumPostResponse: {
-            /** Format: uuid */
-            id?: string;
-            title?: string;
-            content?: string;
-            topics?: string[];
-            anonymous?: boolean;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** @enum {string} */
-            status?: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REMOVED";
-            moderationReason?: string;
-        };
-        UpdateMyDocumentRequest: {
-            title: string;
-            description?: string;
-        };
-        MyDocumentResponse: {
-            /** Format: uuid */
-            id?: string;
-            title?: string;
-            description?: string;
-            fileName?: string;
-            categories?: string[];
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            submittedAt?: string;
-            /** @enum {string} */
-            status?: "PENDING_PROCESSING" | "PENDING_REVIEW" | "APPROVED" | "REJECTED";
-            rejectionReason?: string;
         };
         DocumentTaxonomyUpdateRequest: {
             collectionSlugs?: string[];
@@ -2408,6 +2483,9 @@ export interface components {
             reviewedAt?: string;
             rejectionReason?: string;
             removalReason?: string;
+            /** Format: int32 */
+            pageCount?: number;
+            aiSuggestedCollectionNames?: string[];
         };
         MyDirectInviteResponse: {
             /** Format: uuid */
@@ -2415,6 +2493,9 @@ export interface components {
             /** Format: uuid */
             serverId?: string;
             serverName?: string;
+            groupImageUrl?: string;
+            /** Format: int64 */
+            memberCount?: number;
             invitedBy?: string;
             /** @enum {string} */
             status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
@@ -2426,6 +2507,7 @@ export interface components {
             userId?: string;
             fullName?: string;
             email?: string;
+            avatarUrl?: string;
         };
         TaxonomyListResponseTagResponse: {
             items?: components["schemas"]["TagResponse"][];
@@ -2444,6 +2526,8 @@ export interface components {
             /** Format: uuid */
             senderUserId?: string;
             contentText?: string;
+            /** @enum {string} */
+            messageType?: "USER" | "CALL_STARTED" | "CALL_ENDED";
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -2458,15 +2542,59 @@ export interface components {
             nextCursor?: string;
             hasMore?: boolean;
         };
+        ChatMessageSearchResponse: {
+            items?: components["schemas"]["ChatMessageHistoryItem"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            hasMore?: boolean;
+        };
         ServerMemberResponse: {
             /** Format: uuid */
             userId?: string;
             fullName?: string;
+            avatarUrl?: string;
             /** @enum {string} */
             role?: "OWNER" | "MEMBER";
             isOwner?: boolean;
+            online?: boolean;
             /** Format: date-time */
             joinedAt?: string;
+        };
+        ServerMediaSummaryResponse: {
+            /** Format: int64 */
+            imageCount?: number;
+            /** Format: int64 */
+            fileCount?: number;
+            /** Format: int64 */
+            linkCount?: number;
+        };
+        ServerSharedLinkItemResponse: {
+            /** Format: uuid */
+            messageId?: string;
+            /** Format: uuid */
+            senderUserId?: string;
+            url?: string;
+            title?: string;
+            /** @enum {string} */
+            linkedContentType?: "DOCUMENT" | "FORUM_POST";
+            /** Format: uuid */
+            linkedContentId?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        ServerSharedLinkPageResponse: {
+            items?: components["schemas"]["ServerSharedLinkItemResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            hasMore?: boolean;
         };
         InviteLinkResponse: {
             /** Format: uuid */
@@ -2479,6 +2607,19 @@ export interface components {
             expiresAt?: string;
             /** @enum {string} */
             status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
+        };
+        ServerDirectInviteResponse: {
+            /** Format: uuid */
+            inviteId?: string;
+            /** Format: uuid */
+            recipientUserId?: string;
+            recipientFullName?: string;
+            recipientEmail?: string;
+            recipientAvatarUrl?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
+            /** Format: date-time */
+            createdAt?: string;
         };
         ActiveCallResponse: {
             /** Format: uuid */
@@ -2500,6 +2641,32 @@ export interface components {
             /** Format: uuid */
             userId?: string;
             fullName?: string;
+            avatarUrl?: string;
+        };
+        ServerAttachmentItemResponse: {
+            /** Format: uuid */
+            mediaId?: string;
+            /** Format: uuid */
+            messageId?: string;
+            /** Format: uuid */
+            senderUserId?: string;
+            url?: string;
+            fileName?: string;
+            mimeType?: string;
+            /** Format: int32 */
+            sizeBytes?: number;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        ServerAttachmentPageResponse: {
+            items?: components["schemas"]["ServerAttachmentItemResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            hasMore?: boolean;
         };
         ServerStatusCountResponse: {
             /** @enum {string} */
@@ -2512,53 +2679,10 @@ export interface components {
             page?: number;
             /** Format: int32 */
             size?: number;
+            tab?: string;
         };
         NotificationListResponse: {
             notifications?: components["schemas"]["NotificationResponse"][];
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            /** Format: int64 */
-            totalElements?: number;
-            /** Format: int32 */
-            totalPages?: number;
-        };
-        UnreadNotificationCountResponse: {
-            /** Format: int64 */
-            unreadCount?: number;
-        };
-        MyForumPostListRequest: {
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            keyword?: string;
-            /** @enum {string} */
-            status?: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REMOVED";
-        };
-        MyForumPostPageResponse: {
-            posts?: components["schemas"]["MyForumPostResponse"][];
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            /** Format: int64 */
-            totalElements?: number;
-            /** Format: int32 */
-            totalPages?: number;
-        };
-        MyDocumentListRequest: {
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            keyword?: string;
-            /** @enum {string} */
-            status?: "PENDING_PROCESSING" | "PENDING_REVIEW" | "APPROVED" | "REJECTED";
-        };
-        MyDocumentPageResponse: {
-            documents?: components["schemas"]["MyDocumentResponse"][];
             /** Format: int32 */
             page?: number;
             /** Format: int32 */
@@ -2573,6 +2697,10 @@ export interface components {
             serverId?: string;
             serverName?: string;
             groupImageUrl?: string;
+            description?: string;
+            /** Format: int64 */
+            memberCount?: number;
+            inviterName?: string;
             /** @enum {string} */
             status?: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
             /** Format: date-time */
@@ -2581,6 +2709,16 @@ export interface components {
             maxUses?: number;
             /** Format: int32 */
             useCount?: number;
+        };
+        HomeActiveCallResponse: {
+            /** Format: uuid */
+            callSessionId?: string;
+            /** Format: uuid */
+            serverId?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: int32 */
+            participantCount?: number;
         };
         HomeActivityResponse: {
             /** Format: uuid */
@@ -2595,9 +2733,18 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        HomeOnlinePersonResponse: {
+            /** Format: uuid */
+            userId?: string;
+            fullName?: string;
+            avatarUrl?: string;
+            online?: boolean;
+        };
         HomeOverviewResponse: {
             callingServerIds?: string[];
             recentActivities?: components["schemas"]["HomeActivityResponse"][];
+            onlinePeople?: components["schemas"]["HomeOnlinePersonResponse"][];
+            activeCalls?: components["schemas"]["HomeActiveCallResponse"][];
         };
         HealthResponse: {
             message?: string;
@@ -2616,6 +2763,7 @@ export interface components {
             topics?: string[];
             /** @enum {string} */
             sort?: "NEWEST" | "ACTIVE" | "TOP";
+            unanswered?: boolean;
         };
         ForumPostPageResponse: {
             items?: components["schemas"]["ForumPostSummaryResponse"][];
@@ -2636,6 +2784,7 @@ export interface components {
             topics?: string[];
             anonymous?: boolean;
             authorName?: string;
+            authorAvatarUrl?: string;
             mine?: boolean;
             /** Format: int64 */
             commentCount?: number;
@@ -2643,12 +2792,59 @@ export interface components {
             lastActivityAt?: string;
             /** Format: date-time */
             createdAt?: string;
+            coverImageUrl?: string;
+            coverPosition?: string;
+            reactions?: components["schemas"]["ForumReactionSummaryResponse"];
         };
         ForumCommentListResponse: {
             comments?: components["schemas"]["ForumCommentResponse"][];
             /** Format: int64 */
             visibleCount?: number;
             mustCommentAnonymously?: boolean;
+        };
+        ForumAuthorProfileResponse: {
+            anonymous?: boolean;
+            displayName?: string;
+            /** Format: uuid */
+            userId?: string;
+            fullName?: string;
+            avatarUrl?: string;
+            /** Format: int64 */
+            approvedPostCount?: number;
+            /** Format: int64 */
+            visibleCommentCount?: number;
+        };
+        MyForumPostPageResponse: {
+            items?: components["schemas"]["MyForumPostResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        MyForumPostResponse: {
+            /** Format: uuid */
+            id?: string;
+            title?: string;
+            excerpt?: string;
+            topics?: string[];
+            anonymous?: boolean;
+            /** @enum {string} */
+            status?: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REMOVED";
+            moderationReason?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        ForumPostStatusCountResponse: {
+            /** @enum {string} */
+            status?: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REMOVED";
+            /** Format: int64 */
+            count?: number;
         };
         PublicDocumentResponse: {
             /** Format: uuid */
@@ -2664,6 +2860,11 @@ export interface components {
             tagSlugs?: string[];
             /** Format: date-time */
             publishedAt?: string;
+            /** Format: int32 */
+            pageCount?: number;
+            /** Format: int64 */
+            downloadCount?: number;
+            uploaderName?: string;
         };
         PublicDocumentDownloadResponse: {
             downloadUrl?: string;
@@ -2701,12 +2902,6 @@ export interface components {
             totalElements?: number;
             /** Format: int32 */
             totalPages?: number;
-        };
-        ForumPostStatusCountResponse: {
-            /** @enum {string} */
-            status?: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REMOVED";
-            /** Format: int64 */
-            count?: number;
         };
         DocumentPreviewResponse: {
             /** Format: uuid */
@@ -3415,6 +3610,32 @@ export interface operations {
             };
         };
     };
+    list: {
+        parameters: {
+            query?: {
+                kind?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ServerAttachmentPageResponse"];
+                };
+            };
+        };
+    };
     upload: {
         parameters: {
             query?: never;
@@ -3466,50 +3687,6 @@ export interface operations {
             };
         };
     };
-    requestPasswordChangeOtp: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestPasswordChangeOtpRequest"];
-            };
-        };
-        responses: {
-            /** @description Accepted */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    confirmPasswordChangeOtp: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConfirmPasswordChangeOtpRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     requestEmailChange: {
         parameters: {
             query?: never;
@@ -3532,7 +3709,7 @@ export interface operations {
             };
         };
     };
-    updateAvatar: {
+    uploadCover: {
         parameters: {
             query?: never;
             header?: never;
@@ -3547,6 +3724,73 @@ export interface operations {
                 };
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    deleteCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    uploadAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    deleteAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -3739,7 +3983,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    list_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3788,6 +4032,33 @@ export interface operations {
         };
     };
     upload_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumMediaUploadResponse"];
+                };
+            };
+        };
+    };
+    upload_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -4557,6 +4828,26 @@ export interface operations {
             };
         };
     };
+    markAllAsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UnreadNotificationCountResponse"];
+                };
+            };
+        };
+    };
     getMe: {
         parameters: {
             query?: never;
@@ -4597,98 +4888,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeResponse"];
-                };
-            };
-        };
-    };
-    deleteMyPost: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                postId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    updateMyPost: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                postId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateMyForumPostRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MyForumPostResponse"];
-                };
-            };
-        };
-    };
-    deleteMyDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    updateMyDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateMyDocumentRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MyDocumentResponse"];
                 };
             };
         };
@@ -5016,6 +5215,32 @@ export interface operations {
             };
         };
     };
+    search_1: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChatMessageSearchResponse"];
+                };
+            };
+        };
+    };
     listMembers: {
         parameters: {
             query?: never;
@@ -5034,6 +5259,75 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ServerMemberResponse"][];
+                };
+            };
+        };
+    };
+    getMediaSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ServerMediaSummaryResponse"];
+                };
+            };
+        };
+    };
+    listLinks: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ServerSharedLinkPageResponse"];
+                };
+            };
+        };
+    };
+    getServerPendingDirectInvites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ServerDirectInviteResponse"][];
                 };
             };
         };
@@ -5166,50 +5460,6 @@ export interface operations {
             };
         };
     };
-    listMyPosts: {
-        parameters: {
-            query: {
-                request: components["schemas"]["MyForumPostListRequest"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MyForumPostPageResponse"];
-                };
-            };
-        };
-    };
-    listMyDocuments: {
-        parameters: {
-            query: {
-                request: components["schemas"]["MyDocumentListRequest"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MyDocumentPageResponse"];
-                };
-            };
-        };
-    };
     getInviteLinkDetails: {
         parameters: {
             query?: never;
@@ -5228,6 +5478,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["InviteLinkDetailsResponse"];
+                };
+            };
+        };
+    };
+    myServers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: string[];
+                    };
                 };
             };
         };
@@ -5376,6 +5648,28 @@ export interface operations {
             };
         };
     };
+    authorProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumAuthorProfileResponse"];
+                };
+            };
+        };
+    };
     listMine_1: {
         parameters: {
             query: {
@@ -5398,13 +5692,34 @@ export interface operations {
             };
         };
     };
-    search_1: {
+    myStatusCounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumPostStatusCountResponse"][];
+                };
+            };
+        };
+    };
+    search_2: {
         parameters: {
             query?: {
                 query?: string;
                 collectionSlug?: string;
                 tagSlug?: string;
                 limit?: number;
+                sort?: string;
             };
             header?: never;
             path?: never;
@@ -5445,6 +5760,28 @@ export interface operations {
             };
         };
     };
+    getPreviewUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicDocumentDownloadResponse"];
+                };
+            };
+        };
+    };
     getDownloadUrl: {
         parameters: {
             query?: never;
@@ -5463,6 +5800,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PublicDocumentDownloadResponse"];
+                };
+            };
+        };
+    };
+    preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StreamingResponseBody"];
                 };
             };
         };
@@ -5575,7 +5934,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query: {
                 request: components["schemas"]["AdminForumPostListRequest"];
@@ -5659,7 +6018,7 @@ export interface operations {
             };
         };
     };
-    preview: {
+    preview_1: {
         parameters: {
             query?: never;
             header?: never;

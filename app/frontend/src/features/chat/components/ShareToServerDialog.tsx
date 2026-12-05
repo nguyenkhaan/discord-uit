@@ -68,13 +68,13 @@ export function ShareToServerDialog({
                     <>
                         <Button
                             onClick={onClose}
-                            size="compact"
+                            size="md"
                             variant="secondary"
                         >
                             Đóng
                         </Button>
                         <Link
-                            className={buttonVariants({ size: 'compact' })}
+                            className={buttonVariants({ size: 'md' })}
                             to={`/servers/${shareMutation.variables.serverId}`}
                         >
                             Mở server
@@ -85,7 +85,7 @@ export function ShareToServerDialog({
                         <Button
                             disabled={shareMutation.isPending}
                             onClick={onClose}
-                            size="compact"
+                            size="md"
                             variant="secondary"
                         >
                             Hủy
@@ -93,7 +93,7 @@ export function ShareToServerDialog({
                         <Button
                             disabled={!serverId || shareMutation.isPending}
                             onClick={share}
-                            size="compact"
+                            size="md"
                         >
                             {shareMutation.isPending
                                 ? 'Đang gửi...'
@@ -110,39 +110,39 @@ export function ShareToServerDialog({
         >
             {shareMutation.isSuccess ? (
                 <p
-                    className="flex items-center gap-2 text-body text-heading"
+                    className="flex items-center gap-2 text-body text-strong"
                     role="status"
                 >
                     <CheckCircle2
                         aria-hidden="true"
-                        className="size-5 shrink-0 text-feedback-success"
+                        className="size-5 shrink-0 text-pos"
                     />
                     Đã chia sẻ “{title}” vào {sharedTo?.name ?? 'server'}.
                 </p>
             ) : (
                 <div className="space-y-3">
-                    <p className="line-clamp-2 font-semibold text-heading">
+                    <p className="line-clamp-2 font-semibold text-strong">
                         “{title}”
                     </p>
                     {serversQuery.isPending ? (
                         <div
                             aria-busy="true"
-                            className="h-24 animate-pulse rounded-lg bg-surface-subtle"
+                            className="h-24 animate-pulse rounded-lg bg-raised"
                         />
                     ) : serversQuery.isError ? (
                         <p
-                            className="text-body-sm text-feedback-danger"
+                            className="text-label text-neg"
                             role="alert"
                         >
                             Không tải được danh sách server.
                         </p>
                     ) : servers.length === 0 ? (
-                        <p className="text-body-sm text-muted">
+                        <p className="text-label text-muted">
                             Bạn chưa tham gia server nào đang hoạt động.
                         </p>
                     ) : (
                         <fieldset>
-                            <legend className="mb-1.5 text-sm font-semibold text-heading">
+                            <legend className="mb-1.5 text-sm font-semibold text-strong">
                                 Chọn server
                             </legend>
                             <div className="max-h-56 space-y-1 overflow-y-auto">
@@ -151,8 +151,8 @@ export function ShareToServerDialog({
                                         className={cn(
                                             'flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm transition-colors',
                                             serverId === server.id
-                                                ? 'border-brand bg-brand-subtle'
-                                                : 'border-line-subtle hover:bg-surface-subtle'
+                                                ? 'border-accent bg-accent-soft'
+                                                : 'border-rule hover:bg-raised'
                                         )}
                                         key={server.id}
                                     >
@@ -166,7 +166,7 @@ export function ShareToServerDialog({
                                             }
                                             type="radio"
                                         />
-                                        <span className="truncate font-medium text-heading">
+                                        <span className="truncate font-medium text-strong">
                                             {server.name}
                                         </span>
                                     </label>
@@ -176,13 +176,13 @@ export function ShareToServerDialog({
                     )}
                     <div>
                         <label
-                            className="mb-1.5 block text-sm font-semibold text-heading"
+                            className="mb-1.5 block text-sm font-semibold text-strong"
                             htmlFor={noteId}
                         >
                             Lời nhắn (không bắt buộc)
                         </label>
                         <textarea
-                            className="block min-h-20 w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-body outline-none focus:border-brand focus:ring-3 focus:ring-focus/20"
+                            className="block min-h-20 w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-body outline-none focus:border-accent focus:ring-3 focus:ring-accent/20"
                             disabled={shareMutation.isPending}
                             id={noteId}
                             maxLength={MAX_CHAT_MESSAGE_LENGTH}
@@ -193,7 +193,7 @@ export function ShareToServerDialog({
                     </div>
                     {shareMutation.isError && (
                         <p
-                            className="rounded-lg bg-danger-subtle px-3 py-2 text-body-sm text-feedback-danger"
+                            className="rounded-lg bg-neg-bg px-3 py-2 text-label text-neg"
                             role="alert"
                         >
                             {getApiErrorMessage(

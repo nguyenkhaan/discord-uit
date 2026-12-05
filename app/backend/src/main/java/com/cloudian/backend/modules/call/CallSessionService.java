@@ -1,34 +1,44 @@
 
 package com.cloudian.backend.modules.call;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.cloudian.backend.commons.enums.ServerMemberRole;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import com.cloudian.backend.commons.enums.CallEventType;
 import com.cloudian.backend.commons.enums.CallStatus;
+import com.cloudian.backend.commons.enums.ChatMessageType;
 import com.cloudian.backend.commons.enums.ServerStatus;
 import com.cloudian.backend.exceptions.ApiException;
 import com.cloudian.backend.models.CallParticipation;
 import com.cloudian.backend.models.CallSession;
+import com.cloudian.backend.models.ChatMessage;
 import com.cloudian.backend.models.Server;
 import com.cloudian.backend.models.UserAccount;
+import com.cloudian.backend.modules.chat.RealtimeGatewayClient;
+import com.cloudian.backend.modules.realtime.dto.RealtimeChatMessageResponse;
 import com.cloudian.backend.repositories.CallParticipationRepository;
 import com.cloudian.backend.repositories.CallSessionRepository;
+import com.cloudian.backend.repositories.ChatMessageRepository;
 import com.cloudian.backend.repositories.ServerMembershipRepository;
 import com.cloudian.backend.repositories.ServerRepository;
 import com.cloudian.backend.repositories.UserAccountRepository;
-import com.cloudian.backend.commons.enums.CallEventType;
-import lombok.RequiredArgsConstructor;
 
-@RequiredArgsConstructor
 @Service
 public class CallSessionService {
         public static final int MAX_PARTICIPANTS = 30;
+
+        private static final Logger log = LoggerFactory.getLogger(CallSessionService.class);
 
         private final CallSessionRepository callSessionRepository;
         private final CallParticipationRepository callParticipationRepository;
@@ -36,6 +46,46 @@ public class CallSessionService {
         private final ServerMembershipRepository serverMembershipRepository;
         private final UserAccountRepository userAccountRepository;
         private final CallEventService callEventService;
+        private final ChatMessageRepository chatMessageRepository;
+        private final RealtimeGatewayClient realtimeGatewayClient;
+
+        public CallSessionService(
+                        CallSessionRepository callSessionRepository,
+                        CallParticipationRepository callParticipationRepository,
+                        ServerRepository serverRepository,
+                        ServerMembershipRepository serverMembershipRepository,
+                        UserAccountRepository userAccountRepository,
+                        CallEventService callEventService) {
+                this(
+                                callSessionRepository,
+                                callParticipationRepository,
+                                serverRepository,
+                                serverMembershipRepository,
+                                userAccountRepository,
+                                callEventService,
+                                null,
+                                null);
+        }
+
+        @Autowired
+        public CallSessionService(
+                        CallSessionRepository callSessionRepository,
+                        CallParticipationRepository callParticipationRepository,
+                        ServerRepository serverRepository,
+                        ServerMembershipRepository serverMembershipRepository,
+                        UserAccountRepository userAccountRepository,
+                        CallEventService callEventService,
+                        ChatMessageRepository chatMessageRepository,
+                        RealtimeGatewayClient realtimeGatewayClient) {
+                this.callSessionRepository = callSessionRepository;
+                this.callParticipationRepository = callParticipationRepository;
+                this.serverRepository = serverRepository;
+                this.serverMembershipRepository = serverMembershipRepository;
+                this.userAccountRepository = userAccountRepository;
+                this.callEventService = callEventService;
+                this.chatMessageRepository = chatMessageRepository;
+                this.realtimeGatewayClient = realtimeGatewayClient;
+        }
 
         /**
          * Starts a new call in a server.
@@ -94,6 +144,11 @@ public class CallSessionService {
                 callSession.setStartedAt(now);
 
                 CallSession savedSession = callSessionRepository.save(callSession);
+                recordCallSystemMessage(
+                                savedSession,
+                                ChatMessageType.CALL_STARTED,
+                                "Cuộc gọi đã bắt đầu",
+                                now);
 
                 // 6. The user who starts the call is also its first participant.
                 return savedSession;
@@ -230,6 +285,14 @@ public class CallSessionService {
                 }
 
                 callSessionRepository.save(callSession);
+
+                if (remainingParticipants == 0) {
+                        recordCallSystemMessage(
+                                        callSession,
+                                        ChatMessageType.CALL_ENDED,
+                                        formatCallEndedText(callSession.getStartedAt(), now),
+                                        now);
+                }
         }
 
         /**
@@ -277,6 +340,12 @@ public class CallSessionService {
                 callSession.setEndedAt(now);
 
                 callSessionRepository.save(callSession);
+
+                recordCallSystemMessage(
+                                callSession,
+                                ChatMessageType.CALL_ENDED,
+                                formatCallEndedText(callSession.getStartedAt(), now),
+                                now);
         }
 
 
@@ -684,6 +753,11 @@ public class CallSessionService {
                         callSession.setEndedAt(leftAt);
                         callSession.setActiveScreenSharer(null);
                         callSessionRepository.save(callSession);
+                        recordCallSystemMessage(
+                                        callSession,
+                                        ChatMessageType.CALL_ENDED,
+                                        formatCallEndedText(callSession.getStartedAt(), leftAt),
+                                        leftAt);
                 }
         }
 
@@ -734,6 +808,12 @@ public class CallSessionService {
                 callSession.setActiveScreenSharer(null);
 
                 callSessionRepository.save(callSession);
+
+                recordCallSystemMessage(
+                                callSession,
+                                ChatMessageType.CALL_ENDED,
+                                formatCallEndedText(callSession.getStartedAt(), now),
+                                now);
         }
 
         /**
@@ -813,5 +893,73 @@ public class CallSessionService {
                 participation.setJoinedAt(joinedAt);
 
                 callParticipationRepository.save(participation);
+        }
+
+        private void recordCallSystemMessage(
+                        CallSession callSession,
+                        ChatMessageType messageType,
+                        String contentText,
+                        Instant createdAt) {
+                if (chatMessageRepository == null || callSession == null) {
+                        return;
+                }
+                if (callSession.getServer() == null || callSession.getCoordinator() == null) {
+                        return;
+                }
+                ChatMessage message = new ChatMessage();
+                message.setServer(callSession.getServer());
+                message.setSender(callSession.getCoordinator());
+                message.setClientRequestId(UUID.randomUUID());
+                message.setMessageType(messageType);
+                message.setContentText(contentText);
+                message.setCreatedAt(createdAt != null ? createdAt : Instant.now());
+
+                ChatMessage saved = chatMessageRepository.save(message);
+                if (saved == null) {
+                        return;
+                }
+                broadcastAfterCommit(RealtimeChatMessageResponse.from(saved));
+        }
+
+        private void broadcastAfterCommit(RealtimeChatMessageResponse dto) {
+                if (realtimeGatewayClient == null) {
+                        return;
+                }
+                Runnable send = () -> {
+                        try {
+                                realtimeGatewayClient.notifyChatCreated(dto);
+                        } catch (RuntimeException exception) {
+                                log.warn(
+                                                "Could not broadcast call system message. serverId={}, messageId={}",
+                                                dto.serverId(),
+                                                dto.messageId(),
+                                                exception);
+                        }
+                };
+                if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                        TransactionSynchronizationManager.registerSynchronization(
+                                        new TransactionSynchronization() {
+                                                @Override
+                                                public void afterCommit() {
+                                                        send.run();
+                                                }
+                                        });
+                } else {
+                        send.run();
+                }
+        }
+
+        static String formatCallEndedText(Instant startedAt, Instant endedAt) {
+                if (startedAt == null || endedAt == null) {
+                        return "Cuộc gọi đã kết thúc";
+                }
+                long seconds = Math.max(0L, Duration.between(startedAt, endedAt).getSeconds());
+                long hours = seconds / 3600;
+                long minutes = (seconds % 3600) / 60;
+                long secs = seconds % 60;
+                String formatted = hours > 0
+                                ? String.format("%02d:%02d:%02d", hours, minutes, secs)
+                                : String.format("%02d:%02d", minutes, secs);
+                return "Cuộc gọi đã kết thúc · " + formatted;
         }
 }

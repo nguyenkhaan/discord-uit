@@ -1,16 +1,34 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
-import { privateClient } from '@/api/client';
+import { privateClient, publicClient } from '@/api/client';
 import {
+    reviewAdminSubmission,
     updateAdminDocument,
     validateDocumentFile,
+    getPublicDocumentFile,
 } from '@/features/documents/document.service';
 
 const originalPrivatePatch = privateClient.patch;
+const originalPrivatePost = privateClient.post;
+const originalPublicGet = publicClient.get;
 
 afterEach(() => {
     privateClient.patch = originalPrivatePatch;
+    privateClient.post = originalPrivatePost;
+    publicClient.get = originalPublicGet;
+});
+
+describe('public document preview', () => {
+    it('requests a preview token instead of a download token', async () => {
+        let requested = '';
+        publicClient.get = (async (url: string) => {
+            requested = url;
+            throw new Error('stop after URL request');
+        }) as typeof publicClient.get;
+        await assert.rejects(() => getPublicDocumentFile('test'));
+        assert.equal(requested, '/documents/public/test/preview-url');
+    });
 });
 
 describe('document upload validation', () => {
@@ -82,6 +100,35 @@ describe('admin document update service', () => {
             statusChange: { status: 'REJECTED', reason: 'Trùng lặp' },
         });
 
-        assert.deepEqual(calls[0]?.[1], { status: 'REJECTED', reason: 'Trùng lặp' });
+        assert.deepEqual(calls[0]?.[1], {
+            status: 'REJECTED',
+            reason: 'Trùng lặp',
+        });
+    });
+});
+
+describe('admin document review service', () => {
+    it('sends the decision and rejection reason to the review endpoint', async () => {
+        const calls: unknown[][] = [];
+        privateClient.post = (async (...arguments_: unknown[]) => {
+            calls.push(arguments_);
+            return { data: {} };
+        }) as typeof privateClient.post;
+
+        await reviewAdminSubmission({
+            submissionId: 'submission-id',
+            decision: 'REJECTED',
+            rejectionReason: 'Thiếu nguồn tham khảo.',
+        });
+
+        assert.deepEqual(calls, [
+            [
+                '/admin/documents/submissions/submission-id/review',
+                {
+                    decision: 'REJECTED',
+                    rejectionReason: 'Thiếu nguồn tham khảo.',
+                },
+            ],
+        ]);
     });
 });

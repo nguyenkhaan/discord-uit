@@ -78,6 +78,10 @@ public class Document {
     @Column(name = "removal_reason")
     private String removalReason;
 
+    /** Tăng nguyên tử bằng query riêng, không ghi đè từ entity. */
+    @Column(name = "download_count", nullable = false, insertable = false, updatable = false)
+    private long downloadCount;
+
     @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
     private Set<DocumentTag> documentTags = new HashSet<>();
 

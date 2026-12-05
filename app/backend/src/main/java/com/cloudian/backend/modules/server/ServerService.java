@@ -1,7 +1,9 @@
 package com.cloudian.backend.modules.server;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -10,6 +12,7 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,11 +27,13 @@ import com.cloudian.backend.exceptions.StorageException;
 import com.cloudian.backend.models.Server;
 import com.cloudian.backend.models.ServerMembership;
 import com.cloudian.backend.models.UserAccount;
+import com.cloudian.backend.modules.realtime.PresenceService;
 import com.cloudian.backend.modules.server.dto.CreateServerRequest;
 import com.cloudian.backend.modules.server.dto.DeleteServerRequest;
 import com.cloudian.backend.modules.server.dto.ServerMemberResponse;
 import com.cloudian.backend.modules.server.dto.ServerResponse;
 import com.cloudian.backend.modules.server.dto.ServerStatusCountResponse;
+import com.cloudian.backend.modules.user.UserProfileImageService;
 import com.cloudian.backend.repositories.ServerMembershipRepository;
 import com.cloudian.backend.repositories.ServerRepository;
 import com.cloudian.backend.repositories.UserAccountRepository;
@@ -52,12 +57,15 @@ public class ServerService {
 
     private static final String SERVER_IMAGE_FOLDER = "server-images";
     private static final String SERVER_NOT_FOUND_MESSAGE = "Server not found.";
+    private static final int MAX_MEMBER_PREVIEWS = 4;
 
     private final ServerRepository serverRepository;
     private final ServerMembershipRepository serverMembershipRepository;
     private final UserAccountRepository userAccountRepository;
     private final ImageUploadService imageUploadService;
     private final StorageService storageService;
+    private final PresenceService presenceService;
+    private final UserProfileImageService userProfileImageService;
 
     public ServerService(
             ServerRepository serverRepository,
@@ -65,11 +73,32 @@ public class ServerService {
             UserAccountRepository userAccountRepository,
             ImageUploadService imageUploadService,
             StorageService storageService) {
+        this(
+                serverRepository,
+                serverMembershipRepository,
+                userAccountRepository,
+                imageUploadService,
+                storageService,
+                null,
+                null);
+    }
+
+    @Autowired
+    public ServerService(
+            ServerRepository serverRepository,
+            ServerMembershipRepository serverMembershipRepository,
+            UserAccountRepository userAccountRepository,
+            ImageUploadService imageUploadService,
+            StorageService storageService,
+            PresenceService presenceService,
+            UserProfileImageService userProfileImageService) {
         this.serverRepository = serverRepository;
         this.serverMembershipRepository = serverMembershipRepository;
         this.userAccountRepository = userAccountRepository;
         this.imageUploadService = imageUploadService;
         this.storageService = storageService;
+        this.presenceService = presenceService;
+        this.userProfileImageService = userProfileImageService;
     }
 
     @Transactional
@@ -121,6 +150,8 @@ public class ServerService {
                 .toList();
         Map<UUID, Long> memberCounts = serverMembershipRepository.countActiveByServerIds(serverIds).stream()
                 .collect(Collectors.toMap(ServerMemberCount::serverId, ServerMemberCount::totalMember));
+        Map<UUID, Long> onlineCounts = countOnlineByServerIds(serverIds);
+        Map<UUID, List<ServerResponse.MemberPreview>> memberPreviews = loadMemberPreviews(serverIds);
 
         return filteredMemberships.stream()
                 .map(membership -> {
@@ -129,7 +160,9 @@ public class ServerService {
                             server,
                             imageUrl(server.getGroupImageUrl()),
                             membership.getRole(),
-                            memberCounts.getOrDefault(server.getId(), 0L));
+                            memberCounts.getOrDefault(server.getId(), 0L),
+                            onlineCounts.getOrDefault(server.getId(), 0L),
+                            memberPreviews.getOrDefault(server.getId(), List.of()));
                 })
                 .toList();
     }
@@ -158,15 +191,81 @@ public class ServerService {
         ServerMemberRole myRole = serverMembershipRepository.findActiveRole(serverId, userId)
                 .orElseThrow(ServerService::notFound);
         long memberCount = serverMembershipRepository.countByServerIdAndLeftAtIsNull(serverId);
+        long onlineMemberCount = countOnlineByServerIds(List.of(serverId)).getOrDefault(serverId, 0L);
 
-        return ServerResponse.of(server, imageUrl(server.getGroupImageUrl()), myRole, memberCount);
+        return ServerResponse.of(server, imageUrl(server.getGroupImageUrl()), myRole, memberCount, onlineMemberCount);
     }
 
     @Transactional(readOnly = true)
     public List<ServerMemberResponse> listMembers(UUID serverId) {
-        return serverMembershipRepository.findActiveByServerId(serverId).stream()
-                .map(ServerMemberResponse::from)
+        List<ServerMembership> memberships = serverMembershipRepository.findActiveByServerId(serverId);
+        if (memberships.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> onlineIds = presenceService == null
+                ? Set.of()
+                : presenceService.findOnlineUserIds(
+                        memberships.stream().map(m -> m.getUser().getId()).toList());
+        return memberships.stream()
+                .map(membership -> ServerMemberResponse.from(
+                        membership,
+                        avatarUrl(membership.getUser().getAvatarUrl()),
+                        onlineIds.contains(membership.getUser().getId())))
                 .toList();
+    }
+
+    private Map<UUID, Long> countOnlineByServerIds(List<UUID> serverIds) {
+        if (presenceService == null || serverIds.isEmpty()) {
+            return Map.of();
+        }
+        List<ServerMemberUserId> pairs = serverMembershipRepository.findActiveUserIdsByServerIds(serverIds);
+        if (pairs == null || pairs.isEmpty()) {
+            return Map.of();
+        }
+        Set<UUID> onlineUserIds = presenceService.findOnlineUserIds(
+                pairs.stream().map(ServerMemberUserId::userId).toList());
+        if (onlineUserIds.isEmpty()) {
+            return Map.of();
+        }
+        return pairs.stream()
+                .filter(pair -> onlineUserIds.contains(pair.userId()))
+                .collect(Collectors.groupingBy(ServerMemberUserId::serverId, Collectors.counting()));
+    }
+
+    private Map<UUID, List<ServerResponse.MemberPreview>> loadMemberPreviews(List<UUID> serverIds) {
+        if (serverIds.isEmpty()) {
+            return Map.of();
+        }
+        List<ServerMembership> memberships = serverMembershipRepository.findActiveWithUserByServerIds(serverIds);
+        if (memberships == null || memberships.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, List<ServerResponse.MemberPreview>> grouped = new HashMap<>();
+        for (ServerMembership membership : memberships) {
+            UUID sid = membership.getServer().getId();
+            List<ServerResponse.MemberPreview> list = grouped.computeIfAbsent(sid, k -> new ArrayList<>());
+            if (list.size() >= MAX_MEMBER_PREVIEWS) {
+                continue;
+            }
+            UserAccount memberUser = membership.getUser();
+            list.add(new ServerResponse.MemberPreview(
+                    memberUser.getId(),
+                    memberUser.getFullName(),
+                    avatarUrl(memberUser.getAvatarUrl())));
+        }
+        return grouped;
+    }
+
+    private String avatarUrl(String objectKey) {
+        if (userProfileImageService == null || objectKey == null || objectKey.isBlank()) {
+            return null;
+        }
+        try {
+            return userProfileImageService.resolveAvatarUrl(objectKey);
+        } catch (StorageException exception) {
+            LOGGER.warn("Could not create the avatar link for {}", objectKey, exception);
+            return null;
+        }
     }
 
     @Transactional

@@ -5,7 +5,7 @@ import { ChatImageViewer } from '@/features/chat/components/ChatImageViewer';
 import type { SharedChatImage } from '@/features/chat/chat.utils';
 
 /** Số ảnh nhỏ hiện trong panel */
-const MAX_VISIBLE_IMAGES = 9;
+const MAX_VISIBLE_IMAGES = 6;
 
 interface ServerSharedImagesProps {
     images: SharedChatImage[];
@@ -17,7 +17,7 @@ export function ServerSharedImages({ images }: ServerSharedImagesProps) {
 
     if (images.length === 0) {
         return (
-            <p className="text-body-sm text-muted">
+            <p className="text-caption text-faint">
                 Chưa có ảnh nào trong các tin nhắn đã tải.
             </p>
         );
@@ -35,7 +35,7 @@ export function ServerSharedImages({ images }: ServerSharedImagesProps) {
                         <li key={image.key}>
                             <button
                                 aria-label={`Xem ảnh ${image.fileName}`}
-                                className="relative block aspect-square w-full cursor-pointer overflow-hidden rounded-lg border border-line-subtle bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                                className="relative block h-[72px] w-full cursor-pointer overflow-hidden rounded-lg bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                 onClick={() => setViewerIndex(index)}
                                 type="button"
                             >

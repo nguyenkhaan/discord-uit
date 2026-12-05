@@ -17,12 +17,16 @@ interface ChatPanelProps {
     serverName?: string;
     currentUserId?: string;
     getSenderName: (userId: string) => string;
+    getSenderAvatar?: (userId: string) => string | null | undefined;
     /** Lý do khóa ô nhập */
     lockedReason?: string;
+    compact?: boolean;
     /** Người đang xem là owner server */
     isServerOwner: boolean;
     /** Kiểm tra một user có phải owner server không */
     isOwnerUser: (userId: string) => boolean;
+    /** Ghi đè gợi ý trong ô nhập (vd chat trong cuộc gọi). */
+    placeholder?: string;
 }
 
 const CONNECTION_DISABLED_REASON = 'Đang chờ kết nối tới phòng chat...';
@@ -32,9 +36,12 @@ export function ChatPanel({
     serverName,
     currentUserId,
     getSenderName,
+    getSenderAvatar,
     lockedReason,
+    compact = false,
     isServerOwner,
     isOwnerUser,
+    placeholder,
 }: ChatPanelProps) {
     const [replyTarget, setReplyTarget] = useState<ChatReplyView | null>(null);
     // Trạng thái sửa tin
@@ -130,7 +137,7 @@ export function ChatPanel({
     return (
         <section
             aria-label="Khung chat"
-            className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface"
+            className="flex min-h-0 min-w-0 flex-1 flex-col"
         >
             <ChatConnectionBanner
                 onReconnect={chat.reconnect}
@@ -138,6 +145,7 @@ export function ChatPanel({
             />
             <ChatMessageList
                 currentUserId={currentUserId}
+                getSenderAvatar={getSenderAvatar}
                 getSenderName={getSenderName}
                 history={chat.history}
                 isOwnerUser={isOwnerUser}
@@ -150,6 +158,7 @@ export function ChatPanel({
                 serverId={chat.serverId}
             />
             <ChatComposer
+                compact={compact}
                 disabledReason={disabledReason}
                 editError={editError}
                 editTarget={editingMessage}
@@ -165,6 +174,7 @@ export function ChatPanel({
                 }
                 replyTarget={replyTarget}
                 serverName={serverName}
+                placeholder={placeholder}
             />
             {/*Hộp thoại thu hồi */}
             {recallingMessage && (

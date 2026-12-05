@@ -56,7 +56,7 @@ export function ChatRecallDialog({
                     <Button
                         disabled={isPending}
                         onClick={onClose}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         Hủy
@@ -64,7 +64,7 @@ export function ChatRecallDialog({
                     <Button
                         disabled={isPending || !isReasonValid}
                         onClick={handleConfirm}
-                        size="compact"
+                        size="md"
                         variant="danger"
                     >
                         {isPending ? 'Đang thu hồi...' : 'Thu hồi'}
@@ -77,22 +77,22 @@ export function ChatRecallDialog({
             size="sm"
             title="Thu hồi tin nhắn?"
         >
-            <blockquote className="line-clamp-3 break-words rounded-lg border-l-4 border-line bg-surface-subtle px-3 py-2 text-body-sm text-foreground-secondary">
+            <blockquote className="line-clamp-3 break-words rounded-lg border-l-4 border-line bg-raised px-3 py-2 text-label text-default">
                 {preview}
             </blockquote>
 
             {requiresReason && (
                 <div className="mt-4">
                     <label
-                        className="mb-1 block text-body-sm font-semibold text-foreground"
+                        className="mb-1 block text-label font-semibold text-default"
                         htmlFor={reasonId}
                     >
-                        Lý do <span className="text-feedback-danger">*</span>
+                        Lý do <span className="text-neg">*</span>
                     </label>
                     <textarea
                         className={cn(
-                            'block w-full resize-none rounded-lg border border-line bg-surface px-3 py-2 text-body text-foreground outline-none',
-                            'placeholder:text-placeholder focus:border-brand focus:ring-3 focus:ring-focus/20',
+                            'block w-full resize-none rounded-lg border border-line bg-surface px-3 py-2 text-body text-default outline-none',
+                            'placeholder:text-faint focus:border-accent focus:ring-3 focus:ring-accent/20',
                             'disabled:cursor-not-allowed disabled:opacity-60'
                         )}
                         disabled={isPending}
@@ -110,7 +110,7 @@ export function ChatRecallDialog({
             )}
 
             {error && (
-                <p className="mt-3 text-caption text-feedback-danger" role="alert">
+                <p className="mt-3 text-caption text-neg" role="alert">
                     {error}
                 </p>
             )}

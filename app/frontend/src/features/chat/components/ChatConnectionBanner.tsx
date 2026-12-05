@@ -59,10 +59,10 @@ export function ChatConnectionBanner({
     return (
         <div
             className={cn(
-                'flex items-center gap-2 border-b px-4 py-2 text-body-sm',
+                'flex items-center gap-2 border-b px-4 py-2 text-label',
                 banner.tone === 'danger'
-                    ? 'border-feedback-danger-border/30 bg-danger-subtle text-feedback-danger'
-                    : 'border-line-brand bg-brand-subtle text-brand'
+                    ? 'border-neg/30 bg-neg-bg text-neg'
+                    : 'border-accent/25 bg-accent-soft text-accent-ink'
             )}
             role="status"
         >
@@ -78,7 +78,7 @@ export function ChatConnectionBanner({
                 <Button
                     className="min-h-8 px-3 text-xs"
                     onClick={onReconnect}
-                    size="compact"
+                    size="md"
                     variant="secondary"
                 >
                     Thử lại

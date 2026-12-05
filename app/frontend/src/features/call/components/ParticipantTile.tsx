@@ -1,10 +1,16 @@
 import { Crown, Mic, MicOff, Pin, PinOff, ScreenShare } from 'lucide-react';
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { Participant } from 'livekit-client';
 
+import { PlaceholderPic } from '@/components/common/PlaceholderPic';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import { useParticipantMedia } from '@/features/call/hooks/useParticipantMedia';
 import { AudioLevelBars } from '@/features/call/components/AudioLevelBars';
-import { SPEAKING_THRESHOLD, useAudioLevel } from '@/features/call/hooks/useAudioLevel';
+import {
+    SPEAKING_THRESHOLD,
+    useAudioLevel,
+} from '@/features/call/hooks/useAudioLevel';
+import { cn } from '@/lib/utils';
 
 export type TileVariant = 'grid' | 'stage' | 'strip';
 
@@ -18,6 +24,7 @@ interface ParticipantTileProps {
     participant: Participant;
     isLocal: boolean;
     displayName?: string;
+    avatarUrl?: string | null;
     variant?: TileVariant;
     isPinned?: boolean;
     onTogglePin?: () => void;
@@ -30,14 +37,6 @@ interface ParticipantTileProps {
 function getDisplayName(participant: Participant, isLocal: boolean): string {
     if (isLocal) return 'Bạn';
     return participant.name?.trim() || participant.identity;
-}
-
-function getInitials(name: string): string {
-    const parts = name.trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 0) return '?';
-    return parts.length === 1
-        ? parts[0].slice(0, 2).toUpperCase()
-        : `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 export function TilePinButton({
@@ -69,6 +68,7 @@ export function ParticipantTile({
     participant,
     isLocal,
     displayName,
+    avatarUrl,
     variant = 'grid',
     isPinned = false,
     onTogglePin,
@@ -87,9 +87,11 @@ export function ParticipantTile({
     const hasVideo = Boolean(videoTrack) && !media.isCameraMuted;
     const audioTrack = isLocal ? undefined : media.microphoneTrack;
     const micIsEnabled = media.isMicrophoneEnabled;
-    const micLevel = useAudioLevel(media.microphoneTrack?.mediaStreamTrack, micIsEnabled);
+    const micLevel = useAudioLevel(
+        media.microphoneTrack?.mediaStreamTrack,
+        micIsEnabled
+    );
     const isSpeaking = micIsEnabled && micLevel >= SPEAKING_THRESHOLD;
-    const initials = useMemo(() => getInitials(name), [name]);
 
     useEffect(() => {
         const element = videoRef.current;
@@ -113,7 +115,13 @@ export function ParticipantTile({
 
     return (
         <article
-            className={`relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl border bg-slate-900 shadow-lg ${isSpeaking ? 'border-emerald-400 ring-2 ring-emerald-400/60' : isSharingScreen ? 'border-indigo-400/50' : 'border-white/10'} ${TILE_SIZE_CLASS[variant]}`}
+            className={cn(
+                'relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl bg-tile shadow-e1',
+                isSpeaking
+                    ? 'shadow-[0_0_0_3px_var(--accent)]'
+                    : isSharingScreen && 'ring-2 ring-accent/50',
+                TILE_SIZE_CLASS[variant]
+            )}
         >
             {hasVideo ? (
                 <video
@@ -124,17 +132,17 @@ export function ParticipantTile({
                     ref={videoRef}
                 />
             ) : (
-                <div className="flex flex-col items-center gap-3 text-white">
-                    <div
-                        className={`grid place-items-center rounded-full bg-indigo-500/25 font-bold text-indigo-100 ring-1 ring-white/10 ${compact ? 'size-12 text-base' : 'size-20 text-2xl'}`}
-                    >
-                        {initials}
-                    </div>
-                    {!compact && (
-                        <span className="text-sm text-slate-300">
-                            Chưa bật camera
-                        </span>
-                    )}
+                <div className="absolute inset-0 flex items-center justify-center">
+                    <PlaceholderPic
+                        seed={participant.identity}
+                        className="absolute inset-0 h-full w-full"
+                    />
+                    <UserAvatar
+                        name={name}
+                        src={avatarUrl}
+                        size={compact ? 48 : 96}
+                        className="relative"
+                    />
                 </div>
             )}
 
@@ -150,7 +158,7 @@ export function ParticipantTile({
                     )}
                     {isCoordinator && (
                         <span
-                            className="grid size-8 place-items-center rounded-full bg-amber-400/20 text-amber-300"
+                            className="grid size-8 place-items-center rounded-full bg-warn-bg text-warn"
                             title="Người điều phối"
                         >
                             <Crown className="size-4" />
@@ -158,7 +166,7 @@ export function ParticipantTile({
                     )}
                     {isSharingScreen && (
                         <span
-                            className="grid size-8 place-items-center rounded-full bg-indigo-500/30 text-indigo-200"
+                            className="grid size-8 place-items-center rounded-full bg-accent-soft text-accent-ink"
                             title="Đang chia sẻ màn hình"
                         >
                             <ScreenShare className="size-4" />
@@ -179,7 +187,11 @@ export function ParticipantTile({
                     {isLocal ? ' (Bạn)' : ''}
                 </div>
                 <div
-                    aria-label={micIsEnabled ? 'Microphone đang bật' : 'Microphone đang tắt'}
+                    aria-label={
+                        micIsEnabled
+                            ? 'Microphone đang bật'
+                            : 'Microphone đang tắt'
+                    }
                     className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-black/40 px-2.5"
                 >
                     {micIsEnabled ? (
@@ -188,7 +200,7 @@ export function ParticipantTile({
                             <AudioLevelBars level={micLevel} />
                         </>
                     ) : (
-                        <MicOff className="size-4 text-rose-300" />
+                        <MicOff className="size-4 text-neg" />
                     )}
                 </div>
             </div>

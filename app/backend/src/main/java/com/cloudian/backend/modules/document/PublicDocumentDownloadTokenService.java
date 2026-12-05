@@ -32,8 +32,15 @@ public class PublicDocumentDownloadTokenService {
     }
 
     public IssuedToken issue(UUID documentId) {
+        return issue(documentId, Purpose.DOWNLOAD);
+    }
+
+    public IssuedToken issue(UUID documentId, Purpose purpose) {
         Instant expiresAt = Instant.now().plus(ttl);
-        String payload = documentId + ":" + expiresAt.getEpochSecond();
+        // Token tải xuống giữ định dạng cũ "id:exp"; token xem trước thêm hậu tố ":PREVIEW".
+        String payload = purpose == Purpose.PREVIEW
+                ? documentId + ":" + expiresAt.getEpochSecond() + ":" + Purpose.PREVIEW.name()
+                : documentId + ":" + expiresAt.getEpochSecond();
         byte[] payloadBytes = payload.getBytes(StandardCharsets.UTF_8);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(payloadBytes)
                 + "."
@@ -41,7 +48,16 @@ public class PublicDocumentDownloadTokenService {
         return new IssuedToken(token, expiresAt);
     }
 
+    /** Chỉ chấp nhận token tải xuống (tương thích ngược). */
     public UUID verify(String token) {
+        VerifiedToken verified = verifyToken(token);
+        if (verified.purpose() != Purpose.DOWNLOAD) {
+            throw invalidToken();
+        }
+        return verified.documentId();
+    }
+
+    public VerifiedToken verifyToken(String token) {
         try {
             String[] parts = token == null ? new String[0] : token.split("\\.", -1);
             if (parts.length != 2) {
@@ -53,10 +69,18 @@ public class PublicDocumentDownloadTokenService {
                 throw invalidToken();
             }
             String[] fields = new String(payload, StandardCharsets.UTF_8).split(":", -1);
-            if (fields.length != 2 || Long.parseLong(fields[1]) <= Instant.now().getEpochSecond()) {
+            if (fields.length < 2 || fields.length > 3
+                    || Long.parseLong(fields[1]) <= Instant.now().getEpochSecond()) {
                 throw invalidToken();
             }
-            return UUID.fromString(fields[0]);
+            Purpose purpose = Purpose.DOWNLOAD;
+            if (fields.length == 3) {
+                if (!Purpose.PREVIEW.name().equals(fields[2])) {
+                    throw invalidToken();
+                }
+                purpose = Purpose.PREVIEW;
+            }
+            return new VerifiedToken(UUID.fromString(fields[0]), purpose);
         } catch (ApiException exception) {
             throw exception;
         } catch (RuntimeException exception) {
@@ -79,5 +103,13 @@ public class PublicDocumentDownloadTokenService {
     }
 
     public record IssuedToken(String value, Instant expiresAt) {
+    }
+
+    public record VerifiedToken(UUID documentId, Purpose purpose) {
+    }
+
+    public enum Purpose {
+        DOWNLOAD,
+        PREVIEW
     }
 }

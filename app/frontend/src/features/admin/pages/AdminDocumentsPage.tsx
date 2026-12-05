@@ -1,23 +1,19 @@
-import {
-    AlertTriangle,
-    FileText,
-    FolderOpen,
-    Hash,
-    RotateCcw,
-} from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Plus, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/common/Button';
+import { Card } from '@/components/common/Card';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
-import { Tabs } from '@/components/common/Tabs';
-import { AdminPageHeader } from '@/features/admin/components/AdminPageHeader';
-import { AdminTaxonomyFormModal } from '@/features/admin/components/AdminTaxonomyFormModal';
-import { AdminTaxonomyTable } from '@/features/admin/components/AdminTaxonomyTable';
+import { Notice } from '@/components/common/Notice';
 import { Skeleton } from '@/components/common/Skeleton';
+import { AdminCollectionsCard } from '@/features/admin/components/AdminCollectionsCard';
+import { AdminPageHeader } from '@/features/admin/components/AdminPageHeader';
+import { AdminTagsCard } from '@/features/admin/components/AdminTagsCard';
+import { AdminTaxonomyFormModal } from '@/features/admin/components/AdminTaxonomyFormModal';
 import {
     useAdminCollectionsQuery,
     useAdminTagsQuery,
+    useAllAdminTagsQuery,
     useCreateCollectionMutation,
     useCreateTagMutation,
     useDeleteCollectionMutation,
@@ -33,47 +29,61 @@ import type {
 } from '@/features/taxonomy/taxonomy.type';
 import { getTaxonomyErrorMessage } from '@/features/taxonomy/taxonomy.utils';
 import { showToast } from '@/lib/toast';
+import { cn } from '@/lib/utils';
 
 function isCollection(item: TaxonomyItem): item is TaxonomyCollection {
     return 'keywords' in item;
 }
 
+/** Khung chờ giữ đúng bố cục hai bảng của M07. */
 function AdminTaxonomySkeleton() {
     return (
-        <div aria-label="Đang tải taxonomy" className="space-y-6" role="status">
-            <div className="grid gap-3 sm:grid-cols-3">
-                {[0, 1, 2].map((item) => (
-                    <div
-                        className="rounded-xl border border-line-subtle bg-surface p-4 shadow-soft"
-                        key={item}
-                    >
-                        <Skeleton className="h-4 w-24" />
-                        <Skeleton className="mt-3 h-8 w-16" />
-                        <Skeleton className="mt-2 h-3 w-32" />
-                    </div>
-                ))}
-            </div>
-            <section className="overflow-hidden rounded-xl border border-line-subtle bg-surface shadow-soft">
-                <div className="flex items-center justify-between border-b border-line-subtle p-4">
-                    <Skeleton className="h-10 w-48 rounded-lg" />
-                    <Skeleton className="h-10 w-32 rounded-lg" />
-                </div>
-                <div className="space-y-4 p-4">
-                    {[0, 1, 2, 3].map((item) => (
-                        <Skeleton
-                            className="h-14 w-full rounded-lg"
-                            key={item}
-                        />
+        <div
+            aria-label="Đang tải collections và tags"
+            role="status"
+            className="flex flex-col gap-6 xl:flex-row xl:items-start"
+        >
+            {['flex-1', 'xl:w-[460px] xl:shrink-0'].map((width) => (
+                <Card
+                    key={width}
+                    padding="none"
+                    className={cn('flex flex-col gap-3 p-4', width)}
+                >
+                    <Skeleton className="h-5 w-28" />
+                    {[0, 1, 2, 3, 4].map((row) => (
+                        <Skeleton key={row} className="h-9 w-full" />
                     ))}
-                </div>
-            </section>
+                </Card>
+            ))}
         </div>
     );
 }
 
 export default function AdminDocumentsPage() {
-    const collectionsQuery = useAdminCollectionsQuery();
-    const tagsQuery = useAdminTagsQuery();
+    const [collectionPage, setCollectionPage] = useState(0);
+    const [tagPage, setTagPage] = useState(0);
+    const [collectionSearch, setCollectionSearch] = useState('');
+    const [collectionQuery, setCollectionQuery] = useState('');
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            setCollectionPage(0);
+            setCollectionQuery(collectionSearch.trim());
+        }, 300);
+        return () => window.clearTimeout(timer);
+    }, [collectionSearch]);
+    const [tagSearch, setTagSearch] = useState('');
+    const [tagQuery, setTagQuery] = useState('');
+    useEffect(() => {
+        const timer = window.setTimeout(() => { setTagPage(0); setTagQuery(tagSearch.trim()); }, 300);
+        return () => window.clearTimeout(timer);
+    }, [tagSearch]);
+    const collectionsQuery = useAdminCollectionsQuery({
+        page: collectionPage,
+        size: 20,
+        query: collectionQuery,
+    });
+    const tagsQuery = useAdminTagsQuery({ page: tagPage, size: 20, query: tagQuery });
+    const allTagsQuery = useAllAdminTagsQuery();
     const createCollectionMutation = useCreateCollectionMutation();
     const updateCollectionMutation = useUpdateCollectionMutation();
     const deleteCollectionMutation = useDeleteCollectionMutation();
@@ -88,7 +98,6 @@ export default function AdminDocumentsPage() {
         () => tagsQuery.data?.items ?? [],
         [tagsQuery.data?.items]
     );
-    const [activeTab, setActiveTab] = useState<TaxonomyKind>('collection');
     const [modalKind, setModalKind] = useState<TaxonomyKind>('collection');
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<TaxonomyItem | null>(null);
@@ -97,14 +106,6 @@ export default function AdminDocumentsPage() {
 
     const isLoading = collectionsQuery.isLoading || tagsQuery.isLoading;
     const hasLoadError = collectionsQuery.isError || tagsQuery.isError;
-
-    const referencedCount = useMemo(
-        () =>
-            [...collections, ...tags].filter(
-                (item) => item.documentCount > 0 || item.classificationCount > 0
-            ).length,
-        [collections, tags]
-    );
 
     function openCreate(kind: TaxonomyKind) {
         setModalKind(kind);
@@ -169,14 +170,8 @@ export default function AdminDocumentsPage() {
             deleteTarget.documentCount > 0 ||
             deleteTarget.classificationCount > 0;
         if (isReferenced || deleteError) {
-            if (!deleteError) {
-                setDeleteError(
-                    `Không thể xóa ${isCollection(deleteTarget) ? 'collection' : 'tag'} đang được tài liệu hoặc AI sử dụng.`
-                );
-            } else {
-                setDeleteTarget(null);
-                setDeleteError(undefined);
-            }
+            setDeleteTarget(null);
+            setDeleteError(undefined);
             return;
         }
 
@@ -216,126 +211,83 @@ export default function AdminDocumentsPage() {
             : 'tag'
         : 'taxonomy';
 
-    const tabItems = [
-        {
-            value: 'collection' as const,
-            label: 'Collections',
-            icon: FolderOpen,
-            content: (
-                <AdminTaxonomyTable
-                    items={collections}
-                    kind="collection"
-                    onCreate={() => openCreate('collection')}
-                    onDelete={requestDelete}
-                    onEdit={openEdit}
-                    onViewDocuments={(collection) =>
-                        `/admin/documents/list?collection=${collection.slug}`
-                    }
-                />
-            ),
-        },
-        {
-            value: 'tag' as const,
-            label: 'Tags',
-            icon: Hash,
-            content: (
-                <AdminTaxonomyTable
-                    items={tags}
-                    kind="tag"
-                    onCreate={() => openCreate('tag')}
-                    onDelete={requestDelete}
-                    onEdit={openEdit}
-                />
-            ),
-        },
-    ];
-
     return (
         <>
-            <AdminPageHeader
-                action={
-                    <Link
-                        className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-brand px-3 text-sm font-bold text-on-brand transition-colors hover:bg-brand-active focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
-                        to="/admin/documents/list"
-                    >
-                        <FileText aria-hidden="true" className="size-4" />
-                        Danh mục tài liệu
-                    </Link>
-                }
-                description=""
-                title="Quản lý tài liệu"
-            />
+            <div className="flex flex-col xl:h-[calc(100dvh-6.5rem)]">
+                <AdminPageHeader
+                    title="Collections & tags"
+                    description="Quản lý phân loại dùng cho tài liệu và gợi ý AI."
+                    action={
+                        <div className="flex gap-2">
+                            <Button
+                                variant="secondary"
+                                onClick={() => openCreate('tag')}
+                            >
+                                <Plus
+                                    size={16}
+                                    strokeWidth={1.6}
+                                    aria-hidden="true"
+                                />
+                                Thêm tag
+                            </Button>
+                            <Button onClick={() => openCreate('collection')}>
+                                <Plus
+                                    size={16}
+                                    strokeWidth={1.6}
+                                    aria-hidden="true"
+                                />
+                                Thêm collection
+                            </Button>
+                        </div>
+                    }
+                />
 
-            {isLoading ? (
-                <AdminTaxonomySkeleton />
-            ) : hasLoadError ? (
-                <section
-                    aria-live="assertive"
-                    className="p-10 text-center"
-                    role="alert"
-                >
-                    <AlertTriangle
-                        aria-hidden="true"
-                        className="mx-auto size-8 text-feedback-danger"
-                    />
-                    <h2 className="mt-3 font-semibold text-heading">
-                        Không tải được taxonomy
-                    </h2>
-                    <p className="mt-1 text-sm text-foreground-secondary">
-                        Có lỗi xảy ra khi tải dữ liệu. Vui lòng thử lại.
-                    </p>
-                    <Button
-                        className="mt-4"
-                        onClick={retryLoad}
-                        size="compact"
-                        variant="secondary"
-                    >
-                        <RotateCcw aria-hidden="true" className="size-4" />
-                        Thử lại
-                    </Button>
-                </section>
-            ) : (
-                <>
-                    <div className="mb-6 grid gap-3 sm:grid-cols-3">
-                        <div className="rounded-xl border border-line-subtle bg-surface p-4 shadow-soft">
-                            <p className="text-sm text-muted">Collections</p>
-                            <p className="mt-1 text-2xl font-bold text-heading tabular-nums">
-                                {collections.length}
-                            </p>
-                            <p className="mt-1 text-xs text-muted">
-                                Nhóm tài liệu public
-                            </p>
-                        </div>
-                        <div className="rounded-xl border border-line-subtle bg-surface p-4 shadow-soft">
-                            <p className="text-sm text-muted">Tags</p>
-                            <p className="mt-1 text-2xl font-bold text-heading tabular-nums">
-                                {tags.length}
-                            </p>
-                            <p className="mt-1 text-xs text-muted">
-                                Nhãn dùng cho filter
-                            </p>
-                        </div>
-                        <div className="rounded-xl border border-line-subtle bg-surface p-4 shadow-soft">
-                            <p className="text-sm text-muted">
-                                Đang được sử dụng
-                            </p>
-                            <p className="mt-1 text-2xl font-bold text-heading tabular-nums">
-                                {referencedCount}
-                            </p>
-                            <p className="mt-1 text-xs text-muted">
-                                Không thể xóa trực tiếp
-                            </p>
-                        </div>
+                {isLoading ? (
+                    <AdminTaxonomySkeleton />
+                ) : hasLoadError ? (
+                    <Notice tone="neg" className="items-center justify-between">
+                        <span>Không tải được collections và tags.</span>
+                        <Button
+                            onClick={retryLoad}
+                            size="sm"
+                            variant="secondary"
+                        >
+                            <RotateCcw
+                                size={14}
+                                strokeWidth={1.6}
+                                aria-hidden="true"
+                            />
+                            Thử lại
+                        </Button>
+                    </Notice>
+                ) : (
+                    <div className="flex min-h-0 flex-1 flex-col gap-6 xl:flex-row xl:items-start">
+                        <AdminCollectionsCard
+                            collections={collections}
+                            tags={allTagsQuery.data ?? []}
+                            query={collectionSearch}
+                            onQueryChange={setCollectionSearch}
+                            page={collectionPage}
+                            totalElements={collectionsQuery.data?.totalElements ?? 0}
+                            totalPages={collectionsQuery.data?.totalPages ?? 0}
+                            onPageChange={setCollectionPage}
+                            onEdit={openEdit}
+                            onDelete={requestDelete}
+                        />
+                        <AdminTagsCard
+                            tags={tags}
+                            query={tagSearch}
+                            onQueryChange={setTagSearch}
+                            page={tagPage}
+                            totalElements={tagsQuery.data?.totalElements ?? 0}
+                            totalPages={tagsQuery.data?.totalPages ?? 0}
+                            onPageChange={setTagPage}
+                            onEdit={openEdit}
+                            onDelete={requestDelete}
+                        />
                     </div>
-
-                    <Tabs
-                        items={tabItems}
-                        label="Quản lý collections và tags"
-                        onValueChange={setActiveTab}
-                        value={activeTab}
-                    />
-                </>
-            )}
+                )}
+            </div>
 
             <AdminTaxonomyFormModal
                 isOpen={isFormOpen}

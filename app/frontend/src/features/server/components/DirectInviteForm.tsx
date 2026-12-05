@@ -1,24 +1,42 @@
-import { Mail, Search, Send, UserRound } from 'lucide-react';
+import { ChevronRight, Link2, Search } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
+import { Pill } from '@/components/common/Pill';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import {
     useCreateDirectInviteMutation,
+    useInviteLinks,
     useLookupUserMutation,
+    useServerPendingDirectInvites,
 } from '@/features/server/server-invite.hooks';
+import {
+    formatInviteExpiry,
+    getRedeemableInviteLinks,
+} from '@/features/server/server-invite.utils';
 import type { UserLookupResponse } from '@/features/server/server.type';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { showToast } from '@/lib/toast';
 
 interface DirectInviteFormProps {
     serverId: string;
+    /** Chuyển sang tab "Link mời" từ dòng tóm tắt link cuối khung. */
+    onShowLinks?: () => void;
 }
 
-export function DirectInviteForm({ serverId }: DirectInviteFormProps) {
+/** Tab "Mời trực tiếp" (U11): tìm tài khoản theo email rồi gửi lời mời. */
+export function DirectInviteForm({
+    serverId,
+    onShowLinks,
+}: DirectInviteFormProps) {
     const emailId = useId();
     const [email, setEmail] = useState('');
     const [recipient, setRecipient] = useState<UserLookupResponse | null>(null);
+    const [invitedId, setInvitedId] = useState<string | null>(null);
+    const links = useInviteLinks(serverId);
+    const pendingDirectInvites = useServerPendingDirectInvites(serverId);
+    const activeLink = getRedeemableInviteLinks(links.data ?? [])[0];
     const [errorMessage, setErrorMessage] = useState('');
     const lookupUser = useLookupUserMutation();
     const sendInvite = useCreateDirectInviteMutation();
@@ -27,6 +45,7 @@ export function DirectInviteForm({ serverId }: DirectInviteFormProps) {
         setEmail(value);
         // Email đổi thì kết quả tìm cũ không còn đúng
         setRecipient(null);
+        setInvitedId(null);
         setErrorMessage('');
     }
 
@@ -62,8 +81,7 @@ export function DirectInviteForm({ serverId }: DirectInviteFormProps) {
                     showToast(
                         `Đã gửi lời mời tới ${recipient.fullName || recipient.email || 'người dùng'}.`
                     );
-                    setEmail('');
-                    setRecipient(null);
+                    setInvitedId(recipientId);
                 },
                 onError: (error) =>
                     setErrorMessage(
@@ -82,75 +100,142 @@ export function DirectInviteForm({ serverId }: DirectInviteFormProps) {
     }
 
     return (
-        <div className="space-y-4">
-            <form className="space-y-1.5" onSubmit={handleLookup}>
-                <label
-                    className="block text-sm font-semibold text-foreground"
-                    htmlFor={emailId}
-                >
+        <div className="flex flex-col gap-3">
+            <form onSubmit={handleLookup} role="search">
+                <label className="sr-only" htmlFor={emailId}>
                     Email người nhận
                 </label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                    <div className="min-w-0 flex-1">
-                        <Input
-                            autoComplete="off"
-                            id={emailId}
-                            onChange={(event) =>
-                                handleEmailChange(event.target.value)
-                            }
-                            placeholder="vidu@gmail.com"
-                            size="compact"
-                            startIcon={<Mail className="size-4" />}
-                            status={errorMessage ? 'error' : 'default'}
-                            type="email"
-                            value={email}
+                <Input
+                    autoComplete="off"
+                    id={emailId}
+                    onChange={(event) => handleEmailChange(event.target.value)}
+                    placeholder="Tìm theo email tài khoản…"
+                    startIcon={
+                        <Search
+                            size={16}
+                            strokeWidth={1.6}
+                            aria-hidden="true"
                         />
-                    </div>
-                    <Button
-                        disabled={!email.trim() || lookupUser.isPending}
-                        size="compact"
-                        type="submit"
-                        variant="secondary"
-                    >
-                        <Search aria-hidden="true" className="size-4" />
-                        {lookupUser.isPending ? 'Đang tìm...' : 'Tìm'}
-                    </Button>
-                </div>
-                <p className="text-caption text-muted">
-                    Nhập chính xác email tài khoản. Người nhận sẽ thấy lời mời
-                    trong chuông thông báo.
+                    }
+                    status={errorMessage ? 'error' : 'default'}
+                    type="email"
+                    value={email}
+                    aria-describedby={`${emailId}-hint`}
+                />
+                <p
+                    id={`${emailId}-hint`}
+                    className="mt-1.5 text-caption text-faint"
+                >
+                    {lookupUser.isPending
+                        ? 'Đang tìm…'
+                        : 'Nhấn Enter để tìm. Người nhận sẽ thấy lời mời trong mục Thông báo.'}
                 </p>
             </form>
 
             {errorMessage && (
-                <p className="text-sm text-feedback-danger" role="alert">
+                <p className="text-caption text-neg" role="alert">
                     {errorMessage}
                 </p>
             )}
 
             {recipient && (
-                <div className="flex flex-col gap-3 rounded-xl border border-line-subtle bg-surface-subtle p-3 sm:flex-row sm:items-center">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-on-brand">
-                        <UserRound aria-hidden="true" className="size-5" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-heading">
+                <div className="flex items-center gap-3">
+                    <UserAvatar
+                        name={
+                            recipient.fullName ||
+                            recipient.email ||
+                            'Thành viên'
+                        }
+                        src={recipient.avatarUrl}
+                        size={36}
+                    />
+                    <div className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate text-caption font-semibold text-strong">
                             {recipient.fullName || 'Chưa đặt tên'}
-                        </p>
-                        <p className="truncate text-caption text-muted">
+                        </span>
+                        <span className="truncate text-caption text-faint">
                             {recipient.email}
-                        </p>
+                        </span>
                     </div>
-                    <Button
-                        disabled={sendInvite.isPending}
-                        onClick={handleSendInvite}
-                        size="compact"
-                    >
-                        <Send aria-hidden="true" className="size-4" />
-                        {sendInvite.isPending ? 'Đang gửi...' : 'Gửi lời mời'}
-                    </Button>
+                    {invitedId === recipient.userId ? (
+                        <Pill tone="neutral">Đã mời</Pill>
+                    ) : (
+                        <Button
+                            disabled={sendInvite.isPending}
+                            onClick={handleSendInvite}
+                            size="sm"
+                        >
+                            {sendInvite.isPending ? 'Đang gửi…' : 'Mời'}
+                        </Button>
+                    )}
                 </div>
             )}
+
+            {(pendingDirectInvites.data?.length ?? 0) > 0 && (
+                <section
+                    aria-label="Lời mời trực tiếp đang chờ"
+                    className="space-y-2 border-t border-rule pt-3"
+                >
+                    <h3 className="text-caption font-semibold text-muted">
+                        Lời mời đang chờ ({pendingDirectInvites.data!.length})
+                    </h3>
+                    <ul className="max-h-40 space-y-2 overflow-y-auto">
+                        {pendingDirectInvites.data!.map((item) => {
+                            const displayName =
+                                item.recipientFullName ||
+                                item.recipientEmail ||
+                                'Thành viên';
+                            return (
+                                <li
+                                    key={item.inviteId}
+                                    className="flex items-center gap-2.5"
+                                >
+                                    <UserAvatar
+                                        name={displayName}
+                                        src={item.recipientAvatarUrl}
+                                        size={30}
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-caption font-medium text-strong">
+                                            {displayName}
+                                        </p>
+                                        {item.recipientEmail && (
+                                            <p className="truncate text-caption text-faint">
+                                                {item.recipientEmail}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <Pill tone="neutral">Đang chờ</Pill>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+            )}
+
+            <div className="flex items-center gap-2 border-t border-rule pt-3 text-caption text-faint">
+                <Link2 size={16} strokeWidth={1.6} aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate">
+                    {activeLink
+                        ? `Link mời · ${activeLink.useCount ?? 0} / ${activeLink.maxUses ?? 0} lượt · ${formatInviteExpiry(activeLink.expiresAt).toLowerCase()}`
+                        : 'Chưa có link mời đang hoạt động'}
+                </span>
+                {onShowLinks && (
+                    <Button
+                        aria-label="Mở tab link mời"
+                        onClick={onShowLinks}
+                        size="icon"
+                        variant="secondary"
+                        className="size-7"
+                    >
+                        <ChevronRight
+                            size={14}
+                            strokeWidth={1.6}
+                            aria-hidden="true"
+                        />
+                    </Button>
+                )}
+            </div>
         </div>
     );
 }

@@ -11,10 +11,12 @@ import {
     joinServerByInviteLink,
     listInviteLinks,
     listMyDirectInvites,
+    listServerPendingDirectInvites,
     lookupUserByEmail,
     revokeInviteLink,
 } from '@/features/server/server-invite.service';
 import type {
+    CreateDirectInvitePayload,
     CreateInviteLinkPayload,
     RevokeInviteLinkPayload,
 } from '@/features/server/server.type';
@@ -87,7 +89,26 @@ export function useLookupUserMutation() {
 }
 
 export function useCreateDirectInviteMutation() {
-    return useMutation({ mutationFn: createDirectInvite });
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: createDirectInvite,
+        onSettled: (_data, _error, { serverId }: CreateDirectInvitePayload) =>
+            queryClient.invalidateQueries({
+                queryKey: serverKeys.directInvites(serverId),
+            }),
+    });
+}
+
+export function useServerPendingDirectInvites(
+    serverId: string,
+    enabled = true
+) {
+    return useQuery({
+        enabled: enabled && serverId !== '',
+        queryKey: serverKeys.directInvites(serverId),
+        queryFn: () => listServerPendingDirectInvites(serverId),
+    });
 }
 
 export function useMyDirectInvites(enabled = true) {

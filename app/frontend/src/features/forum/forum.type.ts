@@ -15,6 +15,8 @@ export type MyForumPostPage = Schemas['MyForumPostPageResponse'];
 
 export type CreateForumPostRequest = Schemas['CreateForumPostRequest'];
 export type UpdateForumPostRequest = Schemas['UpdateForumPostRequest'];
+export type CreateForumPostInput = Omit<CreateForumPostRequest, 'coverMediaId'> & { coverMediaId?: string | null };
+export type UpdateForumPostInput = Omit<UpdateForumPostRequest, 'coverMediaId'> & { coverMediaId?: string | null };
 
 export type ForumPostStatus = NonNullable<MyForumPost['status']>;
 
@@ -41,6 +43,7 @@ export type AdminForumPost = Schemas['AdminForumPostResponse'];
 export type AdminForumPostDetail = Schemas['AdminForumPostDetailResponse'];
 export type AdminForumPostPage = Schemas['AdminForumPostPageResponse'];
 export type ForumPostStatusCount = Schemas['ForumPostStatusCountResponse'];
+export type ForumAuthorProfile = Schemas['ForumAuthorProfileResponse'];
 export type ModerateForumPostRequest = Schemas['ModerateForumPostRequest'];
 
 /** Xem danh tính tác giả ẩn danh (admin); kết quả không lưu vào cache */
@@ -70,4 +73,5 @@ export interface ForumPostFilter {
     q: string;
     topics: string[];
     sort: ForumPostSort;
+    unanswered?: boolean;
 }

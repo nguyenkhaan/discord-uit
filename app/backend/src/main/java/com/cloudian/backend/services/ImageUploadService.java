@@ -46,10 +46,15 @@ public class ImageUploadService {
     }
 
     public String uploadImage(MultipartFile file, String folder) {
+        return uploadImage(file, folder, maxSizeBytes);
+    }
+
+    public String uploadImage(MultipartFile file, String folder, long customMaxSizeBytes) {
         if (file == null || file.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, EMPTY_FILE_MESSAGE);
         }
-        if (file.getSize() > maxSizeBytes) {
+        long limit = customMaxSizeBytes > 0 ? customMaxSizeBytes : maxSizeBytes;
+        if (file.getSize() > limit) {
             throw new ApiException(HttpStatus.BAD_REQUEST, TOO_LARGE_MESSAGE);
         }
 

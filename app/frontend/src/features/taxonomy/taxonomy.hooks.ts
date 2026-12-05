@@ -15,21 +15,39 @@ import {
     updateTag,
 } from '@/features/taxonomy/taxonomy.service';
 import type { TaxonomyFormValues } from '@/features/taxonomy/taxonomy.type';
+import type { TaxonomyListParams } from '@/features/taxonomy/taxonomy.service';
 import { taxonomyKeys } from '@/features/taxonomy/taxonomy.keys';
 
-export function useAdminCollectionsQuery() {
+export function useAdminCollectionsQuery(params: TaxonomyListParams = { size: 100 }) {
     return useQuery({
-        queryKey: taxonomyKeys.adminCollections({ size: 100 }),
-        queryFn: () => listAdminCollections({ size: 100 }),
+        queryKey: taxonomyKeys.adminCollections(params),
+        queryFn: () => listAdminCollections(params),
         placeholderData: keepPreviousData,
     });
 }
 
-export function useAdminTagsQuery() {
+export function useAdminTagsQuery(params: TaxonomyListParams = { size: 100 }) {
     return useQuery({
-        queryKey: taxonomyKeys.adminTags({ size: 100 }),
-        queryFn: () => listAdminTags({ size: 100 }),
+        queryKey: taxonomyKeys.adminTags(params),
+        queryFn: () => listAdminTags(params),
         placeholderData: keepPreviousData,
+    });
+}
+
+/** Toàn bộ tag (gộp mọi trang), dùng để tra tên tag theo slug ở nơi không phân trang theo tag. */
+export function useAllAdminTagsQuery() {
+    return useQuery({
+        queryKey: taxonomyKeys.allAdminTags(),
+        queryFn: async () => {
+            const size = 100;
+            const first = await listAdminTags({ page: 0, size });
+            const rest = await Promise.all(
+                Array.from({ length: Math.max(first.totalPages - 1, 0) }, (_, index) =>
+                    listAdminTags({ page: index + 1, size })
+                )
+            );
+            return [first, ...rest].flatMap((page) => page.items);
+        },
     });
 }
 

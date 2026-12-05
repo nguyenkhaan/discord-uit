@@ -11,7 +11,7 @@ export function Skeleton({
             {...props}
             aria-hidden="true"
             className={cn(
-                'animate-pulse rounded-md bg-surface-subtle motion-reduce:animate-none',
+                'animate-pulse rounded-md bg-raised motion-reduce:animate-none',
                 className
             )}
         />

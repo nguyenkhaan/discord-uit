@@ -67,3 +67,19 @@ export function getInviteLinkUnavailableReason(
     }
     return 'Link mời này không còn hiệu lực.';
 }
+
+export function getInviteStatus(
+    link: InviteLinkUsage,
+    errorStatus?: number
+): 'expired' | 'revoked' | 'member' | 'unavailable' | null {
+    if (errorStatus === 409) return 'member';
+    if (link.status === 'REVOKED') return 'revoked';
+    if (
+        link.status === 'EXPIRED' ||
+        (link.expiresAt && new Date(link.expiresAt).getTime() <= Date.now())
+    )
+        return 'expired';
+    if (errorStatus === 410 || !isInviteLinkRedeemable(link))
+        return 'unavailable';
+    return null;
+}

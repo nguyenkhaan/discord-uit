@@ -1,6 +1,8 @@
 import { useState } from 'react';
 
 import { Button } from '@/components/common/Button';
+import { Notice } from '@/components/common/Notice';
+import { Skeleton } from '@/components/common/Skeleton';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { ServerMemberItem } from '@/features/server/components/ServerMemberItem';
 import {
@@ -48,10 +50,13 @@ function memberName(member: ServerMemberResponse | undefined): string {
     return member?.fullName || 'thành viên này';
 }
 
-/** Sắp xếp: chủ server trước, sau đó theo tên */
+/** Sắp xếp: chủ server trước, sau đó người đang online, rồi theo tên */
 function sortMembers(members: ServerMemberResponse[]): ServerMemberResponse[] {
     return [...members].sort((a, b) => {
         if (a.isOwner !== b.isOwner) return a.isOwner ? -1 : 1;
+        const aOnline = Boolean(a.online);
+        const bOnline = Boolean(b.online);
+        if (aOnline !== bOnline) return aOnline ? -1 : 1;
         return (a.fullName ?? '').localeCompare(b.fullName ?? '', 'vi');
     });
 }
@@ -87,12 +92,12 @@ export function ServerMembersTab({
 
     if (isLoading) {
         return (
-            <div aria-busy="true" className="space-y-2">
+            <div aria-busy="true" className="flex flex-col gap-2.5">
                 {[0, 1, 2, 3].map((key) => (
-                    <div
-                        className="h-12 animate-pulse rounded-lg bg-surface-subtle"
-                        key={key}
-                    />
+                    <div className="flex items-center gap-2.5" key={key}>
+                        <Skeleton className="size-8 rounded-full" />
+                        <Skeleton className="h-3.5 flex-1" />
+                    </div>
                 ))}
             </div>
         );
@@ -100,21 +105,18 @@ export function ServerMembersTab({
 
     if (isError) {
         return (
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-danger-subtle px-3 py-2.5 text-sm text-feedback-danger">
+            <Notice tone="neg" className="items-center justify-between">
                 <span>Không tải được danh sách thành viên.</span>
-                <Button onClick={onRetry} size="compact" variant="ghost">
+                <Button onClick={onRetry} size="sm" variant="secondary">
                     Thử lại
                 </Button>
-            </div>
+            </Notice>
         );
     }
 
     return (
         <section aria-label="Danh sách thành viên">
-            <p className="mb-2 text-caption font-semibold uppercase tracking-wide text-muted">
-                {members.length} thành viên
-            </p>
-            <ul className="space-y-0.5">
+            <ul className="flex flex-col gap-0.5">
                 {sortMembers(members).map((member) => (
                     <ServerMemberItem
                         canManage={canManage}
@@ -142,7 +144,7 @@ export function ServerMembersTab({
                             : `${memberName(pending?.member)} sẽ có toàn quyền quản lý server như bạn, và không thể hạ quyền lại.`}
                         {mutation.isError && (
                             <span
-                                className="mt-2 block text-feedback-danger"
+                                className="mt-2 block text-neg"
                                 role="alert"
                             >
                                 {getApiErrorMessage(

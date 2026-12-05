@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.cloudian.backend.commons.enums.ServerStatus;
 import com.cloudian.backend.exceptions.ApiException;
 import com.cloudian.backend.models.ChatMessage;
 import com.cloudian.backend.modules.chat.dto.MessageReactionItemResponse;
@@ -43,7 +44,9 @@ public class MessageReactionService {
         requireActiveMember(serverId, userId);
 
         ChatMessage message = loadForUpdate(serverId, messageId);
+        validateServerActive(message);
         validateMessageNotDeleted(message);
+        validateNotSystemMessage(message);
 
         if (!reactIconRepository.existsById(iconId)) {
             throw new ApiException(
@@ -73,7 +76,9 @@ public class MessageReactionService {
         requireActiveMember(serverId, userId);
 
         ChatMessage message = loadForUpdate(serverId, messageId);
+        validateServerActive(message);
         validateMessageNotDeleted(message);
+        validateNotSystemMessage(message);
 
         reactionRepository.deleteReaction(messageId, userId);
 
@@ -137,6 +142,24 @@ public class MessageReactionService {
             throw new ApiException(
                     HttpStatus.CONFLICT,
                     "Message has been deleted.");
+        }
+    }
+
+    private void validateNotSystemMessage(ChatMessage message) {
+        if (message.getMessageType() != null && message.getMessageType().isSystem()) {
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "Cannot react to system messages.");
+        }
+    }
+
+    private void validateServerActive(ChatMessage message) {
+        if (message.getServer() != null
+                && message.getServer().getStatus() != null
+                && message.getServer().getStatus() != ServerStatus.ACTIVE) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "Server is not active.");
         }
     }
 

@@ -1,5 +1,3 @@
-import { CornerUpLeft } from 'lucide-react';
-
 import type { ChatReplyView } from '@/features/chat/chat.type';
 import {
     chatMessageElementId,
@@ -31,23 +29,20 @@ export function ChatReplyQuote({
     return (
         <button
             className={cn(
-                'mb-1 flex max-w-full cursor-pointer flex-col rounded-lg border-l-2 border-line-brand bg-surface-subtle px-2.5 py-1 text-left text-caption transition-colors hover:bg-brand-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                'mb-1 flex max-w-full cursor-pointer flex-col border-l-2 border-control py-0.5 pl-2.5 text-left text-caption text-muted transition-colors hover:text-strong focus-visible:outline-2 focus-visible:outline-accent',
                 isOwn ? 'items-end self-end' : 'items-start self-start'
             )}
             onClick={scrollToOriginal}
             title="Xem tin gốc"
             type="button"
         >
-            <span className="inline-flex items-center gap-1 font-semibold text-muted">
-                <CornerUpLeft aria-hidden="true" className="size-3" />
-                Trả lời {senderName}
-            </span>
             <span
                 className={cn(
-                    'line-clamp-2 break-words text-foreground-secondary',
-                    reply.isDeleted && 'italic text-muted'
+                    'line-clamp-2 break-words',
+                    reply.isDeleted && 'italic'
                 )}
             >
+                <span className="font-semibold">{senderName}:</span>{' '}
                 {getReplyPreviewText(reply)}
             </span>
         </button>

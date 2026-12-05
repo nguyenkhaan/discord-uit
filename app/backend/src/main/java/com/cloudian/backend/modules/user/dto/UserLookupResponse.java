@@ -8,10 +8,19 @@ import com.cloudian.backend.models.UserAccount;
 public record UserLookupResponse(
         UUID userId,
         String fullName,
-        String email
+        String email,
+        String avatarUrl
 ) {
 
+    public UserLookupResponse(UUID userId, String fullName, String email) {
+        this(userId, fullName, email, null);
+    }
+
     public static UserLookupResponse from(UserAccount user) {
-        return new UserLookupResponse(user.getId(), user.getFullName(), user.getEmail());
+        return from(user, null);
+    }
+
+    public static UserLookupResponse from(UserAccount user, String avatarUrl) {
+        return new UserLookupResponse(user.getId(), user.getFullName(), user.getEmail(), avatarUrl);
     }
 }

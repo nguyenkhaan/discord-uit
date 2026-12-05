@@ -1,114 +1,28 @@
-
 package com.cloudian.backend.repositories;
 
+import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.cloudian.backend.commons.enums.DocumentSubmissionStatus;
-import com.cloudian.backend.commons.enums.DocumentVisibilityStatus;
-import com.cloudian.backend.models.Document;
-
 import jakarta.persistence.LockModeType;
+
+import com.cloudian.backend.models.Document;
 
 public interface DocumentRepository extends JpaRepository<Document, UUID> {
 
-    // ===== PROFILE: MY DOCUMENTS =====
-
-    @Query(value = """
-            select d
-            from Document d
-            where d.uploadedBy.id = :userId
-              and d.removedAt is null
-              and d.visibilityStatus <> :removedVisibility
-              and (
-                  lower(d.title) like concat(concat('%', lower(:keyword)), '%')
-                  or lower(coalesce(d.description, '')) like concat(concat('%', lower(:keyword)), '%')
-                  or lower(d.media.fileName) like concat(concat('%', lower(:keyword)), '%')
-              )
-              and (
-                  :status is null
-                  or exists (
-                      select submission.id
-                      from DocumentSubmission submission
-                      where submission.document.id = d.id
-                        and submission.status = :status
-                        and submission.submittedAt = (
-                            select max(latest.submittedAt)
-                            from DocumentSubmission latest
-                            where latest.document.id = d.id
-                        )
-                  )
-                  or (
-                      :status = :pendingProcessing
-                      and not exists (
-                          select submission.id
-                          from DocumentSubmission submission
-                          where submission.document.id = d.id
-                      )
-                  )
-              )
-            """, countQuery = """
-            select count(d)
-            from Document d
-            where d.uploadedBy.id = :userId
-              and d.removedAt is null
-              and d.visibilityStatus <> :removedVisibility
-              and (
-                  lower(d.title) like concat(concat('%', lower(:keyword)), '%')
-                  or lower(coalesce(d.description, '')) like concat(concat('%', lower(:keyword)), '%')
-                  or lower(d.media.fileName) like concat(concat('%', lower(:keyword)), '%')
-              )
-              and (
-                  :status is null
-                  or exists (
-                      select submission.id
-                      from DocumentSubmission submission
-                      where submission.document.id = d.id
-                        and submission.status = :status
-                        and submission.submittedAt = (
-                            select max(latest.submittedAt)
-                            from DocumentSubmission latest
-                            where latest.document.id = d.id
-                        )
-                  )
-                  or (
-                      :status = :pendingProcessing
-                      and not exists (
-                          select submission.id
-                          from DocumentSubmission submission
-                          where submission.document.id = d.id
-                      )
-                  )
-              )
-            """)
-    Page<Document> searchOwnedDocuments(
-            @Param("userId") UUID userId,
-            @Param("keyword") String keyword,
-            @Param("status") DocumentSubmissionStatus status,
-            @Param("pendingProcessing") DocumentSubmissionStatus pendingProcessing,
-            @Param("removedVisibility") DocumentVisibilityStatus removedVisibility,
-            Pageable pageable);
-
-    Optional<Document> findByIdAndUploadedBy_IdAndRemovedAtIsNullAndVisibilityStatusNot(
-            UUID id,
-            UUID uploadedById,
-            DocumentVisibilityStatus visibilityStatus);
-
-    // ===== DEV: DOCUMENT MANAGEMENT =====
-
     boolean existsBySlug(String slug);
+
+    long countByRemovedAtIsNull();
 
     boolean existsBySlugAndIdNot(String slug, UUID documentId);
 
-    Optional<Document> findBySlug(String slug);
+    java.util.Optional<Document> findBySlug(String slug);
 
     @Query(value = """
             select d.id
@@ -140,16 +54,47 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
               and (:query is null or btrim(:query) = ''
                    or to_tsvector('simple', coalesce(d.title, ''))
                       @@ websearch_to_tsquery('simple', :query))
-            order by d.updated_at desc, d.id
+            order by
+              case when :sort = 'name' then lower(d.title) end asc,
+              case when :sort = 'downloads' then d.download_count end desc,
+              d.updated_at desc, d.id
             limit :resultLimit
             """, nativeQuery = true)
-    List<UUID> searchPublicDocumentIds(
+    java.util.List<UUID> searchPublicDocumentIds(
             @Param("query") String query,
             @Param("collectionSlug") String collectionSlug,
             @Param("tagSlug") String tagSlug,
+            @Param("sort") String sort,
             @Param("resultLimit") int resultLimit);
+
+    default java.util.List<UUID> searchPublicDocumentIds(
+            String query,
+            String collectionSlug,
+            String tagSlug,
+            int resultLimit) {
+        return searchPublicDocumentIds(query, collectionSlug, tagSlug, "newest", resultLimit);
+    }
+
+    @Modifying
+    @Query("update Document d set d.downloadCount = d.downloadCount + 1 where d.id = :documentId")
+    int incrementDownloadCount(@Param("documentId") UUID documentId);
+
+    interface UploaderDocumentCount {
+        UUID getUserId();
+
+        long getDocumentCount();
+    }
+
+    @Query("""
+            SELECT d.uploadedBy.id AS userId, COUNT(d.id) AS documentCount
+            FROM Document d
+            WHERE d.uploadedBy.id IN :userIds
+              AND d.removedAt IS NULL
+            GROUP BY d.uploadedBy.id
+            """)
+    List<UploaderDocumentCount> countDocumentsByUploaderIds(@Param("userIds") Collection<UUID> userIds);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select document from Document document where document.id = :documentId")
-    Optional<Document> findByIdForUpdate(@Param("documentId") UUID documentId);
+    java.util.Optional<Document> findByIdForUpdate(@Param("documentId") UUID documentId);
 }

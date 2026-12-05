@@ -12,6 +12,7 @@ import {
     Code,
     CodeXml,
     Heading2,
+    ImagePlus,
     Italic,
     Link2,
     List,
@@ -31,6 +32,8 @@ import {
     MAX_FORUM_TEXT_LENGTH,
 } from '@/features/forum/forum.utils';
 import { cn } from '@/lib/utils';
+import { ForumImage } from '@/features/forum/forum-image.utils';
+import { useRef } from 'react';
 
 interface ForumContentEditorProps {
     labelId: string;
@@ -38,6 +41,7 @@ interface ForumContentEditorProps {
     /** hasText: có chữ (bỏ khoảng trắng) để kiểm tra bài trống */
     onChange: (content: JSONContent, hasText: boolean) => void;
     disabled?: boolean;
+    onUploadImage: (file: File) => Promise<{ mediaId: string; url: string }>;
 }
 
 /** Trình soạn nội dung bài (Tiptap), xuất JSON */
@@ -46,6 +50,7 @@ export function ForumContentEditor({
     initialContent,
     onChange,
     disabled,
+    onUploadImage,
 }: ForumContentEditorProps) {
     const editor = useEditor({
         extensions: [
@@ -62,6 +67,7 @@ export function ForumContentEditor({
                 placeholder: 'Viết nội dung bài viết của bạn ở đây...',
             }),
             CharacterCount.configure({ limit: MAX_FORUM_TEXT_LENGTH }),
+            ForumImage,
         ],
         content: initialContent,
         editable: !disabled,
@@ -70,7 +76,7 @@ export function ForumContentEditor({
                 'aria-labelledby': labelId,
                 'aria-multiline': 'true',
                 role: 'textbox',
-                class: cn(FORUM_PROSE_CLASS, 'min-h-60 px-4 py-3 outline-none'),
+                class: cn(FORUM_PROSE_CLASS, 'min-h-60 py-4 outline-none'),
             },
         },
         onUpdate: ({ editor: current }) =>
@@ -80,14 +86,14 @@ export function ForumContentEditor({
     const characters = useEditorState({
         editor,
         selector: ({ editor: current }) =>
-            current.storage.characterCount.characters(),
+            current?.storage.characterCount.characters() ?? 0,
     });
 
     return (
-        <div className="overflow-hidden rounded-lg border border-line bg-surface focus-within:border-brand focus-within:ring-3 focus-within:ring-focus/20">
-            <EditorToolbar disabled={disabled} editor={editor} />
+        <div>
+            {editor && <EditorToolbar disabled={disabled} editor={editor} onUploadImage={onUploadImage} />}
             <EditorContent editor={editor} />
-            <p className="border-t border-line-subtle px-4 py-1.5 text-right text-caption text-muted">
+            <p className="py-1.5 text-right text-caption text-muted">
                 {characters}/{MAX_FORUM_TEXT_LENGTH}
             </p>
         </div>
@@ -176,17 +182,35 @@ const TOOLBAR_ACTIONS: ToolbarAction[] = [
 ];
 
 const TOOL_BUTTON_CLASS =
-    'size-9 min-h-9 rounded-md aria-pressed:bg-brand-subtle aria-pressed:text-brand';
+    'size-9 min-h-9 rounded-md aria-pressed:bg-accent-soft aria-pressed:text-accent';
 
 function EditorToolbar({
     editor,
     disabled,
+    onUploadImage,
 }: {
     editor: Editor;
     disabled?: boolean;
+    onUploadImage: (file: File) => Promise<{ mediaId: string; url: string }>;
 }) {
     const [isLinkOpen, setIsLinkOpen] = useState(false);
     const [linkUrl, setLinkUrl] = useState('');
+    const imageInput = useRef<HTMLInputElement>(null);
+    const [imageError, setImageError] = useState('');
+    const [uploading, setUploading] = useState(false);
+
+    async function insertImage(file: File) {
+        setUploading(true);
+        setImageError('');
+        try {
+            const image = await onUploadImage(file);
+            editor.chain().focus().insertContent({ type: 'image', attrs: { src: image.url, mediaId: image.mediaId, alt: file.name } }).run();
+        } catch {
+            setImageError('Không tải được ảnh. Chọn JPG, PNG hoặc WEBP tối đa 5 MB.');
+        } finally {
+            setUploading(false);
+        }
+    }
 
     const state = useEditorState({
         editor,
@@ -214,10 +238,10 @@ function EditorToolbar({
     }
 
     return (
-        <div className="border-b border-line-subtle bg-surface-subtle">
+        <div>
             <div
                 aria-label="Định dạng nội dung"
-                className="flex flex-wrap items-center gap-0.5 px-2 py-1"
+                className="inline-flex flex-wrap items-center gap-1 rounded-[10px] border border-line p-1.5"
                 role="toolbar"
             >
                 {TOOLBAR_ACTIONS.map((action, index) => (
@@ -248,6 +272,18 @@ function EditorToolbar({
                 >
                     <Link2 aria-hidden="true" className="size-4" />
                 </Button>
+                <input ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="Chọn ảnh chèn" onChange={(event) => { const file = event.target.files?.[0]; if (file) void insertImage(file); event.target.value = ''; }} />
+                <Button
+                    aria-label="Chèn ảnh"
+                    className={TOOL_BUTTON_CLASS}
+                    disabled={disabled || uploading}
+                    onClick={() => imageInput.current?.click()}
+                    size="icon"
+                    title="Chèn ảnh"
+                    variant="ghost"
+                >
+                    <ImagePlus aria-hidden="true" className="size-4" />
+                </Button>
                 <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />
                 <Button
                     aria-label="Hoàn tác"
@@ -273,38 +309,43 @@ function EditorToolbar({
                 </Button>
             </div>
 
+            {imageError && <p role="alert" className="text-caption text-neg">{imageError}</p>}
+
             {isLinkOpen && (
-                <form
-                    className="flex flex-wrap items-center gap-2 border-t border-line-subtle px-3 py-2"
-                    onSubmit={applyLink}
-                >
+                <div className="flex flex-wrap items-center gap-2 border-t border-rule px-3 py-2">
                     <label className="sr-only" htmlFor="forum-link-url">
                         Địa chỉ link
                     </label>
                     <input
                         autoFocus
-                        className="min-h-9 min-w-48 flex-1 rounded-md border border-line bg-surface px-2 text-sm outline-none focus:border-brand"
+                        className="min-h-9 min-w-48 flex-1 rounded-md border border-line bg-surface px-2 text-sm outline-none focus:border-accent"
                         id="forum-link-url"
                         onChange={(event) => setLinkUrl(event.target.value)}
                         onKeyDown={(event) => {
                             if (event.key === 'Escape') setIsLinkOpen(false);
+                            if (event.key === 'Enter') applyLink(event);
                         }}
                         placeholder="https://..."
                         type="url"
                         value={linkUrl}
                     />
-                    <Button className="min-h-9" size="compact" type="submit">
+                    <Button
+                        className="min-h-9"
+                        onClick={applyLink}
+                        size="md"
+                        type="button"
+                    >
                         {linkUrl.trim() ? 'Gắn link' : 'Bỏ link'}
                     </Button>
                     <Button
                         className="min-h-9"
                         onClick={() => setIsLinkOpen(false)}
-                        size="compact"
+                        size="md"
                         variant="ghost"
                     >
                         Huỷ
                     </Button>
-                </form>
+                </div>
             )}
         </div>
     );

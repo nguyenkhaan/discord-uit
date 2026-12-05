@@ -36,10 +36,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     // Một bản bộ luật cho các api và quy định về bộ luật
     private static final Map<String, Rule> RULES = Map.of(
-            "/auth/forgot-password", new Rule("forgot-password", 5, Duration.ofMinutes(15)),
-            "/auth/register",        new Rule("register",        5, Duration.ofHours(1)),
-            "/auth/login",           new Rule("login",          10, Duration.ofMinutes(5)),
-            "/auth/reset-password",  new Rule("reset-password", 10, Duration.ofMinutes(15))
+            "/auth/forgot-password", new Rule("forgot-password", 10, Duration.ofMinutes(15)),
+            "/auth/register",        new Rule("register",        10, Duration.ofHours(1)),
+            "/auth/login",           new Rule("login",           20, Duration.ofMinutes(5)),
+            "/auth/reset-password",  new Rule("reset-password",  20, Duration.ofMinutes(15))
     );
 
     private final RedisService redisService;

@@ -52,9 +52,9 @@ export function AdminForumPostDetailModal({
                             {actions.includes('remove') && (
                                 <Button
                                     onClick={() => onAction('remove')}
-                                    size="compact"
+                                    size="md"
                                     variant="ghost"
-                                    className="mr-auto text-feedback-danger hover:bg-danger-subtle hover:text-feedback-danger"
+                                    className="mr-auto text-neg hover:bg-neg-bg hover:text-neg"
                                 >
                                     <Trash2
                                         aria-hidden="true"
@@ -66,7 +66,7 @@ export function AdminForumPostDetailModal({
                             {actions.includes('reject') && (
                                 <Button
                                     onClick={() => onAction('reject')}
-                                    size="compact"
+                                    size="md"
                                     variant="secondary"
                                 >
                                     <X aria-hidden="true" className="size-4" />
@@ -76,7 +76,7 @@ export function AdminForumPostDetailModal({
                             {actions.includes('approve') && (
                                 <Button
                                     onClick={() => onAction('approve')}
-                                    size="compact"
+                                    size="md"
                                 >
                                     <Check
                                         aria-hidden="true"
@@ -99,11 +99,11 @@ export function AdminForumPostDetailModal({
                 {isPending ? (
                     <div
                         aria-busy="true"
-                        className="h-48 animate-pulse rounded-lg bg-surface-subtle"
+                        className="h-48 animate-pulse rounded-lg bg-raised"
                     />
                 ) : isError || !data ? (
                     <p
-                        className="text-body-sm text-feedback-danger"
+                        className="text-label text-neg"
                         role="alert"
                     >
                         Không tải được bài viết.
@@ -128,7 +128,7 @@ export function AdminForumPostDetailModal({
                                 <dt className="text-caption text-muted">
                                     Người đăng
                                 </dt>
-                                <dd className="font-medium text-heading">
+                                <dd className="font-medium text-strong">
                                     {post?.authorName || 'Thành viên'}
                                     {post?.anonymous && (
                                         <span className="ml-1 text-caption text-muted">
@@ -145,7 +145,7 @@ export function AdminForumPostDetailModal({
                                                     label: `Tác giả bài “${post.title ?? ''}”`,
                                                 })
                                             }
-                                            size="compact"
+                                            size="md"
                                             variant="ghost"
                                         >
                                             <UserSearch
@@ -179,7 +179,7 @@ export function AdminForumPostDetailModal({
                                             'Quản trị viên'}{' '}
                                         · {formatDateTime(post.moderatedAt)}
                                         {post.moderationReason && (
-                                            <span className="mt-1 block text-feedback-danger">
+                                            <span className="mt-1 block text-neg">
                                                 Lý do: {post.moderationReason}
                                             </span>
                                         )}
@@ -188,7 +188,7 @@ export function AdminForumPostDetailModal({
                             )}
                         </dl>
                         <ForumTopicTags topics={post?.topics} />
-                        <div className="rounded-lg border border-line-subtle p-4">
+                        <div className="rounded-lg border border-rule p-4">
                             <ForumContentView content={data.content} />
                         </div>
                         <AdminForumPostComments

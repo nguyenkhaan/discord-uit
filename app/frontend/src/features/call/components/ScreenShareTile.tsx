@@ -57,7 +57,7 @@ export function ScreenShareTile({
 
     return (
         <article
-            className={`relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl border border-indigo-400/40 bg-black shadow-lg ${variant === 'stage' ? 'max-h-[70svh]' : ''}`}
+            className={`relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl border border-accent bg-black shadow-lg ${variant === 'stage' ? 'max-h-[70svh]' : ''}`}
         >
             <video
                 autoPlay
@@ -78,7 +78,7 @@ export function ScreenShareTile({
             <div
                 className={`absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/75 to-transparent font-semibold text-white ${compact ? 'px-2 pb-2 pt-6 text-xs' : 'px-4 pb-3 pt-8 text-sm'}`}
             >
-                <ScreenShare className="size-4 shrink-0 text-indigo-300" />
+                <ScreenShare className="size-4 shrink-0 text-accent-ink" />
                 <span className="truncate">
                     {isLocal
                         ? 'Bạn đang chia sẻ màn hình'

@@ -97,7 +97,7 @@ export function AdminForumDecisionDialog({
                     <Button
                         disabled={isPending}
                         onClick={close}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         Hủy
@@ -105,7 +105,7 @@ export function AdminForumDecisionDialog({
                     <Button
                         disabled={isPending}
                         onClick={confirm}
-                        size="compact"
+                        size="md"
                         variant={copy.tone}
                     >
                         {isPending ? 'Đang xử lý...' : copy.confirm}
@@ -120,26 +120,26 @@ export function AdminForumDecisionDialog({
         >
             <div className="space-y-3">
                 {postTitle && (
-                    <p className="font-semibold text-heading">“{postTitle}”</p>
+                    <p className="font-semibold text-strong">“{postTitle}”</p>
                 )}
-                <p className="text-body text-foreground-secondary">
+                <p className="text-body text-default">
                     {copy.description}
                 </p>
                 {needsReason && (
                     <div>
                         <label
-                            className="mb-1.5 block text-sm font-semibold text-heading"
+                            className="mb-1.5 block text-sm font-semibold text-strong"
                             htmlFor={reasonId}
                         >
                             Lý do{' '}
-                            <span className="text-feedback-danger">*</span>
+                            <span className="text-neg">*</span>
                         </label>
                         <textarea
                             aria-describedby={
                                 reasonError ? `${reasonId}-error` : undefined
                             }
                             aria-invalid={Boolean(reasonError)}
-                            className="block min-h-24 w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-body outline-none focus:border-brand focus:ring-3 focus:ring-focus/20"
+                            className="block min-h-24 w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-body outline-none focus:border-accent focus:ring-3 focus:ring-accent/20"
                             disabled={isPending}
                             id={reasonId}
                             maxLength={MAX_REASON_LENGTH}
@@ -153,7 +153,7 @@ export function AdminForumDecisionDialog({
                         />
                         {reasonError && (
                             <p
-                                className="mt-1 text-caption text-feedback-danger"
+                                className="mt-1 text-caption text-neg"
                                 id={`${reasonId}-error`}
                                 role="alert"
                             >
@@ -164,7 +164,7 @@ export function AdminForumDecisionDialog({
                 )}
                 {errorMessage && (
                     <p
-                        className="rounded-lg bg-danger-subtle px-3 py-2 text-body-sm text-feedback-danger"
+                        className="rounded-lg bg-neg-bg px-3 py-2 text-label text-neg"
                         role="alert"
                     >
                         {errorMessage}

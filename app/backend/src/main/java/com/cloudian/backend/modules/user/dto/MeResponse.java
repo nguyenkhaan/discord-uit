@@ -13,36 +13,57 @@ public record MeResponse(
         UUID id,
         String email,
         String fullName,
-        String displayName,
-        String phoneNumber,
-        String faculty,
-        String cohort,
-        String bio,
-        String avatarUrl,
         AccountType accountType,
         AccountStatus accountStatus,
         SystemRole systemRole,
         Instant emailVerifiedAt,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        String avatarUrl,
+        String coverImageUrl
 ) {
 
-    public static MeResponse from(UserAccount user, String avatarUrl) {
+    public MeResponse(
+            UUID id,
+            String email,
+            String fullName,
+            AccountType accountType,
+            AccountStatus accountStatus,
+            SystemRole systemRole,
+            Instant emailVerifiedAt,
+            Instant createdAt,
+            Instant updatedAt
+    ) {
+        this(
+                id,
+                email,
+                fullName,
+                accountType,
+                accountStatus,
+                systemRole,
+                emailVerifiedAt,
+                createdAt,
+                updatedAt,
+                null,
+                null);
+    }
+
+    public static MeResponse from(UserAccount user) {
+        return from(user, null, null);
+    }
+
+    public static MeResponse from(UserAccount user, String avatarUrl, String coverImageUrl) {
         return new MeResponse(
                 user.getId(),
                 user.getEmail(),
                 user.getFullName(),
-                user.getDisplayName(),
-                user.getPhoneNumber(),
-                user.getFaculty(),
-                user.getCohort(),
-                user.getBio(),
-                avatarUrl,
                 user.getAccountType(),
                 user.getAccountStatus(),
                 user.getSystemRole(),
                 user.getEmailVerifiedAt(),
                 user.getCreatedAt(),
-                user.getUpdatedAt());
+                user.getUpdatedAt(),
+                avatarUrl,
+                coverImageUrl);
     }
 }

@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import org.springframework.data.annotation.CreatedDate;
 
+import com.cloudian.backend.commons.enums.ChatMessageType;
 import com.cloudian.backend.commons.enums.MessageLinkType;
 
 import jakarta.persistence.CascadeType;
@@ -56,6 +57,10 @@ public class ChatMessage {
 
     @Column(name = "content_text", nullable = false, length = 2_000)
     private String contentText;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "message_type", nullable = false, length = 32)
+    private ChatMessageType messageType = ChatMessageType.USER;
 
     @Column(name = "client_request_id", nullable = false, updatable = false)
     private UUID clientRequestId;

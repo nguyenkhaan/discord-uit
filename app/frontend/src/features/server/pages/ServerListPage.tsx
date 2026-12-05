@@ -1,212 +1,281 @@
-import { useMemo, useState } from 'react';
-import { Plus, Search, X } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
+import { Button } from '@/components/common/Button';
+import { Card } from '@/components/common/Card';
+import { EmptyState } from '@/components/common/EmptyState';
+import { Input } from '@/components/common/Input';
+import { PlaceholderPic } from '@/components/common/PlaceholderPic';
+import { Skeleton } from '@/components/common/Skeleton';
+import { useHomeOverview } from '@/features/dashboard/dashboard.hooks';
 import { CreateServerModal } from '@/features/server/components/CreateServerModal';
-import { ServerInviteModal } from '@/features/server/components/ServerInviteModal';
-import { ServerSummary } from '@/features/server/components/ServerSummary';
-import { ServerTableList } from '@/features/server/components/ServerTableList';
-import { useServerList, useServerStatusCounts } from '@/features/server/server.hooks';
-import { SERVER_STATUS_META, SERVER_STATUSES } from '@/features/server/server.status';
-import type { ServerResponse, ServerStatus, ServerStatusFilter } from '@/features/server/server.type';
+import { ServerCard } from '@/features/server/components/ServerCard';
+import {
+    useAcceptDirectInviteMutation,
+    useDeclineDirectInviteMutation,
+    useMyDirectInvites,
+} from '@/features/server/server-invite.hooks';
+import { useServerList } from '@/features/server/server.hooks';
+import { formatForumTime } from '@/features/forum/forum.utils';
+import type { MyDirectInviteResponse } from '@/features/server/server.type';
+import { getApiErrorMessage } from '@/lib/api-error';
+import { showToast } from '@/lib/toast';
 
-type SelectOption<T extends string> = { readonly value: T; readonly label: string };
-
-type StatusFilter = 'ALL' | ServerStatus;
-
-const STATUS_OPTIONS: readonly SelectOption<StatusFilter>[] = [
-    { value: 'ALL', label: 'Trạng thái: Tất cả' },
-    ...SERVER_STATUSES.map((status) => ({ value: status, label: SERVER_STATUS_META[status].label })),
-];
-
-const CATEGORY_OPTIONS = [
-    { value: 'ALL', label: 'Lĩnh vực: Tất cả' },
-    { value: 'EDU', label: 'Học tập' },
-] as const satisfies readonly SelectOption<string>[];
-
-const SORT_OPTIONS = [
-    { value: 'NEWEST', label: 'Sắp xếp: Mới nhất' },
-    { value: 'OLDEST', label: 'Sắp xếp: Cũ nhất' },
-] as const satisfies readonly SelectOption<string>[];
-
-type CategoryFilter = (typeof CATEGORY_OPTIONS)[number]['value'];
-type SortOption = (typeof SORT_OPTIONS)[number]['value'];
-
-/** Type guard: kiểm tra giá trị từ <select> có thuộc danh sách option hợp lệ không */
-function isOptionValue<T extends string>(options: readonly SelectOption<T>[], value: string): value is T {
-    return options.some((option) => option.value === value);
-}
-
-const toTimestamp = (date?: string): number => (date ? new Date(date).getTime() : 0);
-
-const SELECT_CLASS =
-    'border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-600 bg-white cursor-pointer transition-colors hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500';
-
-interface FilterSelectProps<T extends string> {
-    label: string;
-    value: T;
-    options: readonly SelectOption<T>[];
-    onChange: (value: T) => void;
-}
-
-function FilterSelect<T extends string>({ label, value, options, onChange }: FilterSelectProps<T>) {
+function InviteCard({ invite }: { invite: MyDirectInviteResponse }) {
+    const accept = useAcceptDirectInviteMutation();
+    const decline = useDeclineDirectInviteMutation();
+    const busy = accept.isPending || decline.isPending;
+    const onError = (error: unknown) =>
+        showToast(
+            getApiErrorMessage(
+                error,
+                {
+                    403: 'Bạn không có quyền phản hồi lời mời này.',
+                    404: 'Lời mời hoặc server không còn tồn tại.',
+                    409: 'Bạn đã là thành viên của server này.',
+                    410: 'Lời mời đã hết hạn hoặc không còn hiệu lực.',
+                },
+                'Không thể phản hồi lời mời. Vui lòng thử lại.'
+            )
+        );
     return (
-        <select
-            value={value}
-            aria-label={label}
-            onChange={(e) => {
-                const next = e.target.value;
-                if (isOptionValue(options, next)) onChange(next);
-            }}
-            className={SELECT_CLASS}
+        <Card
+            as="article"
+            padding="none"
+            className="flex flex-wrap items-center gap-4 p-3 sm:flex-nowrap"
         >
-            {options.map((option) => (
-                <option key={option.value} value={option.value}>
-                    {option.label}
-                </option>
-            ))}
-        </select>
+            {invite.groupImageUrl ? (
+                <img
+                    src={invite.groupImageUrl}
+                    alt=""
+                    className="h-[84px] w-full rounded-[10px] object-cover sm:w-[180px]"
+                />
+            ) : (
+                <PlaceholderPic
+                    seed={invite.serverId || invite.serverName || ''}
+                    className="h-[84px] w-full rounded-[10px] sm:w-[180px]"
+                />
+            )}
+            <div className="min-w-0 flex-1">
+                <p className="text-caption text-faint">
+                    Lời mời từ {invite.invitedBy || 'thành viên'}
+                    {invite.createdAt &&
+                    !Number.isNaN(Date.parse(invite.createdAt))
+                        ? ` · ${formatForumTime(invite.createdAt)}`
+                        : ''}
+                </p>
+                <h2 className="mt-1 text-base font-bold text-strong">
+                    {invite.serverName || 'Server'}
+                </h2>
+                {invite.memberCount != null && (
+                    <p className="mt-0.5 text-caption text-muted tabular-nums">
+                        {invite.memberCount} thành viên
+                    </p>
+                )}
+            </div>
+            <div className="flex gap-2">
+                <Button
+                    variant="secondary"
+                    disabled={busy || !invite.inviteId}
+                    onClick={() =>
+                        invite.inviteId &&
+                        decline.mutate(invite.inviteId, {
+                            onSuccess: () => showToast('Đã từ chối lời mời.'),
+                            onError,
+                        })
+                    }
+                >
+                    Từ chối
+                </Button>
+                <Button
+                    disabled={busy || !invite.inviteId}
+                    onClick={() =>
+                        invite.inviteId &&
+                        accept.mutate(invite.inviteId, {
+                            onSuccess: ({ serverName }) =>
+                                showToast(
+                                    `Đã tham gia ${serverName || 'server'}.`
+                                ),
+                            onError,
+                        })
+                    }
+                >
+                    Chấp nhận
+                </Button>
+            </div>
+        </Card>
     );
 }
 
-function toServerStatusFilter(statusFilter: StatusFilter): ServerStatusFilter {
-    return statusFilter === 'ALL' ? {} : { statuses: [statusFilter] };
-}
-
 export default function ServerListPage() {
-    const [searchTerm, setSearchTerm] = useState<string>('');
-    const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
-    const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('ALL');
-    const [sortBy, setSortBy] = useState<SortOption>('NEWEST');
-    const [currentPage, setCurrentPage] = useState<number>(1);
-    const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
-    const [serverToInvite, setServerToInvite] = useState<ServerResponse | null>(null);
-
-    // Lọc trạng thái ở backend; tìm kiếm và sắp xếp xử lý ở client
-    const serverListQuery = useServerList(toServerStatusFilter(statusFilter));
-    const statusCountsQuery = useServerStatusCounts();
-    const servers: ServerResponse[] | undefined = serverListQuery.data;
-
-    const retryLoadServers = (): void => {
-        void serverListQuery.refetch();
-        void statusCountsQuery.refetch();
-    };
-
-    // Mỗi khi thay đổi bộ lọc thì quay về trang 1
-    function withPageReset<T>(setter: (value: T) => void): (value: T) => void {
-        return (value) => {
-            setter(value);
-            setCurrentPage(1);
-        };
-    }
-
-    const isFiltering: boolean =
-        searchTerm.trim() !== '' || statusFilter !== 'ALL' || categoryFilter !== 'ALL';
-
-    const filteredServers = useMemo<ServerResponse[]>(() => {
-        if (!servers) return [];
-
-        const query = searchTerm.trim().toLowerCase();
-        const result = query
-            ? servers.filter((server) => server.name?.toLowerCase().includes(query) ?? false)
-            : [...servers];
-
-        const direction = sortBy === 'NEWEST' ? -1 : 1;
-        return result.sort((a, b) => direction * (toTimestamp(a.createdAt) - toTimestamp(b.createdAt)));
-    }, [servers, searchTerm, sortBy]);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [createOpen, setCreateOpen] = useState(false);
+    const servers = useServerList();
+    const invites = useMyDirectInvites();
+    const overview = useHomeOverview();
+    const query = searchParams.get('q') || '';
+    const matches = (servers.data ?? []).filter((server) =>
+        server.name
+            ?.toLocaleLowerCase('vi')
+            .includes(query.trim().toLocaleLowerCase('vi'))
+    );
+    const pendingInvites = (invites.data ?? []).filter(
+        (invite) => !invite.status || invite.status === 'PENDING'
+    );
+    const activeCallByServerId = new Map(
+        (overview.data?.activeCalls ?? [])
+            .filter((call) => Boolean(call.serverId))
+            .map((call) => [call.serverId!, call] as const)
+    );
 
     return (
-        <div className="p-4 sm:p-6 bg-gray-50/50 min-h-screen">
-            <div className="mb-6">
-                <h1 className="text-2xl font-bold text-gray-900">Quản lý server</h1>
-                <p className="text-sm text-gray-500 mt-1">Quản lý thông tin các server cộng đồng trên UIT Connect.</p>
-            </div>
-
-            <ServerSummary
-                counts={statusCountsQuery.data}
-                isLoading={statusCountsQuery.isPending}
-                isError={statusCountsQuery.isError}
-            />
-
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="relative flex-1 min-w-55">
-                        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-                        <input
-                            type="text"
-                            value={searchTerm}
-                            onChange={(e) => withPageReset(setSearchTerm)(e.target.value)}
-                            placeholder="Tìm kiếm theo tên server..."
-                            aria-label="Tìm kiếm server"
-                            className="w-full pl-10 pr-9 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                        {searchTerm && (
-                            <button
-                                type="button"
-                                aria-label="Xóa từ khóa"
-                                onClick={() => withPageReset(setSearchTerm)('')}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 cursor-pointer transition-colors"
-                            >
-                                <X className="w-4 h-4" />
-                            </button>
-                        )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                        <FilterSelect
-                            label="Lọc theo trạng thái"
-                            value={statusFilter}
-                            options={STATUS_OPTIONS}
-                            onChange={withPageReset(setStatusFilter)}
-                        />
-                        <FilterSelect
-                            label="Lọc theo lĩnh vực"
-                            value={categoryFilter}
-                            options={CATEGORY_OPTIONS}
-                            onChange={withPageReset(setCategoryFilter)}
-                        />
-                        <FilterSelect
-                            label="Sắp xếp"
-                            value={sortBy}
-                            options={SORT_OPTIONS}
-                            onChange={withPageReset(setSortBy)}
-                        />
-
-                        <button
-                            type="button"
-                            onClick={() => setIsCreateModalOpen(true)}
-                            className="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-                        >
-                            <Plus className="w-4 h-4" />
-                            Thêm server
-                        </button>
-                    </div>
+        <div className="mx-auto w-full max-w-[1440px] space-y-5 px-4 py-4 md:px-8 md:py-6">
+            <div className="flex flex-wrap items-center gap-4">
+                <div className="min-w-0 flex-1">
+                    <h1 className="text-title font-bold text-strong">
+                        Server của tôi
+                    </h1>
+                    <p className="text-label text-muted">
+                        {servers.isPending
+                            ? 'Đang tải server'
+                            : servers.isError
+                              ? 'Không tải được server'
+                              : `${servers.data?.length ?? 0} server`}
+                        {!invites.isPending &&
+                            !invites.isError &&
+                            ` · ${pendingInvites.length} lời mời đang chờ`}
+                    </p>
                 </div>
+                <div className="w-full sm:w-[260px]">
+                    <Input
+                        aria-label="Lọc theo tên"
+                        placeholder="Lọc theo tên…"
+                        value={query}
+                        startIcon={
+                            <Search
+                                size={16}
+                                strokeWidth={1.6}
+                                aria-hidden="true"
+                            />
+                        }
+                        onChange={(event) => {
+                            const next = new URLSearchParams(searchParams);
+                            if (event.target.value)
+                                next.set('q', event.target.value);
+                            else next.delete('q');
+                            setSearchParams(next, { replace: true });
+                        }}
+                    />
+                </div>
+                <Button onClick={() => setCreateOpen(true)}>
+                    <Plus aria-hidden="true" size={16} strokeWidth={1.6} />
+                    Tạo server
+                </Button>
             </div>
-
-            {serverListQuery.isError ? (
-                <div className="p-8 text-center bg-white rounded-xl shadow-sm border border-red-100">
-                    <p className="text-red-500">Đã xảy ra lỗi khi tải danh sách server.</p>
+            {invites.isPending ? (
+                <Skeleton className="h-[110px]" />
+            ) : invites.isError ? (
+                <div className="text-label text-neg" role="alert">
+                    Không tải được lời mời.{' '}
                     <button
                         type="button"
-                        onClick={retryLoadServers}
-                        disabled={serverListQuery.isFetching}
-                        className="mt-3 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="underline"
+                        onClick={() => void invites.refetch()}
                     >
-                        {serverListQuery.isFetching ? 'Đang thử lại...' : 'Thử lại'}
+                        Thử lại
                     </button>
                 </div>
             ) : (
-                <ServerTableList
-                    servers={filteredServers}
-                    isLoading={serverListQuery.isPending}
-                    isFiltering={isFiltering}
-                    currentPage={currentPage}
-                    onPageChange={setCurrentPage}
-                    onInviteMembers={setServerToInvite}
-                />
+                pendingInvites.map((invite) => (
+                    <InviteCard key={invite.inviteId} invite={invite} />
+                ))
             )}
-
-            <CreateServerModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} />
-            <ServerInviteModal server={serverToInvite} onClose={() => setServerToInvite(null)} />
+            {servers.isPending ? (
+                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    {[1, 2, 3].map((i) => (
+                        <Skeleton key={i} className="h-[300px]" />
+                    ))}
+                </div>
+            ) : servers.isError ? (
+                <div
+                    role="alert"
+                    className="rounded-xl border border-line bg-surface p-6 text-center text-neg"
+                >
+                    Không tải được danh sách server.{' '}
+                    <button
+                        type="button"
+                        className="underline"
+                        onClick={() => void servers.refetch()}
+                    >
+                        Thử lại
+                    </button>
+                </div>
+            ) : (
+                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    {matches.map(
+                        (server) =>
+                            server.id && (
+                                <ServerCard
+                                    key={server.id}
+                                    server={server}
+                                    live={
+                                        overview.data?.callingServerIds?.includes(
+                                            server.id
+                                        ) ?? false
+                                    }
+                                    activeCall={activeCallByServerId.get(
+                                        server.id
+                                    )}
+                                />
+                            )
+                    )}
+                    {matches.length === 0 && (
+                        <EmptyState
+                            title={
+                                query.trim()
+                                    ? 'Không tìm thấy server'
+                                    : 'Chưa có server nào'
+                            }
+                            description={
+                                query.trim()
+                                    ? 'Thử tìm bằng tên khác.'
+                                    : 'Tạo server để bắt đầu kết nối.'
+                            }
+                            action={
+                                !query.trim() && (
+                                    <Button onClick={() => setCreateOpen(true)}>
+                                        Tạo server
+                                    </Button>
+                                )
+                            }
+                        />
+                    )}
+                    <button
+                        type="button"
+                        onClick={() => setCreateOpen(true)}
+                        className="flex min-h-[300px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-control text-muted hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent"
+                    >
+                        <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-ink">
+                            <Plus
+                                aria-hidden="true"
+                                size={16}
+                                strokeWidth={1.6}
+                            />
+                        </span>
+                        <span className="font-semibold text-strong">
+                            Tạo server mới
+                        </span>
+                        <span className="text-label text-faint">
+                            Cho nhóm đồ án, lớp học hay CLB
+                        </span>
+                    </button>
+                </div>
+            )}
+            <CreateServerModal
+                isOpen={createOpen}
+                onClose={() => setCreateOpen(false)}
+            />
         </div>
     );
 }

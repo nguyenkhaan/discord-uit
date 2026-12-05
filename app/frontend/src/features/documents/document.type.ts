@@ -62,6 +62,8 @@ export interface DocumentSubmission {
     reviewedAt: string | null;
     rejectionReason: string | null;
     removalReason: string | null;
+    pageCount: number | null;
+    aiSuggestedCollectionNames: string[];
 }
 
 export interface PublicDocument {
@@ -75,6 +77,9 @@ export interface PublicDocument {
     collectionSlugs: string[];
     tagSlugs: string[];
     publishedAt: string | null;
+    pageCount: number | null;
+    downloadCount: number;
+    uploaderName: string | null;
 }
 
 export interface PublicDocumentFilters {
@@ -82,6 +87,7 @@ export interface PublicDocumentFilters {
     collectionSlug?: string;
     tagSlug?: string;
     limit?: number;
+    sort?: 'newest' | 'name' | 'downloads';
 }
 
 export interface DocumentPreview {

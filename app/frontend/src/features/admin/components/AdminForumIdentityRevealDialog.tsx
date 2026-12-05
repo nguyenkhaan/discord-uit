@@ -54,7 +54,7 @@ export function AdminForumIdentityRevealDialog({
         <Modal
             footer={
                 identity ? (
-                    <Button onClick={close} size="compact">
+                    <Button onClick={close} size="md">
                         Đóng
                     </Button>
                 ) : (
@@ -62,7 +62,7 @@ export function AdminForumIdentityRevealDialog({
                         <Button
                             disabled={reveal.isPending}
                             onClick={close}
-                            size="compact"
+                            size="md"
                             variant="secondary"
                         >
                             Hủy
@@ -70,7 +70,7 @@ export function AdminForumIdentityRevealDialog({
                         <Button
                             disabled={reveal.isPending}
                             onClick={confirm}
-                            size="compact"
+                            size="md"
                             variant="danger"
                         >
                             {reveal.isPending
@@ -87,10 +87,10 @@ export function AdminForumIdentityRevealDialog({
             title="Xem danh tính ẩn danh"
         >
             <div className="space-y-3">
-                <p className="font-semibold text-heading">{target.label}</p>
+                <p className="font-semibold text-strong">{target.label}</p>
                 {identity ? (
                     <>
-                        <dl className="space-y-2 rounded-lg border border-line-subtle p-3 text-sm">
+                        <dl className="space-y-2 rounded-lg border border-rule p-3 text-sm">
                             <div>
                                 <dt className="text-caption text-muted">
                                     Biệt danh
@@ -101,7 +101,7 @@ export function AdminForumIdentityRevealDialog({
                                 <dt className="text-caption text-muted">
                                     Họ tên
                                 </dt>
-                                <dd className="font-semibold text-heading">
+                                <dd className="font-semibold text-strong">
                                     {identity.fullName || 'Chưa đặt tên'}
                                 </dd>
                             </div>
@@ -125,17 +125,17 @@ export function AdminForumIdentityRevealDialog({
                     </>
                 ) : (
                     <>
-                        <p className="text-body text-foreground-secondary">
+                        <p className="text-body text-default">
                             Chỉ xem khi cần xử lý vi phạm. Mục đích và thời điểm
                             xem sẽ được ghi vào nhật ký kiểm toán.
                         </p>
                         <div>
                             <label
-                                className="mb-1.5 block text-sm font-semibold text-heading"
+                                className="mb-1.5 block text-sm font-semibold text-strong"
                                 htmlFor={purposeId}
                             >
                                 Mục đích{' '}
-                                <span className="text-feedback-danger">*</span>
+                                <span className="text-neg">*</span>
                             </label>
                             <textarea
                                 aria-describedby={
@@ -144,7 +144,7 @@ export function AdminForumIdentityRevealDialog({
                                         : undefined
                                 }
                                 aria-invalid={Boolean(purposeError)}
-                                className="block min-h-24 w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-body outline-none focus:border-brand focus:ring-3 focus:ring-focus/20"
+                                className="block min-h-24 w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-body outline-none focus:border-accent focus:ring-3 focus:ring-accent/20"
                                 disabled={reveal.isPending}
                                 id={purposeId}
                                 maxLength={MAX_PURPOSE_LENGTH}
@@ -156,7 +156,7 @@ export function AdminForumIdentityRevealDialog({
                             />
                             <div className="mt-1 flex justify-between gap-2 text-caption">
                                 <span
-                                    className="text-feedback-danger"
+                                    className="text-neg"
                                     id={`${purposeId}-error`}
                                     role={purposeError ? 'alert' : undefined}
                                 >
@@ -169,7 +169,7 @@ export function AdminForumIdentityRevealDialog({
                         </div>
                         {reveal.isError && (
                             <p
-                                className="rounded-lg bg-danger-subtle px-3 py-2 text-body-sm text-feedback-danger"
+                                className="rounded-lg bg-neg-bg px-3 py-2 text-label text-neg"
                                 role="alert"
                             >
                                 {getApiErrorMessage(

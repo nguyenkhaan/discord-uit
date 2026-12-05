@@ -37,7 +37,7 @@ export function ServerAvatar({
                 onError={() => setHasError(true)}
                 className={cn(
                     serverAvatarVariants({ size }),
-                    'border border-line-subtle bg-surface-subtle object-cover',
+                    'border border-rule bg-raised object-cover',
                     className
                 )}
             />
@@ -49,7 +49,7 @@ export function ServerAvatar({
             aria-hidden="true"
             className={cn(
                 serverAvatarVariants({ size }),
-                'flex items-center justify-center bg-brand font-bold text-on-brand',
+                'flex items-center justify-center bg-accent font-bold text-on-accent',
                 className
             )}
         >

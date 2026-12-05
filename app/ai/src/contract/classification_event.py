@@ -99,6 +99,7 @@ class ClassificationCompletedEvent(EventModel):
     media_id: UUID
     model_id: str = Field(min_length=1, max_length=255)
     ocr_needed: bool
+    page_count: int | None = Field(default=None, ge=1)
     collection_suggestions: list[Suggestion] = Field(max_length=20)
     tag_suggestions: list[Suggestion] = Field(max_length=30)
     attempt: int = Field(ge=1, le=20)

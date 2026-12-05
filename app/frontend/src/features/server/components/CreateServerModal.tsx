@@ -11,7 +11,10 @@ interface CreateServerModalProps {
 
 const MAX_IMAGE_SIZE_MB = 5;
 
-export const CreateServerModal: React.FC<CreateServerModalProps> = ({ isOpen, onClose }) => {
+export const CreateServerModal: React.FC<CreateServerModalProps> = ({
+    isOpen,
+    onClose,
+}) => {
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [imageFile, setImageFile] = useState<File | null>(null);
@@ -33,7 +36,8 @@ export const CreateServerModal: React.FC<CreateServerModalProps> = ({ isOpen, on
     // Thu hồi URL xem trước khi component bị gỡ
     useEffect(
         () => () => {
-            if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+            if (previewUrlRef.current)
+                URL.revokeObjectURL(previewUrlRef.current);
         },
         []
     );
@@ -87,25 +91,28 @@ export const CreateServerModal: React.FC<CreateServerModalProps> = ({ isOpen, on
             return;
         }
 
-        createServer({
-            name: trimmedName,
-            description: trimmedDescription || undefined,
-            image: imageFile,
-        }, {
-            onSuccess: () => {
-                showToast(`Đã tạo server "${trimmedName}" thành công.`);
-                resetForm();
-                onClose();
+        createServer(
+            {
+                name: trimmedName,
+                description: trimmedDescription || undefined,
+                image: imageFile,
             },
-            onError: () => {
-                showToast('Không thể tạo server. Vui lòng thử lại.');
-            },
-        });
+            {
+                onSuccess: () => {
+                    showToast(`Đã tạo server "${trimmedName}" thành công.`);
+                    resetForm();
+                    onClose();
+                },
+                onError: () => {
+                    showToast('Không thể tạo server. Vui lòng thử lại.');
+                },
+            }
+        );
     };
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-scrim transition-opacity"
             onMouseDown={(e) => {
                 // Click vào lớp nền (không phải nội dung modal) thì đóng
                 if (e.target === e.currentTarget) handleClose();
@@ -115,26 +122,32 @@ export const CreateServerModal: React.FC<CreateServerModalProps> = ({ isOpen, on
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="create-server-title"
-                className="relative bg-white rounded-2xl shadow-xl p-6 sm:p-8 w-full max-w-[500px] m-4 animate-in fade-in zoom-in duration-200"
+                className="relative bg-surface border border-line rounded-2xl shadow-e2 p-6 sm:p-8 w-full max-w-[500px] m-4 animate-in fade-in zoom-in duration-200"
             >
                 <button
                     type="button"
                     aria-label="Đóng"
                     onClick={handleClose}
                     disabled={isPending}
-                    className="absolute right-4 top-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                    className="absolute right-4 top-4 p-1.5 rounded-lg text-faint hover:text-muted hover:bg-raised cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     <X className="w-5 h-5" />
                 </button>
 
-                <h2 id="create-server-title" className="text-xl font-bold text-slate-800 mb-6">
-                    Thêm Server Mới
+                <h2
+                    id="create-server-title"
+                    className="text-xl font-bold text-strong mb-6"
+                >
+                    Tạo server mới
                 </h2>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
-                        <label htmlFor="server-name" className="block text-sm font-medium text-slate-700 mb-2">
-                            Tên Server <span className="text-red-500">*</span>
+                        <label
+                            htmlFor="server-name"
+                            className="block text-sm font-medium text-default mb-2"
+                        >
+                            Tên server <span className="text-neg">*</span>
                         </label>
                         <input
                             id="server-name"
@@ -144,14 +157,18 @@ export const CreateServerModal: React.FC<CreateServerModalProps> = ({ isOpen, on
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             disabled={isPending}
-                            className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all placeholder:text-slate-400 disabled:bg-slate-50"
+                            className="w-full px-4 py-2.5 border border-control rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent outline-none transition-all placeholder:text-faint disabled:bg-raised"
                             placeholder="Nhập tên server..."
                         />
                     </div>
 
                     <div>
-                        <label htmlFor="server-description" className="block text-sm font-medium text-slate-700 mb-2">
-                            Mô tả server <span className="text-slate-400">(Tùy chọn)</span>
+                        <label
+                            htmlFor="server-description"
+                            className="block text-sm font-medium text-default mb-2"
+                        >
+                            Mô tả server{' '}
+                            <span className="text-faint">(Tùy chọn)</span>
                         </label>
                         <textarea
                             id="server-description"
@@ -161,27 +178,36 @@ export const CreateServerModal: React.FC<CreateServerModalProps> = ({ isOpen, on
                             onChange={(e) => setDescription(e.target.value)}
                             disabled={isPending}
                             aria-describedby="server-description-help"
-                            className="w-full resize-y px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all placeholder:text-slate-400 disabled:bg-slate-50"
+                            className="w-full resize-y px-4 py-2.5 border border-control rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent outline-none transition-all placeholder:text-faint disabled:bg-raised"
                             placeholder="Giới thiệu ngắn về mục đích của server..."
                         />
-                        <p id="server-description-help" className="mt-1.5 text-xs text-slate-500">
+                        <p
+                            id="server-description-help"
+                            className="mt-1.5 text-xs text-muted"
+                        >
                             Tối đa 500 ký tự ({description.length}/500)
                         </p>
                     </div>
 
                     <div>
-                        <span className="block text-sm font-medium text-slate-700 mb-2">Ảnh đại diện (Tùy chọn)</span>
+                        <span className="block text-sm font-medium text-default mb-2">
+                            Ảnh đại diện (Tùy chọn)
+                        </span>
                         <div className="flex items-center gap-4">
-                            <div className="w-16 h-16 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
+                            <div className="w-16 h-16 rounded-xl border border-dashed border-control bg-raised flex items-center justify-center overflow-hidden shrink-0">
                                 {previewUrl ? (
-                                    <img src={previewUrl} alt="Xem trước ảnh server" className="w-full h-full object-cover" />
+                                    <img
+                                        src={previewUrl}
+                                        alt="Xem trước ảnh server"
+                                        className="w-full h-full object-cover"
+                                    />
                                 ) : (
-                                    <ImagePlus className="w-6 h-6 text-slate-400" />
+                                    <ImagePlus className="w-6 h-6 text-faint" />
                                 )}
                             </div>
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <label className="cursor-pointer px-4 py-2 bg-blue-50 text-blue-600 font-medium text-sm rounded-lg hover:bg-blue-100 transition-colors border border-blue-100">
+                                    <label className="cursor-pointer px-4 py-2 bg-accent-soft text-accent-ink font-medium text-sm rounded-lg hover:bg-hovered transition-colors border border-line">
                                         {imageFile ? 'Đổi ảnh' : 'Chọn ảnh'}
                                         <input
                                             type="file"
@@ -196,14 +222,19 @@ export const CreateServerModal: React.FC<CreateServerModalProps> = ({ isOpen, on
                                             type="button"
                                             onClick={() => updateImage(null)}
                                             disabled={isPending}
-                                            className="px-3 py-2 text-sm text-slate-500 rounded-lg hover:bg-slate-100 hover:text-slate-700 cursor-pointer transition-colors"
+                                            className="px-3 py-2 text-sm text-muted rounded-lg hover:bg-raised hover:text-default cursor-pointer transition-colors"
                                         >
                                             Gỡ ảnh
                                         </button>
                                     )}
                                 </div>
-                                <p className="text-xs text-slate-500 mt-1.5 truncate" title={imageFile?.name}>
-                                    {imageFile ? imageFile.name : `PNG, JPG, GIF – tối đa ${MAX_IMAGE_SIZE_MB}MB`}
+                                <p
+                                    className="text-xs text-muted mt-1.5 truncate"
+                                    title={imageFile?.name}
+                                >
+                                    {imageFile
+                                        ? imageFile.name
+                                        : `PNG, JPG, GIF – tối đa ${MAX_IMAGE_SIZE_MB}MB`}
                                 </p>
                             </div>
                         </div>
@@ -214,16 +245,16 @@ export const CreateServerModal: React.FC<CreateServerModalProps> = ({ isOpen, on
                             type="button"
                             onClick={handleClose}
                             disabled={isPending}
-                            className="px-5 py-2.5 text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 font-medium cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-5 py-2.5 text-muted bg-raised rounded-lg hover:bg-hovered font-medium cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Hủy
                         </button>
                         <button
                             type="submit"
                             disabled={isPending || !name.trim()}
-                            className="px-5 py-2.5 text-white bg-blue-600 rounded-lg hover:bg-blue-700 font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm shadow-blue-600/20"
+                            className="px-5 py-2.5 text-on-accent bg-accent rounded-lg hover:bg-accent-hover font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm shadow-accent/20"
                         >
-                            {isPending ? 'Đang tạo...' : 'Tạo Server'}
+                            {isPending ? 'Đang tạo...' : 'Tạo server'}
                         </button>
                     </div>
                 </form>

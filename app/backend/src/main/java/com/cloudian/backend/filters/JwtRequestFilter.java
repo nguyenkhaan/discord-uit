@@ -1,8 +1,8 @@
 package com.cloudian.backend.filters;
 
 import java.io.IOException;
-import java.util.UUID;
 import java.util.Set;
+import java.util.UUID;
 import java.time.Instant;
 
 import com.cloudian.backend.commons.enums.AccountStatus;
@@ -32,21 +32,17 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class JwtRequestFilter extends OncePerRequestFilter {
 
     private static final String INVALID_ACCESS_TOKEN_MESSAGE = "The access token is invalid or expired.";
-
-    /**
-     * These endpoints authenticate their own payload (credentials, refresh token,
-     * verification token, or reset token). A stale access-token cookie must not
-     * prevent a user from signing in again after all sessions have been revoked.
-     */
-    private static final Set<String> PUBLIC_AUTH_PATHS = Set.of(
+    private static final String BEARER_PREFIX = "Bearer ";
+    private static final Set<String> PUBLIC_SKIP_PATHS = Set.of(
             "/auth/login",
             "/auth/register",
             "/auth/verify-email",
             "/auth/refresh",
             "/auth/confirm-email-change",
             "/auth/forgot-password",
-            "/auth/reset-password");
-    private static final String BEARER_PREFIX = "Bearer ";
+            "/auth/reset-password",
+            "/webhooks/livekit"
+    );
     public static final String AUTHENTICATED_SESSION_ID_ATTRIBUTE = "realtime.authenticatedSessionId";
     private final JwtUtil jwtUtil;
     private final CustomUserDetailsService customUserDetailsService;
@@ -173,9 +169,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String servletPath = request.getServletPath();
-        return "/webhooks/livekit".equals(servletPath)
-                || PUBLIC_AUTH_PATHS.contains(servletPath);
+        return PUBLIC_SKIP_PATHS.contains(request.getServletPath());
     }
 
 }

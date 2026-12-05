@@ -1,7 +1,10 @@
 package com.cloudian.backend.services;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -51,6 +54,30 @@ public class RedisService {
     public Optional<String> get(String key) {
         Objects.requireNonNull(key, "key must not be null");
         return stringResult(execute(List.of("GET", key)));
+    }
+
+    public Map<String, Optional<String>> mget(List<String> keys) {
+        Objects.requireNonNull(keys, "keys must not be null");
+        if (keys.isEmpty()) {
+            return Map.of();
+        }
+        List<Object> command = new ArrayList<>(keys.size() + 1);
+        command.add("MGET");
+        command.addAll(keys);
+
+        Object result = execute(command);
+        Map<String, Optional<String>> values = new LinkedHashMap<>();
+        if (result instanceof List<?> items) {
+            for (int i = 0; i < keys.size(); i++) {
+                Object item = i < items.size() ? items.get(i) : null;
+                values.put(keys.get(i), stringResult(item));
+            }
+            return values;
+        }
+        for (String key : keys) {
+            values.put(key, Optional.empty());
+        }
+        return values;
     }
 
     public Optional<String> getAndDelete(String key) {

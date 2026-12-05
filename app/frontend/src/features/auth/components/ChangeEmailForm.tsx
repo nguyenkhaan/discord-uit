@@ -1,236 +1,156 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useChangeEmailMutation, useLogoutMutation } from '../auth.hooks';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
-import { AuthHeader } from './AuthHeader';
+import { Notice } from '@/components/common/Notice';
+import { Pill } from '@/components/common/Pill';
+import { useAuth } from '@/context/useAuth';
+import {
+    authKeys,
+    useChangeEmailMutation,
+    useLogoutMutation,
+} from '@/features/auth/auth.hooks';
+import { performAccountChange } from '@/features/profile/account-change';
+import { getApiErrorMessage } from '@/lib/api-error';
 
-export const ChangeEmailForm = () => {
+export function ChangeEmailForm() {
+    const { user, logout: signOut } = useAuth();
+    const queryClient = useQueryClient();
     const navigate = useNavigate();
-
-    const [currentEmail, setCurrentEmail] = useState('');
+    const change = useChangeEmailMutation();
+    const logout = useLogoutMutation();
     const [newEmail, setNewEmail] = useState('');
-    const [currentPassword, setCurrentPassword] = useState('');
-
-    const [isSuccess, setIsSuccess] = useState(false);
-    const [showPassword, setShowPassword] = useState(false);
-
-    const { mutate: changeEmail, isPending: isChanging } =
-        useChangeEmailMutation();
-    const { mutate: logout, isPending: isLoggingOut } = useLogoutMutation();
-
-    const isPending = isChanging || isLoggingOut;
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        changeEmail(
-            { newEmail, currentPassword },
-            {
-                onSuccess: () => {
-                    logout(undefined, {
-                        onSettled: () => {
-                            setIsSuccess(true);
-                        },
-                    });
-                },
-                onError: () => setIsSuccess(true),
-            }
-        );
-    };
-
-    const AtIcon = (
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={1.5}
-            stroke="currentColor"
-            className="w-6 h-6"
-        >
-            <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M16.5 12a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm0 0c0 1.657 1.007 3 2.25 3S21 13.657 21 12a9 9 0 10-2.636 6.364M16.5 12V8.25"
-            />
-        </svg>
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [result, setResult] = useState<{ logoutFailed: boolean } | null>(
+        null
     );
-
-    if (isSuccess) {
-        return (
-            <div className="space-y-6 text-center w-full max-w-md bg-white p-8 rounded-xl shadow-sm border border-gray-200">
-                <AuthHeader />
-                <h2 className="text-xl font-bold text-gray-900">
-                    Xác thực Email mới
-                </h2>
-                <div className="bg-blue-50 text-blue-800 p-4 rounded-lg text-sm text-left space-y-2">
-                    <p>
-                        1. Chúng tôi đã gửi một liên kết xác thực đến{' '}
-                        <strong>{newEmail}</strong>.
-                    </p>
-                    <p>
-                        2. Phiên đăng nhập hiện tại đã tự động kết thúc để bảo
-                        vệ tài khoản.
-                    </p>
-                    <p>
-                        3. Vui lòng kiểm tra hộp thư đến, nhấn vào liên kết xác
-                        thực để hoàn tất quá trình cập nhật Email.
-                    </p>
-                </div>
-                <Link to={'/login'}>
-                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white mt-2">
-                        Đi đến trang Đăng nhập
-                    </Button>
-                </Link>
-            </div>
-        );
+    const pending = change.isPending || logout.isPending;
+    async function submit(event: FormEvent) {
+        event.preventDefault();
+        if (!newEmail.trim() || !password || pending) return;
+        setError('');
+        try {
+            setResult(
+                await performAccountChange(
+                    () =>
+                        change.mutateAsync({
+                            newEmail: newEmail.trim(),
+                            currentPassword: password,
+                        }),
+                    () => logout.mutateAsync()
+                )
+            );
+        } catch (failure) {
+            setError(
+                getApiErrorMessage(
+                    failure,
+                    {
+                        400: 'Email mới hoặc mật khẩu hiện tại không hợp lệ.',
+                        409: 'Email này đã được sử dụng.',
+                        429: 'Vui lòng đợi trước khi yêu cầu lại.',
+                    },
+                    'Không thể gửi xác thực email. Vui lòng thử lại.'
+                )
+            );
+        }
     }
-
+    async function handleRelogin() {
+        if (result?.logoutFailed) {
+            try {
+                await signOut();
+            } catch {
+                // AuthProvider.logout clears session in finally.
+            }
+        } else {
+            queryClient.setQueryData(authKeys.me, null);
+        }
+        navigate('/login', { replace: true });
+    }
     return (
-        <div className="w-full max-w-md space-y-8 bg-white p-8 rounded-xl shadow-sm border border-gray-200">
-            <AuthHeader title="cập nhật Email" icon={AtIcon} />
-            <p className="text-sm text-center text-gray-600">
-                Cập nhật địa chỉ email của tài khoản
+        <div className="space-y-3">
+            <h2 className="text-section font-semibold text-strong">Email</h2>
+            <p className="flex flex-wrap items-center gap-2 text-label">
+                <span className="text-faint">Hiện tại:</span>
+                <span className="font-semibold text-strong">
+                    {user?.email || 'Chưa có email'}
+                </span>
+                {user?.emailVerifiedAt && <Pill tone="pos">Đã xác thực</Pill>}
             </p>
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                        Email hiện tại
-                    </label>
-                    <Input
-                        type="email"
-                        value={currentEmail}
-                        onChange={(e) => setCurrentEmail(e.target.value)}
-                        placeholder="Nhập email hiện tại..."
-                        className="w-full"
-                        disabled={isPending}
-                    />
-                </div>
-
-                <div className="space-y-2">
-                    <label
-                        htmlFor="new-email"
-                        className="block text-sm font-medium text-gray-700"
-                    >
-                        Email mới <span className="text-red-500">*</span>
-                    </label>
-                    <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 20 20"
-                                fill="currentColor"
-                                className="w-5 h-5"
-                            >
-                                <path d="M3 4a2 2 0 00-2 2v8a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2H3zm0 1.058V5a.997.997 0 00.293.707l6 6a1 1 0 001.414 0l6-6A.997.997 0 0017 5v.058l-7 7-7-7z" />
-                            </svg>
-                        </div>
-                        <Input
-                            id="new-email"
-                            type="email"
-                            required
-                            value={newEmail}
-                            onChange={(e) => setNewEmail(e.target.value)}
-                            placeholder="Nhập địa chỉ email mới..."
-                            className="w-full pl-10"
-                            disabled={isPending}
-                        />
-                    </div>
-                </div>
-
-                <div className="space-y-2">
-                    <label
-                        htmlFor="current-password"
-                        className="block text-sm font-medium text-gray-700"
-                    >
-                        Mật khẩu xác nhận{' '}
-                        <span className="text-red-500">*</span>
-                    </label>
-                    <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 20 20"
-                                fill="currentColor"
-                                className="w-5 h-5"
-                            >
-                                <path
-                                    fillRule="evenodd"
-                                    d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z"
-                                    clipRule="evenodd"
-                                />
-                            </svg>
-                        </div>
-                        <Input
-                            id="current-password"
-                            type={showPassword ? 'text' : 'password'}
-                            required
-                            value={currentPassword}
-                            onChange={(e) => setCurrentPassword(e.target.value)}
-                            placeholder="Nhập mật khẩu hiện tại"
-                            className="w-full pl-10 pr-10"
-                            disabled={isPending}
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-                        >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 20 20"
-                                fill="currentColor"
-                                className="w-5 h-5"
-                            >
-                                <path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />
-                                <path
-                                    fillRule="evenodd"
-                                    d="M.664 10.59a1.651 1.651 0 010-1.186A10.004 10.004 0 0110 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0110 17c-4.257 0-7.893-2.66-9.336-6.41zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
-                                    clipRule="evenodd"
-                                />
-                            </svg>
-                        </button>
-                    </div>
-                    <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                            className="w-4 h-4"
-                        >
-                            <path
-                                fillRule="evenodd"
-                                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z"
-                                clipRule="evenodd"
-                            />
-                        </svg>
-                        Cần xác nhận mật khẩu vì lý do bảo mật.
-                    </p>
-                </div>
-
-                <div className="flex gap-4 pt-2">
+            {result ? (
+                <div className="space-y-3">
+                    <Notice tone={result.logoutFailed ? 'warn' : 'pos'}>
+                        {result.logoutFailed
+                            ? 'Đã gửi liên kết xác thực nhưng không thể đăng xuất. Vui lòng đăng xuất thủ công.'
+                            : `Đã gửi liên kết xác thực đến ${newEmail}. Vui lòng kiểm tra email.`}
+                    </Notice>
                     <Button
                         type="button"
                         variant="secondary"
-                        className="w-full"
-                        onClick={() => navigate(-1)}
+                        onClick={() => void handleRelogin()}
                     >
-                        Hủy
-                    </Button>
-                    <Button
-                        type="submit"
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-                        disabled={
-                            isPending ||
-                            !newEmail ||
-                            !currentPassword ||
-                            !currentEmail
-                        }
-                    >
-                        {isPending ? 'Đang xử lý...' : 'Lưu thay đổi'}
+                        Đăng nhập lại
                     </Button>
                 </div>
-            </form>
+            ) : user?.accountType === 'UIT' ? (
+                <p className="text-label text-muted">
+                    Email của tài khoản UIT được quản lý qua SSO.
+                </p>
+            ) : (
+                <form
+                    onSubmit={(event) => void submit(event)}
+                    className="space-y-3"
+                >
+                    <div>
+                        <label
+                            htmlFor="change-new-email"
+                            className="mb-1.5 block text-label font-semibold text-default"
+                        >
+                            Email mới
+                        </label>
+                        <Input
+                            id="change-new-email"
+                            type="email"
+                            required
+                            autoComplete="email"
+                            value={newEmail}
+                            onChange={(event) =>
+                                setNewEmail(event.target.value)
+                            }
+                            disabled={pending}
+                            placeholder="email@vidu.com"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            htmlFor="email-current-password"
+                            className="mb-1.5 block text-label font-semibold text-default"
+                        >
+                            Mật khẩu xác nhận
+                        </label>
+                        <Input
+                            id="email-current-password"
+                            type="password"
+                            required
+                            autoComplete="current-password"
+                            value={password}
+                            onChange={(event) =>
+                                setPassword(event.target.value)
+                            }
+                            disabled={pending}
+                        />
+                    </div>
+                    {error && <Notice tone="neg">{error}</Notice>}
+                    <Button
+                        type="submit"
+                        variant="secondary"
+                        disabled={pending || !newEmail.trim() || !password}
+                    >
+                        {pending ? 'Đang xử lý...' : 'Gửi mã xác thực'}
+                    </Button>
+                </form>
+            )}
         </div>
     );
-};
+}

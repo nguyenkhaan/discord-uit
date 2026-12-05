@@ -1,41 +1,35 @@
 import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
-
-import { buttonVariants } from '@/components/common/buttonVariants';
-
-interface InviteStatusMessageProps {
-    icon: LucideIcon;
-    title: string;
-    description: string;
-    actionLabel?: string;
-    actionTo?: string;
-}
-
+import { Notice } from '@/components/common/Notice';
 export function InviteStatusMessage({
-    icon: Icon,
     title,
     description,
-    actionLabel = 'Về danh sách server',
-    actionTo = '/servers',
-}: InviteStatusMessageProps) {
+    actionLabel = 'Về trang chủ',
+    actionTo = '/home',
+    tone = 'warn',
+    icon: Icon,
+}: {
+    title: string;
+    icon?: LucideIcon;
+    description?: string;
+    actionLabel?: string;
+    actionTo?: string;
+    tone?: 'warn' | 'neg' | 'info';
+}) {
     return (
-        <div className="flex flex-col items-center text-center">
-            <span className="grid size-14 place-items-center rounded-2xl bg-surface-subtle text-muted">
-                <Icon aria-hidden="true" className="size-7" />
-            </span>
-            <h1 className="mt-4 text-xl font-extrabold text-heading">
-                {title}
-            </h1>
-            <p className="mt-2 text-body text-foreground-secondary">
-                {description}
-            </p>
+        <div className="space-y-4">
+            <Notice
+                tone={tone}
+                icon={Icon ? <Icon size={16} aria-hidden="true" /> : undefined}
+            >
+                <span>
+                    {title}
+                    {description && ` · ${description}`}
+                </span>
+            </Notice>
             <Link
-                className={buttonVariants({
-                    variant: 'secondary',
-                    fullWidth: true,
-                    className: 'mt-6',
-                })}
                 to={actionTo}
+                className="inline-flex h-10 items-center rounded-lg border border-control px-4 text-body text-default hover:bg-hovered"
             >
                 {actionLabel}
             </Link>

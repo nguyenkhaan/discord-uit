@@ -53,16 +53,12 @@ export function ServerStatusDialog({
                     <Button
                         disabled={isPending}
                         onClick={onClose}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         Hủy
                     </Button>
-                    <Button
-                        disabled={isPending}
-                        onClick={handleSave}
-                        size="compact"
-                    >
+                    <Button disabled={isPending} onClick={handleSave} size="md">
                         {isPending ? 'Đang lưu...' : 'Lưu'}
                     </Button>
                 </>
@@ -80,14 +76,14 @@ export function ServerStatusDialog({
                         className={cn(
                             'flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors',
                             selected === status
-                                ? 'border-brand bg-brand-subtle'
-                                : 'border-line hover:bg-surface-subtle'
+                                ? 'border-accent bg-accent-soft'
+                                : 'border-control hover:bg-hovered'
                         )}
                         key={status}
                     >
                         <input
                             checked={selected === status}
-                            className="mt-1 accent-brand"
+                            className="mt-1 accent-accent"
                             disabled={isPending}
                             name="server-status"
                             onChange={() => setSelected(status)}
@@ -96,7 +92,7 @@ export function ServerStatusDialog({
                         />
                         <span className="min-w-0 space-y-1">
                             <ServerStatusBadge status={status} />
-                            <span className="block text-body-sm text-muted">
+                            <span className="block text-label text-muted">
                                 {STATUS_DESCRIPTIONS[status]}
                             </span>
                         </span>
@@ -104,10 +100,7 @@ export function ServerStatusDialog({
                 ))}
             </fieldset>
             {isError && (
-                <p
-                    className="mt-3 text-body-sm text-feedback-danger"
-                    role="alert"
-                >
+                <p className="mt-3 text-label text-neg" role="alert">
                     Không đổi được trạng thái. Vui lòng thử lại.
                 </p>
             )}

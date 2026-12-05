@@ -16,6 +16,7 @@ export type JoinServerInviteResponse = Schemas['JoinServerInviteResponse'];
 export type CreateDirectInviteRequest = Schemas['CreateDirectInviteRequest'];
 export type DirectInviteResponse = Schemas['DirectInviteResponse'];
 export type MyDirectInviteResponse = Schemas['MyDirectInviteResponse'];
+export type ServerDirectInviteResponse = Schemas['ServerDirectInviteResponse'];
 export type AcceptInviteResponse = Schemas['AcceptInviteResponse'];
 export type DeclineInviteResponse = Schemas['DeclineInviteResponse'];
 export type UserLookupResponse = Schemas['UserLookupResponse'];

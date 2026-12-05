@@ -217,6 +217,7 @@ async def process_classification_request(
         media_id=event.media_id,
         model_id=f"{settings.llm_provider}/{settings.llm_model}",
         ocr_needed=extracted.needs_ocr,
+        page_count=extracted.page_count,
         collection_suggestions=recommendations.collection_suggestions,
         tag_suggestions=recommendations.tag_suggestions,
         attempt=event.attempt,

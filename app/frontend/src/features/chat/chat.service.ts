@@ -3,10 +3,14 @@ import type {
     ChatAttachmentDto,
     AddMessageReactionRequest,
     ChatHistoryResponse,
+    ChatMessageSearchResponse,
     MessageReactionList,
     ChatMessageResponse,
     EditChatMessageRequest,
-    DeleteChatMessageRequest
+    DeleteChatMessageRequest,
+    ServerAttachmentPageResponse,
+    ServerMediaSummaryResponse,
+    ServerSharedLinkPageResponse,
 } from '@/features/chat/chat.type';
 
 export const CHAT_HISTORY_PAGE_SIZE = 30;
@@ -118,5 +122,56 @@ export async function deleteChatMessage(
         { data: body }
     );
 
+    return response.data;
+}
+
+/** Tìm tin nhắn trên toàn lịch sử server */
+export async function searchChatMessages(
+    serverId: string,
+    query: string,
+    page = 0,
+    size = 20
+): Promise<ChatMessageSearchResponse> {
+    const response = await privateClient.get<ChatMessageSearchResponse>(
+        `/servers/${serverId}/messages/search`,
+        { params: { q: query, page, size } }
+    );
+    return response.data;
+}
+
+/** Đếm tổng ảnh, tệp và link trên toàn lịch sử server */
+export async function getServerMediaSummary(
+    serverId: string
+): Promise<ServerMediaSummaryResponse> {
+    const response = await privateClient.get<ServerMediaSummaryResponse>(
+        `/servers/${serverId}/media-summary`
+    );
+    return response.data;
+}
+
+/** Danh sách ảnh hoặc tệp trên toàn lịch sử server */
+export async function getServerAttachments(
+    serverId: string,
+    kind: 'image' | 'file',
+    page = 0,
+    size = 20
+): Promise<ServerAttachmentPageResponse> {
+    const response = await privateClient.get<ServerAttachmentPageResponse>(
+        `/servers/${serverId}/attachments`,
+        { params: { kind, page, size } }
+    );
+    return response.data;
+}
+
+/** Danh sách link và nội dung đã chia sẻ trên toàn lịch sử server */
+export async function getServerSharedLinks(
+    serverId: string,
+    page = 0,
+    size = 20
+): Promise<ServerSharedLinkPageResponse> {
+    const response = await privateClient.get<ServerSharedLinkPageResponse>(
+        `/servers/${serverId}/links`,
+        { params: { page, size } }
+    );
     return response.data;
 }

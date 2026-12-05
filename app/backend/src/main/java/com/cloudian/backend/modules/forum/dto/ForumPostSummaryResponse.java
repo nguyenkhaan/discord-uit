@@ -15,8 +15,40 @@ public record ForumPostSummaryResponse(
         List<String> topics,
         boolean anonymous,
         String authorName,
+        String authorAvatarUrl,
         boolean mine,
         long commentCount,
         Instant lastActivityAt,
-        Instant createdAt) {
+        Instant createdAt,
+        String coverImageUrl,
+        String coverPosition,
+        ForumReactionSummaryResponse reactions) {
+    public ForumPostSummaryResponse(UUID id, String title, String excerpt, List<String> topics,
+            boolean anonymous, String authorName, boolean mine, long commentCount,
+            Instant lastActivityAt, Instant createdAt) {
+        this(id, title, excerpt, topics, anonymous, authorName, null, mine, commentCount,
+                lastActivityAt, createdAt, null, "center", ForumReactionSummaryResponse.EMPTY);
+    }
+
+    public ForumPostSummaryResponse(UUID id, String title, String excerpt, List<String> topics,
+            boolean anonymous, String authorName, boolean mine, long commentCount,
+            Instant lastActivityAt, Instant createdAt, String coverImageUrl) {
+        this(id, title, excerpt, topics, anonymous, authorName, null, mine, commentCount,
+                lastActivityAt, createdAt, coverImageUrl, "center", ForumReactionSummaryResponse.EMPTY);
+    }
+
+    public ForumPostSummaryResponse(UUID id, String title, String excerpt, List<String> topics,
+            boolean anonymous, String authorName, boolean mine, long commentCount,
+            Instant lastActivityAt, Instant createdAt, String coverImageUrl, String coverPosition) {
+        this(id, title, excerpt, topics, anonymous, authorName, null, mine, commentCount,
+                lastActivityAt, createdAt, coverImageUrl, coverPosition, ForumReactionSummaryResponse.EMPTY);
+    }
+
+    public ForumPostSummaryResponse(UUID id, String title, String excerpt, List<String> topics,
+            boolean anonymous, String authorName, boolean mine, long commentCount,
+            Instant lastActivityAt, Instant createdAt, String coverImageUrl, String coverPosition,
+            ForumReactionSummaryResponse reactions) {
+        this(id, title, excerpt, topics, anonymous, authorName, null, mine, commentCount,
+                lastActivityAt, createdAt, coverImageUrl, coverPosition, reactions);
+    }
 }

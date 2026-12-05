@@ -1,4 +1,4 @@
-import { Check, ImagePlus, SendHorizontal } from 'lucide-react'; 
+import { Check, ImagePlus, Paperclip, Send } from 'lucide-react';
 import {
     useEffect,
     useId,
@@ -11,18 +11,21 @@ import {
 
 import { Button } from '@/components/common/Button';
 import { ChatAttachmentPreview } from '@/features/chat/components/ChatAttachmentPreview';
-import { ChatEditBar } from '@/features/chat/components/ChatEditBar'; 
+import { ChatEditBar } from '@/features/chat/components/ChatEditBar';
 import { ChatEmojiPicker } from '@/features/chat/components/ChatEmojiPicker';
 import { ChatReplyBar } from '@/features/chat/components/ChatReplyBar';
-import { CHAT_ATTACHMENT_TYPES } from '@/features/chat/chat.attachments';
+import {
+    CHAT_ATTACHMENT_TYPES,
+    CHAT_DOCUMENT_ACCEPT,
+} from '@/features/chat/chat.attachments';
 import { useChatAttachments } from '@/features/chat/chat.hooks';
 import type {
     ChatAttachmentDraft,
-    ChatMessageView, 
+    ChatMessageView,
     ChatReplyView,
 } from '@/features/chat/chat.type';
 import {
-    isEditChanged, 
+    isEditChanged,
     MAX_CHAT_MESSAGE_LENGTH,
 } from '@/features/chat/chat.utils';
 import { cn } from '@/lib/utils';
@@ -32,6 +35,9 @@ const COUNTER_VISIBLE_FROM = MAX_CHAT_MESSAGE_LENGTH - 200;
 
 interface ChatComposerProps {
     serverName?: string;
+    /** Ghi đè gợi ý mặc định "Nhắn tin tới …". */
+    placeholder?: string;
+    compact?: boolean;
     disabledReason?: string;
     onSend: (content: string, attachments: ChatAttachmentDraft[]) => void;
     /** Tin đang được trả lời */
@@ -48,21 +54,24 @@ interface ChatComposerProps {
 
 export function ChatComposer({
     serverName,
+    compact = false,
     disabledReason,
     onSend,
     replyTarget,
     replySenderName,
     onCancelReply,
-    editTarget, 
-    isSavingEdit = false, 
-    editError, 
-    onSubmitEdit, 
-    onCancelEdit, 
+    editTarget,
+    isSavingEdit = false,
+    editError,
+    onSubmitEdit,
+    onCancelEdit,
+    placeholder,
 }: ChatComposerProps) {
     const inputId = useId();
     const hintId = useId();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const docInputRef = useRef<HTMLInputElement>(null);
     const [content, setContent] = useState('');
     const {
         attachments,
@@ -180,13 +189,12 @@ export function ChatComposer({
 
     return (
         <form
-            className="border-t border-line-subtle bg-surface px-3 py-3 sm:px-4"
+            className={cn('pt-2 pb-4', compact ? 'px-2' : 'px-3 sm:px-6')}
             onSubmit={handleSubmit}
         >
             <label className="sr-only" htmlFor={inputId}>
                 {isEditing ? 'Sửa tin nhắn' : 'Nhập tin nhắn'}
             </label>
-            {}
             {editTarget && onCancelEdit && (
                 <ChatEditBar
                     errorMessage={editError}
@@ -209,10 +217,7 @@ export function ChatComposer({
                 />
             )}
             {attachmentError && (
-                <p
-                    className="mb-2 text-caption text-feedback-danger"
-                    role="alert"
-                >
+                <p className="mb-2 text-caption text-neg" role="alert">
                     {attachmentError}
                 </p>
             )}
@@ -224,31 +229,55 @@ export function ChatComposer({
                 ref={fileInputRef}
                 type="file"
             />
+            <input
+                accept={CHAT_DOCUMENT_ACCEPT}
+                className="hidden"
+                multiple
+                onChange={handleFileChange}
+                ref={docInputRef}
+                type="file"
+            />
             <div
                 className={cn(
-                    'flex items-end gap-2 rounded-xl border border-line bg-surface-subtle px-3 py-2 transition-colors focus-within:border-brand focus-within:ring-3 focus-within:ring-focus/20',
+                    'flex items-end rounded-xl border border-card bg-surface shadow-e2 transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft',
+                    compact ? 'gap-1 px-1.5 py-1' : 'gap-2 px-2.5 py-2',
                     isDisabled && 'opacity-70'
                 )}
             >
                 <Button
+                    aria-label="Đính kèm tệp"
+                    title="Đính kèm PDF, TXT, DOCX (tối đa 5MB)"
+                    disabled={isDisabled || isEditing}
+                    onClick={() => docInputRef.current?.click()}
+                    size="icon"
+                    variant="ghost"
+                    className={cn(
+                        'hidden size-7 shrink-0',
+                        !compact && 'sm:inline-flex'
+                    )}
+                >
+                    <Paperclip aria-hidden="true" size={16} strokeWidth={1.6} />
+                </Button>
+                <Button
                     aria-label="Đính kèm ảnh"
-                    className="size-9 min-h-9 shrink-0 rounded-lg"
+                    className="size-7 shrink-0"
                     disabled={isDisabled || isEditing}
                     onClick={() => fileInputRef.current?.click()}
                     size="icon"
                     variant="ghost"
                 >
-                    <ImagePlus aria-hidden="true" className="size-5" />
+                    <ImagePlus aria-hidden="true" size={16} strokeWidth={1.6} />
                 </Button>
                 <textarea
                     aria-describedby={hintId}
-                    className="max-h-40 min-h-6 flex-1 resize-none bg-transparent py-1.5 text-body text-foreground outline-none placeholder:text-placeholder disabled:cursor-not-allowed"
+                    className="max-h-40 min-h-7 min-w-0 flex-1 resize-none bg-transparent py-1 text-body text-default outline-none placeholder:text-faint disabled:cursor-not-allowed"
                     disabled={isDisabled || isSavingEdit}
                     id={inputId}
                     onChange={(event) => setContent(event.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder={
                         disabledReason ??
+                        placeholder ??
                         `Nhắn tin tới ${serverName || 'server'}`
                     }
                     ref={textareaRef}
@@ -258,23 +287,23 @@ export function ChatComposer({
                 <ChatEmojiPicker disabled={isDisabled} onSelect={insertEmoji} />
                 <Button
                     aria-label={isEditing ? 'Lưu thay đổi' : 'Gửi tin nhắn'}
-                    className="size-9 min-h-9 shrink-0 rounded-lg"
+                    className="size-7 shrink-0"
                     disabled={!canSend}
                     size="icon"
                     type="submit"
                 >
                     {isEditing ? (
-                        <Check aria-hidden="true" className="size-4" />
+                        <Check aria-hidden="true" size={14} strokeWidth={1.6} />
                     ) : (
-                        <SendHorizontal aria-hidden="true" className="size-4" />
+                        <Send aria-hidden="true" size={14} strokeWidth={1.6} />
                     )}
                 </Button>
             </div>
             <div
-                className="mt-1 flex justify-between gap-3 text-caption text-muted"
+                className="mt-1 flex justify-between gap-3 text-caption text-faint empty:hidden"
                 id={hintId}
             >
-                <span className="hidden sm:inline">
+                <span className="sr-only">
                     {isEditing
                         ? isSavingEdit
                             ? 'Đang lưu...'
@@ -287,7 +316,7 @@ export function ChatComposer({
                     <span
                         className={cn(
                             'ml-auto',
-                            isTooLong && 'font-semibold text-feedback-danger'
+                            isTooLong && 'font-semibold text-neg'
                         )}
                     >
                         {length}/{MAX_CHAT_MESSAGE_LENGTH}

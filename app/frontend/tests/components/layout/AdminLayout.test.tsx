@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { AuthContext, type AuthContextValue } from '@/context/auth-context';
 import type { CurrentUser } from '@/features/auth/auth.type';
+import { ThemeProvider } from '@/context/ThemeProvider';
 import { AdminLayout } from '@/features/admin/components/AdminLayout';
 
 const baseUser: CurrentUser = {
@@ -32,15 +33,17 @@ const authContextValue: AuthContextValue = {
     refreshUser: async () => undefined,
 };
 
-function renderLayout(user: CurrentUser) {
+function renderLayout(user: CurrentUser, path = '/admin') {
     const queryClient = new QueryClient();
 
     return renderToStaticMarkup(
         <AuthContext.Provider value={{ ...authContextValue, user }}>
             <QueryClientProvider client={queryClient}>
-                <MemoryRouter>
-                    <AdminLayout />
-                </MemoryRouter>
+                <ThemeProvider>
+                    <MemoryRouter initialEntries={[path]}>
+                        <AdminLayout />
+                    </MemoryRouter>
+                </ThemeProvider>
             </QueryClientProvider>
         </AuthContext.Provider>
     );
@@ -53,4 +56,35 @@ describe('AdminLayout', () => {
         assert.doesNotMatch(markup, /Mở menu quản trị/);
         assert.doesNotMatch(markup, /Khu vực quản trị/);
     });
+});
+
+it('renders grouped navigation and link back to the app for administrators', () => {
+    const markup = renderLayout({ ...baseUser, systemRole: 'ADMIN' });
+    const labels = [
+        'Tổng quan',
+        'Kiểm duyệt',
+        'Nội dung',
+        'Cộng đồng',
+        'Cài đặt',
+    ];
+    let cursor = 0;
+    for (const label of labels) {
+        const next = markup.indexOf(label, cursor);
+        assert.ok(next >= cursor, label);
+        cursor = next + label.length;
+    }
+    assert.match(markup, /overflow-x-clip/);
+    assert.doesNotMatch(markup, /overflow-x-hidden/);
+    assert.match(markup, /href="\/home"[^>]*>[^]*?Về ứng dụng/);
+    assert.match(markup, /Admin Console/);
+});
+
+it('uses full width without horizontal padding on the reports page', () => {
+    const markup = renderLayout(
+        { ...baseUser, systemRole: 'ADMIN' },
+        '/admin/reports'
+    );
+    const main = markup.match(/<main[^>]*id="admin-content"[^>]*>/)?.[0] ?? '';
+    assert.match(main, /px-0/);
+    assert.doesNotMatch(main, /max-w-\[1440px\]/);
 });

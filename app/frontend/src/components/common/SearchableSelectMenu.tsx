@@ -81,8 +81,8 @@ export function SearchableSelectMenu({
     }
 
     return (
-        <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-40 overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-            <div className="border-b border-line-subtle p-2">
+        <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-40 overflow-hidden rounded-xl border border-line bg-surface shadow-e2">
+            <div className="border-b border-line p-2">
                 <Input
                     aria-label={searchPlaceholder}
                     aria-controls={id}
@@ -125,10 +125,10 @@ export function SearchableSelectMenu({
                             <button
                                 aria-selected={selected}
                                 className={cn(
-                                    'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus',
+                                    'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent',
                                     selected
-                                        ? 'bg-brand-subtle text-brand'
-                                        : 'text-foreground hover:bg-surface-subtle',
+                                        ? 'bg-accent-soft text-accent-ink'
+                                        : 'text-default hover:bg-hovered',
                                     option.disabled &&
                                         'cursor-not-allowed opacity-45'
                                 )}
@@ -149,7 +149,7 @@ export function SearchableSelectMenu({
                                         'grid size-4 shrink-0 place-items-center rounded border',
                                         multiple
                                             ? selected
-                                                ? 'border-brand bg-brand text-on-brand'
+                                                ? 'border-accent bg-accent text-on-accent'
                                                 : 'border-line'
                                             : 'border-transparent'
                                     )}

@@ -72,6 +72,20 @@ public class ForumReactionService {
                 .orElse(ForumReactionSummaryResponse.EMPTY);
     }
 
+    /** Reaction của nhiều bài trong một query; bài chưa có reaction trả EMPTY */
+    @Transactional(readOnly = true)
+    public Map<UUID, ForumReactionSummaryResponse> postSummaries(Collection<UUID> postIds, UUID viewerId) {
+        if (postIds == null || postIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, ForumReactionSummaryResponse> found = postReactionRepository.findStats(postIds, viewerId)
+                .stream()
+                .collect(Collectors.toMap(ForumReactionStats::getTargetId, ForumReactionService::toSummary));
+        return postIds.stream()
+                .distinct()
+                .collect(Collectors.toMap(id -> id, id -> found.getOrDefault(id, ForumReactionSummaryResponse.EMPTY)));
+    }
+
     /** Reaction của nhiều bình luận trong một query; bình luận chưa có reaction trả EMPTY */
     @Transactional(readOnly = true)
     public Map<UUID, ForumReactionSummaryResponse> commentSummaries(Collection<UUID> commentIds, UUID viewerId) {

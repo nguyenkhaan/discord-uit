@@ -10,15 +10,18 @@ import {
     createForumPost,
     deleteForumPost,
     getForumPost,
+    getForumPostAuthorProfile,
+    getMyForumPostStatusCounts,
     getPopularForumTopics,
     listMyForumPosts,
     searchForumPosts,
     updateForumPost,
+    uploadForumMedia,
 } from '@/features/forum/forum.service';
 import type {
     ForumPost,
     ForumPostFilter,
-    UpdateForumPostRequest,
+    UpdateForumPostInput,
 } from '@/features/forum/forum.type';
 
 /** Trang tiếp theo, undefined khi đã hết */
@@ -57,11 +60,31 @@ export function useMyForumPosts(enabled: boolean) {
     });
 }
 
+export function useMyForumPostStatusCounts(enabled: boolean = true) {
+    return useQuery({
+        enabled,
+        queryKey: forumKeys.mineCounts(),
+        queryFn: getMyForumPostStatusCounts,
+    });
+}
+
 export function useForumPost(postId: string) {
     return useQuery({
         enabled: postId !== '',
         queryKey: forumKeys.detail(postId),
         queryFn: () => getForumPost(postId),
+        retry: false,
+    });
+}
+
+export function useForumPostAuthorProfile(
+    postId: string,
+    enabled: boolean = true
+) {
+    return useQuery({
+        enabled: enabled && postId !== '',
+        queryKey: forumKeys.authorProfile(postId),
+        queryFn: () => getForumPostAuthorProfile(postId),
         retry: false,
     });
 }
@@ -89,7 +112,7 @@ export function useCreateForumPostMutation() {
 export function useUpdateForumPostMutation(postId: string) {
     const invalidate = useInvalidateForum();
     return useMutation({
-        mutationFn: (body: UpdateForumPostRequest) =>
+        mutationFn: (body: UpdateForumPostInput) =>
             updateForumPost(postId, body),
         onSuccess: (post) => invalidate(post),
     });
@@ -105,4 +128,8 @@ export function useDeleteForumPostMutation() {
             return invalidate();
         },
     });
+}
+
+export function useUploadForumMediaMutation() {
+    return useMutation({ mutationFn: uploadForumMedia });
 }

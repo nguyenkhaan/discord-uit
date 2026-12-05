@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import com.cloudian.backend.commons.enums.ChatMessageType;
 import com.cloudian.backend.models.ChatMessage;
 import com.cloudian.backend.modules.chat.dto.ChatAttachmentResponse;
 import com.cloudian.backend.modules.chat.dto.ChatLinkedContentPreview;
@@ -18,7 +19,31 @@ public record RealtimeChatMessageResponse(
         Instant createdAt,
         ChatMessageReplyPreview replyTo,
         List<ChatAttachmentResponse> attachments,
-        ChatLinkedContentPreview linkedContent) {
+        ChatLinkedContentPreview linkedContent,
+        ChatMessageType messageType) {
+
+    public RealtimeChatMessageResponse(
+            UUID messageId,
+            UUID serverId,
+            UUID senderUserId,
+            UUID clientRequestId,
+            String contentText,
+            Instant createdAt,
+            ChatMessageReplyPreview replyTo,
+            List<ChatAttachmentResponse> attachments,
+            ChatLinkedContentPreview linkedContent) {
+        this(
+                messageId,
+                serverId,
+                senderUserId,
+                clientRequestId,
+                contentText,
+                createdAt,
+                replyTo,
+                attachments,
+                linkedContent,
+                ChatMessageType.USER);
+    }
 
     /** Tin không chia sẻ nội dung */
     public RealtimeChatMessageResponse(
@@ -80,6 +105,7 @@ public record RealtimeChatMessageResponse(
                 message.getCreatedAt(),
                 ChatMessageReplyPreview.of(message.getReplyTo()),
                 attachments,
-                linkedContent);
+                linkedContent,
+                message.getMessageType() == null ? ChatMessageType.USER : message.getMessageType());
     }
 }

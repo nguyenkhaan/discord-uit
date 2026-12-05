@@ -53,11 +53,11 @@ export function DocumentFilter({
     return (
         <section
             aria-labelledby="document-filter-heading"
-            className="rounded-2xl border border-line-subtle bg-surface p-4 shadow-soft sm:p-5"
+            className="rounded-2xl border border-rule bg-surface p-4 shadow-e2 sm:p-5"
         >
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                    <span className="grid size-9 place-items-center rounded-lg bg-brand-subtle text-brand">
+                    <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-accent">
                         <SlidersHorizontal
                             aria-hidden="true"
                             className="size-4"
@@ -65,7 +65,7 @@ export function DocumentFilter({
                     </span>
                     <div>
                         <h2
-                            className="text-base font-bold text-heading"
+                            className="text-base font-bold text-strong"
                             id="document-filter-heading"
                         >
                             Lọc tài liệu
@@ -76,7 +76,7 @@ export function DocumentFilter({
                     <Button
                         aria-label="Xóa tất cả bộ lọc tài liệu"
                         onClick={clearFilters}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         <X aria-hidden="true" className="size-4" />
@@ -87,7 +87,7 @@ export function DocumentFilter({
 
             <div className="mt-5">
                 <label
-                    className="mb-2 block text-sm font-semibold text-heading"
+                    className="mb-2 block text-sm font-semibold text-strong"
                     htmlFor="document-filter-search"
                 >
                     Tìm tên, nội dung, tag hoặc collection
@@ -145,7 +145,7 @@ export function DocumentFilter({
 function FilterSelectSkeleton({ label }: { label: string }) {
     return (
         <div aria-label={`Đang tải ${label.toLowerCase()}`} role="status">
-            <p className="mb-2 text-sm font-semibold text-heading">{label}</p>
+            <p className="mb-2 text-sm font-semibold text-strong">{label}</p>
             <Skeleton className="h-11 w-full rounded-lg" />
         </div>
     );

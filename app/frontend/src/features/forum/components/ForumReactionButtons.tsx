@@ -1,5 +1,6 @@
-import { ThumbsDown, ThumbsUp } from 'lucide-react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 
+import { forumActionVariants } from '@/features/forum/components/forumActionVariants';
 import type {
     ForumReactionSummary,
     ForumReactionType,
@@ -11,67 +12,68 @@ interface ForumReactionButtonsProps {
     /** null là bỏ reaction */
     onChange: (next: ForumReactionType | null) => void;
     disabled?: boolean;
-    size?: 'sm' | 'md';
 }
 
-const OPTIONS: {
-    value: ForumReactionType;
-    label: string;
-    Icon: typeof ThumbsUp;
-}[] = [
-    { value: 'LIKE', label: 'Thích', Icon: ThumbsUp },
-    { value: 'DISLIKE', label: 'Không thích', Icon: ThumbsDown },
-];
+const voteButtonClass =
+    'grid place-items-center rounded-full p-0.5 transition-colors hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed';
 
-/** Nút like/dislike có số đếm; bấm lại nút đang chọn để bỏ */
+/**
+ * Pill bình chọn (`.act.vote`): mũi tên lên = thích, xuống = không thích, số ở
+ * giữa là điểm (thích − không thích). Bấm lại nút đang chọn để bỏ.
+ */
 export function ForumReactionButtons({
     summary,
     onChange,
     disabled = false,
-    size = 'md',
 }: ForumReactionButtonsProps) {
     const mine = summary?.myReaction;
+    const likes = summary?.likeCount ?? 0;
+    const dislikes = summary?.dislikeCount ?? 0;
 
     return (
         <div
-            className="flex items-center gap-1"
             role="group"
             aria-label="Đánh giá"
+            className={cn(
+                forumActionVariants({
+                    tone:
+                        mine === 'LIKE'
+                            ? 'up'
+                            : mine === 'DISLIKE'
+                              ? 'down'
+                              : 'default',
+                }),
+                'gap-1 px-2'
+            )}
         >
-            {OPTIONS.map(({ value, label, Icon }) => {
-                const active = mine === value;
-                const count =
-                    value === 'LIKE'
-                        ? (summary?.likeCount ?? 0)
-                        : (summary?.dislikeCount ?? 0);
-                return (
-                    <button
-                        aria-label={`${label} (${count})`}
-                        aria-pressed={active}
-                        className={cn(
-                            'inline-flex items-center gap-1.5 rounded-full border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-                            size === 'sm'
-                                ? 'min-h-8 px-2 text-caption'
-                                : 'min-h-9 px-3 text-sm',
-                            active
-                                ? value === 'LIKE'
-                                    ? 'border-brand bg-brand-subtle text-brand'
-                                    : 'border-feedback-danger bg-danger-subtle text-feedback-danger'
-                                : 'border-line-subtle text-muted hover:bg-surface-subtle hover:text-heading'
-                        )}
-                        disabled={disabled}
-                        key={value}
-                        onClick={() => onChange(active ? null : value)}
-                        type="button"
-                    >
-                        <Icon
-                            aria-hidden="true"
-                            className={size === 'sm' ? 'size-3.5' : 'size-4'}
-                        />
-                        <span>{count}</span>
-                    </button>
-                );
-            })}
+            <button
+                type="button"
+                aria-label={`Thích (${likes})`}
+                aria-pressed={mine === 'LIKE'}
+                disabled={disabled}
+                onClick={() => onChange(mine === 'LIKE' ? null : 'LIKE')}
+                className={voteButtonClass}
+            >
+                <ArrowUp size={14} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+            <b
+                className={cn(
+                    'min-w-4 text-center font-semibold tabular-nums',
+                    mine ? 'text-current' : 'text-strong'
+                )}
+            >
+                {likes - dislikes}
+            </b>
+            <button
+                type="button"
+                aria-label={`Không thích (${dislikes})`}
+                aria-pressed={mine === 'DISLIKE'}
+                disabled={disabled}
+                onClick={() => onChange(mine === 'DISLIKE' ? null : 'DISLIKE')}
+                className={voteButtonClass}
+            >
+                <ArrowDown size={14} strokeWidth={1.6} aria-hidden="true" />
+            </button>
         </div>
     );
 }

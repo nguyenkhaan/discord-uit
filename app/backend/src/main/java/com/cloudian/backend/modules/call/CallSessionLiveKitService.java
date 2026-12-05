@@ -2,6 +2,7 @@
 package com.cloudian.backend.modules.call;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,28 +11,25 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 
 import com.cloudian.backend.configs.LiveKitProperties;
-import com.cloudian.backend.models.CallParticipation;
+import com.cloudian.backend.exceptions.ApiException;
+import com.cloudian.backend.exceptions.StorageException;
 import com.cloudian.backend.models.CallSession;
 import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.modules.call.dto.ActiveCallResponse;
 import com.cloudian.backend.modules.call.dto.LiveKitJoinResponse;
+import com.cloudian.backend.modules.user.UserProfileImageService;
 import com.cloudian.backend.repositories.CallParticipationRepository;
 import com.cloudian.backend.repositories.UserAccountRepository;
-import com.cloudian.backend.exceptions.ApiException;
 
 import livekit.LivekitModels.ParticipantInfo;
 import livekit.LivekitModels.TrackSource;
 
-import lombok.RequiredArgsConstructor;
-
-
-
-@RequiredArgsConstructor
 @Service
 public class CallSessionLiveKitService {
 
@@ -43,6 +41,42 @@ public class CallSessionLiveKitService {
     private final LiveKitProperties liveKitProperties;
     private final CallParticipationRepository callParticipationRepository;
     private final UserAccountRepository userAccountRepository;
+    private final UserProfileImageService userProfileImageService;
+
+    public CallSessionLiveKitService(
+            CallSessionService callSessionService,
+            LiveKitRoomService liveKitRoomService,
+            LiveKitTokenService liveKitTokenService,
+            LiveKitProperties liveKitProperties,
+            CallParticipationRepository callParticipationRepository,
+            UserAccountRepository userAccountRepository) {
+        this(
+                callSessionService,
+                liveKitRoomService,
+                liveKitTokenService,
+                liveKitProperties,
+                callParticipationRepository,
+                userAccountRepository,
+                null);
+    }
+
+    @Autowired
+    public CallSessionLiveKitService(
+            CallSessionService callSessionService,
+            LiveKitRoomService liveKitRoomService,
+            LiveKitTokenService liveKitTokenService,
+            LiveKitProperties liveKitProperties,
+            CallParticipationRepository callParticipationRepository,
+            UserAccountRepository userAccountRepository,
+            UserProfileImageService userProfileImageService) {
+        this.callSessionService = callSessionService;
+        this.liveKitRoomService = liveKitRoomService;
+        this.liveKitTokenService = liveKitTokenService;
+        this.liveKitProperties = liveKitProperties;
+        this.callParticipationRepository = callParticipationRepository;
+        this.userAccountRepository = userAccountRepository;
+        this.userProfileImageService = userProfileImageService;
+    }
 
     /**
      * Creates a LiveKit room and starts a call session.
@@ -187,21 +221,23 @@ public class CallSessionLiveKitService {
                             null));
         }
 
-        // Resolve missing names from user accounts in one query.
-        List<UUID> unnamed = participants.entrySet().stream()
-                .filter(entry -> entry.getValue() == null)
-                .map(Map.Entry::getKey)
-                .toList();
-
-        if (!unnamed.isEmpty()) {
-            for (UserAccount user : userAccountRepository.findAllById(unnamed)) {
-                participants.put(user.getId(), user.getFullName());
+        // Load user accounts in one query to resolve missing names and signed avatar URLs.
+        Map<UUID, UserAccount> accountsById = new HashMap<>();
+        if (!participants.isEmpty()) {
+            for (UserAccount user : userAccountRepository.findAllById(participants.keySet())) {
+                accountsById.put(user.getId(), user);
             }
         }
 
         List<ActiveCallResponse.Participant> participantList = new ArrayList<>();
-        participants.forEach((id, name) -> participantList.add(
-                new ActiveCallResponse.Participant(id, name)));
+        participants.forEach((id, name) -> {
+            UserAccount account = accountsById.get(id);
+            String resolvedName = name != null
+                    ? name
+                    : (account != null ? account.getFullName() : null);
+            String avatarUrl = account != null ? resolveAvatarUrl(account.getAvatarUrl()) : null;
+            participantList.add(new ActiveCallResponse.Participant(id, resolvedName, avatarUrl));
+        });
 
         UserAccount coordinator = callSession.getCoordinator();
         UserAccount activeSharer = callSession.getActiveScreenSharer();
@@ -304,5 +340,17 @@ public class CallSessionLiveKitService {
         // 4. Clear the slot and record the event.
         callSessionService.completeForceStopScreenShare(
                 callSession, actorUserId, targetUserId);
+    }
+
+    private String resolveAvatarUrl(String objectKey) {
+        if (userProfileImageService == null || objectKey == null || objectKey.isBlank()) {
+            return null;
+        }
+        try {
+            return userProfileImageService.resolveAvatarUrl(objectKey);
+        } catch (StorageException exception) {
+            log.warn("Could not sign avatar URL for {}", objectKey, exception);
+            return null;
+        }
     }
 }

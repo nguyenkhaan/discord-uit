@@ -1,6 +1,7 @@
 import { Crown, UserMinus } from 'lucide-react';
 
 import { DropdownMenu } from '@/components/common/DropdownMenu';
+import { Pill } from '@/components/common/Pill';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import type { ServerMemberResponse } from '@/features/server/server.type';
 
@@ -24,26 +25,20 @@ export function ServerMemberItem({
     const showMenu = canManage && !isCurrentUser && !member.isOwner;
 
     return (
-        <li className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-surface-subtle">
+        <li className="-mx-1.5 flex items-center gap-2.5 rounded-lg px-1.5 py-1 hover:bg-hovered">
             <UserAvatar
                 name={name}
-                size="sm"
-                tone={isCurrentUser ? 'brand' : 'subtle'}
+                src={member.avatarUrl}
+                online={Boolean(member.online)}
+                size={32}
             />
-            <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-heading">
-                    {name}
-                    {isCurrentUser && (
-                        <span className="font-normal text-muted"> (Bạn)</span>
-                    )}
-                </p>
-                {member.isOwner && (
-                    <p className="inline-flex items-center gap-1 text-caption font-medium text-violet-700">
-                        <Crown aria-hidden="true" className="size-3" />
-                        Chủ server
-                    </p>
+            <p className="min-w-0 flex-1 truncate text-caption font-medium text-strong">
+                {name}
+                {isCurrentUser && (
+                    <span className="font-normal text-faint"> (Bạn)</span>
                 )}
-            </div>
+            </p>
+            {member.isOwner && <Pill tone="accent">Chủ server</Pill>}
             {showMenu && (
                 <DropdownMenu
                     items={[

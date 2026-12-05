@@ -9,6 +9,8 @@ export type GatewayConfig = {
     jwtJwksUrl: string;
     chatRateLimitMaxMessages: number;
     chatRateLimitWindowMs: number;
+    upstashRedisRestUrl?: string;
+    upstashRedisRestToken?: string;
 };
 
 function readRequired(name: string): string {
@@ -63,6 +65,28 @@ function readGatewayServiceToken(): string {
     return token;
 }
 
+function readOptionalUpstashConfig(): {
+    upstashRedisRestUrl?: string;
+    upstashRedisRestToken?: string;
+} {
+    const rawUrl = Bun.env.UPSTASH_REDIS_REST_URL?.trim();
+    const rawToken = Bun.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+
+    if (!rawUrl && !rawToken) {
+        return {};
+    }
+    if (!rawUrl || !rawToken) {
+        throw new Error(
+            "Both UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set together",
+        );
+    }
+
+    return {
+        upstashRedisRestUrl: readHttpUrl("UPSTASH_REDIS_REST_URL"),
+        upstashRedisRestToken: rawToken,
+    };
+}
+
 export function loadEnv(): GatewayConfig {
     return {
         port: readPort(),
@@ -75,5 +99,6 @@ export function loadEnv(): GatewayConfig {
         jwtJwksUrl: readHttpUrl("JWT_JWKS_URL"),
         chatRateLimitMaxMessages: 5,
         chatRateLimitWindowMs: 10_000,
+        ...readOptionalUpstashConfig(),
     };
 }

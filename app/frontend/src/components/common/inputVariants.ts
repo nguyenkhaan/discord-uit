@@ -1,29 +1,26 @@
 import { cva } from 'class-variance-authority';
 
 export const inputVariants = cva(
-    'block w-full rounded-lg border bg-surface text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-placeholder disabled:cursor-not-allowed disabled:opacity-60 focus:ring-3 focus:ring-offset-0',
+    'block w-full rounded-lg border bg-surface text-default outline-none transition-[border-color,box-shadow] placeholder:text-faint disabled:cursor-not-allowed disabled:opacity-50 focus:border-accent focus:ring-3 focus:ring-accent-soft',
     {
         variants: {
-            status: {
-                default: 'border-line focus:border-brand focus:ring-focus/20',
-                error: 'border-feedback-danger-border focus:border-feedback-danger-border focus:ring-feedback-danger-border/15',
-            },
+            status: { default: 'border-control', error: 'border-neg' },
             size: {
-                compact: 'h-12 text-sm',
-                default: 'h-14 text-base lg:text-[1.08rem]',
+                md: 'h-9 text-label',
+                lg: 'h-11 rounded-xl text-body shadow-e1',
             },
-            hasStartIcon: {
-                true: 'pl-12',
-                false: 'pl-4',
-            },
-            hasEndAdornment: {
-                true: 'pr-12',
-                false: 'pr-4',
-            },
+            hasStartIcon: { true: 'pl-[34px]', false: 'pl-2.5' },
+            hasEndAdornment: { true: 'pr-[34px]', false: 'pr-2.5' },
         },
+        compoundVariants: [
+            { size: 'lg', hasStartIcon: true, className: 'pl-[38px]' },
+            { size: 'lg', hasStartIcon: false, className: 'pl-3.5' },
+            { size: 'lg', hasEndAdornment: true, className: 'pr-[38px]' },
+            { size: 'lg', hasEndAdornment: false, className: 'pr-3.5' },
+        ],
         defaultVariants: {
             status: 'default',
-            size: 'default',
+            size: 'md',
             hasStartIcon: false,
             hasEndAdornment: false,
         },

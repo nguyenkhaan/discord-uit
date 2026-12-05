@@ -34,7 +34,7 @@ export function AdminForumPostComments({
     if (!enabled || isPending) return null;
     if (isError) {
         return (
-            <p className="text-body-sm text-feedback-danger" role="alert">
+            <p className="text-label text-neg" role="alert">
                 Không tải được bình luận.
             </p>
         );
@@ -54,13 +54,13 @@ export function AdminForumPostComments({
 
     return (
         <section aria-label="Bình luận" className="space-y-2">
-            <h3 className="text-sm font-semibold text-heading">
+            <h3 className="text-sm font-semibold text-strong">
                 Bình luận ({comments.length})
             </h3>
             {comments.length === 0 ? (
-                <p className="text-body-sm text-muted">Chưa có bình luận.</p>
+                <p className="text-label text-muted">Chưa có bình luận.</p>
             ) : (
-                <ul className="max-h-72 divide-y divide-line-subtle overflow-y-auto rounded-lg border border-line-subtle">
+                <ul className="max-h-72 divide-y divide-rule overflow-y-auto rounded-lg border border-rule">
                     {comments.map((comment) => {
                         const name = comment.authorName || 'Thành viên';
                         return (
@@ -69,10 +69,10 @@ export function AdminForumPostComments({
                                 key={comment.id}
                             >
                                 <div className="min-w-0 flex-1">
-                                    <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium text-heading">
+                                    <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium text-strong">
                                         {name}
                                         {comment.anonymous && (
-                                            <span className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs font-normal text-muted">
+                                            <span className="rounded bg-raised px-1.5 py-0.5 text-xs font-normal text-muted">
                                                 Ẩn danh
                                             </span>
                                         )}
@@ -80,7 +80,7 @@ export function AdminForumPostComments({
                                             {formatForumTime(comment.createdAt)}
                                         </span>
                                     </p>
-                                    <p className="line-clamp-2 text-body-sm text-foreground-secondary">
+                                    <p className="line-clamp-2 text-label text-default">
                                         {comment.content}
                                     </p>
                                 </div>
@@ -90,7 +90,7 @@ export function AdminForumPostComments({
                                             onClick={() =>
                                                 onReveal(comment.id ?? '', name)
                                             }
-                                            size="compact"
+                                            size="md"
                                             variant="ghost"
                                         >
                                             <UserSearch
@@ -101,12 +101,12 @@ export function AdminForumPostComments({
                                         </Button>
                                     )}
                                     <Button
-                                        className="text-feedback-danger hover:bg-danger-subtle hover:text-feedback-danger"
+                                        className="text-neg hover:bg-neg-bg hover:text-neg"
                                         onClick={() => {
                                             removeMutation.reset();
                                             setRemoving(comment);
                                         }}
-                                        size="compact"
+                                        size="md"
                                         variant="ghost"
                                     >
                                         <Trash2

@@ -1,141 +1,53 @@
-import {
-    keepPreviousData,
-    useMutation,
-    useQuery,
-    useQueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { useAuth } from '@/context/useAuth';
 import { authKeys } from '@/features/auth/auth.hooks';
+import type { CurrentUser } from '@/features/auth/auth.type';
 import {
-    confirmPasswordChangeOtp,
-    deleteMyDocument,
-    deleteMyForumPost,
-    getMyDocuments,
-    getMyForumPosts,
-    requestPasswordChangeOtp,
-    updateMyDocument,
-    updateMyForumPost,
-    updateProfile,
-    uploadProfileAvatar,
-} from '@/features/profile/profile.service';
-import type {
-    ConfirmPasswordChangeOtpRequest,
-    RequestPasswordChangeOtpRequest,
-    MyDocumentListRequest,
-    MyForumPostListRequest,
-    UpdateMyDocumentVariables,
-    UpdateMyForumPostVariables,
-    UpdateProfileRequest,
+    deleteMyAvatar,
+    deleteMyCover,
+    uploadMyAvatar,
+    uploadMyCover,
 } from '@/features/profile/profile.service';
 
-export function useUploadProfileAvatarMutation() {
+function useSyncProfileUser() {
     const queryClient = useQueryClient();
+    const { refreshUser } = useAuth();
 
+    return async (updated: CurrentUser) => {
+        queryClient.setQueryData(authKeys.me, updated);
+        await refreshUser();
+    };
+}
+
+export function useUploadMyAvatarMutation() {
+    const sync = useSyncProfileUser();
     return useMutation({
-        mutationKey: ['profile', 'avatar', 'upload'],
-        mutationFn: uploadProfileAvatar,
-        onSuccess: (user) => {
-            queryClient.setQueryData(authKeys.me, user);
-        },
+        mutationFn: uploadMyAvatar,
+        onSuccess: sync,
     });
 }
 
-export function useUpdateProfileMutation() {
-    const queryClient = useQueryClient();
-
+export function useDeleteMyAvatarMutation() {
+    const sync = useSyncProfileUser();
     return useMutation({
-        mutationKey: ['profile', 'update'],
-        mutationFn: (request: UpdateProfileRequest) => updateProfile(request),
-        onSuccess: (user) => {
-            queryClient.setQueryData(authKeys.me, user);
-        },
+        mutationFn: deleteMyAvatar,
+        onSuccess: sync,
     });
 }
 
-export function useRequestPasswordChangeOtpMutation() {
+export function useUploadMyCoverMutation() {
+    const sync = useSyncProfileUser();
     return useMutation({
-        mutationKey: ['profile', 'password-change', 'request-otp'],
-        mutationFn: (request: RequestPasswordChangeOtpRequest) =>
-            requestPasswordChangeOtp(request),
+        mutationFn: uploadMyCover,
+        onSuccess: sync,
     });
 }
 
-export function useConfirmPasswordChangeOtpMutation() {
+export function useDeleteMyCoverMutation() {
+    const sync = useSyncProfileUser();
     return useMutation({
-        mutationKey: ['profile', 'password-change', 'confirm-otp'],
-        mutationFn: (request: ConfirmPasswordChangeOtpRequest) =>
-            confirmPasswordChangeOtp(request),
-    });
-}
-
-export const myDocumentKeys = {
-    all: ['profile', 'my-documents'] as const,
-    lists: () => [...myDocumentKeys.all, 'list'] as const,
-    list: (request: MyDocumentListRequest) =>
-        [...myDocumentKeys.lists(), request] as const,
-};
-
-export function useMyDocumentsQuery(request: MyDocumentListRequest) {
-    return useQuery({
-        queryKey: myDocumentKeys.list(request),
-        queryFn: () => getMyDocuments(request),
-        placeholderData: keepPreviousData,
-    });
-}
-
-export function useUpdateMyDocumentMutation() {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: (variables: UpdateMyDocumentVariables) =>
-            updateMyDocument(variables),
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: myDocumentKeys.all }),
-    });
-}
-
-export function useDeleteMyDocumentMutation() {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: deleteMyDocument,
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: myDocumentKeys.all }),
-    });
-}
-
-export const myForumPostKeys = {
-    all: ['profile', 'my-forum-posts'] as const,
-    lists: () => [...myForumPostKeys.all, 'list'] as const,
-    list: (request: MyForumPostListRequest) =>
-        [...myForumPostKeys.lists(), request] as const,
-};
-
-export function useMyForumPostsQuery(request: MyForumPostListRequest) {
-    return useQuery({
-        queryKey: myForumPostKeys.list(request),
-        queryFn: () => getMyForumPosts(request),
-        placeholderData: keepPreviousData,
-    });
-}
-
-export function useUpdateMyForumPostMutation() {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: (variables: UpdateMyForumPostVariables) =>
-            updateMyForumPost(variables),
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: myForumPostKeys.all }),
-    });
-}
-
-export function useDeleteMyForumPostMutation() {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: deleteMyForumPost,
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: myForumPostKeys.all }),
+        mutationFn: deleteMyCover,
+        onSuccess: sync,
     });
 }

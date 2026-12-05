@@ -4,6 +4,7 @@ import {
     deleteNotification,
     getUnreadNotificationCount,
     listNotifications,
+    markAllNotificationsAsRead,
     markNotificationAsRead,
     sendAdminMessage,
 } from '@/features/notification/notification.service';
@@ -51,6 +52,20 @@ export function useMarkAsReadMutation() {
             markNotificationAsRead(notificationId),
         onSuccess: () =>
             queryClient.invalidateQueries({ queryKey: notificationKeys.all }),
+    });
+}
+
+export function useMarkAllAsReadMutation() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: () => markAllNotificationsAsRead(),
+        onSuccess: (data) => {
+            queryClient.setQueryData(notificationKeys.unreadCount(), data);
+            return queryClient.invalidateQueries({
+                queryKey: notificationKeys.all,
+            });
+        },
     });
 }
 

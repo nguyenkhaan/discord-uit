@@ -9,8 +9,22 @@ public record InviteLinkDetailsResponse(
         UUID serverId,
         String serverName,
         String groupImageUrl,
+        String description,
+        long memberCount,
+        String inviterName,
         ServerInviteStatus status,
         Instant expiresAt,
         Integer maxUses,
         int useCount) {
+
+    public InviteLinkDetailsResponse(
+            UUID serverId,
+            String serverName,
+            String groupImageUrl,
+            ServerInviteStatus status,
+            Instant expiresAt,
+            Integer maxUses,
+            int useCount) {
+        this(serverId, serverName, groupImageUrl, null, 0L, null, status, expiresAt, maxUses, useCount);
+    }
 }

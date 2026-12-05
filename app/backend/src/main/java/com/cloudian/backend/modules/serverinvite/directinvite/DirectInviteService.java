@@ -2,8 +2,13 @@ package com.cloudian.backend.modules.serverinvite.directinvite;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,29 +16,33 @@ import org.springframework.transaction.annotation.Transactional;
 import com.cloudian.backend.commons.enums.ServerInviteStatus;
 import com.cloudian.backend.commons.enums.ServerInviteType;
 import com.cloudian.backend.commons.enums.ServerMemberRole;
+import com.cloudian.backend.commons.enums.ServerStatus;
 import com.cloudian.backend.exceptions.ApiException;
+import com.cloudian.backend.exceptions.StorageException;
 import com.cloudian.backend.models.Server;
 import com.cloudian.backend.models.ServerInvite;
 import com.cloudian.backend.models.ServerMembership;
 import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.modules.notification.NotificationService;
+import com.cloudian.backend.modules.server.ServerMemberCount;
 import com.cloudian.backend.modules.serverinvite.directinvite.dto.AcceptInviteResponse;
 import com.cloudian.backend.modules.serverinvite.directinvite.dto.CreateDirectInviteRequest;
 import com.cloudian.backend.modules.serverinvite.directinvite.dto.DeclineInviteResponse;
 import com.cloudian.backend.modules.serverinvite.directinvite.dto.DirectInviteResponse;
 import com.cloudian.backend.modules.serverinvite.directinvite.dto.MyDirectInviteResponse;
+import com.cloudian.backend.modules.serverinvite.directinvite.dto.ServerDirectInviteResponse;
 import com.cloudian.backend.modules.serverinvite.messaging.ServerInviteEventWriter;
+import com.cloudian.backend.modules.user.UserProfileImageService;
 import com.cloudian.backend.repositories.ServerInviteRepository;
 import com.cloudian.backend.repositories.ServerMembershipRepository;
 import com.cloudian.backend.repositories.ServerRepository;
 import com.cloudian.backend.repositories.UserAccountRepository;
-
-import lombok.RequiredArgsConstructor;
+import com.cloudian.backend.services.StorageService;
 
 @Service
-@RequiredArgsConstructor
 public class DirectInviteService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(DirectInviteService.class);
     private static final String INVITE_NOT_FOUND = "Invite not found.";
     private static final String SERVER_NOT_FOUND = "Server not found.";
 
@@ -43,6 +52,46 @@ public class DirectInviteService {
     private final UserAccountRepository userRepository;
     private final NotificationService notificationService;
     private final ServerInviteEventWriter eventWriter;
+    private final StorageService storageService;
+    private final UserProfileImageService userProfileImageService;
+
+    public DirectInviteService(
+            ServerInviteRepository inviteRepository,
+            ServerRepository serverRepository,
+            ServerMembershipRepository membershipRepository,
+            UserAccountRepository userRepository,
+            NotificationService notificationService,
+            ServerInviteEventWriter eventWriter) {
+        this(
+                inviteRepository,
+                serverRepository,
+                membershipRepository,
+                userRepository,
+                notificationService,
+                eventWriter,
+                null,
+                null);
+    }
+
+    @Autowired
+    public DirectInviteService(
+            ServerInviteRepository inviteRepository,
+            ServerRepository serverRepository,
+            ServerMembershipRepository membershipRepository,
+            UserAccountRepository userRepository,
+            NotificationService notificationService,
+            ServerInviteEventWriter eventWriter,
+            StorageService storageService,
+            UserProfileImageService userProfileImageService) {
+        this.inviteRepository = inviteRepository;
+        this.serverRepository = serverRepository;
+        this.membershipRepository = membershipRepository;
+        this.userRepository = userRepository;
+        this.notificationService = notificationService;
+        this.eventWriter = eventWriter;
+        this.storageService = storageService;
+        this.userProfileImageService = userProfileImageService;
+    }
 
     @Transactional
     public DirectInviteResponse createDirectInvite(
@@ -78,13 +127,46 @@ public class DirectInviteService {
 
     @Transactional(readOnly = true)
     public List<MyDirectInviteResponse> getMyDirectInvites(UUID currentUserId) {
-        return inviteRepository
+        List<ServerInvite> invites = inviteRepository
                 .findByRecipient_IdAndInviteTypeAndStatusOrderByCreatedAtDesc(
                         currentUserId,
                         ServerInviteType.DIRECT,
+                        ServerInviteStatus.PENDING);
+        if (invites.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> serverIds = invites.stream()
+                .map(invite -> invite.getServer().getId())
+                .distinct()
+                .toList();
+        Map<UUID, Long> memberCounts = membershipRepository.countActiveByServerIds(serverIds).stream()
+                .collect(Collectors.toMap(ServerMemberCount::serverId, ServerMemberCount::totalMember));
+        return invites.stream()
+                .map(invite -> toPendingInviteResponse(
+                        invite,
+                        memberCounts.getOrDefault(invite.getServer().getId(), 0L)))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ServerDirectInviteResponse> getPendingDirectInvitesForServer(UUID serverId, UUID currentUserId) {
+        serverRepository.findByIdAndDeletedAtIsNull(serverId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, SERVER_NOT_FOUND));
+        requireOwner(serverId, currentUserId);
+        return inviteRepository
+                .findPendingDirectInvitesByServerId(
+                        serverId,
+                        ServerInviteType.DIRECT,
                         ServerInviteStatus.PENDING)
                 .stream()
-                .map(this::toPendingInviteResponse)
+                .map(invite -> new ServerDirectInviteResponse(
+                        invite.getId(),
+                        invite.getRecipient().getId(),
+                        invite.getRecipient().getFullName(),
+                        invite.getRecipient().getEmail(),
+                        signAvatarUrl(invite.getRecipient().getAvatarUrl()),
+                        invite.getStatus(),
+                        invite.getCreatedAt()))
                 .toList();
     }
 
@@ -142,8 +224,12 @@ public class DirectInviteService {
     }
 
     private Server findAndLockActiveServer(UUID serverId) {
-        return serverRepository.findByIdAndDeletedAtIsNullForUpdate(serverId)
+        Server server = serverRepository.findByIdAndDeletedAtIsNullForUpdate(serverId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, SERVER_NOT_FOUND));
+        if (server.getStatus() != ServerStatus.ACTIVE) {
+            throw new ApiException(HttpStatus.CONFLICT, "Server is not active.");
+        }
+        return server;
     }
 
     private UserAccount findUser(UUID userId) {
@@ -236,13 +322,40 @@ public class DirectInviteService {
         return invite;
     }
 
-    private MyDirectInviteResponse toPendingInviteResponse(ServerInvite invite) {
+    private MyDirectInviteResponse toPendingInviteResponse(ServerInvite invite, long memberCount) {
+        Server server = invite.getServer();
         return new MyDirectInviteResponse(
                 invite.getId(),
-                invite.getServer().getId(),
-                invite.getServer().getName(),
+                server.getId(),
+                server.getName(),
+                signImageUrl(server.getGroupImageUrl()),
+                memberCount,
                 invite.getCreatedBy().getEmail(),
                 invite.getStatus(),
                 invite.getCreatedAt());
+    }
+
+    private String signImageUrl(String objectKey) {
+        if (storageService == null || objectKey == null || objectKey.isBlank()) {
+            return null;
+        }
+        try {
+            return storageService.presignedGetUrl(objectKey);
+        } catch (StorageException exception) {
+            LOGGER.warn("Could not sign server image URL for {}", objectKey, exception);
+            return null;
+        }
+    }
+
+    private String signAvatarUrl(String objectKey) {
+        if (userProfileImageService == null || objectKey == null || objectKey.isBlank()) {
+            return null;
+        }
+        try {
+            return userProfileImageService.resolveAvatarUrl(objectKey);
+        } catch (StorageException exception) {
+            LOGGER.warn("Could not sign avatar URL for {}", objectKey, exception);
+            return null;
+        }
     }
 }

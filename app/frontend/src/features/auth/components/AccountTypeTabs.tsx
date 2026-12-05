@@ -1,7 +1,5 @@
 import type { KeyboardEvent } from 'react';
 
-import { Button } from '@/components/common/Button';
-
 export type AccountType = 'personal' | 'student';
 
 type AccountTab = {
@@ -11,15 +9,11 @@ type AccountTab = {
 };
 
 const accountTabs: readonly AccountTab[] = [
+    { id: 'student', label: 'Sinh viên UIT', panelId: 'student-account-panel' },
     {
         id: 'personal',
         label: 'Tài khoản cá nhân',
         panelId: 'personal-account-panel',
-    },
-    {
-        id: 'student',
-        label: 'Sinh viên UIT',
-        panelId: 'student-account-panel',
     },
 ];
 
@@ -74,28 +68,27 @@ export function AccountTypeTabs({
     return (
         <div
             aria-label="Loại tài khoản"
-            className="mt-8 grid grid-cols-2 border-b border-line-muted"
+            className="grid grid-cols-2 overflow-hidden rounded-lg border border-control bg-surface"
             role="tablist"
         >
             {accountTabs.map((tab, index) => {
                 const isActive = activeTab === tab.id;
 
                 return (
-                    <Button
+                    <button
+                        type="button"
+                        className="flex h-9 items-center justify-center border-r border-control text-caption text-muted last:border-r-0 focus-visible:outline-2 focus-visible:outline-accent aria-selected:bg-accent aria-selected:text-on-accent"
                         aria-controls={tab.panelId}
                         aria-selected={isActive}
-                        fullWidth
                         id={`${tab.id}-account-tab`}
                         key={tab.id}
                         onClick={() => onTabChange(tab.id)}
                         onKeyDown={(event) => handleKeyDown(event, index)}
                         role="tab"
-                        size="tab"
                         tabIndex={isActive ? 0 : -1}
-                        variant="tab"
                     >
                         {tab.label}
-                    </Button>
+                    </button>
                 );
             })}
         </div>

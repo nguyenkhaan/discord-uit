@@ -122,12 +122,12 @@ export function ForumPostTimeline({
     return (
         <nav
             aria-label="Dòng thời gian bài viết"
-            className="rounded-xl border border-line-subtle bg-surface p-4"
+            className="rounded-xl border border-rule bg-surface p-4"
         >
             <Button
                 className="min-h-9 w-full justify-start px-2"
                 onClick={() => goTo(0)}
-                size="compact"
+                size="md"
                 variant="ghost"
             >
                 <ArrowUpToLine aria-hidden="true" className="size-4" />
@@ -150,19 +150,19 @@ export function ForumPostTimeline({
                             ? 'Chưa có bình luận'
                             : `Bình luận ${position} trên ${total}`
                     }
-                    className="relative h-48 w-1.5 cursor-pointer rounded-full bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    className="relative h-48 w-1.5 cursor-pointer rounded-full bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     onClick={handleTrackClick}
                     onKeyDown={handleTrackKey}
                     role="slider"
                     tabIndex={total === 0 ? -1 : 0}
                 >
                     <div
-                        className="absolute inset-x-0 top-0 rounded-full bg-brand transition-[height]"
+                        className="absolute inset-x-0 top-0 rounded-full bg-accent transition-[height]"
                         style={{ height: `${fill}%` }}
                     />
                     <div
                         aria-hidden="true"
-                        className="absolute left-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-brand shadow"
+                        className="absolute left-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-accent shadow"
                         style={{ top: `${fill}%` }}
                     />
                 </div>
@@ -171,7 +171,7 @@ export function ForumPostTimeline({
                         <span className="text-muted">Chưa có bình luận</span>
                     ) : (
                         <>
-                            <span className="font-bold text-heading">
+                            <span className="font-bold text-strong">
                                 {position} / {total}
                             </span>
                             <span className="block text-caption text-muted">
@@ -186,7 +186,7 @@ export function ForumPostTimeline({
                 className="min-h-9 w-full justify-start px-2"
                 disabled={total === 0}
                 onClick={() => goTo(total)}
-                size="compact"
+                size="md"
                 variant="ghost"
             >
                 <ArrowDownToLine aria-hidden="true" className="size-4" />

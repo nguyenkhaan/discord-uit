@@ -10,6 +10,8 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -55,6 +57,7 @@ import com.cloudian.backend.modules.document.dto.UploadDocumentRequest;
 import com.cloudian.backend.modules.document.messaging.ClassificationEventWriter;
 import com.cloudian.backend.repositories.DocumentTagRepository;
 import com.cloudian.backend.repositories.AuditLogRepository;
+import com.cloudian.backend.repositories.AgentClassificationRepository;
 import com.cloudian.backend.repositories.DocumentRepository;
 import com.cloudian.backend.repositories.DocumentSubmissionRepository;
 import com.cloudian.backend.repositories.CollectionRepository;
@@ -91,6 +94,7 @@ public class DocumentService {
     private final ClassificationEventWriter classificationEventWriter;
     private final NotificationService notificationService;
     private final AuditLogRepository auditLogRepository;
+    private final AgentClassificationRepository agentClassificationRepository;
     private final Set<String> allowedExtensions;
     private final long maxUploadSizeBytes;
 
@@ -107,6 +111,7 @@ public class DocumentService {
             ClassificationEventWriter classificationEventWriter,
             NotificationService notificationService,
             AuditLogRepository auditLogRepository,
+            AgentClassificationRepository agentClassificationRepository,
             @Value("${app.agent.classfication.allowed:pdf,docx,pptx,txt}") String allowedExtensions,
             @Value("${app.storage.max-upload-size-bytes:5242880}") long maxUploadSizeBytes) {
         this.storageService = storageService;
@@ -121,6 +126,7 @@ public class DocumentService {
         this.classificationEventWriter = classificationEventWriter;
         this.notificationService = notificationService;
         this.auditLogRepository = auditLogRepository;
+        this.agentClassificationRepository = agentClassificationRepository;
         this.allowedExtensions = parseAllowedExtensions(allowedExtensions);
         this.maxUploadSizeBytes = maxUploadSizeBytes;
 }
@@ -366,9 +372,26 @@ public class DocumentService {
 
     @Transactional(readOnly = true)
     public List<DocumentSubmissionResponse> listAdminSubmissions() {
-        return submissionRepository.findAllByOrderBySubmittedAtDesc().stream()
-                .map(this::toSubmissionResponse)
+        var submissions = submissionRepository.findAllByOrderBySubmittedAtDesc();
+        if (submissions.isEmpty()) return List.of();
+        Map<UUID, List<String>> suggestions = new HashMap<>();
+        agentClassificationRepository.findLatestSuggestionsForSubmissions(
+                submissions.stream().map(DocumentSubmission::getId).toList()).forEach(classification ->
+                suggestions.putIfAbsent(classification.getDocumentSubmission().getId(),
+                        classification.getCollectionSuggestions().stream()
+                                .map(item -> item.getCollection().getName()).sorted().toList()));
+        return submissions.stream()
+                .map(submission -> withAiSuggestions(toSubmissionResponse(submission),
+                        suggestions.getOrDefault(submission.getId(), List.of())))
                 .toList();
+    }
+
+    private DocumentSubmissionResponse withAiSuggestions(DocumentSubmissionResponse response, List<String> suggestions) {
+        return new DocumentSubmissionResponse(response.documentId(), response.submissionId(), response.title(),
+                response.description(), response.slug(), response.fileName(), response.mimeType(), response.sizeBytes(),
+                response.collectionSlugs(), response.tagSlugs(), response.submittedBy(), response.visibilityStatus(),
+                response.mediaStatus(), response.submissionStatus(), response.submittedAt(), response.reviewedAt(),
+                response.rejectionReason(), response.removalReason(), response.pageCount(), suggestions);
     }
 
     @Transactional
@@ -626,7 +649,8 @@ public class DocumentService {
                 submission.getSubmittedAt(),
                 submission.getReviewedAt(),
                 submission.getRejectionReason(),
-                document.getRemovalReason());
+                document.getRemovalReason(),
+                media.getPageCount());
     }
 
     private void saveTags(Document document, List<String> tagSlugs) {

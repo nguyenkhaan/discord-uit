@@ -1,58 +1,35 @@
-
 package com.cloudian.backend.repositories;
 
-import java.util.Collection;
+import java.util.UUID;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.cloudian.backend.commons.enums.DocumentSubmissionStatus;
 import com.cloudian.backend.models.DocumentSubmission;
-
+import com.cloudian.backend.commons.enums.DocumentSubmissionStatus;
 import jakarta.persistence.LockModeType;
 
-public interface DocumentSubmissionRepository
-                extends JpaRepository<DocumentSubmission, UUID> {
+public interface DocumentSubmissionRepository extends JpaRepository<DocumentSubmission, UUID> {
 
-        // ===== PROFILE: My Documents =====
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select submission from DocumentSubmission submission where submission.id = :id")
+    Optional<DocumentSubmission> findByIdForUpdate(@Param("id") UUID id);
 
-        @Query("""
-                        select submission
-                        from DocumentSubmission submission
-                        where submission.document.id in :documentIds
-                        order by submission.submittedAt desc, submission.id desc
-                        """)
-        List<DocumentSubmission> findLatestAttemptsForDocuments(
-                        @Param("documentIds") Collection<UUID> documentIds);
+    List<DocumentSubmission> findBySubmittedBy_IdOrderBySubmittedAtDesc(UUID userId);
 
-        Optional<DocumentSubmission> findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(
-                        UUID documentId);
+    List<DocumentSubmission> findByStatusOrderBySubmittedAtDesc(DocumentSubmissionStatus status);
 
-        // ===== DEV: Document Submission Management =====
+    java.util.Optional<DocumentSubmission> findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(UUID documentId);
 
-        @Lock(LockModeType.PESSIMISTIC_WRITE)
-        @Query("""
-                        select submission
-                        from DocumentSubmission submission
-                        where submission.id = :id
-                        """)
-        Optional<DocumentSubmission> findByIdForUpdate(
-                        @Param("id") UUID id);
+    Optional<DocumentSubmission> findFirstByMedia_IdAndStatus(
+            UUID mediaId,
+            DocumentSubmissionStatus status);
 
-        List<DocumentSubmission> findBySubmittedBy_IdOrderBySubmittedAtDesc(
-                        UUID userId);
+    List<DocumentSubmission> findAllByOrderBySubmittedAtDesc();
 
-        List<DocumentSubmission> findByStatusOrderBySubmittedAtDesc(
-                        DocumentSubmissionStatus status);
-
-        Optional<DocumentSubmission> findFirstByMedia_IdAndStatus(
-                        UUID mediaId,
-                        DocumentSubmissionStatus status);
-
-        List<DocumentSubmission> findAllByOrderBySubmittedAtDesc();
+    long countByStatusAndDocument_RemovedAtIsNull(DocumentSubmissionStatus status);
 }

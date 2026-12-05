@@ -4,6 +4,8 @@ import { describe, it } from 'node:test';
 import type { TaxonomyCollection } from '@/features/taxonomy/taxonomy.type';
 import {
     createEmptyDocumentFilter,
+    parseDocumentFilterParams,
+    toDocumentFilterParams,
     filterDocumentCollections,
     type DocumentFilterValue,
 } from '@/features/documents/document-filter.utils';
@@ -103,4 +105,16 @@ describe('document filter utilities', () => {
             tagSlugs: [],
         });
     });
+});
+
+it('round-trips document filters through URL parameters', () => {
+    const filter = {
+        search: 'lập trình',
+        collectionSlugs: ['a', 'b'],
+        tagSlugs: ['c++', 'd'],
+    };
+    assert.deepEqual(
+        parseDocumentFilterParams(toDocumentFilterParams(filter)),
+        filter
+    );
 });

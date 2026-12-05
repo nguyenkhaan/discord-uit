@@ -38,15 +38,21 @@ public class PublicDocumentService {
             String query,
             String collectionSlug,
             String tagSlug,
-            Integer requestedLimit) {
+            Integer requestedLimit,
+            String sort) {
         String normalizedQuery = normalizeFilter(query, 200);
         String normalizedCollection = normalizeFilter(collectionSlug, 255);
         String normalizedTag = normalizeFilter(tagSlug, 255);
+        String normalizedSort = sort == null || sort.isBlank() ? "newest" : sort;
+        if (!List.of("newest", "name", "downloads").contains(normalizedSort)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid document sort.");
+        }
         int resultLimit = requestedLimit == null ? 30 : Math.max(1, Math.min(requestedLimit, 100));
         return documentRepository.searchPublicDocumentIds(
                         normalizedQuery,
                         normalizedCollection,
                         normalizedTag,
+                        normalizedSort,
                         resultLimit)
                 .stream()
                 .map(documentRepository::findById)
@@ -54,6 +60,10 @@ public class PublicDocumentService {
                 .map(document -> toResponse(document, currentPublicSubmission(document)))
                 .filter(Objects::nonNull)
                 .toList();
+    }
+
+    public List<PublicDocumentResponse> search(String query, String collectionSlug, String tagSlug, Integer requestedLimit) {
+        return search(query, collectionSlug, tagSlug, requestedLimit, "newest");
     }
 
     @Transactional(readOnly = true)
@@ -69,17 +79,36 @@ public class PublicDocumentService {
 
     @Transactional(readOnly = true)
     public PublicDocumentDownloadTokenService.IssuedToken issueDownloadToken(String slug) {
+        return issueToken(slug, PublicDocumentDownloadTokenService.Purpose.DOWNLOAD);
+    }
+
+    @Transactional(readOnly = true)
+    public PublicDocumentDownloadTokenService.IssuedToken issueToken(
+            String slug, PublicDocumentDownloadTokenService.Purpose purpose) {
         Document document = documentRepository.findBySlug(slug)
                 .orElseThrow(PublicDocumentService::notFound);
         if (currentPublicSubmission(document) == null) {
             throw notFound();
         }
-        return downloadTokenService.issue(document.getId());
+        return downloadTokenService.issue(document.getId(), purpose);
+    }
+
+    @Transactional
+    public PublicDownloadContent openDownload(String token) {
+        return openContent(token, PublicDocumentDownloadTokenService.Purpose.DOWNLOAD);
     }
 
     @Transactional(readOnly = true)
-    public PublicDownloadContent openDownload(String token) {
-        UUID documentId = downloadTokenService.verify(token);
+    public PublicDownloadContent openPreview(String token) {
+        return openContent(token, PublicDocumentDownloadTokenService.Purpose.PREVIEW);
+    }
+
+    private PublicDownloadContent openContent(String token, PublicDocumentDownloadTokenService.Purpose expectedPurpose) {
+        var verified = downloadTokenService.verifyToken(token);
+        if (verified.purpose() != expectedPurpose) {
+            throw notFound();
+        }
+        UUID documentId = verified.documentId();
         Document document = documentRepository.findById(documentId)
                 .orElseThrow(PublicDocumentService::notFound);
         DocumentSubmission submission = currentPublicSubmission(document);
@@ -87,8 +116,12 @@ public class PublicDocumentService {
             throw notFound();
         }
         Media media = submission.getMedia();
+        InputStream stream = storageService.openObject(media.getObjectKey());
+        if (expectedPurpose == PublicDocumentDownloadTokenService.Purpose.DOWNLOAD) {
+            documentRepository.incrementDownloadCount(documentId);
+        }
         return new PublicDownloadContent(
-                storageService.openObject(media.getObjectKey()),
+                stream,
                 media.getFileName(),
                 media.getMimeType(),
                 media.getSizeBytes());
@@ -130,7 +163,8 @@ public class PublicDocumentService {
                         .map(link -> link.getTag().getSlug())
                         .sorted()
                         .toList(),
-                submission.getReviewedAt());
+                submission.getReviewedAt(), media.getPageCount(), document.getDownloadCount(),
+                document.getUploadedBy() == null ? null : document.getUploadedBy().getFullName());
     }
 
     private static String normalizeFilter(String value, int maxLength) {

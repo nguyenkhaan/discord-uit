@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.cloudian.backend.modules.server.ServerMemberCount;
+import com.cloudian.backend.modules.server.ServerMemberUserId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -59,6 +60,24 @@ public interface ServerMembershipRepository extends JpaRepository<ServerMembersh
        group by m.server.id
       """)
   List<ServerMemberCount> countActiveByServerIds(@Param("serverIds") Collection<UUID> serverIds);
+
+  @Query("""
+      select new com.cloudian.backend.modules.server.ServerMemberUserId(m.server.id, m.user.id)
+        from ServerMembership m
+       where m.server.id in :serverIds
+         and m.leftAt is null
+      """)
+  List<ServerMemberUserId> findActiveUserIdsByServerIds(@Param("serverIds") Collection<UUID> serverIds);
+
+  @Query("""
+      select m
+        from ServerMembership m
+        join fetch m.user
+       where m.server.id in :serverIds
+         and m.leftAt is null
+       order by m.joinedAt asc, m.id asc
+      """)
+  List<ServerMembership> findActiveWithUserByServerIds(@Param("serverIds") Collection<UUID> serverIds);
 
   // Total Number of member in one server
   long countByServerIdAndLeftAtIsNull(UUID serverId);

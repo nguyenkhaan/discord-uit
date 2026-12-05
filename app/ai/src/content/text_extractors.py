@@ -21,7 +21,7 @@ class ExtractedContent:
     text: str
     source: TextSource
     needs_ocr: bool
-    page_count: int
+    page_count: int | None
 
 
 def _bounded_text(text: str, settings: Settings) -> str:
@@ -76,7 +76,24 @@ def _read_pdf_text(data: bytes, settings: Settings) -> tuple[list[str], list[int
         raise ContentProcessingError("CORRUPT_FILE", "The PDF document could not be read.") from None
 
 
-def _read_ooxml(data: bytes, kind: Literal["docx", "pptx"], settings: Settings) -> str:
+def _read_docx_page_count(archive: ZipFile) -> int | None:
+    if "docProps/app.xml" not in archive.namelist():
+        return None
+    try:
+        root = ElementTree.fromstring(archive.read("docProps/app.xml"))
+    except (KeyError, ElementTree.ParseError, OSError):
+        return None
+    for element in root.iter():
+        if element.tag == "Pages" or element.tag.endswith("}Pages"):
+            raw = (element.text or "").strip()
+            if raw.isdigit():
+                value = int(raw)
+                return value if value > 0 else None
+            return None
+    return None
+
+
+def _read_ooxml(data: bytes, kind: Literal["docx", "pptx"], settings: Settings) -> tuple[str, int | None]:
     try:
         with ZipFile(BytesIO(data)) as archive:
             entries = archive.infolist()
@@ -87,6 +104,7 @@ def _read_ooxml(data: bytes, kind: Literal["docx", "pptx"], settings: Settings) 
                 )
             if kind == "docx":
                 xml_files = ["word/document.xml"]
+                page_count = _read_docx_page_count(archive)
             else:
                 xml_files = sorted(
                     (
@@ -98,6 +116,7 @@ def _read_ooxml(data: bytes, kind: Literal["docx", "pptx"], settings: Settings) 
                 )
                 if not xml_files:
                     raise ContentProcessingError("CORRUPT_FILE", "The presentation has no slides.")
+                page_count = len(xml_files)
 
             parts: list[str] = []
             total_chars = 0
@@ -112,7 +131,7 @@ def _read_ooxml(data: bytes, kind: Literal["docx", "pptx"], settings: Settings) 
                     )
                 if part:
                     parts.append(part)
-            return "\n".join(parts)
+            return "\n".join(parts), page_count
     except ContentProcessingError:
         raise
     except (BadZipFile, OSError, KeyError, ElementTree.ParseError):
@@ -140,8 +159,8 @@ async def extract_document(
         return ExtractedContent(_bounded_text(text, settings), "direct", False, 1)
 
     if probe.kind == "docx" or probe.kind == "pptx":
-        text = await asyncio.to_thread(_read_ooxml, data, probe.kind, settings)
-        return ExtractedContent(_bounded_text(text, settings), "direct", False, 0)
+        text, page_count = await asyncio.to_thread(_read_ooxml, data, probe.kind, settings)
+        return ExtractedContent(_bounded_text(text, settings), "direct", False, page_count)
 
     page_texts, ocr_pages = await asyncio.to_thread(_read_pdf_text, data, settings)
     if not ocr_pages:

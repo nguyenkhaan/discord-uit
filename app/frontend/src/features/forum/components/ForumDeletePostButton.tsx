@@ -2,7 +2,8 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/common/Button';
-import { ForumDeletePostDialog } from '@/features/forum/components/ForumDeletePostDialog';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { useDeleteForumPostMutation } from '@/features/forum/forum.hooks';
 
 interface ForumDeletePostButtonProps {
     postId: string;
@@ -17,24 +18,55 @@ export function ForumDeletePostButton({
     onDeleted,
 }: ForumDeletePostButtonProps) {
     const [isOpen, setIsOpen] = useState(false);
+    const { mutate, isPending, isError, reset } = useDeleteForumPostMutation();
+
+    function close() {
+        setIsOpen(false);
+        reset();
+    }
+
+    function confirm() {
+        mutate(postId, {
+            onSuccess: () => {
+                setIsOpen(false);
+                onDeleted?.();
+            },
+        });
+    }
 
     return (
         <>
             <Button
-                className="text-feedback-danger hover:bg-danger-subtle hover:text-feedback-danger"
+                className="text-neg hover:bg-neg-bg hover:text-neg"
                 onClick={() => setIsOpen(true)}
-                size="compact"
+                size="md"
                 variant="ghost"
             >
                 <Trash2 aria-hidden="true" className="size-4" />
                 Xoá
             </Button>
-            <ForumDeletePostDialog
+            <ConfirmDialog
+                confirmLabel="Xoá bài"
+                description={
+                    <>
+                        Bài viết sẽ bị xoá khỏi diễn đàn và không khôi phục
+                        được.
+                        {isError && (
+                            <span
+                                className="mt-2 block text-neg"
+                                role="alert"
+                            >
+                                Không xoá được bài. Vui lòng thử lại.
+                            </span>
+                        )}
+                    </>
+                }
                 isOpen={isOpen}
-                onClose={() => setIsOpen(false)}
-                onDeleted={onDeleted}
-                postId={postId}
-                title={title}
+                isPending={isPending}
+                onClose={close}
+                onConfirm={confirm}
+                title={`Xoá “${title ?? 'bài viết'}”?`}
+                tone="danger"
             />
         </>
     );

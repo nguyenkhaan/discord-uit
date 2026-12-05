@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '@/context/useAuth';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import { cn } from '@/lib/utils';
 
 export function AdminAccountMenu() {
@@ -51,24 +52,21 @@ export function AdminAccountMenu() {
                 aria-expanded={isOpen}
                 aria-haspopup="menu"
                 aria-label={`Tài khoản ${displayName}`}
-                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-1.5 transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
+                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-1.5 transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent"
                 onClick={() => setIsOpen((open) => !open)}
                 ref={triggerRef}
                 type="button"
             >
-                <span
-                    aria-hidden="true"
-                    className="grid size-10 place-items-center rounded-full bg-brand text-base font-semibold text-on-brand"
-                >
-                    {displayName.charAt(0).toUpperCase()}
-                </span>
-                <span className="hidden max-w-40 truncate text-sm font-semibold text-heading sm:block">
-                    {displayName}
-                </span>
+                <UserAvatar
+                    name={displayName}
+                    src={user?.avatarUrl}
+                    size={30}
+                />
+                <span className="sr-only">{displayName}</span>
                 <ChevronDown
                     aria-hidden="true"
                     className={cn(
-                        'hidden size-4 text-muted transition-transform sm:block',
+                        'hidden size-4 text-muted transition-transform',
                         isOpen && 'rotate-180'
                     )}
                 />
@@ -76,12 +74,12 @@ export function AdminAccountMenu() {
 
             {isOpen && (
                 <div
-                    className="absolute top-full right-0 z-40 mt-2 w-52 rounded-xl border border-line-subtle bg-surface py-1.5 shadow-auth-card"
+                    className="absolute top-full right-0 z-40 mt-2 w-52 rounded-xl border border-rule bg-surface py-1.5 shadow-e1"
                     id={menuId}
                     role="menu"
                 >
-                    <div className="border-b border-line-subtle px-3.5 pt-1 pb-2">
-                        <p className="truncate text-sm font-semibold text-heading">
+                    <div className="border-b border-rule px-3.5 pt-1 pb-2">
+                        <p className="truncate text-sm font-semibold text-strong">
                             {displayName}
                         </p>
                         <p className="truncate text-xs text-muted">
@@ -91,7 +89,7 @@ export function AdminAccountMenu() {
                     <button
                         className={cn(
                             itemClass,
-                            'mt-1 text-foreground hover:bg-surface-subtle focus-visible:bg-surface-subtle'
+                            'mt-1 text-default hover:bg-raised focus-visible:bg-raised'
                         )}
                         onClick={() => navigate('/home')}
                         role="menuitem"
@@ -103,7 +101,7 @@ export function AdminAccountMenu() {
                     <button
                         className={cn(
                             itemClass,
-                            'text-feedback-danger hover:bg-danger-subtle focus-visible:bg-danger-subtle'
+                            'text-neg hover:bg-neg-bg focus-visible:bg-neg-bg'
                         )}
                         onClick={() => void handleLogout()}
                         role="menuitem"

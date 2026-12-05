@@ -42,7 +42,7 @@ export function CopyButton({
             aria-live="polite"
             className={className}
             onClick={handleCopy}
-            size="compact"
+            size="md"
             variant="secondary"
         >
             {isCopied ? (

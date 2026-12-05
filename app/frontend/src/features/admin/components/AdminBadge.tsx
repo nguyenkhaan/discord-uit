@@ -1,37 +1,50 @@
 import type { ReactNode } from 'react';
 
+import { Pill } from '@/components/common/Pill';
 import {
-    adminBadgeVariants,
     adminDotVariants,
     adminTextToneVariants,
 } from '@/features/admin/components/adminVariants';
 import type { AdminTone } from '@/features/admin/admin.type';
 import { cn } from '@/lib/utils';
 
-interface AdminBadgeProps {
-    tone: AdminTone;
-    children: ReactNode;
-    /** Hiện chấm màu trước nhãn, dùng cho badge trạng thái */
-    withDot?: boolean;
-    className?: string;
-}
-
 export function AdminBadge({
     tone,
     children,
     withDot = false,
     className,
-}: AdminBadgeProps) {
+}: {
+    tone: AdminTone;
+    children: ReactNode;
+    withDot?: boolean;
+    className?: string;
+}) {
+    const mapped =
+        tone === 'success'
+            ? 'pos'
+            : tone === 'danger'
+              ? 'neg'
+              : tone === 'warning'
+                ? 'warn'
+                : tone === 'info'
+                  ? 'info'
+                  : 'neutral';
     return (
-        <span className={cn(adminBadgeVariants({ tone }), className)}>
+        <Pill
+            tone={mapped}
+            className={cn(
+                tone === 'violet' && 'bg-accent-soft text-accent-ink',
+                className
+            )}
+        >
             {withDot && (
                 <span
                     aria-hidden="true"
-                    className={adminDotVariants({ tone })}
+                    className="size-1.5 rounded-full bg-current"
                 />
             )}
             {children}
-        </span>
+        </Pill>
     );
 }
 

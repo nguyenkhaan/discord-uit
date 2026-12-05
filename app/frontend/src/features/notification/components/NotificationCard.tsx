@@ -1,49 +1,31 @@
-import { Check, Mail, Trash2 } from 'lucide-react';
+import {
+    Check,
+    CheckCheck,
+    FileText,
+    Mail,
+    Megaphone,
+    MessageCircle,
+    Trash2,
+    X,
+} from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-
 import { Button } from '@/components/common/Button';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import { ServerInvitationActions } from '@/features/notification/components/ServerInvitationActions';
-import type {
-    NotificationKind,
-    NotificationResponse,
-} from '@/features/notification/notification.type';
+import type { NotificationResponse } from '@/features/notification/notification.type';
+import { notificationDestination } from '@/features/notification/notification.utils';
 import { cn } from '@/lib/utils';
+import { hueFromString } from '@/lib/hue';
+import { formatForumTime } from '@/features/forum/forum.utils';
 
 interface NotificationCardProps {
     notification: NotificationResponse;
     isDeleting: boolean;
     isMarkingAsRead: boolean;
-    onDelete: (notificationId: string) => void;
-    onMarkAsRead: (notificationId: string) => void;
+    onDelete: (id: string) => void;
+    onMarkAsRead: (id: string) => void;
 }
-
-const NOTIFICATION_TITLES: Record<NotificationKind, string> = {
-    SERVER_INVITATION: 'Lời mời máy chủ',
-    ADMIN_MESSAGE: 'Thông báo từ quản trị viên',
-    DOCUMENT_REJECTED: 'Tài liệu bị từ chối',
-    DOCUMENT_STATUS_CHANGED: 'Trạng thái tài liệu đã thay đổi',
-    DOCUMENT_REPORTED: 'Tài liệu bị báo cáo',
-    FORUM_POST_APPROVED: 'Bài viết được duyệt',
-};
-
-const DEFAULT_NOTIFICATION_TITLE = 'Thông báo';
-
-const notificationDateFormatter = new Intl.DateTimeFormat('vi-VN', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-});
-
-function formatNotificationDate(createdAt?: string): string {
-    if (!createdAt) {
-        return 'Không rõ thời gian';
-    }
-
-    const date = new Date(createdAt);
-    return Number.isNaN(date.getTime())
-        ? 'Không rõ thời gian'
-        : notificationDateFormatter.format(date);
-}
-
 export function NotificationCard({
     notification,
     isDeleting,
@@ -51,98 +33,182 @@ export function NotificationCard({
     onDelete,
     onMarkAsRead,
 }: NotificationCardProps) {
-    const isUnread = !notification.readAt;
-    const title = notification.kind
-        ? NOTIFICATION_TITLES[notification.kind]
-        : DEFAULT_NOTIFICATION_TITLE;
-    const notificationId = notification.id;
-    const content =
-        notification.content?.trim() || 'Thông báo không có nội dung.';
-
+    const unread = !notification.readAt;
+    const id = notification.id;
+    const date = notification.createdAt
+        ? new Date(notification.createdAt)
+        : null;
+    const dateLabel =
+        date && !Number.isNaN(date.getTime())
+            ? formatForumTime(notification.createdAt)
+            : 'Không rõ thời gian';
+    const destination = notificationDestination(notification);
+    const markRead = () => {
+        if (unread && id && !isMarkingAsRead) onMarkAsRead(id);
+    };
+    const Icon =
+        notification.kind === 'SERVER_INVITATION'
+            ? Mail
+            : notification.kind === 'DOCUMENT_REJECTED'
+              ? X
+              : notification.kind === 'FORUM_POST_APPROVED'
+                ? MessageCircle
+                : notification.kind === 'ADMIN_MESSAGE'
+                  ? Megaphone
+                  : notification.kind === 'DOCUMENT_STATUS_CHANGED'
+                    ? Check
+                    : FileText;
+    const actorName = notification.actorName?.trim();
+    const showActorAvatar =
+        Boolean(notification.actorAvatarUrl) ||
+        notification.kind === 'SERVER_INVITATION' ||
+        (Boolean(actorName) && actorName !== 'Hệ thống');
+    const body = (
+        <>
+            {actorName && (
+                <span className="block text-caption font-semibold text-strong">
+                    {actorName}
+                </span>
+            )}
+            <span className="block text-body text-default">
+                {notification.content?.trim() || 'Thông báo không có nội dung.'}
+            </span>
+            <time
+                className="mt-0.5 block text-caption text-faint"
+                dateTime={notification.createdAt}
+            >
+                {dateLabel}
+            </time>
+        </>
+    );
     return (
         <article
+            aria-label={unread ? 'Thông báo chưa đọc' : 'Thông báo đã đọc'}
             className={cn(
-                'bg-surface px-3 py-3 transition-colors hover:bg-surface-subtle',
-                isUnread ? 'bg-brand-subtle/40' : 'bg-surface'
+                'group flex items-start gap-3.5 px-4 py-3.5 transition-colors hover:bg-hovered',
+                unread && 'bg-accent-soft'
             )}
         >
-            <div className="flex items-start gap-2.5">
-                <Mail
-                    aria-hidden="true"
-                    className={cn(
-                        'mt-0.5 size-5 shrink-0',
-                        isUnread ? 'text-brand' : 'text-muted'
-                    )}
-                    strokeWidth={1.8}
-                />
-
-                <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-heading">
-                        {title}
-                    </p>
-                    <p className="mt-0.5 line-clamp-2 text-body-sm leading-snug text-foreground-secondary">
-                        {content}
-                    </p>
-                    <time
-                        className="mt-1 block text-caption text-muted"
-                        dateTime={notification.createdAt}
+            <span className="relative shrink-0">
+                {showActorAvatar ? (
+                    <UserAvatar
+                        name={actorName || 'Thành viên'}
+                        src={notification.actorAvatarUrl}
+                        hue={hueFromString(
+                            notification.actorUserId ||
+                                actorName ||
+                                'Thành viên'
+                        )}
+                        size={44}
+                    />
+                ) : (
+                    <span
+                        style={{ '--h': 215 } as CSSProperties}
+                        className="grid size-11 place-items-center rounded-full bg-[hsl(var(--h)_var(--ph-s)_var(--ph-l))]"
                     >
-                        {formatNotificationDate(notification.createdAt)}
-                    </time>
-                    {notification.kind === 'SERVER_INVITATION' &&
-                        notification.relatedEntityId && (
-                            <ServerInvitationActions
-                                inviteId={notification.relatedEntityId}
-                            />
-                        )}
-                    {notification.kind === 'DOCUMENT_REJECTED' && (
-                        <Link
-                            className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-brand hover:text-brand-active focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
-                            to="/documents/upload"
+                        <svg
+                            width="22"
+                            height="22"
+                            viewBox="0 0 36 36"
+                            aria-label="UIT Connect"
                         >
-                            Xem lý do và gửi lại tài liệu
-                        </Link>
+                            <rect
+                                width="36"
+                                height="36"
+                                rx="10"
+                                className="fill-accent"
+                            />
+                            <path
+                                d="M11 10v9a7 7 0 0 0 14 0v-9"
+                                fill="none"
+                                className="stroke-white"
+                                strokeWidth="3"
+                                strokeLinecap="round"
+                            />
+                            <circle
+                                cx="25"
+                                cy="10"
+                                r="2.6"
+                                className="fill-white"
+                            />
+                        </svg>
+                    </span>
+                )}
+                <span
+                    className={cn(
+                        'absolute -bottom-0.5 -right-0.5 grid size-5 place-items-center rounded-full border-2 border-surface text-on-accent',
+                        notification.kind === 'DOCUMENT_REJECTED'
+                            ? 'bg-neg-fill'
+                            : notification.kind === 'DOCUMENT_STATUS_CHANGED' ||
+                                notification.kind === 'FORUM_POST_APPROVED'
+                              ? 'bg-pos'
+                              : 'bg-accent'
                     )}
-                    {notification.kind === 'FORUM_POST_APPROVED' &&
-                        notification.relatedEntityId && (
-                            <Link
-                                className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-brand hover:text-brand-active focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
-                                to={`/forum/${notification.relatedEntityId}`}
-                            >
-                                Xem bài viết
-                            </Link>
-                        )}
-                </div>
-
-                {notificationId && (
-                    <div className="flex shrink-0 items-center gap-0.5 self-center">
-                        {isUnread && (
-                            <Button
-                                aria-label="Đánh dấu thông báo đã đọc"
-                                className="size-8 cursor-pointer min-h-8 text-brand"
-                                disabled={isMarkingAsRead}
-                                onClick={() => onMarkAsRead(notificationId)}
-                                size="icon"
-                                title="Đánh dấu đã đọc"
-                                variant="ghost"
-                            >
-                                <Check className="size-4" />
-                            </Button>
-                        )}
+                >
+                    <Icon aria-hidden="true" size={12} strokeWidth={2} />
+                </span>
+            </span>
+            <div className="min-w-0 flex-1">
+                {destination ? (
+                    <Link
+                        to={destination}
+                        onClick={markRead}
+                        className="block rounded text-left focus-visible:outline-2 focus-visible:outline-accent"
+                    >
+                        {body}
+                    </Link>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={markRead}
+                        className="block w-full rounded text-left focus-visible:outline-2 focus-visible:outline-accent"
+                    >
+                        {body}
+                    </button>
+                )}
+                {notification.kind === 'SERVER_INVITATION' &&
+                    notification.relatedEntityId && (
+                        <ServerInvitationActions
+                            inviteId={notification.relatedEntityId}
+                        />
+                    )}
+            </div>
+            {notification.thumbnailUrl && (
+                <img
+                    alt=""
+                    src={notification.thumbnailUrl}
+                    className={cn(
+                        'hidden shrink-0 rounded-lg object-cover sm:block',
+                        notification.kind === 'SERVER_INVITATION'
+                            ? 'h-14 w-[88px]'
+                            : 'size-14'
+                    )}
+                />
+            )}
+            {id && (
+                <div className="flex shrink-0 items-center gap-0.5 opacity-100 transition-opacity focus-within:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
+                    {unread && (
                         <Button
-                            aria-label="Xóa thông báo"
-                            className="size-8 cursor-pointer min-h-8 text-muted hover:bg-danger-subtle hover:text-feedback-danger"
-                            disabled={isDeleting}
-                            onClick={() => onDelete(notificationId)}
+                            aria-label="Đánh dấu thông báo đã đọc"
+                            disabled={isMarkingAsRead}
+                            onClick={() => onMarkAsRead(id)}
                             size="icon"
-                            title="Xóa thông báo"
                             variant="ghost"
                         >
-                            <Trash2 className="size-4" />
+                            <CheckCheck aria-hidden="true" className="size-4" />
                         </Button>
-                    </div>
-                )}
-            </div>
+                    )}
+                    <Button
+                        aria-label="Xóa thông báo"
+                        disabled={isDeleting}
+                        onClick={() => onDelete(id)}
+                        size="icon"
+                        variant="ghost"
+                    >
+                        <Trash2 aria-hidden="true" className="size-4" />
+                    </Button>
+                </div>
+            )}
         </article>
     );
 }

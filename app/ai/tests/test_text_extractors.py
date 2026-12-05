@@ -103,8 +103,34 @@ class TextExtractorTests(unittest.IsolatedAsyncioTestCase):
         pptx = await extract_document(pptx_data, probe_file(pptx_data, "slides.pptx", "application/octet-stream", 1000), settings)
 
         self.assertEqual(txt.text, "Plain text material.")
+        self.assertEqual(txt.page_count, 1)
         self.assertIn("Word text", docx.text)
+        self.assertIsNone(docx.page_count)
         self.assertIn("Slide text", pptx.text)
+        self.assertEqual(pptx.page_count, 1)
+
+    async def test_extracts_page_count_for_pdf_pptx_and_docx_metadata(self) -> None:
+        settings = Settings(_env_file=None)
+        pdf_data = create_pdf("Readable text page", page_count=3)
+        docx_with_pages = create_ooxml({
+            "[Content_Types].xml": "<Types/>",
+            "word/document.xml": '<w:document xmlns:w="w"><w:p><w:r><w:t>Word text</w:t></w:r></w:p></w:document>',
+            "docProps/app.xml": '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Pages>4</Pages></Properties>',
+        })
+        pptx_two_slides = create_ooxml({
+            "[Content_Types].xml": "<Types/>",
+            "ppt/presentation.xml": '<p:presentation xmlns:p="p"/>',
+            "ppt/slides/slide1.xml": '<p:sld xmlns:p="p" xmlns:a="a"><a:t>Slide 1</a:t></p:sld>',
+            "ppt/slides/slide2.xml": '<p:sld xmlns:p="p" xmlns:a="a"><a:t>Slide 2</a:t></p:sld>',
+        })
+
+        pdf = await extract_document(pdf_data, probe_file(pdf_data, "book.pdf", "application/pdf", 1_000_000), settings, FixedOcrProvider())
+        docx = await extract_document(docx_with_pages, probe_file(docx_with_pages, "doc.docx", "application/octet-stream", 10_000), settings)
+        pptx = await extract_document(pptx_two_slides, probe_file(pptx_two_slides, "deck.pptx", "application/octet-stream", 10_000), settings)
+
+        self.assertEqual(pdf.page_count, 3)
+        self.assertEqual(docx.page_count, 4)
+        self.assertEqual(pptx.page_count, 2)
 
     async def test_enforces_page_count_and_ocr_timeout(self) -> None:
         data = create_pdf(None)

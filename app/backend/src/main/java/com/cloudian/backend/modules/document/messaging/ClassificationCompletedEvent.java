@@ -18,10 +18,28 @@ public record ClassificationCompletedEvent(
         UUID mediaId,
         String modelId,
         boolean ocrNeeded,
+        Integer pageCount,
         List<Suggestion> collectionSuggestions,
         List<Suggestion> tagSuggestions,
         int attempt,
         Instant occurredAt) {
+
+    public ClassificationCompletedEvent(
+            String schemaVersion,
+            UUID eventId,
+            String classificationRunId,
+            UUID documentId,
+            UUID submissionId,
+            UUID mediaId,
+            String modelId,
+            boolean ocrNeeded,
+            List<Suggestion> collectionSuggestions,
+            List<Suggestion> tagSuggestions,
+            int attempt,
+            Instant occurredAt) {
+        this(schemaVersion, eventId, classificationRunId, documentId, submissionId, mediaId,
+                modelId, ocrNeeded, null, collectionSuggestions, tagSuggestions, attempt, occurredAt);
+    }
 
     public ClassificationCompletedEvent {
         schemaVersion = required(schemaVersion, "schemaVersion");

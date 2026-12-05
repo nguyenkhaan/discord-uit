@@ -67,6 +67,10 @@ public class Media {
     @Column(name = "scan_completed_at")
     private Instant scanCompletedAt;
 
+    /** Số trang do AI worker trích; null khi không xác định được. */
+    @Column(name = "page_count")
+    private Integer pageCount;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

@@ -17,6 +17,9 @@ public record ActiveCallResponse(
         List<Participant> participants,
         UUID activeScreenSharerUserId) {
 
-    public record Participant(UUID userId, String fullName) {
+    public record Participant(UUID userId, String fullName, String avatarUrl) {
+        public Participant(UUID userId, String fullName) {
+            this(userId, fullName, null);
+        }
     }
 }
