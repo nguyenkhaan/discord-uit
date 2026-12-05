@@ -303,7 +303,7 @@ export default function AdminDocumentListPage() {
                         }
                     />
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[920px] border-collapse">
+                        <table className="w-full min-w-[920px] table-fixed border-collapse">
                             <thead>
                                 <tr className="border-b border-line">
                                     {[
@@ -319,6 +319,12 @@ export default function AdminDocumentListPage() {
                                             scope="col"
                                             className={cn(
                                                 ADMIN_TH_CLASS,
+                                                label === 'Tài liệu' && 'w-[30%]',
+                                                label === 'Người gửi' && 'w-[16%]',
+                                                label === 'Gợi ý phân loại' && 'w-[27%]',
+                                                label === 'Trang' && 'w-[7%]',
+                                                label === 'Trạng thái' && 'w-[10%]',
+                                                label === 'Đã gửi' && 'w-[10%]',
                                                 label === 'Trang' &&
                                                     'text-right'
                                             )}

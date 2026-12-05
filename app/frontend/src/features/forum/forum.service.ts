@@ -16,7 +16,9 @@ export const FORUM_PAGE_SIZE = 20;
 export async function uploadForumMedia(file: File): Promise<{ mediaId: string; url: string }> {
     const form = new FormData();
     form.append('file', file);
-    const response = await privateClient.post<{ mediaId: string; url: string }>('/forum/media', form);
+    const response = await privateClient.post<{ mediaId: string; url: string }>(
+        '/forum/media', form, { headers: { 'Content-Type': 'multipart/form-data' } }
+    );
     return response.data;
 }
 

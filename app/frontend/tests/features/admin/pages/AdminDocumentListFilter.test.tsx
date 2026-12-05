@@ -59,6 +59,9 @@ test('pending review URL filters out processing and approved submissions', () =>
     assert.match(html, /aria-selected="true"[^>]*>Chờ duyệt</);
     assert.match(html, /href="\/admin\/documents\/1"/);
     assert.match(html, /Gợi ý AI/);
+    assert.match(html, /table-fixed/);
+    assert.match(html, /w-\[27%\]/);
+    assert.match(html, /line-clamp-2/);
     assert.doesNotMatch(html, /href="\/admin\/documents\/2"/);
     assert.doesNotMatch(html, /href="\/admin\/documents\/3"/);
 });
