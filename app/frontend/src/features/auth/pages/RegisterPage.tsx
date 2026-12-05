@@ -231,7 +231,7 @@ export default function RegisterPage() {
                             className={cn(
                                 buttonVariants({
                                     fullWidth: true,
-                                    size: 'default',
+                                    size: 'lg',
                                     variant: 'secondary',
                                 }),
                                 'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus focus-visible:ring-offset-2'

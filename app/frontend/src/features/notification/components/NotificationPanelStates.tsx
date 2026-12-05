@@ -40,7 +40,7 @@ export function NotificationErrorState({ onRetry }: { onRetry: () => void }) {
             <Button
                 className="mt-4"
                 onClick={onRetry}
-                size="compact"
+                size="md"
                 variant="secondary"
             >
                 Thử lại

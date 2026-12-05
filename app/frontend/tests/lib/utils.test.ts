@@ -17,3 +17,9 @@ describe('cn', () => {
         assert.equal(cn('px-2', 'px-4'), 'px-4');
     });
 });
+
+it('keeps custom font sizes alongside text colors', () => {
+    assert.equal(cn('text-label', 'text-strong'), 'text-label text-strong');
+    assert.equal(cn('text-body-sm', 'text-muted'), 'text-body-sm text-muted');
+    assert.equal(cn('text-label', 'text-body'), 'text-body');
+});

@@ -18,7 +18,7 @@ export function ForumPageMessage({
             <h1 className="text-xl font-bold text-heading">{title}</h1>
             <p className="mt-2 text-body-sm text-muted">{description}</p>
             <Link
-                className={`${buttonVariants({ size: 'compact', variant: 'secondary' })} mt-6`}
+                className={`${buttonVariants({ size: 'md', variant: 'secondary' })} mt-6`}
                 to="/forum"
             >
                 <ArrowLeft aria-hidden="true" className="size-4" />

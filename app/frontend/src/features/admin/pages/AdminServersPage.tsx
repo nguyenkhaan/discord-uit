@@ -288,7 +288,7 @@ export default function AdminServersPage() {
                                     'Chức năng "Thêm server" đang được phát triển.'
                                 )
                             }
-                            size="compact"
+                            size="md"
                         >
                             <Plus aria-hidden="true" className="size-4" />
                             Thêm server

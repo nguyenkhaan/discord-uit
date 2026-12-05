@@ -98,7 +98,7 @@ export function ServerInfoTab({
                     <Button
                         fullWidth
                         onClick={() => setIsInviteOpen(true)}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         <UserPlus aria-hidden="true" className="size-4" />
@@ -113,7 +113,7 @@ export function ServerInfoTab({
                         <ServerStatusBadge status={getServerStatus(server)} />
                         <Button
                             onClick={() => setIsStatusOpen(true)}
-                            size="compact"
+                            size="md"
                             variant="ghost"
                         >
                             <Settings2 aria-hidden="true" className="size-4" />
@@ -128,7 +128,7 @@ export function ServerInfoTab({
                     className="text-feedback-danger hover:bg-danger-subtle hover:text-feedback-danger"
                     fullWidth
                     onClick={() => setIsLeaveOpen(true)}
-                    size="compact"
+                    size="md"
                     variant="ghost"
                 >
                     <LogOut aria-hidden="true" className="size-4" />

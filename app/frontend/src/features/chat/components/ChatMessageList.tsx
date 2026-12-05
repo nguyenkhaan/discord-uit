@@ -132,7 +132,7 @@ export function ChatMessageList({
                     <span>Không tải được tin nhắn cũ.</span>
                     <Button
                         onClick={history.retry}
-                        size="compact"
+                        size="md"
                         variant="ghost"
                     >
                         Thử lại
@@ -145,7 +145,7 @@ export function ChatMessageList({
                     <Button
                         disabled={isLoadingOlder}
                         onClick={loadOlder}
-                        size="compact"
+                        size="md"
                         variant="ghost"
                     >
                         {isLoadingOlder && (

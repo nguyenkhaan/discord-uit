@@ -23,7 +23,7 @@ function HeaderSearch() {
         <Input
             aria-label="Tìm kiếm server"
             placeholder="Tìm server của bạn..."
-            size="compact"
+            size="md"
             startIcon={<Search className="size-4 lg:size-5" />}
             type="search"
         />
@@ -61,7 +61,7 @@ function ForumHeaderSearch({ isOnFeed }: { isOnFeed: boolean }) {
                 maxLength={100}
                 onChange={(event) => setKeyword(event.target.value)}
                 placeholder="Tìm bài viết trên diễn đàn..."
-                size="compact"
+                size="md"
                 startIcon={<Search className="size-4 lg:size-5" />}
                 type="search"
                 value={keyword}

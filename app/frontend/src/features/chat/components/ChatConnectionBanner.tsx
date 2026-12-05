@@ -78,7 +78,7 @@ export function ChatConnectionBanner({
                 <Button
                     className="min-h-8 px-3 text-xs"
                     onClick={onReconnect}
-                    size="compact"
+                    size="md"
                     variant="secondary"
                 >
                     Thử lại

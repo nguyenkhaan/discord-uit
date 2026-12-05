@@ -42,7 +42,7 @@ export function AdminTableToolbar({
                     }
                     onChange={(event) => onSearchChange(event.target.value)}
                     placeholder={searchPlaceholder}
-                    size="compact"
+                    size="md"
                     startIcon={<Search className="size-4" />}
                     type="search"
                     value={searchValue}

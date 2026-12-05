@@ -23,7 +23,7 @@ export function ForumAuthor({ name, anonymous, createdAt }: ForumAuthorProps) {
                     <VenetianMask className="size-4" />
                 </span>
             ) : (
-                <UserAvatar name={displayName} size="sm" />
+                <UserAvatar name={displayName} size={32} />
             )}
             <span className="truncate font-semibold text-foreground-secondary">
                 {displayName}

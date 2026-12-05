@@ -97,7 +97,7 @@ export function AdminForumDecisionDialog({
                     <Button
                         disabled={isPending}
                         onClick={close}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         Hủy
@@ -105,7 +105,7 @@ export function AdminForumDecisionDialog({
                     <Button
                         disabled={isPending}
                         onClick={confirm}
-                        size="compact"
+                        size="md"
                         variant={copy.tone}
                     >
                         {isPending ? 'Đang xử lý...' : copy.confirm}

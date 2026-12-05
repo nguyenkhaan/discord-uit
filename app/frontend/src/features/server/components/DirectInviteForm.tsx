@@ -99,7 +99,7 @@ export function DirectInviteForm({ serverId }: DirectInviteFormProps) {
                                 handleEmailChange(event.target.value)
                             }
                             placeholder="vidu@gmail.com"
-                            size="compact"
+                            size="md"
                             startIcon={<Mail className="size-4" />}
                             status={errorMessage ? 'error' : 'default'}
                             type="email"
@@ -108,7 +108,7 @@ export function DirectInviteForm({ serverId }: DirectInviteFormProps) {
                     </div>
                     <Button
                         disabled={!email.trim() || lookupUser.isPending}
-                        size="compact"
+                        size="md"
                         type="submit"
                         variant="secondary"
                     >
@@ -144,7 +144,7 @@ export function DirectInviteForm({ serverId }: DirectInviteFormProps) {
                     <Button
                         disabled={sendInvite.isPending}
                         onClick={handleSendInvite}
-                        size="compact"
+                        size="md"
                     >
                         <Send aria-hidden="true" className="size-4" />
                         {sendInvite.isPending ? 'Đang gửi...' : 'Gửi lời mời'}

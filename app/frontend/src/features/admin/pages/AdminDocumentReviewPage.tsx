@@ -261,7 +261,7 @@ export default function AdminDocumentReviewPage() {
                 <Button
                     className="mt-4"
                     onClick={() => void submissionsQuery.refetch()}
-                    size="compact"
+                    size="md"
                     variant="secondary"
                 >
                     Thử lại

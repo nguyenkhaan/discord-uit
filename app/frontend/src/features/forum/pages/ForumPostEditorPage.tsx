@@ -184,7 +184,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                         maxLength={MAX_FORUM_TITLE_LENGTH}
                         onChange={(event) => setTitle(event.target.value)}
                         placeholder="Nhập tiêu đề ngắn gọn, dễ hiểu..."
-                        size="compact"
+                        size="md"
                         status={titleError ? 'error' : undefined}
                         value={title}
                     />
@@ -276,7 +276,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                 <div className="flex flex-wrap justify-end gap-2 border-t border-line-subtle pt-4">
                     <Link
                         className={buttonVariants({
-                            size: 'compact',
+                            size: 'md',
                             variant: 'secondary',
                         })}
                         to={post?.id ? `/forum/${post.id}` : '/forum'}
@@ -285,7 +285,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                     </Link>
                     <Button
                         disabled={mutation.isPending}
-                        size="compact"
+                        size="md"
                         type="submit"
                     >
                         <SendHorizontal aria-hidden="true" className="size-4" />

@@ -164,7 +164,7 @@ export function AdminDocumentEditPanel({
                 <Button
                     className="mt-4"
                     onClick={onRetryTaxonomy}
-                    size="compact"
+                    size="md"
                     variant="secondary"
                 >
                     Thử lại
@@ -459,7 +459,7 @@ export function AdminDocumentEditPanel({
                         <Button
                             disabled={updateMutation.isPending}
                             onClick={() => setDraft(null)}
-                            size="compact"
+                            size="md"
                             variant="secondary"
                         >
                             Hủy thay đổi
@@ -468,7 +468,7 @@ export function AdminDocumentEditPanel({
                     <Button
                         disabled={Boolean(blocker) || updateMutation.isPending}
                         onClick={() => setIsConfirmOpen(true)}
-                        size="compact"
+                        size="md"
                     >
                         <Save aria-hidden="true" className="size-4" />
                         {updateMutation.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}

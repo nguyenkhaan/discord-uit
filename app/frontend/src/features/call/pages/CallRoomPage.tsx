@@ -320,14 +320,14 @@ export default function CallRoomPage() {
                         <div className="mt-5 flex justify-center gap-3">
                             <Button
                                 onClick={() => setJoined(false)}
-                                size="compact"
+                                size="md"
                                 variant="secondary"
                             >
                                 Thử lại
                             </Button>
                             <Button
                                 onClick={closeCallTab}
-                                size="compact"
+                                size="md"
                                 variant="secondary"
                             >
                                 Đóng
@@ -349,14 +349,14 @@ export default function CallRoomPage() {
                         <div className="mt-5 flex justify-center gap-3">
                             <Button
                                 onClick={() => setJoined(false)}
-                                size="compact"
+                                size="md"
                                 variant="secondary"
                             >
                                 Vào lại
                             </Button>
                             <Button
                                 onClick={closeCallTab}
-                                size="compact"
+                                size="md"
                                 variant="secondary"
                             >
                                 Đóng tab

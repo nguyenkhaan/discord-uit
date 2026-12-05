@@ -92,7 +92,7 @@ export function ChatMessageItem({
         >
             {!isOwn && (
                 <div className="w-8 shrink-0">
-                    {isGroupStart && <UserAvatar name={senderName} size="sm" />}
+                    {isGroupStart && <UserAvatar name={senderName} size={32} />}
                 </div>
             )}
 
@@ -240,7 +240,7 @@ export function ChatMessageItem({
                                 message.clientRequestId &&
                                 onRetry(message.clientRequestId)
                             }
-                            size="compact"
+                            size="md"
                             variant="ghost"
                         >
                             <RotateCw aria-hidden="true" className="size-3.5" />

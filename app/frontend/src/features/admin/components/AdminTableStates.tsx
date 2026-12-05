@@ -65,7 +65,7 @@ export function AdminSelectionBar({
             <Button
                 className="min-h-8 px-2 text-sm font-medium"
                 onClick={onClear}
-                size="compact"
+                size="md"
                 variant="ghost"
             >
                 Bỏ chọn

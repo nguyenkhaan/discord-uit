@@ -159,7 +159,7 @@ export default function DocumentsPage() {
                                 tagsQuery.refetch(),
                             ]);
                         }}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         <RotateCcw aria-hidden="true" className="size-4" />

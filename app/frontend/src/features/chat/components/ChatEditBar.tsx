@@ -32,7 +32,7 @@ export function ChatEditBar({
                 <Button
                     className="min-h-7 shrink-0 px-2 text-caption"
                     onClick={onCancel}
-                    size="compact"
+                    size="md"
                     variant="ghost"
                 >
                     <X aria-hidden="true" className="size-4" />

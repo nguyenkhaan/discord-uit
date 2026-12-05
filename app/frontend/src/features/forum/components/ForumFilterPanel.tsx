@@ -61,7 +61,7 @@ export function ForumFilterPanel({ filter, onChange }: ForumFilterPanelProps) {
                             setKeyword('');
                             onChange({ q: '', topics: [], sort: 'NEWEST' });
                         }}
-                        size="compact"
+                        size="md"
                         variant="ghost"
                     >
                         Xoá bộ lọc
@@ -93,7 +93,7 @@ export function ForumFilterPanel({ filter, onChange }: ForumFilterPanelProps) {
                     maxLength={100}
                     onChange={(event) => setKeyword(event.target.value)}
                     placeholder="Nhập từ khoá..."
-                    size="compact"
+                    size="md"
                     startIcon={<Search className="size-4" />}
                     type="search"
                     value={keyword}

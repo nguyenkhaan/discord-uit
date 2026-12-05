@@ -53,7 +53,7 @@ export function ServerStatusDialog({
                     <Button
                         disabled={isPending}
                         onClick={onClose}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         Hủy
@@ -61,7 +61,7 @@ export function ServerStatusDialog({
                     <Button
                         disabled={isPending}
                         onClick={handleSave}
-                        size="compact"
+                        size="md"
                     >
                         {isPending ? 'Đang lưu...' : 'Lưu'}
                     </Button>

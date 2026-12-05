@@ -1,7 +1,5 @@
 import type { KeyboardEvent } from 'react';
 
-import { Button } from '@/components/common/Button';
-
 export type AccountType = 'personal' | 'student';
 
 type AccountTab = {
@@ -81,21 +79,20 @@ export function AccountTypeTabs({
                 const isActive = activeTab === tab.id;
 
                 return (
-                    <Button
+                    <button
+                        type="button"
+                        className="flex h-10 items-center justify-center border-b-2 border-transparent text-label text-muted focus-visible:outline-2 focus-visible:outline-accent aria-selected:border-accent aria-selected:font-semibold aria-selected:text-strong"
                         aria-controls={tab.panelId}
                         aria-selected={isActive}
-                        fullWidth
                         id={`${tab.id}-account-tab`}
                         key={tab.id}
                         onClick={() => onTabChange(tab.id)}
                         onKeyDown={(event) => handleKeyDown(event, index)}
                         role="tab"
-                        size="tab"
                         tabIndex={isActive ? 0 : -1}
-                        variant="tab"
                     >
                         {tab.label}
-                    </Button>
+                    </button>
                 );
             })}
         </div>

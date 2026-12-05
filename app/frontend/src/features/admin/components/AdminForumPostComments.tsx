@@ -90,7 +90,7 @@ export function AdminForumPostComments({
                                             onClick={() =>
                                                 onReveal(comment.id ?? '', name)
                                             }
-                                            size="compact"
+                                            size="md"
                                             variant="ghost"
                                         >
                                             <UserSearch
@@ -106,7 +106,7 @@ export function AdminForumPostComments({
                                             removeMutation.reset();
                                             setRemoving(comment);
                                         }}
-                                        size="compact"
+                                        size="md"
                                         variant="ghost"
                                     >
                                         <Trash2

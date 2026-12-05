@@ -127,7 +127,7 @@ export function ForumPostTimeline({
             <Button
                 className="min-h-9 w-full justify-start px-2"
                 onClick={() => goTo(0)}
-                size="compact"
+                size="md"
                 variant="ghost"
             >
                 <ArrowUpToLine aria-hidden="true" className="size-4" />
@@ -186,7 +186,7 @@ export function ForumPostTimeline({
                 className="min-h-9 w-full justify-start px-2"
                 disabled={total === 0}
                 onClick={() => goTo(total)}
-                size="compact"
+                size="md"
                 variant="ghost"
             >
                 <ArrowDownToLine aria-hidden="true" className="size-4" />

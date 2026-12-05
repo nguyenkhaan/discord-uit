@@ -52,7 +52,7 @@ export function AdminForumPostDetailModal({
                             {actions.includes('remove') && (
                                 <Button
                                     onClick={() => onAction('remove')}
-                                    size="compact"
+                                    size="md"
                                     variant="ghost"
                                     className="mr-auto text-feedback-danger hover:bg-danger-subtle hover:text-feedback-danger"
                                 >
@@ -66,7 +66,7 @@ export function AdminForumPostDetailModal({
                             {actions.includes('reject') && (
                                 <Button
                                     onClick={() => onAction('reject')}
-                                    size="compact"
+                                    size="md"
                                     variant="secondary"
                                 >
                                     <X aria-hidden="true" className="size-4" />
@@ -76,7 +76,7 @@ export function AdminForumPostDetailModal({
                             {actions.includes('approve') && (
                                 <Button
                                     onClick={() => onAction('approve')}
-                                    size="compact"
+                                    size="md"
                                 >
                                     <Check
                                         aria-hidden="true"
@@ -145,7 +145,7 @@ export function AdminForumPostDetailModal({
                                                     label: `Tác giả bài “${post.title ?? ''}”`,
                                                 })
                                             }
-                                            size="compact"
+                                            size="md"
                                             variant="ghost"
                                         >
                                             <UserSearch

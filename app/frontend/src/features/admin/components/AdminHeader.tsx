@@ -42,7 +42,7 @@ export function AdminHeader({ isMenuOpen, onMenuClick }: AdminHeaderProps) {
                     aria-label="Tìm kiếm trong trang quản trị"
                     className="h-11"
                     placeholder="Tìm kiếm báo cáo, người dùng, nội dung..."
-                    size="compact"
+                    size="md"
                     startIcon={<Search className="size-4" />}
                     type="search"
                 />

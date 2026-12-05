@@ -76,7 +76,7 @@ export function DocumentFilter({
                     <Button
                         aria-label="Xóa tất cả bộ lọc tài liệu"
                         onClick={clearFilters}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         <X aria-hidden="true" className="size-4" />

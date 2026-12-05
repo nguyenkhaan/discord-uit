@@ -287,7 +287,7 @@ export default function AdminAccountsPage() {
                         <Button
                             className="w-full sm:w-auto"
                             onClick={exportUsers}
-                            size="compact"
+                            size="md"
                             variant="secondary"
                         >
                             <Download aria-hidden="true" className="size-4" />

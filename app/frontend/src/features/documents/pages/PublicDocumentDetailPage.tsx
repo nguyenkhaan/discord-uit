@@ -118,7 +118,7 @@ function PreviewPanel({ document }: { document: PublicDocument }) {
                             <Button
                                 className="mt-4"
                                 onClick={() => void fileQuery.refetch()}
-                                size="compact"
+                                size="md"
                                 variant="secondary"
                             >
                                 <RotateCcw

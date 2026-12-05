@@ -103,7 +103,7 @@ export function ForumCommentItem({
                         <VenetianMask className="size-4" />
                     </span>
                 ) : (
-                    <UserAvatar name={name} size="sm" />
+                    <UserAvatar name={name} size={32} />
                 )}
             </div>
 
@@ -195,7 +195,7 @@ export function ForumCommentItem({
                                 <Button
                                     className="min-h-8 px-2 text-caption"
                                     onClick={() => onReply(comment)}
-                                    size="compact"
+                                    size="md"
                                     variant="ghost"
                                 >
                                     <Reply
@@ -209,7 +209,7 @@ export function ForumCommentItem({
                                         <Button
                                             className="min-h-8 px-2 text-caption"
                                             onClick={() => setIsEditing(true)}
-                                            size="compact"
+                                            size="md"
                                             variant="ghost"
                                         >
                                             <Pencil
@@ -223,7 +223,7 @@ export function ForumCommentItem({
                                             onClick={() =>
                                                 setIsDeleteOpen(true)
                                             }
-                                            size="compact"
+                                            size="md"
                                             variant="ghost"
                                         >
                                             <Trash2

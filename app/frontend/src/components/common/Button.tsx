@@ -16,6 +16,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             variant,
             size,
             fullWidth,
+            shape,
             type = 'button',
             ...buttonProps
         },
@@ -24,7 +25,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         return (
             <button
                 className={cn(
-                    buttonVariants({ variant, size, fullWidth }),
+                    buttonVariants({ variant, size, fullWidth, shape }),
                     className
                 )}
                 ref={ref}

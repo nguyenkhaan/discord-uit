@@ -81,8 +81,8 @@ export function SearchableSelectMenu({
     }
 
     return (
-        <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-40 overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-            <div className="border-b border-line-subtle p-2">
+        <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-40 overflow-hidden rounded-xl border border-line bg-surface shadow-e2">
+            <div className="border-b border-line p-2">
                 <Input
                     aria-label={searchPlaceholder}
                     aria-controls={id}
@@ -127,8 +127,8 @@ export function SearchableSelectMenu({
                                 className={cn(
                                     'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus',
                                     selected
-                                        ? 'bg-brand-subtle text-brand'
-                                        : 'text-foreground hover:bg-surface-subtle',
+                                        ? 'bg-accent-soft text-accent-ink'
+                                        : 'text-foreground hover:bg-hovered',
                                     option.disabled &&
                                         'cursor-not-allowed opacity-45'
                                 )}

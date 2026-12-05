@@ -293,13 +293,13 @@ function EditorToolbar({
                         type="url"
                         value={linkUrl}
                     />
-                    <Button className="min-h-9" size="compact" type="submit">
+                    <Button className="min-h-9" size="md" type="submit">
                         {linkUrl.trim() ? 'Gắn link' : 'Bỏ link'}
                     </Button>
                     <Button
                         className="min-h-9"
                         onClick={() => setIsLinkOpen(false)}
-                        size="compact"
+                        size="md"
                         variant="ghost"
                     >
                         Huỷ

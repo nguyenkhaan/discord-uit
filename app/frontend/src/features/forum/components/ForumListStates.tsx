@@ -46,7 +46,7 @@ export function ForumListStates({
                 role="alert"
             >
                 <span>Không tải được danh sách bài viết.</span>
-                <Button onClick={onRetry} size="compact" variant="ghost">
+                <Button onClick={onRetry} size="md" variant="ghost">
                     Thử lại
                 </Button>
             </div>
@@ -69,7 +69,7 @@ export function ForumListStates({
                     <Button
                         disabled={isLoadingMore}
                         onClick={onLoadMore}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         {isLoadingMore ? 'Đang tải...' : 'Xem thêm'}

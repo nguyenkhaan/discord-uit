@@ -39,7 +39,7 @@ export function ForumDeletePostButton({
             <Button
                 className="text-feedback-danger hover:bg-danger-subtle hover:text-feedback-danger"
                 onClick={() => setIsOpen(true)}
-                size="compact"
+                size="md"
                 variant="ghost"
             >
                 <Trash2 aria-hidden="true" className="size-4" />

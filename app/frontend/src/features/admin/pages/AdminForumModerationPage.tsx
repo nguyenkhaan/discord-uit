@@ -273,7 +273,7 @@ export default function AdminForumModerationPage() {
                                             onClick={() =>
                                                 void postsQuery.refetch()
                                             }
-                                            size="compact"
+                                            size="md"
                                             variant="ghost"
                                         >
                                             Thử lại

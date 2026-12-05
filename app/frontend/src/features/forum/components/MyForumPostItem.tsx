@@ -57,7 +57,7 @@ export function MyForumPostItem({ post }: MyForumPostItemProps) {
                     {canEdit && post.id && (
                         <Link
                             className={buttonVariants({
-                                size: 'compact',
+                                size: 'md',
                                 variant: 'ghost',
                             })}
                             to={`/forum/${post.id}/edit`}

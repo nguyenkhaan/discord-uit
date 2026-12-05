@@ -58,7 +58,7 @@ export function ServerDetailHeader({
                     className={cn(
                         buttonVariants({
                             variant: 'secondary',
-                            size: 'compact',
+                            size: 'md',
                         }),
                         'min-h-9 shrink-0 px-3 text-sm'
                     )}
@@ -75,7 +75,7 @@ export function ServerDetailHeader({
                 <Button
                     className="min-h-9 shrink-0 px-3 text-sm"
                     disabled
-                    size="compact"
+                    size="md"
                     variant="secondary"
                 >
                     <Video aria-hidden="true" className="size-4" />

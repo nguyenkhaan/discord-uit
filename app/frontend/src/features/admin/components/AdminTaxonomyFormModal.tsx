@@ -120,7 +120,7 @@ export function AdminTaxonomyFormModal({
                     <Button
                         disabled={isSaving}
                         onClick={onClose}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         Hủy
@@ -128,7 +128,7 @@ export function AdminTaxonomyFormModal({
                     <Button
                         disabled={isSaving}
                         form={formId}
-                        size="compact"
+                        size="md"
                         type="submit"
                     >
                         {isSaving

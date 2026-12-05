@@ -68,13 +68,13 @@ export function ShareToServerDialog({
                     <>
                         <Button
                             onClick={onClose}
-                            size="compact"
+                            size="md"
                             variant="secondary"
                         >
                             Đóng
                         </Button>
                         <Link
-                            className={buttonVariants({ size: 'compact' })}
+                            className={buttonVariants({ size: 'md' })}
                             to={`/servers/${shareMutation.variables.serverId}`}
                         >
                             Mở server
@@ -85,7 +85,7 @@ export function ShareToServerDialog({
                         <Button
                             disabled={shareMutation.isPending}
                             onClick={onClose}
-                            size="compact"
+                            size="md"
                             variant="secondary"
                         >
                             Hủy
@@ -93,7 +93,7 @@ export function ShareToServerDialog({
                         <Button
                             disabled={!serverId || shareMutation.isPending}
                             onClick={share}
-                            size="compact"
+                            size="md"
                         >
                             {shareMutation.isPending
                                 ? 'Đang gửi...'

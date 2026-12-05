@@ -85,7 +85,7 @@ function ClassificationActionButton({
                             showToast('Không thể dừng tác vụ phân loại.'),
                     })
                 }
-                size="compact"
+                size="md"
                 variant="danger"
             >
                 {cancelMutation.isPending ? (
@@ -114,7 +114,7 @@ function ClassificationActionButton({
                         ),
                 })
             }
-            size="compact"
+            size="md"
             variant="primary"
         >
             {triggerMutation.isPending ? (
@@ -176,7 +176,7 @@ export function AdminDocumentClassificationPanel({
                 <Button
                     className="mt-4"
                     onClick={onRetryLoad}
-                    size="compact"
+                    size="md"
                     variant="secondary"
                 >
                     Thử tải lại
@@ -246,7 +246,7 @@ export function AdminDocumentClassificationPanel({
                     </p>
                     <Button
                         onClick={onRetryLoad}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         Thử tải lại

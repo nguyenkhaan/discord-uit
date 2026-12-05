@@ -21,7 +21,7 @@ interface InviteLinkCreateFormProps {
 }
 
 const selectClassName = cn(
-    inputVariants({ size: 'compact' }),
+    inputVariants({ size: 'md' }),
     'cursor-pointer appearance-auto'
 );
 
@@ -132,7 +132,7 @@ export function InviteLinkCreateForm({
                 </p>
                 <Button
                     disabled={isPending || isLimitReached}
-                    size="compact"
+                    size="md"
                     type="submit"
                 >
                     <Link2 aria-hidden="true" className="size-4" />

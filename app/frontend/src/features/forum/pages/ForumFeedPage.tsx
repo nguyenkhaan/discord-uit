@@ -77,7 +77,7 @@ export default function ForumFeedPage() {
                     </p>
                 </div>
                 <Link
-                    className={buttonVariants({ size: 'compact' })}
+                    className={buttonVariants({ size: 'md' })}
                     to="/forum/new"
                 >
                     <PenSquare aria-hidden="true" className="size-4" />

@@ -86,7 +86,7 @@ export function DropdownMenu({ label, items, className }: DropdownMenuProps) {
 
             {isOpen && (
                 <div
-                    className="absolute right-0 top-full z-30 mt-1 min-w-44 rounded-lg border border-line-subtle bg-surface py-1 shadow-auth-card"
+                    className="absolute right-0 top-full z-30 mt-1 min-w-44 rounded-lg border border-line bg-surface py-1 shadow-e2"
                     id={menuId}
                     onKeyDown={handleMenuKeyDown}
                     role="menu"
@@ -99,7 +99,7 @@ export function DropdownMenu({ label, items, className }: DropdownMenuProps) {
                                     'flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none',
                                     item.tone === 'danger'
                                         ? 'text-feedback-danger hover:bg-danger-subtle focus-visible:bg-danger-subtle'
-                                        : 'text-foreground hover:bg-surface-subtle focus-visible:bg-surface-subtle'
+                                        : 'text-foreground hover:bg-hovered focus-visible:bg-hovered'
                                 )}
                                 key={item.key}
                                 onClick={() => {

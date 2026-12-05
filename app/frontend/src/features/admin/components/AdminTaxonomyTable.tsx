@@ -106,7 +106,7 @@ export function AdminTaxonomyTable({
                     <Button
                         className="w-full sm:w-auto"
                         onClick={onCreate}
-                        size="compact"
+                        size="md"
                     >
                         <Plus aria-hidden="true" className="size-4" />
                         Thêm {label}

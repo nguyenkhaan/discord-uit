@@ -33,7 +33,7 @@ export function ConfirmDialog({
                     <Button
                         disabled={isPending}
                         onClick={onClose}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         {cancelLabel}
@@ -41,7 +41,7 @@ export function ConfirmDialog({
                     <Button
                         disabled={isPending}
                         onClick={onConfirm}
-                        size="compact"
+                        size="md"
                         variant={tone}
                     >
                         {isPending ? 'Đang xử lý...' : confirmLabel}

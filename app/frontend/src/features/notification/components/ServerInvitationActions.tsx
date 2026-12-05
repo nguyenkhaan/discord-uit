@@ -68,7 +68,7 @@ export function ServerInvitationActions({
                         onError: handleError,
                     })
                 }
-                size="compact"
+                size="md"
             >
                 <Check aria-hidden="true" className="size-3.5" />
                 {acceptInvite.isPending ? 'Đang xử lý...' : 'Chấp nhận'}
@@ -82,7 +82,7 @@ export function ServerInvitationActions({
                         onError: handleError,
                     })
                 }
-                size="compact"
+                size="md"
                 variant="secondary"
             >
                 <X aria-hidden="true" className="size-3.5" />

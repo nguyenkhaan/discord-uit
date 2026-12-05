@@ -66,7 +66,7 @@ export default function Avatar() {
                 className="min-h-11 cursor-pointer px-1.5"
                 onClick={() => setIsOpen((open) => !open)}
                 ref={triggerRef}
-                size="compact"
+                size="md"
                 variant="ghost"
             >
                 <span

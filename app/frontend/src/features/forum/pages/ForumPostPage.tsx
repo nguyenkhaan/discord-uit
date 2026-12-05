@@ -126,7 +126,7 @@ export default function ForumPostPage() {
                                     {status !== 'REMOVED' && (
                                         <Link
                                             className={buttonVariants({
-                                                size: 'compact',
+                                                size: 'md',
                                                 variant: 'ghost',
                                             })}
                                             to={`/forum/${post.id}/edit`}

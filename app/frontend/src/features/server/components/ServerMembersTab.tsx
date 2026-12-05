@@ -102,7 +102,7 @@ export function ServerMembersTab({
         return (
             <div className="flex items-center justify-between gap-3 rounded-xl bg-danger-subtle px-3 py-2.5 text-sm text-feedback-danger">
                 <span>Không tải được danh sách thành viên.</span>
-                <Button onClick={onRetry} size="compact" variant="ghost">
+                <Button onClick={onRetry} size="md" variant="ghost">
                     Thử lại
                 </Button>
             </div>

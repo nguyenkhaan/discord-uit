@@ -54,7 +54,7 @@ export function AdminForumIdentityRevealDialog({
         <Modal
             footer={
                 identity ? (
-                    <Button onClick={close} size="compact">
+                    <Button onClick={close} size="md">
                         Đóng
                     </Button>
                 ) : (
@@ -62,7 +62,7 @@ export function AdminForumIdentityRevealDialog({
                         <Button
                             disabled={reveal.isPending}
                             onClick={close}
-                            size="compact"
+                            size="md"
                             variant="secondary"
                         >
                             Hủy
@@ -70,7 +70,7 @@ export function AdminForumIdentityRevealDialog({
                         <Button
                             disabled={reveal.isPending}
                             onClick={confirm}
-                            size="compact"
+                            size="md"
                             variant="danger"
                         >
                             {reveal.isPending

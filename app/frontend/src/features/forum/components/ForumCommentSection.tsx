@@ -114,7 +114,7 @@ export function ForumCommentSection({
                         <span>Không tải được bình luận.</span>
                         <Button
                             onClick={onRetry}
-                            size="compact"
+                            size="md"
                             variant="ghost"
                         >
                             Thử lại

@@ -1,40 +1,65 @@
-import { cva, type VariantProps } from 'class-variance-authority';
-
+import type { CSSProperties } from 'react';
+import { hueFromString } from '@/lib/hue';
 import { cn } from '@/lib/utils';
 
-const userAvatarVariants = cva(
-    'grid shrink-0 place-items-center rounded-full font-bold select-none',
-    {
-        variants: {
-            size: {
-                sm: 'size-8 text-xs',
-                md: 'size-10 text-sm',
-            },
-            tone: {
-                brand: 'bg-brand text-on-brand',
-                subtle: 'bg-brand-subtle text-brand',
-            },
-        },
-        defaultVariants: { size: 'md', tone: 'subtle' },
-    }
-);
-
-export interface UserAvatarProps extends VariantProps<
-    typeof userAvatarVariants
-> {
-    name?: string;
+export interface UserAvatarProps {
+    name: string;
+    src?: string | null;
+    size: number;
+    online?: boolean;
+    anonymous?: boolean;
     className?: string;
 }
-
-/** Avatar hiển thị chữ cái đầu của tên */
-export function UserAvatar({ name, size, tone, className }: UserAvatarProps) {
-    const initial = name?.trim().charAt(0).toUpperCase() || '?';
+export function UserAvatar({
+    name,
+    src,
+    size,
+    online,
+    anonymous,
+    className,
+}: UserAvatarProps) {
     return (
         <span
-            aria-hidden="true"
-            className={cn(userAvatarVariants({ size, tone }), className)}
+            className={cn(
+                'relative inline-flex shrink-0 items-center justify-center rounded-full',
+                anonymous
+                    ? 'bg-raised font-bold text-muted'
+                    : 'bg-[hsl(var(--h)_var(--ph-s)_var(--ph-l))]',
+                className
+            )}
+            style={
+                {
+                    '--h': hueFromString(name),
+                    width: size,
+                    height: size,
+                } as CSSProperties
+            }
+            title={anonymous ? undefined : name}
         >
-            {initial}
+            {anonymous ? (
+                '?'
+            ) : src ? (
+                <img
+                    alt={name}
+                    src={src}
+                    className="size-full rounded-full object-cover"
+                />
+            ) : (
+                <svg
+                    aria-hidden="true"
+                    viewBox="0 0 40 40"
+                    className="size-full rounded-full fill-[hsl(var(--h)_var(--ph-s)_var(--ph-g))]"
+                >
+                    <circle cx="20" cy="15.5" r="7.5" />
+                    <path d="M4.5 41c1.6-9.4 7.8-14 15.5-14s13.9 4.6 15.5 14z" />
+                </svg>
+            )}
+            {online && (
+                <span
+                    data-online
+                    className="absolute right-0 bottom-0 aspect-square w-[28%] min-w-2 max-w-[13px] rounded-full border-2 border-surface bg-pos"
+                />
+            )}
         </span>
     );
 }

@@ -154,7 +154,7 @@ export function ForumCommentForm({
                             className="min-h-9"
                             disabled={isPending}
                             onClick={onCancel}
-                            size="compact"
+                            size="md"
                             variant="ghost"
                         >
                             Huỷ
@@ -163,7 +163,7 @@ export function ForumCommentForm({
                     <Button
                         className="min-h-9"
                         disabled={!canSubmit}
-                        size="compact"
+                        size="md"
                         type="submit"
                     >
                         <SendHorizontal aria-hidden="true" className="size-4" />

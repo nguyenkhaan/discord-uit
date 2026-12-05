@@ -122,7 +122,7 @@ function PreviewPane({ document }: { document: AdminDocument }) {
                         </p>
                         <Button
                             className="mt-5"
-                            size="compact"
+                            size="md"
                             variant="secondary"
                         >
                             <Download aria-hidden="true" className="size-4" />
@@ -359,7 +359,7 @@ export default function AdminDocumentDetailPage() {
                             className="mt-4 w-full"
                             disabled={!hasUnsavedDecision}
                             onClick={saveDocumentStatus}
-                            size="compact"
+                            size="md"
                         >
                             Lưu
                         </Button>

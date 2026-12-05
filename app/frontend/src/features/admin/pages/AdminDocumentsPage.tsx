@@ -287,7 +287,7 @@ export default function AdminDocumentsPage() {
                     <Button
                         className="mt-4"
                         onClick={retryLoad}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         <RotateCcw aria-hidden="true" className="size-4" />

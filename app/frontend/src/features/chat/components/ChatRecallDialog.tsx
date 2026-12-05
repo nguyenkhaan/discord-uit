@@ -56,7 +56,7 @@ export function ChatRecallDialog({
                     <Button
                         disabled={isPending}
                         onClick={onClose}
-                        size="compact"
+                        size="md"
                         variant="secondary"
                     >
                         Hủy
@@ -64,7 +64,7 @@ export function ChatRecallDialog({
                     <Button
                         disabled={isPending || !isReasonValid}
                         onClick={handleConfirm}
-                        size="compact"
+                        size="md"
                         variant="danger"
                     >
                         {isPending ? 'Đang thu hồi...' : 'Thu hồi'}

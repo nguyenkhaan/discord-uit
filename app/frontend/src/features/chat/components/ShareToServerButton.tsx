@@ -23,7 +23,7 @@ export function ShareToServerButton({
         <>
             <Button
                 onClick={() => setIsOpen(true)}
-                size="compact"
+                size="md"
                 variant="secondary"
             >
                 <Share2 aria-hidden="true" className="size-4" />
