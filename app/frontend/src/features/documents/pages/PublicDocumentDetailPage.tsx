@@ -221,7 +221,7 @@ export default function PublicDocumentDetailPage() {
         />
     );
     return (
-        <PageWithAside width="wide" aside={info}>
+        <PageWithAside width="desktop" aside={info}>
             <div className="space-y-4">
                 <nav aria-label="Đường dẫn" className="text-label text-muted">
                     <Link

@@ -27,4 +27,4 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.
 - Giữ header điện thoại trên thư viện và server cho đến khi các header riêng được triển khai ở Task 9 và Task 17, để không mất quyền truy cập tài khoản.
 - U05 bỏ ô Slug (không có trong thiết kế); slug do backend sinh vì trường này tuỳ chọn.
-- U05 giữ khung trang rộng 1200px theo yêu cầu (thiết kế 1080px).
+- Từ U02 trở đi khung trong trang rộng tối đa 1440px (U02–U05 đã áp); chữ và component có thể lớn hơn HTML một chút cho desktop. U01 Trang chủ giữ nguyên.

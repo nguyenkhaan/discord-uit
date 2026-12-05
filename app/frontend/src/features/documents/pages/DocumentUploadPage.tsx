@@ -72,7 +72,7 @@ export default function DocumentUploadPage() {
     }
 
     return (
-        <div className="mx-auto max-w-[1200px] px-4 py-4 md:px-8 md:py-6">
+        <div className="mx-auto max-w-[1440px] px-4 py-4 md:px-8 md:py-6">
             <form
                 onSubmit={(event) => void submit(event)}
                 className="flex flex-col gap-6"

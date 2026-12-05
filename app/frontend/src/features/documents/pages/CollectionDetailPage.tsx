@@ -91,7 +91,7 @@ export default function CollectionDetailPage() {
         (doc) => !selectedTag || doc.tagSlugs.includes(selectedTag)
     );
     return (
-        <div className="mx-auto max-w-[1200px] pb-6">
+        <div className="mx-auto max-w-[1440px] pb-6">
             <PlaceholderPic
                 seed={item.slug}
                 caption="Ảnh bìa bộ sưu tập · 16:3"
