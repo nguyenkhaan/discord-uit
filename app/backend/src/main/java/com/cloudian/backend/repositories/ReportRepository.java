@@ -35,6 +35,17 @@ public interface ReportRepository extends JpaRepository<Report, UUID> {
     long countByStatusIn(Collection<ReportStatus> statuses);
 
     @Query("""
+            SELECT r
+            FROM Report r
+            JOIN FETCH r.reportedBy
+            WHERE r.status = :status
+            ORDER BY r.createdAt DESC, r.id DESC
+            """)
+    List<Report> findLatestByStatusWithReporter(
+            @Param("status") ReportStatus status,
+            Pageable pageable);
+
+    @Query("""
             SELECT r.targetType AS targetType, r.targetId AS targetId, COUNT(r.id) AS count
             FROM Report r
             WHERE r.targetId IN :targetIds

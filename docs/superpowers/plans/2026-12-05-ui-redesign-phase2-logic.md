@@ -501,21 +501,21 @@
 - Test: `AdminOverviewServiceTest.java`, `AdminOverviewPage.test.tsx`, `AdminLayout.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Backend API `GET /admin/overview`):** Xây `AdminOverviewController` (`@PreAuthorize("hasRole('ADMIN')")`) trả 1 payload thống nhất:
+- [x] **Step 1 (Backend API `GET /admin/overview`):** Xây `AdminOverviewController` (`@PreAuthorize("hasRole('ADMIN')")`) trả 1 payload thống nhất:
   - `counts`: `{ totalAccounts, totalServers, totalDocuments, pendingReports, pendingDocuments, pendingForumPosts }` (đọc từ count thực tế trên các repository).
   - `newAccounts7Days`: tổng tài khoản tạo trong 7 ngày gần nhất theo múi giờ `Asia/Ho_Chi_Minh`.
   - `registrationsByDay7d`: mảng đủ 7 ngày liên tiếp `{ date: 'YYYY-MM-DD', count }` (điền `0` cho ngày không có đăng ký mới).
   - `latestPendingReports`: tối đa 4 báo cáo `OPEN` mới nhất từ `ReportRepository`.
-- [ ] **Step 2 (Backend Unit Test):** Viết `AdminOverviewServiceTest.java` kiểm tra đủ 7 ngày liên tiếp theo `Asia/Ho_Chi_Minh` (gồm ngày 0 đăng ký) và đếm chính xác các KPI. Chạy `./gradlew test --tests "*AdminOverviewServiceTest*"`.
-- [ ] **Step 3 (OpenAPI & Frontend M01 + Sidebar):**
+- [x] **Step 2 (Backend Unit Test):** Viết `AdminOverviewServiceTest.java` kiểm tra đủ 7 ngày liên tiếp theo `Asia/Ho_Chi_Minh` (gồm ngày 0 đăng ký) và đếm chính xác các KPI. Chạy `./gradlew test --tests "*AdminOverviewServiceTest*"`.
+- [x] **Step 3 (OpenAPI & Frontend M01 + Sidebar):**
   - Sinh lại `api-contract.ts`.
   - Nối `AdminSidebar.tsx` vào `useAdminOverviewQuery()`: thay `PENDING_REPORT_COUNT` mock bằng `pendingReports` thật, hiển thị tổng số thật cho `Danh sách tài liệu`, `Tài khoản`, `Server` (ẩn badge nếu API lỗi, không hiển thị số mock).
   - Nối `AdminOverviewPage.tsx` vào `useAdminOverviewQuery()`: hiển thị đủ 4 KPI thật, vẽ biểu đồ cột SVG **"Người dùng đăng ký · 7 ngày"** (bỏ biểu đồ nội dung 14 ngày), hiển thị bảng **"Báo cáo mới nhất"** liên kết tới `/admin/reports` và giữ **"Tài liệu chờ lâu nhất"**.
-- [ ] **Step 4 (Dọn dẹp Mock & Kiểm tra Unit Test toàn bộ):**
+- [x] **Step 4 (Dọn dẹp Mock & Kiểm tra Unit Test toàn bộ):**
   - Grep toàn `app/frontend/src` cho `admin.mock` — xóa `app/frontend/src/features/admin/admin.mock.ts` khi không còn tham chiếu.
   - Chạy unit test nhanh trên từng module (bỏ qua integration test full-flow như `BackendApplicationTests` và `*IntegrationTest*`):
     - `app/backend`: chạy `ControllerPathVariableTests` + bộ unit test các module đã chỉnh (`./gradlew test --tests "*ControllerPathVariableTests*" --tests "*ServiceTest*" --tests "*UtilsTest*" --tests "*NormalizerTest*"`).
     - `app/realtime-gateway`: `bun run typecheck && bun test`.
     - `app/ai`: `pytest`.
     - `app/frontend`: `bun test && bun run type-check && bun run lint && bun run build`.
-- [ ] **Step 5 (Commit):** `feat(phase2): real admin overview stats, 7-day registration chart and remove admin mocks`.
+- [x] **Step 5 (Commit):** `feat(phase2): real admin overview stats, 7-day registration chart and remove admin mocks`.

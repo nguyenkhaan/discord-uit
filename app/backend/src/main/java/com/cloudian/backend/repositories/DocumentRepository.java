@@ -18,6 +18,8 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
 
     boolean existsBySlug(String slug);
 
+    long countByRemovedAtIsNull();
+
     boolean existsBySlugAndIdNot(String slug, UUID documentId);
 
     java.util.Optional<Document> findBySlug(String slug);

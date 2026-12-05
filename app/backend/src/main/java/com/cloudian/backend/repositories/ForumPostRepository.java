@@ -42,6 +42,8 @@ public interface ForumPostRepository extends JpaRepository<ForumPost, UUID> {
             """)
     List<AuthorPostCount> countPostsByAuthorIds(@Param("userIds") Collection<UUID> userIds);
 
+    long countByStatusAndDeletedAtIsNull(ForumPostStatus status);
+
     /**
      * Bài công khai: đã duyệt, chưa xoá; lọc theo từ khoá trong tiêu đề và
      * theo một trong các chủ đề. topics là mảng Postgres dạng {"a","b"}, rỗng là {}.

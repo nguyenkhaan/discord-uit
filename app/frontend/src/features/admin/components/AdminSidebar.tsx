@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Pill } from '@/components/common/Pill';
-import { PENDING_REPORT_COUNT } from '@/features/admin/admin.mock';
+import { useAdminOverviewQuery } from '@/features/admin/admin-overview.hooks';
 import {
     adminNavigationItems,
     isAdminNavItemActive,
@@ -21,18 +21,25 @@ export function AdminSidebar({
 }) {
     const closeRef = useRef<HTMLButtonElement>(null);
     const location = useLocation();
+    const overview = useAdminOverviewQuery();
     const documents = useAdminSubmissionsQuery();
     const forum = useAdminForumPostStatusCounts();
+    const overviewCounts = overview.data?.counts;
     const counts = {
-        pendingReports: PENDING_REPORT_COUNT,
-        pendingDocuments: documents.data?.filter(
-            (item) =>
-                item.submissionStatus === 'PENDING_REVIEW' &&
-                item.visibilityStatus !== 'REMOVED'
-        ).length,
-        pendingPosts: forum.data?.find(
-            (item) => item.status === 'PENDING_REVIEW'
-        )?.count,
+        pendingReports: overviewCounts?.pendingReports,
+        pendingDocuments:
+            overviewCounts?.pendingDocuments ??
+            documents.data?.filter(
+                (item) =>
+                    item.submissionStatus === 'PENDING_REVIEW' &&
+                    item.visibilityStatus !== 'REMOVED'
+            ).length,
+        pendingPosts:
+            overviewCounts?.pendingForumPosts ??
+            forum.data?.find((item) => item.status === 'PENDING_REVIEW')?.count,
+        totalDocuments: overviewCounts?.totalDocuments,
+        totalAccounts: overviewCounts?.totalAccounts,
+        totalServers: overviewCounts?.totalServers,
     };
     useEffect(() => {
         if (!isOpen) return;
@@ -71,7 +78,10 @@ export function AdminSidebar({
                 />
                 <span className="min-w-0 flex-1">{item.label}</span>
                 {typeof count === 'number' && count > 0 && (
-                    <Pill tone="warn" className="h-[18px] tabular-nums">
+                    <Pill
+                        tone={item.badgeTone ?? 'warn'}
+                        className="h-[18px] tabular-nums"
+                    >
                         {count}
                     </Pill>
                 )}

@@ -30,4 +30,6 @@ public interface DocumentSubmissionRepository extends JpaRepository<DocumentSubm
             DocumentSubmissionStatus status);
 
     List<DocumentSubmission> findAllByOrderBySubmittedAtDesc();
+
+    long countByStatusAndDocument_RemovedAtIsNull(DocumentSubmissionStatus status);
 }

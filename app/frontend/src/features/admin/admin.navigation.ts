@@ -17,7 +17,14 @@ export interface AdminNavigationItem {
     label: string;
     to: string;
     group?: 'Kiểm duyệt' | 'Nội dung' | 'Cộng đồng';
-    badgeKey?: 'pendingReports' | 'pendingDocuments' | 'pendingPosts';
+    badgeKey?:
+        | 'pendingReports'
+        | 'pendingDocuments'
+        | 'pendingPosts'
+        | 'totalDocuments'
+        | 'totalAccounts'
+        | 'totalServers';
+    badgeTone?: 'warn' | 'neutral';
 }
 export const ADMIN_BASE_PATH = '/admin';
 export const adminNavigationItems: AdminNavigationItem[] = [
@@ -28,6 +35,7 @@ export const adminNavigationItems: AdminNavigationItem[] = [
         to: '/admin/reports',
         group: 'Kiểm duyệt',
         badgeKey: 'pendingReports',
+        badgeTone: 'warn',
     },
     {
         icon: Clock3,
@@ -35,6 +43,7 @@ export const adminNavigationItems: AdminNavigationItem[] = [
         to: '/admin/documents/list?status=PENDING_REVIEW',
         group: 'Kiểm duyệt',
         badgeKey: 'pendingDocuments',
+        badgeTone: 'warn',
     },
     {
         icon: MessagesSquare,
@@ -42,12 +51,15 @@ export const adminNavigationItems: AdminNavigationItem[] = [
         to: '/admin/forum',
         group: 'Kiểm duyệt',
         badgeKey: 'pendingPosts',
+        badgeTone: 'warn',
     },
     {
         icon: FileText,
         label: 'Danh sách tài liệu',
         to: '/admin/documents/list',
         group: 'Nội dung',
+        badgeKey: 'totalDocuments',
+        badgeTone: 'neutral',
     },
     {
         icon: Layers,
@@ -60,8 +72,17 @@ export const adminNavigationItems: AdminNavigationItem[] = [
         label: 'Tài khoản',
         to: '/admin/accounts',
         group: 'Cộng đồng',
+        badgeKey: 'totalAccounts',
+        badgeTone: 'neutral',
     },
-    { icon: Server, label: 'Server', to: '/admin/servers', group: 'Cộng đồng' },
+    {
+        icon: Server,
+        label: 'Server',
+        to: '/admin/servers',
+        group: 'Cộng đồng',
+        badgeKey: 'totalServers',
+        badgeTone: 'neutral',
+    },
     {
         icon: Bell,
         label: 'Gửi thông báo',

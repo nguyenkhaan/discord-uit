@@ -1,5 +1,7 @@
 package com.cloudian.backend.repositories;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,6 +25,9 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
     boolean existsByEmail(String email);
 
     long countBySystemRoleAndAccountStatus(SystemRole systemRole, AccountStatus accountStatus);
+
+    @Query("SELECT u.createdAt FROM UserAccount u WHERE u.createdAt >= :since")
+    List<Instant> findCreatedAtSince(@Param("since") Instant since);
 
     @Query("""
             SELECT u
