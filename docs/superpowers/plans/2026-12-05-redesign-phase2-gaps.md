@@ -62,6 +62,10 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - [U01] Lưu bài viết (bookmark) và người tải tài liệu trong feed — cần API — hiện tại: nút lưu bị khoá, thẻ tài liệu hiển thị "Thư viện tài liệu".
 - [M01] Báo cáo, tài khoản mới 7 ngày, biểu đồ 14 ngày — cần API thống kê admin — hiện tại: "—" kèm "Chưa có dữ liệu".
 
+- [M07] Cột "Tạo bởi" của tag (Quản trị viên / AI gợi ý) — cần trường nguồn tạo (`source`/`createdBy`) trong `TagResponse` — hiện tại: placeholder "Chưa rõ".
+- [M07] Cột "Danh mục" của collection (môn học) — API chỉ có `tagSlugs` — hiện tại: tên các tag gắn với collection, dạng "A, B, +N".
+- [M07] Số lượng collection/tag lớn hơn 100 — trang đang tải `size=100` một lần, chưa phân trang — hiện tại: tìm tag phía client.
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.
@@ -72,3 +76,4 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - U06 bỏ cột lọc cũ; từ khoá tìm qua ô tìm kiếm trên header (`/forum?q=`), có dòng "Kết quả cho …" để xoá từ khoá.
 - Pill vote (`ForumReactionButtons`) hiển thị điểm = thích − không thích; số thích/không thích riêng nằm trong `aria-label`.
 - Rà soát Task 1–24 theo docs/html: thumbnail tài liệu dùng chung `DocumentPageThumb` (4 kiểu trang), card/bảng/nút theo `.card`, `.tbl`, `.btn`, `.act`; trang cuộc gọi U13 luôn ở theme tối như thiết kế.
+- M07 bỏ 3 thẻ thống kê và tab cũ, dùng hai bảng Collections/Tags cạnh nhau như thiết kế; tag chưa dùng hiện nút "Xóa", bấm tên tag để sửa.

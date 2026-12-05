@@ -145,11 +145,15 @@ export function AdminTaxonomyFormModal({
             size="md"
             title={`${isEditing ? 'Chỉnh sửa' : 'Tạo'} ${label}`}
         >
-            <form className="space-y-4" id={formId} onSubmit={handleSubmit}>
+            <form
+                className="flex flex-col gap-4"
+                id={formId}
+                onSubmit={handleSubmit}
+            >
                 {(formError || submitError) && (
                     <div
                         aria-live="polite"
-                        className="flex items-start gap-2 px-3 py-2.5 text-sm text-feedback-danger"
+                        className="flex items-start gap-2 rounded-lg bg-neg-bg px-3 py-2.5 text-label text-neg"
                         role="alert"
                     >
                         <AlertCircle
@@ -162,7 +166,7 @@ export function AdminTaxonomyFormModal({
 
                 <div className="space-y-1.5">
                     <label
-                        className="text-sm font-semibold text-foreground"
+                        className="text-label font-medium text-default"
                         htmlFor={`${formId}-name`}
                     >
                         Tên {label}
@@ -186,7 +190,7 @@ export function AdminTaxonomyFormModal({
                     />
                     {errors.name && (
                         <p
-                            className="text-xs text-feedback-danger"
+                            className="text-caption text-neg"
                             id={`${formId}-name-error`}
                         >
                             {errors.name}
@@ -196,7 +200,7 @@ export function AdminTaxonomyFormModal({
 
                 <div className="space-y-1.5">
                     <label
-                        className="text-sm font-semibold text-foreground"
+                        className="text-label font-medium text-default"
                         htmlFor={`${formId}-slug`}
                     >
                         Slug
@@ -233,14 +237,14 @@ export function AdminTaxonomyFormModal({
                     </div>
                     {errors.slug ? (
                         <p
-                            className="text-xs text-feedback-danger"
+                            className="text-caption text-neg"
                             id={`${formId}-slug-error`}
                         >
                             {errors.slug}
                         </p>
                     ) : (
                         <p
-                            className="text-xs text-muted"
+                            className="text-caption text-faint"
                             id={`${formId}-slug-hint`}
                         >
                             Dùng chữ thường, số và dấu gạch ngang; ví dụ
@@ -251,7 +255,7 @@ export function AdminTaxonomyFormModal({
 
                 <div className="space-y-1.5">
                     <label
-                        className="text-sm font-semibold text-foreground"
+                        className="text-label font-medium text-default"
                         htmlFor={`${formId}-description`}
                     >
                         Mô tả{' '}
@@ -268,7 +272,7 @@ export function AdminTaxonomyFormModal({
                                 : undefined
                         }
                         aria-invalid={Boolean(errors.description)}
-                        className="min-h-24 w-full resize-y rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-placeholder hover:border-line-brand-hover focus:border-brand focus:ring-3 focus:ring-focus/20"
+                        className="min-h-24 w-full resize-y rounded-lg border border-control bg-surface p-2.5 text-label text-default outline-none transition-[border-color,box-shadow] placeholder:text-faint focus:border-accent focus:ring-3 focus:ring-accent-soft"
                         id={`${formId}-description`}
                         onChange={(event) =>
                             updateValue('description', event.target.value)
@@ -278,7 +282,7 @@ export function AdminTaxonomyFormModal({
                     />
                     {errors.description && (
                         <p
-                            className="text-xs text-feedback-danger"
+                            className="text-caption text-neg"
                             id={`${formId}-description-error`}
                         >
                             {errors.description}
@@ -289,7 +293,7 @@ export function AdminTaxonomyFormModal({
                 {isCollection && (
                     <div className="space-y-1.5">
                         <label
-                            className="text-sm font-semibold text-foreground"
+                            className="text-label font-medium text-default"
                             htmlFor={`${formId}-keywords`}
                         >
                             Từ khóa
@@ -305,7 +309,7 @@ export function AdminTaxonomyFormModal({
                             placeholder="AI, LLM, RAG"
                             value={values.keywords.join(', ')}
                         />
-                        <p className="text-xs text-muted">
+                        <p className="text-caption text-faint">
                             Ngăn cách các từ khóa bằng dấu phẩy.
                         </p>
                     </div>
