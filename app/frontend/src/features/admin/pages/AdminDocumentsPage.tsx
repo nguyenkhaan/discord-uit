@@ -13,6 +13,7 @@ import { AdminTaxonomyFormModal } from '@/features/admin/components/AdminTaxonom
 import {
     useAdminCollectionsQuery,
     useAdminTagsQuery,
+    useAllAdminTagsQuery,
     useCreateCollectionMutation,
     useCreateTagMutation,
     useDeleteCollectionMutation,
@@ -61,14 +62,28 @@ function AdminTaxonomySkeleton() {
 export default function AdminDocumentsPage() {
     const [collectionPage, setCollectionPage] = useState(0);
     const [tagPage, setTagPage] = useState(0);
+    const [collectionSearch, setCollectionSearch] = useState('');
+    const [collectionQuery, setCollectionQuery] = useState('');
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            setCollectionPage(0);
+            setCollectionQuery(collectionSearch.trim());
+        }, 300);
+        return () => window.clearTimeout(timer);
+    }, [collectionSearch]);
     const [tagSearch, setTagSearch] = useState('');
     const [tagQuery, setTagQuery] = useState('');
     useEffect(() => {
         const timer = window.setTimeout(() => { setTagPage(0); setTagQuery(tagSearch.trim()); }, 300);
         return () => window.clearTimeout(timer);
     }, [tagSearch]);
-    const collectionsQuery = useAdminCollectionsQuery({ page: collectionPage, size: 20 });
+    const collectionsQuery = useAdminCollectionsQuery({
+        page: collectionPage,
+        size: 20,
+        query: collectionQuery,
+    });
     const tagsQuery = useAdminTagsQuery({ page: tagPage, size: 20, query: tagQuery });
+    const allTagsQuery = useAllAdminTagsQuery();
     const createCollectionMutation = useCreateCollectionMutation();
     const updateCollectionMutation = useUpdateCollectionMutation();
     const deleteCollectionMutation = useDeleteCollectionMutation();
@@ -249,7 +264,9 @@ export default function AdminDocumentsPage() {
                     <div className="flex min-h-0 flex-1 flex-col gap-6 xl:flex-row xl:items-start">
                         <AdminCollectionsCard
                             collections={collections}
-                            tags={tags}
+                            tags={allTagsQuery.data ?? []}
+                            query={collectionSearch}
+                            onQueryChange={setCollectionSearch}
                             page={collectionPage}
                             totalElements={collectionsQuery.data?.totalElements ?? 0}
                             totalPages={collectionsQuery.data?.totalPages ?? 0}

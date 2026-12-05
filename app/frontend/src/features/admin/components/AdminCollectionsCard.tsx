@@ -1,4 +1,12 @@
-import { Ellipsis, FileText, FolderOpen, Pencil, Trash2 } from 'lucide-react';
+import {
+    Ellipsis,
+    FileText,
+    FolderOpen,
+    Pencil,
+    Search,
+    Trash2,
+} from 'lucide-react';
+import { useId } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { Card } from '@/components/common/Card';
@@ -23,6 +31,8 @@ export function AdminCollectionsCard({
     tags,
     onEdit,
     onDelete,
+    query = '',
+    onQueryChange,
     page,
     totalElements,
     totalPages,
@@ -32,12 +42,15 @@ export function AdminCollectionsCard({
     tags: TaxonomyTag[];
     onEdit: (collection: TaxonomyCollection) => void;
     onDelete: (collection: TaxonomyCollection) => void;
+    query?: string;
+    onQueryChange?: (value: string) => void;
     page?: number;
     totalElements?: number;
     totalPages?: number;
     onPageChange?: (page: number) => void;
 }) {
     const navigate = useNavigate();
+    const searchId = useId();
     return (
         <Card
             as="section"
@@ -45,7 +58,7 @@ export function AdminCollectionsCard({
             aria-labelledby="admin-collections-title"
             className="flex max-h-[65dvh] min-w-0 flex-1 flex-col overflow-hidden pt-4 xl:max-h-full"
         >
-            <div className="flex shrink-0 items-center px-4 pb-3">
+            <div className="flex shrink-0 items-center gap-2 px-4 pb-3">
                 <h2
                     id="admin-collections-title"
                     className="flex-1 text-section font-semibold text-strong"
@@ -55,6 +68,30 @@ export function AdminCollectionsCard({
                 <span className="text-caption text-faint tabular-nums">
                     {totalElements ?? collections.length}
                 </span>
+                {onQueryChange && (
+                    <>
+                        <label htmlFor={searchId} className="sr-only">
+                            Tìm collection
+                        </label>
+                        <div className="flex h-[30px] w-[200px] items-center gap-2 rounded-lg border border-control bg-surface px-2.5 text-faint transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft">
+                            <Search
+                                size={14}
+                                strokeWidth={1.6}
+                                aria-hidden="true"
+                            />
+                            <input
+                                id={searchId}
+                                type="search"
+                                value={query}
+                                onChange={(event) =>
+                                    onQueryChange(event.target.value)
+                                }
+                                placeholder="Tìm collection…"
+                                className="min-w-0 flex-1 bg-transparent text-label text-default outline-none placeholder:text-faint"
+                            />
+                        </div>
+                    </>
+                )}
             </div>
             {collections.length === 0 ? (
                 <EmptyState
@@ -65,7 +102,11 @@ export function AdminCollectionsCard({
                             aria-hidden="true"
                         />
                     }
-                    title="Chưa có collection nào"
+                    title={
+                        query.trim()
+                            ? 'Không tìm thấy collection'
+                            : 'Chưa có collection nào'
+                    }
                 />
             ) : (
                 <div className="min-h-0 flex-1 overflow-auto overscroll-contain">

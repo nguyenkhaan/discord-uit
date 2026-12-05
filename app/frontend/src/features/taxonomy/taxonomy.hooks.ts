@@ -34,6 +34,23 @@ export function useAdminTagsQuery(params: TaxonomyListParams = { size: 100 }) {
     });
 }
 
+/** Toàn bộ tag (gộp mọi trang), dùng để tra tên tag theo slug ở nơi không phân trang theo tag. */
+export function useAllAdminTagsQuery() {
+    return useQuery({
+        queryKey: taxonomyKeys.allAdminTags(),
+        queryFn: async () => {
+            const size = 100;
+            const first = await listAdminTags({ page: 0, size });
+            const rest = await Promise.all(
+                Array.from({ length: Math.max(first.totalPages - 1, 0) }, (_, index) =>
+                    listAdminTags({ page: index + 1, size })
+                )
+            );
+            return [first, ...rest].flatMap((page) => page.items);
+        },
+    });
+}
+
 export function usePublicCollectionsQuery() {
     return useQuery({
         queryKey: taxonomyKeys.publicCollections({ size: 100 }),

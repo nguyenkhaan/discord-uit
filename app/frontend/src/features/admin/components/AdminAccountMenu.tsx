@@ -57,7 +57,11 @@ export function AdminAccountMenu() {
                 ref={triggerRef}
                 type="button"
             >
-                <UserAvatar name={displayName} size={30} />
+                <UserAvatar
+                    name={displayName}
+                    src={user?.avatarUrl}
+                    size={30}
+                />
                 <span className="sr-only">{displayName}</span>
                 <ChevronDown
                     aria-hidden="true"

@@ -9,7 +9,7 @@ import { taxonomyKeys } from '@/features/taxonomy/taxonomy.keys';
 
 function renderPage() {
     const client = new QueryClient();
-    client.setQueryData(taxonomyKeys.adminCollections({ page: 0, size: 20 }), {
+    client.setQueryData(taxonomyKeys.adminCollections({ page: 0, size: 20, query: '' }), {
         items: [
             {
                 id: 'c1',
@@ -55,6 +55,12 @@ function renderPage() {
             },
         ], totalElements: 21, totalPages: 2,
     });
+    client.setQueryData(
+        taxonomyKeys.allAdminTags(),
+        client.getQueryData<{ items: unknown[] }>(
+            taxonomyKeys.adminTags({ page: 0, size: 20, query: '' })
+        )?.items
+    );
     return renderToStaticMarkup(
         <QueryClientProvider client={client}>
             <MemoryRouter>
