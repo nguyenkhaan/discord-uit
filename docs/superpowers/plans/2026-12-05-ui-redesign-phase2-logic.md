@@ -278,21 +278,21 @@
 - Test: `ForumPostServiceTest*.java`, `ForumFeedPage.test.tsx`, `ForumPostCard.test.tsx`, `ForumPostPage.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Backend `reactions` batch + lọc `unanswered`):**
+- [x] **Step 1 (Backend `reactions` batch + lọc `unanswered`):**
   - Trong `ForumPostService.search`: batch-load tổng `LIKE`/`DISLIKE` và `myReaction` của `currentUserId` cho danh sách `postIds` trên trang hiện tại, trả `reactions: ForumReactionSummaryResponse` trong `ForumPostSummaryResponse` (kèm constructor cũ).
   - Thêm boolean `unanswered` (mặc định `false`) vào `ForumPostListRequest`; cập nhật **cả query chính lẫn `countQuery`** trong `ForumPostRepository.searchApproved` lọc `NOT EXISTS (SELECT 1 FROM comment c WHERE c.forum_post_id = p.id AND c.deleted_at IS NULL AND CAST(c.status AS text) = 'VISIBLE')` khi `unanswered = true` trước phân trang (khớp đúng điều kiện đếm `commentCount`).
-- [ ] **Step 2 (Backend thống kê "Bài của tôi" & Hồ sơ tác giả công khai):**
+- [x] **Step 2 (Backend thống kê "Bài của tôi" & Hồ sơ tác giả công khai):**
   - Bổ sung `GET /forum/posts/mine/status-counts` trong `ForumPostController` (tái sử dụng `ForumPostStatusCountResponse`, nhóm theo `status` của `currentUserId` với `deletedAt IS NULL`).
   - Bổ sung `GET /forum/posts/{postId}/author-profile` (với `@PathVariable("postId") UUID postId`): nếu bài **không ẩn danh**, trả `{ userId, fullName, avatarUrl, approvedPostCount, visibleCommentCount }`; nếu bài **ẩn danh**, trả `anonymous: true` và **không** trả `userId`, `avatarUrl` hay thống kê để tuyệt đối không lộ danh tính thật.
-- [ ] **Step 3 (Backend Unit Test):** Viết unit test cho batch reaction summary, lọc `unanswered` (gồm case bình luận đã bị gỡ `REMOVED`), đếm `mine/status-counts`, và kiểm tra bài ẩn danh không lộ `userId`/thống kê. Chạy `./gradlew test --tests "*Forum*Test*"`.
-- [ ] **Step 4 (OpenAPI & Frontend U01, U06, U07):**
+- [x] **Step 3 (Backend Unit Test):** Viết unit test cho batch reaction summary, lọc `unanswered` (gồm case bình luận đã bị gỡ `REMOVED`), đếm `mine/status-counts`, và kiểm tra bài ẩn danh không lộ `userId`/thống kê. Chạy `./gradlew test --tests "*Forum*Test*"`.
+- [x] **Step 4 (OpenAPI & Frontend U01, U06, U07):**
   - Sinh lại `api-contract.ts`.
   - Thay link vote tĩnh trên `ForumPostCard.tsx` (U06) và `HomeFeedPost.tsx` (U01) bằng `ForumReactionButtons` tương tác trực tiếp (đồng bộ cache danh sách).
   - Truyền `unanswered: tab === 'unanswered'` từ `ForumFeedPage.tsx` lên API `searchForumPosts` (bỏ lọc client-side trên 1 trang).
   - Nối `MyPostStats` trong `ForumFeedAside.tsx` vào `GET /forum/posts/mine/status-counts`.
   - Hiển thị hồ sơ tác giả công khai (avatar thật, tên, số bài viết, số bình luận) trong cột phải của `ForumPostPage.tsx` (bài ẩn danh giữ avatar `?` + biệt danh).
-- [ ] **Step 5 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
-- [ ] **Step 6 (Commit):** `feat(phase2): forum card reactions, server unanswered filter, my post counts and author profile`.
+- [x] **Step 5 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
+- [x] **Step 6 (Commit):** `feat(phase2): forum card reactions, server unanswered filter, my post counts and author profile`.
 
 ---
 

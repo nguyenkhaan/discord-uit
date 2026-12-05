@@ -9,6 +9,12 @@ export const COVER_POSITION_CLASS: Record<CoverPosition, string> = {
     bottom: 'object-bottom',
 };
 
+export function coverPositionClass(position: string | null | undefined): string {
+    return position === 'top' || position === 'bottom'
+        ? COVER_POSITION_CLASS[position]
+        : COVER_POSITION_CLASS.center;
+}
+
 export function readCoverPosition(content: string | undefined): CoverPosition {
     try {
         const value: unknown = JSON.parse(content ?? '');

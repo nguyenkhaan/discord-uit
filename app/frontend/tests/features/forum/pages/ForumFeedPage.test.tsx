@@ -22,14 +22,20 @@ function renderFeed(
     popularTopics: Array<{ topic?: string; postCount?: number }> = [
         { topic: 'react', postCount: 9 },
         { topic: 'cs106', postCount: 4 },
-    ]
+    ],
+    items: ForumPostSummary[] = POSTS
 ) {
     const client = new QueryClient();
     client.setQueryData(forumKeys.list(filter), {
-        pages: [{ items: POSTS, page: 0, totalPages: 1, totalElements: 2 }],
+        pages: [{ items, page: 0, totalPages: 1, totalElements: items.length }],
         pageParams: [0],
     });
     client.setQueryData(forumKeys.popularTopics(), popularTopics);
+    client.setQueryData(forumKeys.mineCounts(), [
+        { status: 'APPROVED', count: 5 },
+        { status: 'PENDING_REVIEW', count: 2 },
+        { status: 'REJECTED', count: 1 },
+    ]);
     return renderToStaticMarkup(
         <QueryClientProvider client={client}>
             <MemoryRouter initialEntries={[url]}>
@@ -40,11 +46,12 @@ function renderFeed(
 }
 
 describe('ForumFeedPage', () => {
-    it('renders the header, topic chips, three tabs and the post list', () => {
+    it('renders the header, topic chips, three tabs, my status counts and the post list', () => {
         const html = renderFeed('/forum', {
             q: '',
             sort: 'NEWEST',
             topics: [],
+            unanswered: false,
         });
         assert.match(html, /<h1[^>]*>Diễn đàn<\/h1>/);
         assert.match(html, /href="\/forum\/new"/);
@@ -60,15 +67,24 @@ describe('ForumFeedPage', () => {
         assert.match(html, /href="\/forum\/p1"/);
         assert.match(html, /href="\/forum\/p2"/);
         assert.match(html, /Bài của tôi/);
+        assert.match(html, />5<\/span><span[^>]*>Đã đăng</);
+        assert.match(html, />2<\/span><span[^>]*>Chờ duyệt</);
+        assert.match(html, />1<\/span><span[^>]*>Từ chối</);
         assert.match(html, /Bài viết gần đây/);
     });
 
-    it('shows only unanswered posts on that tab', () => {
-        const html = renderFeed('/forum?tab=unanswered', {
-            q: '',
-            sort: 'NEWEST',
-            topics: [],
-        });
+    it('requests unanswered posts from the server on the unanswered tab', () => {
+        const html = renderFeed(
+            '/forum?tab=unanswered',
+            {
+                q: '',
+                sort: 'NEWEST',
+                topics: [],
+                unanswered: true,
+            },
+            undefined,
+            [POSTS[1]]
+        );
         assert.doesNotMatch(html, /href="\/forum\/p1"/);
         assert.match(html, /href="\/forum\/p2"/);
     });
@@ -78,6 +94,7 @@ describe('ForumFeedPage', () => {
             q: 'cors',
             sort: 'NEWEST',
             topics: ['react'],
+            unanswered: false,
         });
         assert.match(html, /aria-pressed="true"[^>]*>#react</);
         assert.match(html, /aria-pressed="false"[^>]*>Tất cả</);
@@ -92,6 +109,7 @@ describe('ForumFeedPage', () => {
                 q: '',
                 sort: 'NEWEST',
                 topics: ['cs106'],
+                unanswered: false,
             },
             [
                 { topic: 'React', postCount: 9 },

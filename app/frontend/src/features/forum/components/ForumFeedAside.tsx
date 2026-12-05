@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 import { Skeleton } from '@/components/common/Skeleton';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import {
-    countMyForumPosts,
+    summarizeMyForumPostStatusCounts,
     type MyForumPostCounts,
 } from '@/features/forum/forum-feed.utils';
 import { useRecentForumPosts } from '@/features/forum/forum-recent.hooks';
-import { useMyForumPosts } from '@/features/forum/forum.hooks';
+import { useMyForumPostStatusCounts } from '@/features/forum/forum.hooks';
 import { cn } from '@/lib/utils';
 
 const STAT_ITEMS: ReadonlyArray<{
@@ -21,10 +21,8 @@ const STAT_ITEMS: ReadonlyArray<{
 ];
 
 function MyPostStats() {
-    const mine = useMyForumPosts(true);
-    const counts = countMyForumPosts(
-        mine.data?.pages.flatMap((page) => page.items ?? []) ?? []
-    );
+    const mine = useMyForumPostStatusCounts();
+    const counts = summarizeMyForumPostStatusCounts(mine.data ?? []);
 
     return (
         <section aria-labelledby="forum-my-posts">

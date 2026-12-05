@@ -11,7 +11,6 @@ import { ForumListStates } from '@/features/forum/components/ForumListStates';
 import { ForumPostCard } from '@/features/forum/components/ForumPostCard';
 import {
     buildForumTopicChips,
-    filterForumFeedPosts,
     forumFeedTabSort,
     parseForumFeedTab,
     parseForumTopicParams,
@@ -45,7 +44,12 @@ export default function ForumFeedPage() {
         [topicsKey]
     );
     const filter = useMemo<ForumPostFilter>(
-        () => ({ q, sort: forumFeedTabSort(tab), topics }),
+        () => ({
+            q,
+            sort: forumFeedTabSort(tab),
+            topics,
+            unanswered: tab === 'unanswered',
+        }),
         [q, tab, topics]
     );
 
@@ -89,10 +93,7 @@ export default function ForumFeedPage() {
     );
 
     const feed = useForumFeed(filter);
-    const posts = filterForumFeedPosts(
-        feed.data?.pages.flatMap((page) => page.items ?? []) ?? [],
-        tab
-    );
+    const posts = feed.data?.pages.flatMap((page) => page.items ?? []) ?? [];
     const isFiltering = q !== '' || topics.length > 0 || tab === 'unanswered';
 
     const list: ReactNode = (

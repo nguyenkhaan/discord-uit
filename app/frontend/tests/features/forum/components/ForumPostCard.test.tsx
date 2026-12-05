@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -9,9 +10,11 @@ import type { ForumPostSummary } from '@/features/forum/forum.type';
 
 function renderCard(post: ForumPostSummary) {
     return renderToStaticMarkup(
-        <MemoryRouter>
-            <ForumPostCard post={post} />
-        </MemoryRouter>
+        <QueryClientProvider client={new QueryClient()}>
+            <MemoryRouter>
+                <ForumPostCard post={post} />
+            </MemoryRouter>
+        </QueryClientProvider>
     );
 }
 
@@ -51,8 +54,23 @@ describe('ForumPostCard', () => {
         assert.match(html, /Của bạn/);
     });
 
+    it('renders interactive reaction buttons with net score from summary', () => {
+        const html = renderCard({
+            id: 'p4',
+            title: 'Bài có bình chọn',
+            reactions: { likeCount: 7, dislikeCount: 2, myReaction: 'LIKE' },
+        });
+        assert.match(html, /aria-label="Thích \(7\)" aria-pressed="true"/);
+        assert.match(html, /aria-label="Không thích \(2\)" aria-pressed="false"/);
+        assert.match(html, />5</);
+    });
+
     it('shows a real cover only when the post has one', () => {
-        assert.match(renderCard({ id: 'cover', title: 'Bài có ảnh', coverImageUrl: 'https://signed.example/cover' }), /src="https:\/\/signed.example\/cover"/);
+        const top = renderCard({ id: 'cover', title: 'Bài có ảnh', coverImageUrl: 'https://signed.example/cover', coverPosition: 'top' });
+        assert.match(top, /src="https:\/\/signed.example\/cover"/);
+        assert.match(top, /object-top/);
+        assert.match(renderCard({ id: 'cover-center', title: 'Mặc định', coverImageUrl: 'https://signed.example/cover', coverPosition: 'center' }), /object-center/);
+        assert.match(renderCard({ id: 'cover-bottom', title: 'Ảnh cuối', coverImageUrl: 'https://signed.example/cover', coverPosition: 'bottom' }), /object-bottom/);
         assert.doesNotMatch(renderCard({ id: 'plain', title: 'Bài thường' }), /<img/);
     });
 });

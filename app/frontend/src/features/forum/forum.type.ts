@@ -43,6 +43,7 @@ export type AdminForumPost = Schemas['AdminForumPostResponse'];
 export type AdminForumPostDetail = Schemas['AdminForumPostDetailResponse'];
 export type AdminForumPostPage = Schemas['AdminForumPostPageResponse'];
 export type ForumPostStatusCount = Schemas['ForumPostStatusCountResponse'];
+export type ForumAuthorProfile = Schemas['ForumAuthorProfileResponse'];
 export type ModerateForumPostRequest = Schemas['ModerateForumPostRequest'];
 
 /** Xem danh tính tác giả ẩn danh (admin); kết quả không lưu vào cache */
@@ -72,4 +73,5 @@ export interface ForumPostFilter {
     q: string;
     topics: string[];
     sort: ForumPostSort;
+    unanswered?: boolean;
 }

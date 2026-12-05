@@ -1396,6 +1396,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/forum/posts/{postId}/author-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["authorProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/forum/posts/mine": {
         parameters: {
             query?: never;
@@ -1404,6 +1420,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listMine_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/forum/posts/mine/status-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myStatusCounts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2533,6 +2565,7 @@ export interface components {
             topics?: string[];
             /** @enum {string} */
             sort?: "NEWEST" | "ACTIVE" | "TOP";
+            unanswered?: boolean;
         };
         ForumPostPageResponse: {
             items?: components["schemas"]["ForumPostSummaryResponse"][];
@@ -2561,12 +2594,26 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
             coverImageUrl?: string;
+            coverPosition?: string;
+            reactions?: components["schemas"]["ForumReactionSummaryResponse"];
         };
         ForumCommentListResponse: {
             comments?: components["schemas"]["ForumCommentResponse"][];
             /** Format: int64 */
             visibleCount?: number;
             mustCommentAnonymously?: boolean;
+        };
+        ForumAuthorProfileResponse: {
+            anonymous?: boolean;
+            displayName?: string;
+            /** Format: uuid */
+            userId?: string;
+            fullName?: string;
+            avatarUrl?: string;
+            /** Format: int64 */
+            approvedPostCount?: number;
+            /** Format: int64 */
+            visibleCommentCount?: number;
         };
         MyForumPostPageResponse: {
             items?: components["schemas"]["MyForumPostResponse"][];
@@ -2593,6 +2640,12 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+        };
+        ForumPostStatusCountResponse: {
+            /** @enum {string} */
+            status?: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REMOVED";
+            /** Format: int64 */
+            count?: number;
         };
         PublicDocumentResponse: {
             /** Format: uuid */
@@ -2650,12 +2703,6 @@ export interface components {
             totalElements?: number;
             /** Format: int32 */
             totalPages?: number;
-        };
-        ForumPostStatusCountResponse: {
-            /** @enum {string} */
-            status?: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REMOVED";
-            /** Format: int64 */
-            count?: number;
         };
         DocumentPreviewResponse: {
             /** Format: uuid */
@@ -5261,6 +5308,28 @@ export interface operations {
             };
         };
     };
+    authorProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumAuthorProfileResponse"];
+                };
+            };
+        };
+    };
     listMine_1: {
         parameters: {
             query: {
@@ -5279,6 +5348,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MyForumPostPageResponse"];
+                };
+            };
+        };
+    };
+    myStatusCounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumPostStatusCountResponse"][];
                 };
             };
         };

@@ -1,6 +1,4 @@
 import {
-    ArrowDown,
-    ArrowUp,
     Ellipsis,
     Flag,
     Link2,
@@ -15,8 +13,11 @@ import {
     type DropdownMenuItem,
 } from '@/components/common/DropdownMenu';
 import { UserAvatar } from '@/components/common/UserAvatar';
+import { ForumReactionButtons } from '@/features/forum/components/ForumReactionButtons';
 import { forumActionVariants } from '@/features/forum/components/forumActionVariants';
+import { usePostReactionMutation } from '@/features/forum/forum-reaction.hooks';
 import type { ForumPostSummary } from '@/features/forum/forum.type';
+import { coverPositionClass } from '@/features/forum/forum-image.utils';
 import { copyForumPostLink } from '@/features/forum/forum-link';
 import { formatForumTime } from '@/features/forum/forum.utils';
 import { cn } from '@/lib/utils';
@@ -29,6 +30,7 @@ interface ForumPostCardProps {
 export function ForumPostCard({ post }: ForumPostCardProps) {
     const navigate = useNavigate();
     const postId = post.id ?? '';
+    const reaction = usePostReactionMutation(postId);
     const href = `/forum/${postId}`;
     const author = post.authorName || 'Thành viên';
     const topics = post.topics ?? [];
@@ -102,19 +104,15 @@ export function ForumPostCard({ post }: ForumPostCardProps) {
                         {post.excerpt}
                     </p>
                 )}
-                {post.coverImageUrl && <img src={post.coverImageUrl} alt="" className="mt-2 h-32 w-full rounded-lg object-cover" />}
+                {post.coverImageUrl && <img src={post.coverImageUrl} alt="" className={cn('mt-2 h-[300px] w-full rounded-lg object-cover', coverPositionClass(post.coverPosition))} />}
             </div>
 
             <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2">
-                {/* Danh sách chưa có số reaction; bình chọn ngay trong bài viết. */}
-                <Link
-                    to={href}
-                    aria-label="Bình chọn trong bài viết"
-                    className={cn(forumActionVariants(), 'gap-1 px-2.5')}
-                >
-                    <ArrowUp size={14} strokeWidth={1.6} aria-hidden="true" />
-                    <ArrowDown size={14} strokeWidth={1.6} aria-hidden="true" />
-                </Link>
+                <ForumReactionButtons
+                    summary={post.reactions}
+                    disabled={!postId || reaction.isPending}
+                    onChange={(next) => reaction.mutate(next)}
+                />
                 <Link
                     to={`${href}#binh-luan`}
                     aria-label={`${post.commentCount ?? 0} bình luận`}

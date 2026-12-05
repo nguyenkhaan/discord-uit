@@ -2,6 +2,7 @@ import type {
     ForumPost,
     ForumPostSort,
     ForumPostStatus,
+    ForumPostStatusCount,
     ForumPostSummary,
     ForumTopicCount,
     MyForumPost,
@@ -106,6 +107,23 @@ export function countMyForumPosts(posts: MyForumPost[]): MyForumPostCounts {
     for (const post of posts) {
         if (post.status && post.status in counts) {
             counts[post.status as keyof MyForumPostCounts] += 1;
+        }
+    }
+    return counts;
+}
+
+/** Chuyển kết quả từ GET /forum/posts/mine/status-counts thành bộ đếm khối "Bài của tôi". */
+export function summarizeMyForumPostStatusCounts(
+    items: readonly ForumPostStatusCount[]
+): MyForumPostCounts {
+    const counts: MyForumPostCounts = {
+        APPROVED: 0,
+        PENDING_REVIEW: 0,
+        REJECTED: 0,
+    };
+    for (const item of items) {
+        if (item.status && item.status in counts) {
+            counts[item.status as keyof MyForumPostCounts] = item.count ?? 0;
         }
     }
     return counts;

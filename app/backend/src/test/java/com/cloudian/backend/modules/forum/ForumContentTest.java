@@ -21,6 +21,8 @@ class ForumContentTest {
     void coverPositionAllowsOnlyThreeAlignments() {
         String content = "{\"type\":\"doc\",\"attrs\":{\"coverPosition\":\"top\"},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Hello\"}]}]}";
         assertEquals("Hello", ForumContent.validate(content));
+        assertEquals("top", ForumContent.coverPosition(content));
+        assertEquals("center", ForumContent.coverPosition("{\"type\":\"doc\",\"content\":[]}"));
         assertThrows(RuntimeException.class, () -> ForumContent.validate(content.replace("\"top\"", "\"outside\"")));
     }
 }

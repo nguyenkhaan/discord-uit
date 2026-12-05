@@ -83,6 +83,11 @@ public final class ForumContent {
                 : collapsed;
     }
 
+    public static String coverPosition(String json) {
+        String position = parse(json).path("attrs").path("coverPosition").asString("center");
+        return Set.of("top", "center", "bottom").contains(position) ? position : "center";
+    }
+
     public static Set<UUID> imageMediaIds(String json) {
         Set<UUID> ids = new HashSet<>();
         collectImageIds(parse(json), ids);

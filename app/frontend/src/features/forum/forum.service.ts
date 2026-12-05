@@ -1,9 +1,11 @@
 import { privateClient } from '@/api/client';
 import type {
     CreateForumPostInput,
+    ForumAuthorProfile,
     ForumPost,
     ForumPostFilter,
     ForumPostPage,
+    ForumPostStatusCount,
     ForumTopicCount,
     MyForumPostPage,
     UpdateForumPostInput,
@@ -37,6 +39,7 @@ export async function searchForumPosts(
                 q: filter.q || undefined,
                 topics: filter.topics.length > 0 ? filter.topics : undefined,
                 sort: filter.sort,
+                unanswered: filter.unanswered ? true : undefined,
                 page,
                 size: FORUM_PAGE_SIZE,
             },
@@ -51,6 +54,26 @@ export async function listMyForumPosts(page: number): Promise<MyForumPostPage> {
     const response = await privateClient.get<MyForumPostPage>(
         `${FORUM_POSTS_ENDPOINT}/mine`,
         { params: { page, size: FORUM_PAGE_SIZE } }
+    );
+    return response.data;
+}
+
+/** GET /forum/posts/mine/status-counts — tổng số bài của tôi theo từng trạng thái */
+export async function getMyForumPostStatusCounts(): Promise<
+    ForumPostStatusCount[]
+> {
+    const response = await privateClient.get<ForumPostStatusCount[]>(
+        `${FORUM_POSTS_ENDPOINT}/mine/status-counts`
+    );
+    return response.data;
+}
+
+/** GET /forum/posts/{postId}/author-profile — hồ sơ tác giả công khai của bài */
+export async function getForumPostAuthorProfile(
+    postId: string
+): Promise<ForumAuthorProfile> {
+    const response = await privateClient.get<ForumAuthorProfile>(
+        `${FORUM_POSTS_ENDPOINT}/${postId}/author-profile`
     );
     return response.data;
 }

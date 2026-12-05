@@ -10,6 +10,8 @@ import {
     createForumPost,
     deleteForumPost,
     getForumPost,
+    getForumPostAuthorProfile,
+    getMyForumPostStatusCounts,
     getPopularForumTopics,
     listMyForumPosts,
     searchForumPosts,
@@ -58,11 +60,31 @@ export function useMyForumPosts(enabled: boolean) {
     });
 }
 
+export function useMyForumPostStatusCounts(enabled: boolean = true) {
+    return useQuery({
+        enabled,
+        queryKey: forumKeys.mineCounts(),
+        queryFn: getMyForumPostStatusCounts,
+    });
+}
+
 export function useForumPost(postId: string) {
     return useQuery({
         enabled: postId !== '',
         queryKey: forumKeys.detail(postId),
         queryFn: () => getForumPost(postId),
+        retry: false,
+    });
+}
+
+export function useForumPostAuthorProfile(
+    postId: string,
+    enabled: boolean = true
+) {
+    return useQuery({
+        enabled: enabled && postId !== '',
+        queryKey: forumKeys.authorProfile(postId),
+        queryFn: () => getForumPostAuthorProfile(postId),
         retry: false,
     });
 }

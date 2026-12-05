@@ -18,9 +18,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.cloudian.backend.modules.forum.dto.CreateForumPostRequest;
+import com.cloudian.backend.modules.forum.dto.ForumAuthorProfileResponse;
 import com.cloudian.backend.modules.forum.dto.ForumPostListRequest;
 import com.cloudian.backend.modules.forum.dto.ForumPostPageResponse;
 import com.cloudian.backend.modules.forum.dto.ForumPostResponse;
+import com.cloudian.backend.modules.forum.dto.ForumPostStatusCountResponse;
 import com.cloudian.backend.modules.forum.dto.ForumTopicCountResponse;
 import com.cloudian.backend.modules.forum.dto.MyForumPostPageResponse;
 import com.cloudian.backend.modules.forum.dto.UpdateForumPostRequest;
@@ -52,11 +54,26 @@ public class ForumPostController {
         return postService.listMine(principal.getUserId(), request);
     }
 
+    /** Đếm bài của tôi theo trạng thái */
+    @GetMapping("/posts/mine/status-counts")
+    public List<ForumPostStatusCountResponse> myStatusCounts(
+            @AuthenticationPrincipal CustomUserDetails principal) {
+        return postService.myStatusCounts(principal.getUserId());
+    }
+
     @GetMapping("/posts/{postId}")
     public ForumPostResponse get(
             @AuthenticationPrincipal CustomUserDetails principal,
             @PathVariable("postId") UUID postId) {
         return postService.get(postId, principal.getUserId());
+    }
+
+    /** Hồ sơ tác giả công khai của bài viết (ẩn danh không trả danh tính/thống kê) */
+    @GetMapping("/posts/{postId}/author-profile")
+    public ForumAuthorProfileResponse authorProfile(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @PathVariable("postId") UUID postId) {
+        return postService.authorProfile(postId, principal.getUserId());
     }
 
     /** Đăng bài, bài chờ duyệt */

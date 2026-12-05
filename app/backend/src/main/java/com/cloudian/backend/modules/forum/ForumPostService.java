@@ -1,12 +1,17 @@
 package com.cloudian.backend.modules.forum;
 
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -16,29 +21,32 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.cloudian.backend.commons.enums.ForumPostStatus;
 import com.cloudian.backend.exceptions.ApiException;
+import com.cloudian.backend.exceptions.StorageException;
 import com.cloudian.backend.models.ForumPost;
 import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.modules.forum.dto.CreateForumPostRequest;
+import com.cloudian.backend.modules.forum.dto.ForumAuthorProfileResponse;
 import com.cloudian.backend.modules.forum.dto.ForumPostListRequest;
 import com.cloudian.backend.modules.forum.dto.ForumPostPageResponse;
 import com.cloudian.backend.modules.forum.dto.ForumPostResponse;
+import com.cloudian.backend.modules.forum.dto.ForumPostStatusCountResponse;
 import com.cloudian.backend.modules.forum.dto.ForumReactionSummaryResponse;
 import com.cloudian.backend.modules.forum.dto.ForumPostSummaryResponse;
 import com.cloudian.backend.modules.forum.dto.ForumTopicCountResponse;
 import com.cloudian.backend.modules.forum.dto.MyForumPostPageResponse;
 import com.cloudian.backend.modules.forum.dto.MyForumPostResponse;
 import com.cloudian.backend.modules.forum.dto.UpdateForumPostRequest;
+import com.cloudian.backend.modules.user.UserProfileImageService;
 import com.cloudian.backend.repositories.CommentRepository;
 import com.cloudian.backend.repositories.CommentRepository.PostCommentStats;
 import com.cloudian.backend.repositories.ForumPostRepository;
 import com.cloudian.backend.repositories.UserAccountRepository;
 
-import lombok.RequiredArgsConstructor;
-
 /** Đăng, sửa, xoá bài và đọc bài công khai / bài của tôi */
 @Service
-@RequiredArgsConstructor
 public class ForumPostService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ForumPostService.class);
 
     /** Tên hiển thị thay cho tác giả của bài ẩn danh */
     public static final String ANONYMOUS_NAME = "Ẩn danh";
@@ -52,6 +60,42 @@ public class ForumPostService {
     private final AnonymousAliasService aliasService;
     private final ForumReactionService reactionService;
     private final ForumMediaService mediaService;
+    private final UserProfileImageService userProfileImageService;
+
+    public ForumPostService(
+            ForumPostRepository postRepository,
+            UserAccountRepository userAccountRepository,
+            CommentRepository commentRepository,
+            AnonymousAliasService aliasService,
+            ForumReactionService reactionService,
+            ForumMediaService mediaService) {
+        this(
+                postRepository,
+                userAccountRepository,
+                commentRepository,
+                aliasService,
+                reactionService,
+                mediaService,
+                null);
+    }
+
+    @Autowired
+    public ForumPostService(
+            ForumPostRepository postRepository,
+            UserAccountRepository userAccountRepository,
+            CommentRepository commentRepository,
+            AnonymousAliasService aliasService,
+            ForumReactionService reactionService,
+            ForumMediaService mediaService,
+            UserProfileImageService userProfileImageService) {
+        this.postRepository = postRepository;
+        this.userAccountRepository = userAccountRepository;
+        this.commentRepository = commentRepository;
+        this.aliasService = aliasService;
+        this.reactionService = reactionService;
+        this.mediaService = mediaService;
+        this.userProfileImageService = userProfileImageService;
+    }
 
     private static final int MAX_POPULAR_TOPICS = 20;
 
@@ -121,11 +165,14 @@ public class ForumPostService {
                 escapeLike(request.q()),
                 ForumTopicNormalizer.toPostgresArray(topics),
                 request.sort().name(),
+                Boolean.TRUE.equals(request.unanswered()),
                 PageRequest.of(request.page(), request.size()));
 
         Map<UUID, String> names = authorNames(page.getContent());
         Map<UUID, String> aliases = aliasService.postAuthorAliases(page.getContent());
         Map<UUID, PostCommentStats> stats = commentStats(page.getContent());
+        List<UUID> postIds = page.getContent().stream().map(ForumPost::getId).toList();
+        Map<UUID, ForumReactionSummaryResponse> reactions = reactionService.postSummaries(postIds, currentUserId);
         List<ForumPostSummaryResponse> items = page.getContent().stream()
                 .map(post -> {
                     PostCommentStats postStats = stats.get(post.getId());
@@ -141,7 +188,9 @@ public class ForumPostService {
                             isAuthor(post, currentUserId),
                             postStats == null ? 0 : postStats.getCommentCount(),
                             lastActivity(post.getCreatedAt(), postStats),
-                            post.getCreatedAt(), mediaService.coverUrl(post));
+                            post.getCreatedAt(), mediaService.coverUrl(post),
+                            ForumContent.coverPosition(post.getContent()),
+                            reactions.getOrDefault(post.getId(), ForumReactionSummaryResponse.EMPTY));
                 })
                 .toList();
 
@@ -183,6 +232,56 @@ public class ForumPostService {
 
         return new MyForumPostPageResponse(
                 items, page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
+    }
+
+    /** Đếm bài chưa xoá của người dùng hiện tại theo từng trạng thái */
+    @Transactional(readOnly = true)
+    public List<ForumPostStatusCountResponse> myStatusCounts(UUID currentUserId) {
+        Map<ForumPostStatus, Long> counts = new EnumMap<>(ForumPostStatus.class);
+        for (ForumPostRepository.StatusCount row : postRepository.countByAuthorStatus(currentUserId)) {
+            if (row.getStatus() != null) {
+                counts.put(ForumPostStatus.valueOf(row.getStatus()), row.getPostCount());
+            }
+        }
+        return Arrays.stream(ForumPostStatus.values())
+                .map(status -> new ForumPostStatusCountResponse(status, counts.getOrDefault(status, 0L)))
+                .toList();
+    }
+
+    /** Hồ sơ tác giả công khai của bài viết; bài ẩn danh tuyệt đối không trả userId, avatar hay thống kê */
+    @Transactional(readOnly = true)
+    public ForumAuthorProfileResponse authorProfile(UUID postId, UUID currentUserId) {
+        ForumPost post = postRepository.findByIdAndDeletedAtIsNull(postId)
+                .orElseThrow(ForumPostService::notFound);
+        boolean mine = isAuthor(post, currentUserId);
+        if (!mine && post.getStatus() != ForumPostStatus.APPROVED) {
+            throw notFound();
+        }
+        if (post.isAnonymous()) {
+            return ForumAuthorProfileResponse.anonymousProfile(authorName(post));
+        }
+
+        UserAccount author = post.getAuthor();
+        UUID authorId = author.getId();
+        String fullName = nullToEmpty(author.getFullName());
+        String avatarUrl = resolveAvatarUrl(author.getAvatarUrl());
+        long approvedPostCount = postRepository.countByAuthor_IdAndStatusAndDeletedAtIsNullAndAnonymousFalse(
+                authorId, ForumPostStatus.APPROVED);
+        long visibleCommentCount = commentRepository.countVisiblePublicByAuthor(authorId);
+        return ForumAuthorProfileResponse.publicProfile(
+                authorId, fullName, avatarUrl, approvedPostCount, visibleCommentCount);
+    }
+
+    private String resolveAvatarUrl(String objectKey) {
+        if (userProfileImageService == null || objectKey == null || objectKey.isBlank()) {
+            return null;
+        }
+        try {
+            return userProfileImageService.resolveAvatarUrl(objectKey);
+        } catch (StorageException exception) {
+            LOGGER.warn("Could not sign avatar URL for {}", objectKey, exception);
+            return null;
+        }
     }
 
     private ForumPost findOwnPost(UUID postId, UUID currentUserId) {

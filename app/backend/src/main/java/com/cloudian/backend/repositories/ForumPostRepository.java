@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.cloudian.backend.commons.enums.ForumPostStatus;
 import com.cloudian.backend.models.ForumPost;
 
 import jakarta.persistence.LockModeType;
@@ -48,6 +49,12 @@ public interface ForumPostRepository extends JpaRepository<ForumPost, UUID> {
                    OR p.title ILIKE CONCAT('%', CAST(:keyword AS text), '%') ESCAPE '\\')
               AND (cardinality(CAST(:topics AS text[])) = 0
                    OR p.topics && CAST(:topics AS text[]))
+              AND (NOT :unanswered OR NOT EXISTS (
+                   SELECT 1 FROM comment c
+                   WHERE c.forum_post_id = p.id
+                     AND c.deleted_at IS NULL
+                     AND CAST(c.status AS text) = 'VISIBLE'
+              ))
             ORDER BY
               CASE WHEN CAST(:sort AS text) = 'ACTIVE'
                    THEN GREATEST(p.created_at, COALESCE(stats.last_comment_at, p.created_at)) END DESC,
@@ -64,12 +71,27 @@ public interface ForumPostRepository extends JpaRepository<ForumPost, UUID> {
                    OR p.title ILIKE CONCAT('%', CAST(:keyword AS text), '%') ESCAPE '\\')
               AND (cardinality(CAST(:topics AS text[])) = 0
                    OR p.topics && CAST(:topics AS text[]))
+              AND (NOT :unanswered OR NOT EXISTS (
+                   SELECT 1 FROM comment c
+                   WHERE c.forum_post_id = p.id
+                     AND c.deleted_at IS NULL
+                     AND CAST(c.status AS text) = 'VISIBLE'
+              ))
             """, nativeQuery = true)
     Page<ForumPost> searchApproved(
             @Param("keyword") String keyword,
             @Param("topics") String topicsArray,
             @Param("sort") String sort,
+            @Param("unanswered") boolean unanswered,
             Pageable pageable);
+
+    default Page<ForumPost> searchApproved(
+            String keyword,
+            String topicsArray,
+            String sort,
+            Pageable pageable) {
+        return searchApproved(keyword, topicsArray, sort, false, pageable);
+    }
 
     /** Chủ đề xuất hiện nhiều nhất trong các bài đã duyệt */
     @Query(value = """
@@ -120,6 +142,17 @@ public interface ForumPostRepository extends JpaRepository<ForumPost, UUID> {
             GROUP BY p.status
             """, nativeQuery = true)
     List<StatusCount> countByStatus();
+
+    @Query(value = """
+            SELECT CAST(p.status AS text) AS "status", count(*) AS "postCount"
+            FROM forum_post p
+            WHERE p.author_user_id = :authorId
+              AND p.deleted_at IS NULL
+            GROUP BY p.status
+            """, nativeQuery = true)
+    List<StatusCount> countByAuthorStatus(@Param("authorId") UUID authorId);
+
+    long countByAuthor_IdAndStatusAndDeletedAtIsNullAndAnonymousFalse(UUID authorUserId, ForumPostStatus status);
 
     /** Khoá bài khi admin duyệt/từ chối/gỡ để hai admin không ghi đè nhau */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

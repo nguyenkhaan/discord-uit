@@ -17,20 +17,25 @@ import { ForumReactionButtons } from '@/features/forum/components/ForumReactionB
 import { forumActionVariants } from '@/features/forum/components/forumActionVariants';
 import { useForumComments } from '@/features/forum/forum-comment.hooks';
 import { usePostReactionMutation } from '@/features/forum/forum-reaction.hooks';
-import { useForumFeed, useForumPost } from '@/features/forum/forum.hooks';
+import {
+    useForumFeed,
+    useForumPost,
+    useForumPostAuthorProfile,
+} from '@/features/forum/forum.hooks';
 import { FORUM_POST_STATUS_META } from '@/features/forum/forum.status';
 import { toRecentForumPost } from '@/features/forum/forum-feed.utils';
 import { useRecentForumPosts } from '@/features/forum/forum-recent.hooks';
 import { copyForumPostLink } from '@/features/forum/forum-link';
 import { formatForumTime } from '@/features/forum/forum.utils';
 import { getApiErrorStatus } from '@/lib/api-error';
-import { COVER_POSITION_CLASS, readCoverPosition } from '@/features/forum/forum-image.utils';
+import { COVER_POSITION_CLASS, coverPositionClass, readCoverPosition } from '@/features/forum/forum-image.utils';
 import { cn } from '@/lib/utils';
 
 export default function ForumPostPage() {
     const { postId = '' } = useParams<{ postId: string }>();
     const navigate = useNavigate();
     const { data: post, isPending, isError, error } = useForumPost(postId);
+    const authorProfile = useForumPostAuthorProfile(postId, Boolean(post));
     const status = post?.mine ? post.status : undefined;
     const isPublic =
         Boolean(post) && (status === undefined || status === 'APPROVED');
@@ -102,7 +107,12 @@ export default function ForumPostPage() {
             />
         );
     }
-    const name = post.authorName || 'Thành viên';
+    const publicAuthor =
+        !post.anonymous && authorProfile.data && !authorProfile.data.anonymous
+            ? authorProfile.data
+            : null;
+    const name = publicAuthor?.fullName || post.authorName || 'Thành viên';
+    const avatarUrl = publicAuthor?.avatarUrl ?? undefined;
     const relatedPosts = (
         related.data?.pages.flatMap((page) => page.items ?? []) ?? []
     )
@@ -111,18 +121,47 @@ export default function ForumPostPage() {
     const aside = (
         <>
             <div className="overflow-hidden rounded-xl border border-card bg-surface shadow-e1">
-                {post.coverImageUrl && <img src={post.coverImageUrl} alt="" className="h-16 w-full object-cover" />}
-                <div className="relative space-y-2 px-4 pb-4">
+                {post.coverImageUrl && (
+                    <img
+                        src={post.coverImageUrl}
+                        alt=""
+                        className="h-16 w-full object-cover"
+                    />
+                )}
+                <div className="relative space-y-2 px-4 py-4">
                     <UserAvatar
                         name={name}
+                        src={avatarUrl}
                         size={56}
                         anonymous={post.anonymous}
                         className="border-[3px] border-surface"
                     />
-                    <p className="font-semibold text-strong">{name}</p>
-                    <p className="text-caption text-faint">
-                        {post.anonymous ? 'Ẩn danh' : 'Thành viên'}
-                    </p>
+                    <div>
+                        <p className="font-semibold text-strong">{name}</p>
+                        <p className="text-caption text-faint">
+                            {post.anonymous ? 'Ẩn danh' : 'Thành viên'}
+                        </p>
+                    </div>
+                    {publicAuthor && (
+                        <dl className="grid grid-cols-2 gap-2 border-t border-rule pt-3 text-center">
+                            <div>
+                                <dt className="text-caption text-faint">
+                                    Bài viết
+                                </dt>
+                                <dd className="text-body font-semibold text-strong tabular-nums">
+                                    {publicAuthor.approvedPostCount ?? 0}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-caption text-faint">
+                                    Bình luận
+                                </dt>
+                                <dd className="text-body font-semibold text-strong tabular-nums">
+                                    {publicAuthor.visibleCommentCount ?? 0}
+                                </dd>
+                            </div>
+                        </dl>
+                    )}
                 </div>
             </div>
             <section>
@@ -144,7 +183,7 @@ export default function ForumPostPage() {
                             to={`/forum/${item.id}`}
                             className="flex items-center gap-3 border-b border-rule py-2.5"
                         >
-                            {item.coverImageUrl && <img src={item.coverImageUrl} alt="" className="size-14 rounded-lg object-cover" />}
+                            {item.coverImageUrl && <img src={item.coverImageUrl} alt="" className={cn('size-14 rounded-lg object-cover', coverPositionClass(item.coverPosition))} />}
                             <span className="line-clamp-2 text-label font-semibold text-strong">
                                 {item.title}
                             </span>
@@ -193,6 +232,7 @@ export default function ForumPostPage() {
                     <div className="flex flex-wrap items-center gap-2.5">
                         <UserAvatar
                             name={name}
+                            src={avatarUrl}
                             size={40}
                             anonymous={post.anonymous}
                         />

@@ -45,4 +45,16 @@ public interface CommentRepository extends JpaRepository<Comment, UUID> {
             GROUP BY c.forumPost.id
             """)
     List<PostCommentStats> findStats(@Param("postIds") Collection<UUID> postIds);
+
+    @Query("""
+            SELECT count(c)
+            FROM Comment c
+            WHERE c.author.id = :authorId
+              AND c.anonymous = false
+              AND c.deletedAt IS NULL
+              AND c.status = com.cloudian.backend.commons.enums.CommentStatus.VISIBLE
+              AND c.forumPost.deletedAt IS NULL
+              AND c.forumPost.status = com.cloudian.backend.commons.enums.ForumPostStatus.APPROVED
+            """)
+    long countVisiblePublicByAuthor(@Param("authorId") UUID authorId);
 }
