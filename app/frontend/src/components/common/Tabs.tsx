@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 export interface TabItem<TValue extends string> {
     value: TValue;
-    label: string;
+    label: ReactNode;
     icon?: LucideIcon;
     content: ReactNode;
 }

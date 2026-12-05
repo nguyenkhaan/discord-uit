@@ -51,7 +51,9 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - [U14] Lọc thông báo theo tab — API chỉ hỗ trợ phân trang, chưa lọc theo loại hoặc trạng thái — hiện tại: lọc trong trang đã tải; cần chuyển sang lọc ở server để phân trang chính xác theo tab.
 - [U14] Đánh dấu tất cả đã đọc — chưa có API tương ứng — hiện tại: nút placeholder bị vô hiệu hóa.
 - [U14] Tên, ảnh người gửi và hình thu nhỏ đối tượng — API thông báo chỉ trả actorUserId và relatedEntityId — hiện tại: dùng avatar và hình minh họa placeholder.
-- [U14] Thông báo trạng thái tài liệu — API chỉ trả ID submission, chưa có trang đích phù hợp; hiện tại chỉ đánh dấu đã đọc, riêng tài liệu bị từ chối liên kết tới trang tải lên.
+- [U14] Thông báo trạng thái tài liệu — API chỉ trả ID submission, chưa có trang chi tiết theo submission; hiện tại liên kết đến tab tài liệu của tôi.
+
+- [U15] Đổi ảnh bìa và ảnh đại diện — chưa có API cập nhật ảnh hồ sơ — hiện tại: hiển thị placeholder và nút bị vô hiệu hóa.
 
 ## Quyết định
 

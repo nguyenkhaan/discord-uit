@@ -26,6 +26,10 @@ export function notificationDestination(
         notification.relatedEntityId
     )
         return `/forum/${notification.relatedEntityId}`;
-    if (notification.kind === 'DOCUMENT_REJECTED') return '/documents/upload';
+    if (
+        notification.kind === 'DOCUMENT_REJECTED' ||
+        notification.kind === 'DOCUMENT_STATUS_CHANGED'
+    )
+        return '/settings?tab=documents';
     return undefined;
 }
