@@ -19,7 +19,12 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - [U04] Tác giả, số trang và lượt tải — cần dữ liệu trong API chi tiết tài liệu — hiện tại: không hiển thị.
 - [U04] Lưu tài liệu và báo cáo tài liệu — cần chức năng lưu/báo cáo từ trang tài liệu — hiện tại: chưa hiển thị nút.
 
+- [U05] Số trang tệp đang tải lên — cần trích số trang (client hoặc API) — hiện tại: chỉ hiển thị dung lượng và loại tệp.
+- [U05] Giới hạn tệp — thiết kế ghi "PDF, DOCX · tối đa 20 MB", backend/validate hiện cho PDF, DOCX, PPTX, TXT tối đa 5 MB — hiện tại: hiển thị đúng giới hạn thật, cần chốt lại giới hạn ở Phase 2.
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.
 - Giữ header điện thoại trên thư viện và server cho đến khi các header riêng được triển khai ở Task 9 và Task 17, để không mất quyền truy cập tài khoản.
+- U05 bỏ ô Slug (không có trong thiết kế); slug do backend sinh vì trường này tuỳ chọn.
+- U05 giữ khung trang rộng 1200px theo yêu cầu (thiết kế 1080px).
