@@ -44,3 +44,24 @@ export function filterDocumentCollections(
         return matchesSearch && matchesCollection && matchesTag;
     });
 }
+
+export function parseDocumentFilterParams(
+    params: URLSearchParams
+): DocumentFilterValue {
+    return {
+        search: params.get('q') ?? '',
+        collectionSlugs: params.getAll('collection'),
+        tagSlugs: params.getAll('tag'),
+    };
+}
+
+export function toDocumentFilterParams(
+    filter: DocumentFilterValue
+): URLSearchParams {
+    const params = new URLSearchParams();
+    if (filter.search) params.set('q', filter.search);
+    for (const slug of filter.collectionSlugs)
+        params.append('collection', slug);
+    for (const slug of filter.tagSlugs) params.append('tag', slug);
+    return params;
+}

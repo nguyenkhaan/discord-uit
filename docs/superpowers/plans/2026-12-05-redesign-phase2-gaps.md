@@ -6,6 +6,16 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 
 - [A05] Thông tin người mời, mô tả server và thành viên — cần dữ liệu từ endpoint chi tiết lời mời — hiện tại: chỉ hiển thị tên server và thông tin link hiện có.
 
+- [U01] Tiếp tục xem — cần lịch sử xem và tiến độ tài liệu — hiện tại: trạng thái rỗng.
+- [U01] Danh sách người trong hàng story — cần dữ liệu thành viên và trạng thái online — hiện tại: chỉ hiển thị server.
+- [U01] Chi tiết cuộc gọi trực tiếp — cần thời lượng, thành viên và người chia sẻ màn hình — hiện tại: chỉ hiển thị server đang gọi.
+- [U01] Hình ảnh bài viết trong feed — cần dữ liệu ảnh đính kèm bài viết — hiện tại: hiển thị nội dung văn bản.
+
+- [U02] Thumbnail, tác giả và số trang tài liệu — cần API cung cấp ảnh xem trước, tác giả và số trang — hiện tại: thumbnail minh họa chung, không hiển thị tác giả hoặc số trang.
+
+- [U03] Ảnh bìa bộ sưu tập, số môn học và số tài liệu có đáp án — cần dữ liệu tương ứng từ API — hiện tại: ảnh placeholder và chỉ hiển thị tổng tài liệu.
+- [U03] Sắp xếp theo lượt tải — cần API cung cấp số lượt tải — hiện tại: hiển thị theo thứ tự API.
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.

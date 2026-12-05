@@ -1,243 +1,179 @@
-import {
-    AlertTriangle,
-    ArrowLeft,
-    FileText,
-    FolderOpen,
-    Hash,
-    Library,
-} from 'lucide-react';
+import { ChevronRight, FolderOpen } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-
+import { Chip } from '@/components/common/Chip';
+import { EmptyState } from '@/components/common/EmptyState';
+import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { Skeleton } from '@/components/common/Skeleton';
+import { DocumentCard } from '@/features/documents/components/DocumentCard';
 import { usePublicDocumentsQuery } from '@/features/documents/document.hooks';
 import {
     usePublicCollectionQuery,
     usePublicTagsQuery,
 } from '@/features/taxonomy/taxonomy.hooks';
-
+import { getApiErrorStatus } from '@/lib/api-error';
 export default function CollectionDetailPage() {
     const { slug } = useParams<{ slug: string }>();
-    const collectionQuery = usePublicCollectionQuery(slug);
-    const tagsQuery = usePublicTagsQuery();
-    const documentsQuery = usePublicDocumentsQuery({
+    const [selectedTag, setSelectedTag] = useState<string | null>(null);
+    const collection = usePublicCollectionQuery(slug);
+    const tags = usePublicTagsQuery();
+    const documents = usePublicDocumentsQuery({
         collectionSlug: slug,
         limit: 100,
     });
-    const collection = collectionQuery.data;
-
-    if (collectionQuery.isLoading) {
-        return (
-            <div className="space-y-6 p-4 sm:p-6">
-                <Link
-                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand"
-                    to="/documents"
-                >
-                    <ArrowLeft aria-hidden="true" className="size-4" />
-                    Quay lại thư viện
-                </Link>
-                <CollectionDetailSkeleton />
-            </div>
-        );
-    }
-
-    if (collectionQuery.isError || tagsQuery.isError || documentsQuery.isError) {
-        return (
-            <div
-                aria-live="assertive"
-                className="p-12 text-center"
-                role="alert"
-            >
-                <AlertTriangle
-                    aria-hidden="true"
-                    className="mx-auto size-10 text-feedback-danger"
-                />
-                <h1 className="mt-4 text-2xl font-bold text-heading">
-                    Không tải được collection
-                </h1>
-                <p className="mt-2 text-sm text-foreground-secondary">
-                    Vui lòng thử lại sau.
-                </p>
-            </div>
-        );
-    }
-
-    if (!collection) {
-        return (
-            <div className="rounded-2xl border border-dashed border-line-brand bg-surface p-12 text-center">
-                <FolderOpen
-                    aria-hidden="true"
-                    className="mx-auto size-10 text-placeholder"
-                />
-                <h1 className="mt-4 text-2xl font-bold text-heading">
-                    Không tìm thấy collection
-                </h1>
-                <p className="mt-2 text-sm text-foreground-secondary">
-                    Collection này có thể đã được đổi slug hoặc chưa được công
-                    bố.
-                </p>
-                <Link
-                    className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-brand bg-surface px-3 text-sm font-bold text-brand transition-colors hover:bg-brand-subtle focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
-                    to="/documents"
-                >
-                    <ArrowLeft aria-hidden="true" className="size-4" />
-                    Quay lại thư viện
-                </Link>
-            </div>
-        );
-    }
-
-    const tags = (tagsQuery.data?.items ?? []).filter((tag) =>
-        collection.tagSlugs.includes(tag.slug)
-    );
-
-    return (
-        <div className="space-y-6 p-4 sm:p-6">
-            <Link
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:text-brand-active focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus"
-                to="/documents"
-            >
-                <ArrowLeft aria-hidden="true" className="size-4" />
-                Quay lại thư viện
+    const breadcrumb = (
+        <nav
+            aria-label="Đường dẫn"
+            className="flex items-center gap-1.5 text-label text-muted"
+        >
+            <Link to="/documents" className="text-accent-ink hover:underline">
+                Thư viện tài liệu
             </Link>
-
-            <header className="rounded-2xl border border-line-subtle bg-surface p-6 shadow-soft sm:p-8">
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                    <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-subtle text-brand">
-                        <FolderOpen aria-hidden="true" className="size-7" />
-                    </span>
-                    <div className="min-w-0">
-                        <h1 className="mt-1 text-3xl font-bold tracking-tight text-heading">
-                            {collection.name}
-                        </h1>
-                        <code className="mt-3 inline-block rounded-md bg-surface-subtle px-2.5 py-1 text-xs text-brand">
-                            {collection.slug}
-                        </code>
-                        <p className="mt-4 max-w-3xl text-base leading-7 text-foreground-secondary">
-                            {collection.description}
-                        </p>
-                    </div>
-                </div>
-                <div className="mt-6 flex flex-wrap gap-2">
-                    {collection.keywords.map((keyword) => (
-                        <span
-                            className="rounded-full bg-surface-subtle px-3 py-1.5 text-sm text-foreground-secondary"
-                            key={keyword}
-                        >
-                            {keyword}
-                        </span>
+            <ChevronRight size={14} aria-hidden="true" />
+            <span className="truncate">
+                {collection.data?.name ?? 'Bộ sưu tập'}
+            </span>
+        </nav>
+    );
+    if (collection.isLoading)
+        return (
+            <div className="space-y-5 p-4 md:p-8">
+                {breadcrumb}
+                <Skeleton className="h-[200px] w-full rounded-xl" />
+                <Skeleton className="h-32 w-full rounded-xl" />
+                <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6">
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                        <Skeleton key={i} className="aspect-[3/4] rounded-lg" />
                     ))}
                 </div>
-            </header>
-
-            <section className="grid gap-4 lg:grid-cols-[1.3fr_0.7fr]">
-                <div className="rounded-2xl border border-line-subtle bg-surface p-6 shadow-soft">
-                    <div className="flex items-start gap-3">
-                        <span className="grid size-10 place-items-center rounded-xl bg-brand-subtle text-brand">
-                            <Library aria-hidden="true" className="size-5" />
-                        </span>
-                        <div>
-                            <h2 className="font-bold text-heading">
-                                Tài liệu trong thư mục
-                            </h2>
-                            <p className="mt-1 text-sm text-muted">
-                                {collection.documentCount} tài liệu đã được phân
-                                loại.
-                            </p>
-                        </div>
-                    </div>
-                    {documentsQuery.isLoading ? (
-                        <div className="mt-6 space-y-3">
-                            {[0, 1, 2].map((item) => <Skeleton className="h-20 rounded-xl" key={item} />)}
-                        </div>
-                    ) : documentsQuery.data?.length ? (
-                        <ul className="mt-6 space-y-3">
-                            {documentsQuery.data.map((document) => (
-                                <li key={document.documentId}>
-                                    <Link
-                                        className="flex items-start gap-3 rounded-xl border border-line-subtle p-4 transition-colors hover:border-line-brand-hover hover:bg-surface-subtle"
-                                        to={`/documents/${document.slug}`}
-                                    >
-                                        <FileText aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand" />
-                                        <span className="min-w-0">
-                                            <span className="block font-semibold text-heading">{document.title}</span>
-                                            <span className="mt-1 line-clamp-2 block text-sm text-foreground-secondary">
-                                                {document.description || document.fileName}
-                                            </span>
-                                        </span>
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <div className="mt-6 rounded-xl border border-dashed border-line-brand bg-page p-6 text-center">
-                            <p className="text-sm font-medium text-foreground">
-                                Collection này chưa có tài liệu công khai.
-                            </p>
-                        </div>
-                    )}
-                </div>
-
-                <aside className="rounded-2xl border border-line-subtle bg-surface p-6 shadow-soft">
-                    <h2 className="font-bold text-heading">Tags liên quan</h2>
-                    {tagsQuery.isLoading ? (
-                        <div
-                            aria-label="Đang tải tags liên quan"
-                            className="mt-4 space-y-2"
-                            role="status"
+            </div>
+        );
+    if (
+        (collection.isError && getApiErrorStatus(collection.error) === 404) ||
+        (!collection.isLoading && !collection.isError && !collection.data)
+    )
+        return (
+            <div className="p-4 md:p-8">
+                {breadcrumb}
+                <EmptyState
+                    icon={<FolderOpen />}
+                    title="Không tìm thấy bộ sưu tập"
+                    description="Bộ sưu tập này không tồn tại hoặc chưa được công bố."
+                    action={
+                        <Link
+                            to="/documents"
+                            className="text-accent-ink hover:underline"
                         >
-                            <Skeleton className="h-10 w-full rounded-lg" />
-                            <Skeleton className="h-10 w-4/5 rounded-lg" />
-                            <Skeleton className="h-10 w-3/5 rounded-lg" />
-                        </div>
-                    ) : (
-                        <div className="mt-4 space-y-2">
-                            {tags.map((tag) => (
-                                <div
-                                    className="flex items-center gap-2 rounded-lg bg-surface-subtle px-3 py-2.5"
-                                    key={tag.id}
-                                >
-                                    <Hash
-                                        aria-hidden="true"
-                                        className="size-4 text-brand"
-                                    />
-                                    <span className="text-sm text-foreground-secondary">
-                                        {tag.name}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </aside>
-            </section>
-        </div>
+                            Quay lại thư viện
+                        </Link>
+                    }
+                />
+            </div>
+        );
+    if (collection.isError || !collection.data)
+        return (
+            <div role="alert" className="p-8 text-neg">
+                Không tải được bộ sưu tập.{' '}
+                <button
+                    type="button"
+                    onClick={() => void collection.refetch()}
+                    className="underline"
+                >
+                    Thử lại
+                </button>
+            </div>
+        );
+    const item = collection.data;
+    const related = (tags.data?.items ?? []).filter((tag) =>
+        item.tagSlugs.includes(tag.slug)
     );
-}
-
-function CollectionDetailSkeleton() {
+    const filtered = (documents.data ?? []).filter(
+        (doc) => !selectedTag || doc.tagSlugs.includes(selectedTag)
+    );
     return (
-        <div
-            aria-label="Đang tải collection"
-            className="space-y-6"
-            role="status"
-        >
-            <section className="rounded-2xl bg-surface p-6 shadow-soft sm:p-8">
-                <div className="flex items-start gap-5">
-                    <Skeleton className="size-14 shrink-0 rounded-2xl" />
-                    <div className="min-w-0 flex-1 space-y-3">
-                        <Skeleton className="h-9 w-64 max-w-full" />
-                        <Skeleton className="h-6 w-32" />
-                        <Skeleton className="h-5 w-full max-w-2xl" />
+        <div className="mx-auto max-w-[1440px] pb-6">
+            <PlaceholderPic
+                seed={item.slug}
+                caption="Ảnh bìa bộ sưu tập · 16:3"
+                className="h-[200px] w-full"
+            />
+            <div className="space-y-5 px-4 md:px-8">
+                {' '}
+                <div className="relative -mt-14 flex flex-wrap items-center gap-5 rounded-xl border border-card bg-surface px-6 py-5 shadow-e2">
+                    <PlaceholderPic
+                        seed={item.slug}
+                        className="-mt-11 size-[88px] shrink-0 rounded-2xl border-4 border-surface"
+                    />
+                    <div className="min-w-0 flex-1">
+                        <h1 className="text-title text-strong">{item.name}</h1>
+                        <p className="mt-1 text-body text-muted">
+                            {item.description}
+                        </p>
+                    </div>
+                    <div className="text-center">
+                        <span className="block text-title text-strong">
+                            {item.documentCount}
+                        </span>
+                        <span className="text-caption text-faint">
+                            tài liệu
+                        </span>
                     </div>
                 </div>
-                <div className="mt-6 flex gap-2">
-                    <Skeleton className="h-8 w-24 rounded-full" />
-                    <Skeleton className="h-8 w-28 rounded-full" />
-                    <Skeleton className="h-8 w-20 rounded-full" />
+                {breadcrumb}
+                <div className="flex flex-wrap items-center gap-2">
+                    {tags.isPending ? (
+                        <Skeleton className="h-6 w-24" />
+                    ) : tags.isError ? (
+                        <p className="text-caption text-neg">
+                            Không thể tải tag.
+                        </p>
+                    ) : (
+                        related.map((tag) => (
+                            <Chip
+                                key={tag.id}
+                                selected={selectedTag === tag.slug}
+                                onClick={() =>
+                                    setSelectedTag(
+                                        selectedTag === tag.slug
+                                            ? null
+                                            : tag.slug
+                                    )
+                                }
+                            >
+                                #{tag.name}
+                            </Chip>
+                        ))
+                    )}
                 </div>
-            </section>
-            <div className="grid gap-4 lg:grid-cols-[1.3fr_0.7fr]">
-                <Skeleton className="h-64 w-full rounded-2xl" />
-                <Skeleton className="h-64 w-full rounded-2xl" />
+                {documents.isPending ? (
+                    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+                        {[0, 1, 2, 3, 4, 5].map((i) => (
+                            <Skeleton
+                                key={i}
+                                className="aspect-[3/4] rounded-lg"
+                            />
+                        ))}
+                    </div>
+                ) : documents.isError ? (
+                    <div role="alert" className="text-neg">
+                        Không tải được tài liệu.{' '}
+                        <button
+                            type="button"
+                            onClick={() => void documents.refetch()}
+                            className="underline"
+                        >
+                            Thử lại
+                        </button>
+                    </div>
+                ) : filtered.length === 0 ? (
+                    <EmptyState title="Bộ sưu tập chưa có tài liệu phù hợp" />
+                ) : (
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 xl:grid-cols-6 xl:gap-x-5 xl:gap-y-6">
+                        {filtered.map((doc) => (
+                            <DocumentCard key={doc.documentId} document={doc} />
+                        ))}
+                    </div>
+                )}
             </div>
         </div>
     );
