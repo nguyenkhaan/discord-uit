@@ -15,11 +15,30 @@ public record ServerResponse(
         ServerMemberRole myRole,
         ServerStatus status,
         long memberCount,
+        long onlineMemberCount,
         Instant createdAt
 ) {
 
+    public ServerResponse(
+            UUID id,
+            String name,
+            String description,
+            String groupImageUrl,
+            ServerMemberRole myRole,
+            ServerStatus status,
+            long memberCount,
+            Instant createdAt) {
+        this(id, name, description, groupImageUrl, myRole, status, memberCount, 0L, createdAt);
+    }
+
     public static ServerResponse of(Server server, String groupImageUrl,
                                     ServerMemberRole myRole, long memberCount) {
+        return of(server, groupImageUrl, myRole, memberCount, 0L);
+    }
+
+    public static ServerResponse of(Server server, String groupImageUrl,
+                                    ServerMemberRole myRole, long memberCount,
+                                    long onlineMemberCount) {
         return new ServerResponse(
                 server.getId(),
                 server.getName(),
@@ -28,6 +47,7 @@ public record ServerResponse(
                 myRole,
                 server.getStatus(),
                 memberCount,
+                onlineMemberCount,
                 server.getCreatedAt());
     }
 }

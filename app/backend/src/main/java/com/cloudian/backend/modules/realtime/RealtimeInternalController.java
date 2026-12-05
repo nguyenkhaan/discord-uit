@@ -1,8 +1,10 @@
 package com.cloudian.backend.modules.realtime;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +20,7 @@ import com.cloudian.backend.modules.realtime.dto.RealtimeSessionResponse;
 import com.cloudian.backend.modules.realtime.dto.RealtimeServerAuthorizationResponse;
 import com.cloudian.backend.modules.realtime.dto.RealtimeChatMessageRequest;
 import com.cloudian.backend.modules.realtime.dto.RealtimeChatMessageResponse;
+import com.cloudian.backend.repositories.ServerMembershipRepository;
 import com.cloudian.backend.security.CustomUserDetails;
 
 import jakarta.validation.Valid;
@@ -28,12 +31,22 @@ public class RealtimeInternalController {
 
     private final RealtimeAuthorizationService authorizationService;
     private final RealtimeChatMessageService messageService;
+    private final ServerMembershipRepository serverMembershipRepository;
 
     public RealtimeInternalController(
             RealtimeAuthorizationService authorizationService,
             RealtimeChatMessageService messageService) {
+        this(authorizationService, messageService, null);
+    }
+
+    @Autowired
+    public RealtimeInternalController(
+            RealtimeAuthorizationService authorizationService,
+            RealtimeChatMessageService messageService,
+            ServerMembershipRepository serverMembershipRepository) {
         this.authorizationService = authorizationService;
         this.messageService = messageService;
+        this.serverMembershipRepository = serverMembershipRepository;
     }
 
     @GetMapping("/health")
@@ -55,6 +68,17 @@ public class RealtimeInternalController {
             sessionId, 
             AccountStatus.ACTIVE
         );
+    }
+
+    @GetMapping("/me/servers")
+    public Map<String, List<UUID>> myServers(
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        List<UUID> serverIds = serverMembershipRepository == null
+                ? List.of()
+                : serverMembershipRepository.findActiveByUserId(userDetails.getUserId()).stream()
+                        .map(membership -> membership.getServer().getId())
+                        .toList();
+        return Map.of("serverIds", serverIds);
     }
 
     @PostMapping("/servers/{serverId}/authorize")

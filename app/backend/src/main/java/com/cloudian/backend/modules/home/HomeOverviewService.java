@@ -1,31 +1,56 @@
 package com.cloudian.backend.modules.home;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.cloudian.backend.commons.enums.MessageLinkType;
+import com.cloudian.backend.exceptions.StorageException;
 import com.cloudian.backend.models.ChatMessage;
+import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.modules.home.dto.HomeActivityKind;
 import com.cloudian.backend.modules.home.dto.HomeActivityResponse;
+import com.cloudian.backend.modules.home.dto.HomeOnlinePersonResponse;
 import com.cloudian.backend.modules.home.dto.HomeOverviewResponse;
+import com.cloudian.backend.modules.realtime.PresenceService;
+import com.cloudian.backend.modules.user.UserProfileImageService;
 import com.cloudian.backend.repositories.HomeQueryRepository;
-
-import lombok.RequiredArgsConstructor;
 
 /** Tổng hợp dữ liệu cho trang chủ */
 @Service
-@RequiredArgsConstructor
 public class HomeOverviewService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(HomeOverviewService.class);
+
     static final int MAX_ACTIVITIES = 8;
+    static final int MAX_ONLINE_PEOPLE = 10;
     static final int MAX_PREVIEW_LENGTH = 120;
     private static final String DEFAULT_ACTOR_NAME = "Thành viên";
 
     private final HomeQueryRepository homeQueryRepository;
+    private final PresenceService presenceService;
+    private final UserProfileImageService userProfileImageService;
+
+    public HomeOverviewService(HomeQueryRepository homeQueryRepository) {
+        this(homeQueryRepository, null, null);
+    }
+
+    @Autowired
+    public HomeOverviewService(
+            HomeQueryRepository homeQueryRepository,
+            PresenceService presenceService,
+            UserProfileImageService userProfileImageService) {
+        this.homeQueryRepository = homeQueryRepository;
+        this.presenceService = presenceService;
+        this.userProfileImageService = userProfileImageService;
+    }
 
     @Transactional(readOnly = true)
     public HomeOverviewResponse overview(UUID userId) {
@@ -34,7 +59,49 @@ public class HomeOverviewService {
                 .stream()
                 .map(HomeOverviewService::toActivity)
                 .toList();
-        return new HomeOverviewResponse(homeQueryRepository.findCallingServerIds(userId), activities);
+        List<HomeOnlinePersonResponse> onlinePeople = findOnlinePeers(userId);
+        return new HomeOverviewResponse(
+                homeQueryRepository.findCallingServerIds(userId),
+                activities,
+                onlinePeople);
+    }
+
+    private List<HomeOnlinePersonResponse> findOnlinePeers(UUID userId) {
+        if (presenceService == null) {
+            return List.of();
+        }
+        List<UserAccount> peers = homeQueryRepository.findPeersInMyServers(userId);
+        if (peers.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> onlineIds = presenceService.findOnlineUserIds(
+                peers.stream().map(UserAccount::getId).toList());
+        if (onlineIds.isEmpty()) {
+            return List.of();
+        }
+        return peers.stream()
+                .filter(peer -> onlineIds.contains(peer.getId()))
+                .limit(MAX_ONLINE_PEOPLE)
+                .map(peer -> new HomeOnlinePersonResponse(
+                        peer.getId(),
+                        peer.getFullName() == null || peer.getFullName().isBlank()
+                                ? DEFAULT_ACTOR_NAME
+                                : peer.getFullName(),
+                        resolveAvatarUrl(peer.getAvatarUrl()),
+                        true))
+                .toList();
+    }
+
+    private String resolveAvatarUrl(String objectKey) {
+        if (userProfileImageService == null || objectKey == null || objectKey.isBlank()) {
+            return null;
+        }
+        try {
+            return userProfileImageService.resolveAvatarUrl(objectKey);
+        } catch (StorageException exception) {
+            LOGGER.warn("Could not sign avatar URL for {}", objectKey, exception);
+            return null;
+        }
     }
 
     static HomeActivityResponse toActivity(ChatMessage message) {

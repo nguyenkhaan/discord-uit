@@ -1252,6 +1252,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/realtime/me/servers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myServers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/realtime/health": {
         parameters: {
             query?: never;
@@ -1760,6 +1776,8 @@ export interface components {
             status?: "ACTIVE" | "LOCKED" | "CLOSED";
             /** Format: int64 */
             memberCount?: number;
+            /** Format: int64 */
+            onlineMemberCount?: number;
             /** Format: date-time */
             createdAt?: string;
         };
@@ -2328,9 +2346,11 @@ export interface components {
             /** Format: uuid */
             userId?: string;
             fullName?: string;
+            avatarUrl?: string;
             /** @enum {string} */
             role?: "OWNER" | "MEMBER";
             isOwner?: boolean;
+            online?: boolean;
             /** Format: date-time */
             joinedAt?: string;
         };
@@ -2421,9 +2441,17 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        HomeOnlinePersonResponse: {
+            /** Format: uuid */
+            userId?: string;
+            fullName?: string;
+            avatarUrl?: string;
+            online?: boolean;
+        };
         HomeOverviewResponse: {
             callingServerIds?: string[];
             recentActivities?: components["schemas"]["HomeActivityResponse"][];
+            onlinePeople?: components["schemas"]["HomeOnlinePersonResponse"][];
         };
         HealthResponse: {
             message?: string;
@@ -4967,6 +4995,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["InviteLinkDetailsResponse"];
+                };
+            };
+        };
+    };
+    myServers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: string[];
+                    };
                 };
             };
         };

@@ -129,27 +129,27 @@
 - Test: `RedisServiceTest.java`, `PresenceServiceTest.java`, `presence-store.test.ts` (gateway), `HomePage.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Cấu hình Env Upstash cho Gateway):** Thêm `UPSTASH_REDIS_REST_URL` và `UPSTASH_REDIS_REST_TOKEN` (dùng chung instance Upstash của `app/backend`) vào `app/realtime-gateway/src/config/env.ts` và `app/realtime-gateway/.env.example` (không thêm container Redis vào `docker-compose.yaml`).
-- [ ] **Step 2 (CHECKPOINT):**
+- [x] **Step 1 (Cấu hình Env Upstash cho Gateway):** Thêm `UPSTASH_REDIS_REST_URL` và `UPSTASH_REDIS_REST_TOKEN` (dùng chung instance Upstash của `app/backend`) vào `app/realtime-gateway/src/config/env.ts` và `app/realtime-gateway/.env.example` (không thêm container Redis vào `docker-compose.yaml`).
+- [x] **Step 2 (CHECKPOINT):**
   > [!IMPORTANT]
   > **DỪNG & CHỜ NGƯỜI DÙNG CẤU HÌNH TRƯỚC:** Yêu cầu người dùng bổ sung `UPSTASH_REDIS_REST_URL` và `UPSTASH_REDIS_REST_TOKEN` vào `.env` của `app/realtime-gateway` (khớp với Upstash Redis đang dùng ở `app/backend`) và khởi động lại gateway trước khi test chạy thực tế.
-- [ ] **Step 3 (Backend Upstash `mget`, `PresenceService` & Internal Endpoint):**
+- [x] **Step 3 (Backend Upstash `mget`, `PresenceService` & Internal Endpoint):**
   - Thêm `mget(List<String> keys)` vào `RedisService.java` (gửi `["MGET", ...keys]` tới Upstash REST, trả `Map<String, Optional<String>>`, trả rỗng khi `keys` rỗng).
   - Tạo `PresenceService.findOnlineUserIds(Collection<UUID> userIds)` đọc key `presence:user:{userId}`.
   - Bổ sung `GET /internal/realtime/me/servers` trong `RealtimeInternalController` nhận `@AuthenticationPrincipal CustomUserDetails userDetails` (gateway gửi kèm `X-Gateway-Token` và `Authorization: Bearer <accessToken>` giống `session/validate` hiện tại, không cần mở rộng `SecurityConfig`), trả danh sách `serverId` active của user.
-- [ ] **Step 4 (Gateway Presence Store & Socket Handlers):** Trong `app/realtime-gateway`:
+- [x] **Step 4 (Gateway Presence Store & Socket Handlers):** Trong `app/realtime-gateway`:
   - Viết `upstash-redis-client.ts` gọi `SET key 1 EX 60`, `DEL key` qua Upstash REST bằng `fetch` sẵn có của Bun.
   - Viết `presence-store.ts` theo dõi `Map<userId, Set<socketId>>` cục bộ kết hợp ghi/gia hạn TTL 60s mỗi 25s lên Upstash Redis, và **grace period 8 giây** khi về `0` socket trước khi xóa key Redis và phát `presence:offline`.
   - Nối `presence-handlers.ts` vào `main.ts`: khi socket xác thực thành công, gọi `GET /internal/realtime/me/servers` qua `backend-client.ts`, cho socket join các room `presence:server:{serverId}`, chỉ phát `presence:changed` (`{ userId, online }`) vào các room đó khi chuyển trạng thái `0 → 1` hoặc hết grace period `1 → 0`.
-- [ ] **Step 5 (Backend REST API cho U01 & U10):**
+- [x] **Step 5 (Backend REST API cho U01 & U10):**
   - Mở rộng `HomeOverviewResponse` thêm `onlinePeople` (tối đa ~10 thành viên chung server đang online: `userId`, `fullName`, `avatarUrl`, `online: true` — kiểm quyền chỉ lấy user thuộc server mà currentUser là thành viên).
   - Mở rộng `ServerMemberResponse` bằng `online: boolean` từ `PresenceService` + `avatarUrl` từ `UserProfileImageService`, và mở rộng `ServerResponse` thêm `onlineMemberCount` (tất cả kèm delegating constructor cũ).
-- [ ] **Step 6 (Frontend Socket cấp Auth + Nối UI U01 & U10):**
+- [x] **Step 6 (Frontend Socket cấp Auth + Nối UI U01 & U10):**
   - Tạo `PresenceProvider.tsx` gắn trong `AuthGuardLayout.tsx` (bao phủ `AppShell`, `/servers/:serverId/call`, `/invite/:token`, `/admin/*`) để kết nối singleton Socket.IO khi `isAuthenticated` và ngắt khi đăng xuất; lắng nghe `presence:changed` cập nhật cache TanStack Query / store presence.
   - Sửa `app/frontend/src/features/chat/chat.hooks.ts`: khi cleanup `useServerChat` chỉ emit `server-leave` và gỡ listener phòng chat, **không** gọi `socket.disconnect()` lên singleton chung.
   - Cập nhật `HomeStoriesRow.tsx` (U01) hiển thị avatar thành viên đang online kèm chấm xanh, và `ServerDetailHeader.tsx` + `ServerMembersTab.tsx` + `ServerMemberItem.tsx` (U10/P01c) hiển thị `"N đang online"` + chấm xanh online.
-- [ ] **Step 7 (Unit Test & Check):** Chạy `./gradlew test --tests "*RedisServiceTest*" --tests "*PresenceServiceTest*"`, `bun run typecheck && bun test` ở `app/realtime-gateway` (test multi-tab `0→1`, `2→1`, grace period `1→0`, reconnect trong grace period), và `bun test && bun run type-check && bun run lint` ở `app/frontend`.
-- [ ] **Step 8 (Commit):** `feat(phase2): Upstash Redis presence and app-wide socket connection`.
+- [x] **Step 7 (Unit Test & Check):** Chạy `./gradlew test --tests "*RedisServiceTest*" --tests "*PresenceServiceTest*"`, `bun run typecheck && bun test` ở `app/realtime-gateway` (test multi-tab `0→1`, `2→1`, grace period `1→0`, reconnect trong grace period), và `bun test && bun run type-check && bun run lint` ở `app/frontend`.
+- [x] **Step 8 (Commit):** `feat(phase2): Upstash Redis presence and app-wide socket connection`.
 
 ---
 

@@ -296,8 +296,6 @@ export function useServerChat(
             if (socket.connected) {
                 void leaveServerRoom(socket, { serverId });
             }
-            // Đóng kết nối khi rời trang
-            socket.disconnect();
         };
     }, [serverId, refetchHistory, queryClient]);
 

@@ -55,7 +55,9 @@ export function ServerDetailHeader({
                 </h1>
                 <p className="text-caption text-faint">
                     {server.memberCount != null
-                        ? `${server.memberCount} thành viên`
+                        ? server.onlineMemberCount != null
+                            ? `${server.memberCount} thành viên · ${server.onlineMemberCount} đang online`
+                            : `${server.memberCount} thành viên`
                         : 'Chưa có số thành viên'}
                 </p>
             </div>

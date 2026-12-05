@@ -50,10 +50,13 @@ function memberName(member: ServerMemberResponse | undefined): string {
     return member?.fullName || 'thành viên này';
 }
 
-/** Sắp xếp: chủ server trước, sau đó theo tên */
+/** Sắp xếp: chủ server trước, sau đó người đang online, rồi theo tên */
 function sortMembers(members: ServerMemberResponse[]): ServerMemberResponse[] {
     return [...members].sort((a, b) => {
         if (a.isOwner !== b.isOwner) return a.isOwner ? -1 : 1;
+        const aOnline = Boolean(a.online);
+        const bOnline = Boolean(b.online);
+        if (aOnline !== bOnline) return aOnline ? -1 : 1;
         return (a.fullName ?? '').localeCompare(b.fullName ?? '', 'vi');
     });
 }

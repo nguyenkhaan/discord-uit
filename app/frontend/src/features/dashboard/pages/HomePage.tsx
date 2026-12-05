@@ -115,6 +115,7 @@ export default function HomePage() {
                 <div className="mx-auto flex max-w-[1200px] flex-col gap-5">
                     <HomeStoriesRow
                         servers={servers.data ?? []}
+                        onlinePeople={overview.data?.onlinePeople ?? []}
                         liveIds={liveIds}
                         isPending={servers.isPending}
                         isError={servers.isError}

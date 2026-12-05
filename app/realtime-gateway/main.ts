@@ -7,6 +7,15 @@ import { createSocketServer } from "./src/socket/create-socket-server";
 import { registerServerRoomHandlers } from "./src/socket/server-room-handlers";
 import { ChatRateLimiter } from "./src/socket/chat-rate-limiter";
 import { registerChatHandlers } from "./src/socket/chat-handlers";
+import {
+    NoopPresenceRedisClient,
+    UpstashRedisClient,
+} from "./src/presence/upstash-redis-client";
+import { PresenceStore } from "./src/presence/presence-store";
+import {
+    PresenceBroadcaster,
+    registerPresenceHandlers,
+} from "./src/presence/presence-handlers";
 
 async function main() {
     const envConfigs = loadEnv();
@@ -50,8 +59,33 @@ async function main() {
         envConfigs.chatRateLimitWindowMs,
     );
 
+    const presenceRedis =
+        envConfigs.upstashRedisRestUrl && envConfigs.upstashRedisRestToken
+            ? new UpstashRedisClient(
+                  envConfigs.upstashRedisRestUrl,
+                  envConfigs.upstashRedisRestToken,
+              )
+            : (() => {
+                  console.warn(
+                      "[presence] UPSTASH_REDIS_REST_URL/TOKEN not set; online presence will not sync to Upstash Redis.",
+                  );
+                  return new NoopPresenceRedisClient();
+              })();
+    const presenceBroadcaster = new PresenceBroadcaster(io);
+    const presenceStore = new PresenceStore(presenceRedis, {
+        onStatusChange: (userId, online) => {
+            presenceBroadcaster.emitStatusChange(userId, online);
+        },
+    });
+
     //Sau khi chay middleware xong thi tien hanh ket noi nguoi dung vao ben trong
     io.on("connection", (socket) => {
+        registerPresenceHandlers(
+            socket,
+            backendClient,
+            presenceStore,
+            presenceBroadcaster,
+        );
         registerServerRoomHandlers(socket, backendClient);
 
         registerChatHandlers(socket, io, backendClient, chatRateLimiter);

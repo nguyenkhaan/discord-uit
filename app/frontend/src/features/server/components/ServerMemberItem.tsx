@@ -26,7 +26,12 @@ export function ServerMemberItem({
 
     return (
         <li className="-mx-1.5 flex items-center gap-2.5 rounded-lg px-1.5 py-1 hover:bg-hovered">
-            <UserAvatar name={name} size={32} />
+            <UserAvatar
+                name={name}
+                src={member.avatarUrl}
+                online={Boolean(member.online)}
+                size={32}
+            />
             <p className="min-w-0 flex-1 truncate text-caption font-medium text-strong">
                 {name}
                 {isCurrentUser && (

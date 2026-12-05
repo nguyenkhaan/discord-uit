@@ -14,6 +14,7 @@ const server = {
     status: 'ACTIVE' as const,
     myRole: 'OWNER' as const,
     memberCount: 8,
+    onlineMemberCount: 3,
 };
 
 function wrap(node: ReactNode) {
@@ -34,7 +35,7 @@ test('header shows server name, member count, call link and panel toggle', () =>
         />
     );
     assert.match(html, /Nhóm 7/);
-    assert.match(html, /8 thành viên/);
+    assert.match(html, /8 thành viên · 3 đang online/);
     assert.match(html, /href="\/servers\/123\/call"/);
     assert.match(html, /target="_blank"/);
     assert.match(html, /Bắt đầu cuộc gọi/);
@@ -46,7 +47,16 @@ test('side panel shows the owner invite action, settings menu and media block', 
     const html = wrap(
         <ServerSidePanel
             server={server}
-            members={[]}
+            members={[
+                {
+                    userId: 'u1',
+                    fullName: 'Minh An',
+                    avatarUrl: 'https://cdn.example/an.png',
+                    role: 'OWNER',
+                    isOwner: true,
+                    online: true,
+                },
+            ]}
             isMembersLoading={false}
             isMembersError={false}
             onRetryMembers={() => {}}
@@ -62,4 +72,6 @@ test('side panel shows the owner invite action, settings menu and media block', 
     assert.match(html, /Thành viên · 8/);
     assert.match(html, /Ảnh &amp; tệp/);
     assert.match(html, /0 ảnh/);
+    assert.match(html, /data-online/);
+    assert.match(html, /src="https:\/\/cdn\.example\/an\.png"/);
 });

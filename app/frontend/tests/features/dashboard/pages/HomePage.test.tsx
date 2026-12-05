@@ -19,10 +19,13 @@ const auth: AuthContextValue = {
     logoutAll: async () => {},
     refreshUser: async () => {},
 };
-function render(posts: object[]) {
+function render(posts: object[], onlinePeople: object[] = []) {
     const q = new QueryClient();
     q.setQueryData(serverKeys.list(), []);
-    q.setQueryData(dashboardKeys.overview(), { callingServerIds: [] });
+    q.setQueryData(dashboardKeys.overview(), {
+        callingServerIds: [],
+        onlinePeople,
+    });
     q.setQueryData(forumKeys.list({ q: '', topics: [], sort: 'NEWEST' }), {
         pages: [{ items: posts }],
         pageParams: [0],
@@ -49,4 +52,17 @@ it('shows feed links and sidebar sections', () => {
 });
 it('shows an empty feed state', () => {
     assert.match(render([]), /Chưa có bài viết/);
+});
+it('shows online peers with green status dots in the stories row', () => {
+    const html = render([], [
+        {
+            userId: 'u2',
+            fullName: 'Trần Bình',
+            avatarUrl: 'https://cdn.example/binh.png',
+            online: true,
+        },
+    ]);
+    assert.match(html, /Trần Bình/);
+    assert.match(html, /src="https:\/\/cdn\.example\/binh\.png"/);
+    assert.match(html, /data-online/);
 });

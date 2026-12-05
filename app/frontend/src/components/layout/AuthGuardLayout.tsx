@@ -1,5 +1,7 @@
 import { Outlet } from 'react-router-dom';
+import { PresenceProvider } from '@/context/PresenceProvider';
 import { useAuth } from '@/context/useAuth';
+
 export function AuthGuardLayout() {
     const { isInitializing } = useAuth();
     if (isInitializing)
@@ -8,5 +10,9 @@ export function AuthGuardLayout() {
                 Đang tải...
             </div>
         );
-    return <Outlet />;
+    return (
+        <PresenceProvider>
+            <Outlet />
+        </PresenceProvider>
+    );
 }
