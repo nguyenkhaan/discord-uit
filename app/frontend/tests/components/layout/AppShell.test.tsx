@@ -28,6 +28,8 @@ it('renders the responsive shell and main navigation', () => {
             </ThemeProvider>
         </AuthContext.Provider>
     );
+    assert.match(html, /overflow-x-clip/);
+    assert.doesNotMatch(html, /overflow-x-hidden/);
     assert.match(html, /<header/);
     assert.match(html, /<nav aria-label="Điều hướng chính"/);
     assert.match(html, /id="main-content"/);

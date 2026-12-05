@@ -1,6 +1,14 @@
-import { Check, ChevronDown, LoaderCircle, Plus, Search } from 'lucide-react';
+import {
+    Check,
+    ChevronDown,
+    LoaderCircle,
+    Plus,
+    Search,
+    X,
+} from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 
+import { Chip } from '@/components/common/Chip';
 import { Input } from '@/components/common/Input';
 import type { SelectOption } from '@/components/common/select.types';
 import {
@@ -25,7 +33,13 @@ interface AdminTaxonomyMultiSelectProps {
     /** Trả về true khi đã tạo (hoặc chọn) thành công để xóa từ khóa tìm kiếm. */
     onCreate: (name: string) => Promise<boolean>;
     isCreating: boolean;
+    /** Hiện lựa chọn thành chip có nút gỡ (ô Tags của M06) thay vì một dòng tóm tắt. */
+    showChips?: boolean;
+    disabled?: boolean;
 }
+
+const TRIGGER_SHELL =
+    'flex w-full items-center gap-2 rounded-lg border border-control bg-surface px-2.5 text-left text-label text-default transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft';
 
 /**
  * Multi-select riêng cho trang phân loại tài liệu admin: giống MultiSelectBox
@@ -41,6 +55,8 @@ export function AdminTaxonomyMultiSelect({
     getCreateLabel,
     onCreate,
     isCreating,
+    showChips = false,
+    disabled = false,
 }: AdminTaxonomyMultiSelectProps) {
     const generatedId = useId().replaceAll(':', '');
     const controlId = `admin-taxonomy-select-${generatedId}`;
@@ -51,10 +67,10 @@ export function AdminTaxonomyMultiSelect({
     const trimmedQuery = query.trim();
     const filteredOptions = filterSelectOptions(options, query);
     const canCreate = shouldOfferTaxonomyCreation(options, trimmedQuery);
-    const summary = getMultiSelectSummary(
-        options.filter((option) => value.includes(option.value)),
-        placeholder
+    const selectedOptions = options.filter((option) =>
+        value.includes(option.value)
     );
+    const summary = getMultiSelectSummary(selectedOptions, placeholder);
 
     useDismissibleDropdown(rootRef, isOpen, () => setIsOpen(false));
 
@@ -63,54 +79,105 @@ export function AdminTaxonomyMultiSelect({
         if (await onCreate(trimmedQuery)) setQuery('');
     }
 
+    const triggerProps = {
+        'aria-controls': menuId,
+        'aria-expanded': isOpen,
+        'aria-haspopup': 'listbox' as const,
+        disabled,
+        id: controlId,
+        onClick: () => setIsOpen(getDropdownStateAfterTriggerClick(isOpen)),
+        onKeyDown: (event: { key: string; preventDefault: () => void }) => {
+            if (event.key === 'Escape' && isOpen) {
+                event.preventDefault();
+                setIsOpen(false);
+            }
+        },
+        type: 'button' as const,
+    };
+
     return (
         <div className="relative min-w-0" ref={rootRef}>
             <label
-                className="mb-2 block text-sm font-semibold text-heading"
+                className="mb-1.5 block text-label font-medium text-default"
                 htmlFor={controlId}
             >
                 {label}
             </label>
-            <button
-                aria-controls={menuId}
-                aria-expanded={isOpen}
-                aria-haspopup="listbox"
-                className={cn(
-                    'flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-line bg-transparent px-3.5 text-left text-sm transition-[border-color,box-shadow] hover:border-line-brand-hover focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus',
-                    isOpen && 'border-brand shadow-focus',
-                    value.length === 0 && 'text-muted'
-                )}
-                id={controlId}
-                onClick={() =>
-                    setIsOpen(getDropdownStateAfterTriggerClick(isOpen))
-                }
-                onKeyDown={(event) => {
-                    if (event.key === 'Escape' && isOpen) {
-                        event.preventDefault();
-                        setIsOpen(false);
-                    }
-                }}
-                type="button"
-            >
-                <span className="min-w-0 truncate">{summary}</span>
-                <ChevronDown
-                    aria-hidden="true"
+
+            {showChips ? (
+                <div
                     className={cn(
-                        'size-4 shrink-0 text-muted transition-transform',
-                        isOpen && 'rotate-180'
+                        TRIGGER_SHELL,
+                        'min-h-9 flex-wrap gap-1.5 py-1.5',
+                        disabled && 'opacity-50'
                     )}
-                />
-            </button>
+                >
+                    {selectedOptions.map((option) => (
+                        <Chip key={option.value} className="max-w-full">
+                            <span className="min-w-0 truncate">
+                                {option.label}
+                            </span>
+                            <button
+                                className="-mr-1 inline-flex size-4 shrink-0 items-center justify-center rounded-full text-faint transition-colors hover:text-strong focus-visible:outline-2 focus-visible:outline-accent"
+                                disabled={disabled}
+                                onClick={() =>
+                                    onChange(
+                                        value.filter(
+                                            (item) => item !== option.value
+                                        )
+                                    )
+                                }
+                                type="button"
+                            >
+                                <X
+                                    aria-hidden="true"
+                                    size={12}
+                                    strokeWidth={1.8}
+                                />
+                                <span className="sr-only">
+                                    Bỏ {option.label}
+                                </span>
+                            </button>
+                        </Chip>
+                    ))}
+                    <button
+                        {...triggerProps}
+                        className="min-w-24 flex-1 py-0.5 text-left text-faint outline-none"
+                    >
+                        {placeholder}
+                    </button>
+                </div>
+            ) : (
+                <button
+                    {...triggerProps}
+                    className={cn(
+                        TRIGGER_SHELL,
+                        'h-9 justify-between',
+                        value.length === 0 && 'text-faint',
+                        disabled && 'opacity-50'
+                    )}
+                >
+                    <span className="min-w-0 truncate">{summary}</span>
+                    <ChevronDown
+                        aria-hidden="true"
+                        className={cn(
+                            'shrink-0 text-faint transition-transform',
+                            isOpen && 'rotate-180'
+                        )}
+                        size={14}
+                        strokeWidth={1.6}
+                    />
+                </button>
+            )}
 
             {isOpen && (
-                <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-40 overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-                    <div className="border-b border-line-subtle p-2">
+                <div className="absolute inset-x-0 top-[calc(100%+0.25rem)] z-40 overflow-hidden rounded-lg border border-line bg-surface shadow-e2">
+                    <div className="border-b border-rule p-2">
                         <Input
                             aria-controls={menuId}
                             aria-label={searchPlaceholder}
                             autoComplete="off"
                             autoFocus
-                            className="h-10 text-sm"
                             onChange={(event) => setQuery(event.target.value)}
                             onKeyDown={(event) => {
                                 if (event.key === 'Escape') {
@@ -126,13 +193,13 @@ export function AdminTaxonomyMultiSelect({
                                 }
                             }}
                             placeholder={searchPlaceholder}
-                            startIcon={<Search className="size-4" />}
+                            startIcon={<Search size={14} strokeWidth={1.6} />}
                             type="search"
                             value={query}
                         />
                     </div>
                     <div
-                        aria-label={`${label} options`}
+                        aria-label={`Lựa chọn ${label}`}
                         aria-multiselectable
                         className="max-h-64 overflow-y-auto p-1"
                         id={menuId}
@@ -140,7 +207,7 @@ export function AdminTaxonomyMultiSelect({
                     >
                         {canCreate && (
                             <button
-                                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold text-brand transition-colors hover:bg-brand-subtle focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus disabled:cursor-wait disabled:opacity-60"
+                                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-label font-medium text-accent-ink transition-colors hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60"
                                 disabled={isCreating}
                                 onClick={() => void createFromQuery()}
                                 type="button"
@@ -148,12 +215,16 @@ export function AdminTaxonomyMultiSelect({
                                 {isCreating ? (
                                     <LoaderCircle
                                         aria-hidden="true"
-                                        className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+                                        className="shrink-0 animate-spin motion-reduce:animate-none"
+                                        size={14}
+                                        strokeWidth={1.6}
                                     />
                                 ) : (
                                     <Plus
                                         aria-hidden="true"
-                                        className="size-4 shrink-0"
+                                        className="shrink-0"
+                                        size={14}
+                                        strokeWidth={1.6}
                                     />
                                 )}
                                 <span className="min-w-0 truncate">
@@ -162,7 +233,7 @@ export function AdminTaxonomyMultiSelect({
                             </button>
                         )}
                         {filteredOptions.length === 0 && !canCreate && (
-                            <p className="px-3 py-6 text-center text-sm text-muted">
+                            <p className="px-2.5 py-5 text-center text-label text-muted">
                                 Không tìm thấy lựa chọn.
                             </p>
                         )}
@@ -172,10 +243,10 @@ export function AdminTaxonomyMultiSelect({
                                 <button
                                     aria-selected={selected}
                                     className={cn(
-                                        'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus',
+                                        'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-label transition-colors focus-visible:outline-2 focus-visible:outline-accent',
                                         selected
-                                            ? 'bg-brand-subtle text-brand'
-                                            : 'text-foreground hover:bg-surface-subtle'
+                                            ? 'bg-accent-soft text-accent-ink'
+                                            : 'text-default hover:bg-hovered'
                                     )}
                                     key={option.value}
                                     onClick={() =>
@@ -194,14 +265,15 @@ export function AdminTaxonomyMultiSelect({
                                         className={cn(
                                             'grid size-4 shrink-0 place-items-center rounded border',
                                             selected
-                                                ? 'border-brand bg-brand text-on-brand'
-                                                : 'border-line'
+                                                ? 'border-accent bg-accent text-on-accent'
+                                                : 'border-control'
                                         )}
                                     >
                                         {selected && (
                                             <Check
                                                 aria-hidden="true"
-                                                className="size-3"
+                                                size={12}
+                                                strokeWidth={2.4}
                                             />
                                         )}
                                     </span>
@@ -210,7 +282,7 @@ export function AdminTaxonomyMultiSelect({
                                             {option.label}
                                         </span>
                                         {option.description && (
-                                            <span className="mt-0.5 block truncate text-xs text-muted">
+                                            <span className="mt-0.5 block truncate text-caption text-faint">
                                                 {option.description}
                                             </span>
                                         )}

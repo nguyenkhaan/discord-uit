@@ -19,7 +19,8 @@ export function Chip({ selected = false, className, ...props }: Props) {
                 {...(props as ButtonHTMLAttributes<HTMLButtonElement>)}
                 className={cn(
                     classes,
-                    'hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50'
+                    'cursor-pointer focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50',
+                    selected ? 'hover:bg-accent-hover' : 'hover:bg-hovered'
                 )}
             />
         );

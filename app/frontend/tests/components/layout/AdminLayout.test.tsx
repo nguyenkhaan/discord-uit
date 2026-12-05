@@ -73,6 +73,8 @@ it('renders grouped navigation and link back to the app for administrators', () 
         assert.ok(next >= cursor, label);
         cursor = next + label.length;
     }
+    assert.match(markup, /overflow-x-clip/);
+    assert.doesNotMatch(markup, /overflow-x-hidden/);
     assert.match(markup, /href="\/home"[^>]*>[^]*?Về ứng dụng/);
     assert.match(markup, /Admin Console/);
 });

@@ -40,33 +40,58 @@ export function ForumCommentSection({
     timelineIndexes,
 }: ForumCommentSectionProps) {
     const { user } = useAuth();
-    const createMutation = useCreateForumCommentMutation(postId);
+    const rootMutation = useCreateForumCommentMutation(postId);
+    const replyMutation = useCreateForumCommentMutation(postId);
     const [replyTarget, setReplyTarget] = useState<{
         threadId: string;
         comment: ForumComment;
     } | null>(null);
     const mustBeAnonymous = Boolean(data?.mustCommentAnonymously);
     const threads = buildCommentThreads(data?.comments ?? []);
-    const createError = createMutation.isError
+    const rootError = rootMutation.isError
         ? getApiErrorMessage(
-              createMutation.error,
+              rootMutation.error,
+              CREATE_ERROR_MESSAGES,
+              'Không gửi được bình luận. Vui lòng thử lại.'
+          )
+        : undefined;
+    const replyError = replyMutation.isError
+        ? getApiErrorMessage(
+              replyMutation.error,
               CREATE_ERROR_MESSAGES,
               'Không gửi được bình luận. Vui lòng thử lại.'
           )
         : undefined;
 
-    async function send(
+    async function sendRoot(
         content: string,
-        anonymous: boolean,
-        parentId?: string
+        anonymous: boolean
     ): Promise<boolean> {
         try {
-            await createMutation.mutateAsync({ content, anonymous, parentId });
+            await rootMutation.mutateAsync({ content, anonymous });
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    async function sendReply(
+        content: string,
+        anonymous: boolean,
+        parentId: string | undefined
+    ): Promise<boolean> {
+        try {
+            await replyMutation.mutateAsync({ content, anonymous, parentId });
             setReplyTarget(null);
             return true;
         } catch {
             return false;
         }
+    }
+
+    function openReply(threadId: string, comment: ForumComment) {
+        replyMutation.reset();
+        setReplyTarget({ threadId, comment });
     }
 
     return (
@@ -82,11 +107,13 @@ export function ForumCommentSection({
             <div>
                 <ForumCommentForm
                     avatarName={user?.fullName?.trim() || 'Bạn'}
-                    errorMessage={replyTarget ? undefined : createError}
-                    isPending={createMutation.isPending && !replyTarget}
+                    errorMessage={rootError}
+                    isPending={rootMutation.isPending}
                     label="Viết bình luận"
                     mustBeAnonymous={mustBeAnonymous}
-                    onSubmit={(content, anonymous) => send(content, anonymous)}
+                    onSubmit={(content, anonymous) =>
+                        sendRoot(content, anonymous)
+                    }
                     placeholder="Viết bình luận…"
                     showAnonymousOption
                     submitLabel="Gửi"
@@ -126,7 +153,7 @@ export function ForumCommentSection({
                             <ForumCommentItem
                                 comment={thread.comment}
                                 onReply={(comment) =>
-                                    setReplyTarget({ threadId, comment })
+                                    openReply(threadId, comment)
                                 }
                                 postId={postId}
                                 timelineIndex={timelineIndexes.get(threadId)}
@@ -137,7 +164,7 @@ export function ForumCommentSection({
                                     isReply
                                     key={reply.comment.id}
                                     onReply={(comment) =>
-                                        setReplyTarget({ threadId, comment })
+                                        openReply(threadId, comment)
                                     }
                                     postId={postId}
                                     replyToName={reply.replyToName}
@@ -157,16 +184,16 @@ export function ForumCommentSection({
                                     </p>
                                     <ForumCommentForm
                                         autoFocus
-                                        errorMessage={createError}
-                                        isPending={createMutation.isPending}
+                                        errorMessage={replyError}
+                                        isPending={replyMutation.isPending}
                                         label="Viết trả lời"
                                         mustBeAnonymous={mustBeAnonymous}
                                         onCancel={() => {
                                             setReplyTarget(null);
-                                            createMutation.reset();
+                                            replyMutation.reset();
                                         }}
                                         onSubmit={(content, anonymous) =>
-                                            send(
+                                            sendReply(
                                                 content,
                                                 anonymous,
                                                 replyTarget.comment.id

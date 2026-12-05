@@ -91,4 +91,11 @@ describe('AdminDocumentsPage (M07)', () => {
         assert.match(html, /aria-label="Thao tác với tag co-so-du-lieu"/);
         assert.equal((html.match(/>Chưa rõ</g) ?? []).length, 3);
     });
+
+    it('bounds each taxonomy card to the remaining viewport with independent scrolling', () => {
+        const html = renderPage();
+        assert.match(html, /xl:h-\[calc\(100dvh-6\.5rem\)\]/);
+        assert.equal((html.match(/xl:max-h-full/g) ?? []).length, 2);
+        assert.equal((html.match(/overflow-auto overscroll-contain/g) ?? []).length, 2);
+    });
 });

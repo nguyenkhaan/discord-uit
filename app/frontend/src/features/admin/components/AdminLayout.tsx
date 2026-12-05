@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { isFullWidthAdminPath } from '@/features/admin/admin-layout.utils';
 import { AdminGuard } from '@/features/admin/components/AdminGuard';
 import { AdminHeader } from '@/features/admin/components/AdminHeader';
 import { AdminSidebar } from '@/features/admin/components/AdminSidebar';
@@ -11,7 +12,7 @@ export function AdminLayout() {
     const close = useCallback(() => setOpen(false), []);
     return (
         <AdminGuard>
-            <div className="min-h-screen overflow-x-hidden bg-app">
+            <div className="min-h-screen overflow-x-clip bg-app">
                 <AdminHeader
                     isMenuOpen={open}
                     onMenuClick={() => setOpen(true)}
@@ -22,7 +23,7 @@ export function AdminLayout() {
                         id="admin-content"
                         className={cn(
                             'mx-auto w-full min-w-0 flex-1 py-6 lg:py-3',
-                            pathname === '/admin/reports'
+                            isFullWidthAdminPath(pathname)
                                 ? 'px-0'
                                 : 'max-w-[1440px] px-4 md:px-8'
                         )}

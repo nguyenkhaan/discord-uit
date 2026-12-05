@@ -16,16 +16,20 @@ const POSTS: ForumPostSummary[] = [
     { id: 'p2', title: 'Cấu hình CORS Spring Boot', commentCount: 0 },
 ];
 
-function renderFeed(url: string, filter: ForumPostFilter) {
+function renderFeed(
+    url: string,
+    filter: ForumPostFilter,
+    popularTopics: Array<{ topic?: string; postCount?: number }> = [
+        { topic: 'react', postCount: 9 },
+        { topic: 'cs106', postCount: 4 },
+    ]
+) {
     const client = new QueryClient();
     client.setQueryData(forumKeys.list(filter), {
         pages: [{ items: POSTS, page: 0, totalPages: 1, totalElements: 2 }],
         pageParams: [0],
     });
-    client.setQueryData(forumKeys.popularTopics(), [
-        { topic: 'react', postCount: 9 },
-        { topic: 'cs106', postCount: 4 },
-    ]);
+    client.setQueryData(forumKeys.popularTopics(), popularTopics);
     return renderToStaticMarkup(
         <QueryClientProvider client={client}>
             <MemoryRouter initialEntries={[url]}>
@@ -79,5 +83,23 @@ describe('ForumFeedPage', () => {
         assert.match(html, /aria-pressed="false"[^>]*>Tất cả</);
         assert.match(html, /Kết quả cho/);
         assert.match(html, /aria-label="Xoá từ khoá tìm kiếm"/);
+    });
+
+    it('does not create a duplicate chip when selecting a mixed-case popular topic', () => {
+        const html = renderFeed(
+            '/forum?topic=CS106',
+            {
+                q: '',
+                sort: 'NEWEST',
+                topics: ['cs106'],
+            },
+            [
+                { topic: 'React', postCount: 9 },
+                { topic: 'CS106', postCount: 4 },
+            ]
+        );
+        assert.equal((html.match(/#cs106/gi) ?? []).length, 1);
+        assert.match(html, /aria-pressed="true"[^>]*>#cs106</);
+        assert.match(html, /aria-pressed="false"[^>]*>#react</);
     });
 });

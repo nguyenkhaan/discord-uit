@@ -26,7 +26,7 @@ export function ChatAttachmentPreview({
                     />
                     <button
                         aria-label={`Bỏ ảnh ${attachment.file.name}`}
-                        className="absolute -right-1.5 -top-1.5 grid size-6 cursor-pointer place-items-center rounded-full bg-heading text-on-brand shadow hover:bg-feedback-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                        className="absolute -right-1.5 -top-1.5 grid size-6 cursor-pointer place-items-center rounded-full border border-white/20 bg-stage text-stage-ink shadow-e1 transition-colors hover:bg-neg-fill hover:text-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         onClick={() => onRemove(attachment.id)}
                         type="button"
                     >

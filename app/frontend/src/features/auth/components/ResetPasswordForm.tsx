@@ -27,6 +27,29 @@ export function ResetPasswordForm({ token }: { token: string }) {
             }
         );
     }
+    if (!token.trim())
+        return (
+            <div className="space-y-4">
+                <h1 className="text-[28px] font-bold tracking-[-.02em] text-strong">
+                    Liên kết đã hết hạn
+                </h1>
+                <div className="space-y-2 rounded-xl border border-card bg-surface p-4 shadow-e1">
+                    <p className="flex items-center gap-2 font-semibold text-strong">
+                        <TriangleAlert size={16} />
+                        Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn
+                    </p>
+                    <p className="text-caption text-muted">
+                        Liên kết chỉ dùng được một lần trong 30 phút.
+                    </p>
+                    <Link
+                        to="/forgot-password"
+                        className="inline-block rounded-lg border border-control px-2.5 py-1 text-caption text-default hover:bg-hovered"
+                    >
+                        Gửi lại liên kết
+                    </Link>
+                </div>
+            </div>
+        );
     if (success)
         return (
             <div className="space-y-5">
@@ -109,21 +132,6 @@ export function ResetPasswordForm({ token }: { token: string }) {
                     Lưu mật khẩu
                 </Button>
             </form>
-            <div className="space-y-2 rounded-xl border border-card bg-surface p-4 shadow-e1">
-                <p className="flex items-center gap-2 font-semibold text-strong">
-                    <TriangleAlert size={16} />
-                    Biến thể: liên kết đã hết hạn
-                </p>
-                <p className="text-caption text-muted">
-                    Liên kết chỉ dùng được một lần trong 30 phút.
-                </p>
-                <Link
-                    to="/forgot-password"
-                    className="inline-block rounded-lg border border-control px-2.5 py-1 text-caption text-default hover:bg-hovered"
-                >
-                    Gửi lại liên kết
-                </Link>
-            </div>
         </div>
     );
 }

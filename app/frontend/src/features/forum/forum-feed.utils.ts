@@ -3,8 +3,63 @@ import type {
     ForumPostSort,
     ForumPostStatus,
     ForumPostSummary,
+    ForumTopicCount,
     MyForumPost,
 } from '@/features/forum/forum.type';
+import { normalizeForumTopic } from '@/features/forum/forum.utils';
+
+/** Chuẩn hoá và bỏ trùng danh sách chủ đề từ URL (?topic=). */
+export function parseForumTopicParams(rawTopics: readonly string[]): string[] {
+    const unique: string[] = [];
+    const seen = new Set<string>();
+    for (const raw of rawTopics) {
+        const topic = normalizeForumTopic(raw);
+        if (!topic || seen.has(topic)) continue;
+        seen.add(topic);
+        unique.push(topic);
+    }
+    return unique;
+}
+
+/**
+ * Tạo danh sách chip chủ đề đã chuẩn hoá và không trùng: ưu tiên tối đa `limit`
+ * chủ đề phổ biến, kèm các chủ đề đang lọc nhưng không nằm trong top phổ biến.
+ */
+export function buildForumTopicChips(
+    popularTopics: readonly ForumTopicCount[],
+    selectedTopics: readonly string[],
+    limit: number
+): string[] {
+    const chips: string[] = [];
+    const seen = new Set<string>();
+    for (const item of popularTopics) {
+        if (chips.length >= limit) break;
+        const topic = item.topic ? normalizeForumTopic(item.topic) : null;
+        if (!topic || seen.has(topic)) continue;
+        seen.add(topic);
+        chips.push(topic);
+    }
+    for (const raw of selectedTopics) {
+        const topic = normalizeForumTopic(raw);
+        if (!topic || seen.has(topic)) continue;
+        seen.add(topic);
+        chips.push(topic);
+    }
+    return chips;
+}
+
+/** Bật/tắt một chủ đề trong danh sách đang lọc (chuẩn hoá, không trùng). */
+export function toggleForumTopic(
+    selectedTopics: readonly string[],
+    rawTopic: string
+): string[] {
+    const topic = normalizeForumTopic(rawTopic);
+    const normalized = parseForumTopicParams(selectedTopics);
+    if (!topic) return normalized;
+    return normalized.includes(topic)
+        ? normalized.filter((item) => item !== topic)
+        : [...normalized, topic];
+}
 
 /** Tab của feed (U06): mới nhất, sôi nổi (nhiều bình luận), chưa có trả lời. */
 export type ForumFeedTab = 'newest' | 'hot' | 'unanswered';

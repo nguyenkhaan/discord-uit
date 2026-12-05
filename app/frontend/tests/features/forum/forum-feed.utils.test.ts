@@ -3,12 +3,15 @@ import { describe, it } from 'node:test';
 
 import {
     addRecentForumPost,
+    buildForumTopicChips,
     countMyForumPosts,
     filterForumFeedPosts,
     forumFeedTabSort,
     MAX_RECENT_FORUM_POSTS,
     parseForumFeedTab,
+    parseForumTopicParams,
     parseRecentForumPosts,
+    toggleForumTopic,
     toRecentForumPost,
     type RecentForumPost,
 } from '@/features/forum/forum-feed.utils';
@@ -116,5 +119,48 @@ describe('recent forum posts', () => {
             null
         );
         assert.equal(toRecentForumPost({ title: 'không có id' }), null);
+    });
+});
+
+describe('forum topic filter chips', () => {
+    it('normalizes and deduplicates topic URL params', () => {
+        assert.deepEqual(
+            parseForumTopicParams([
+                'React',
+                '  react ',
+                'Spring  Boot',
+                'CS106',
+                'cs106',
+                '',
+                'ne\u0301t',
+            ]),
+            ['react', 'spring boot', 'cs106', 'nét']
+        );
+    });
+
+    it('does not create duplicate chips when selecting unnormalized popular topics', () => {
+        const popular = [
+            { topic: 'React', postCount: 9 },
+            { topic: 'CS106', postCount: 4 },
+            { topic: 'react', postCount: 2 },
+            { topic: 'Đồ  Án', postCount: 1 },
+        ];
+        assert.deepEqual(
+            buildForumTopicChips(popular, ['react', 'cs106', 'đồ án'], 6),
+            ['react', 'cs106', 'đồ án']
+        );
+        assert.deepEqual(
+            buildForumTopicChips(popular, ['React', 'custom'], 6),
+            ['react', 'cs106', 'đồ án', 'custom']
+        );
+    });
+
+    it('toggles topics case-insensitively without duplicating', () => {
+        assert.deepEqual(toggleForumTopic([], 'CS106'), ['cs106']);
+        assert.deepEqual(toggleForumTopic(['cs106'], 'CS106'), []);
+        assert.deepEqual(toggleForumTopic(['cs106', 'cs106'], 'React'), [
+            'cs106',
+            'react',
+        ]);
     });
 });

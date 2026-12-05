@@ -59,14 +59,22 @@ export function ForgotPasswordForm() {
                 </Button>
             </form>
             {success && (
-                <p role="status" className="text-label font-semibold text-pos">
-                    Kiểm tra email của bạn
-                </p>
+                <div className="space-y-2">
+                    <p
+                        role="status"
+                        className="text-label font-semibold text-pos"
+                    >
+                        Kiểm tra email của bạn
+                    </p>
+                    <Notice
+                        tone="pos"
+                        icon={<Mail className="shrink-0" size={16} />}
+                    >
+                        Nếu email đã đăng ký, bạn sẽ nhận được liên kết trong
+                        vài phút. Liên kết có hiệu lực 30 phút.
+                    </Notice>
+                </div>
             )}
-            <Notice tone="pos" icon={<Mail className="shrink-0" size={16} />}>
-                Nếu email đã đăng ký, bạn sẽ nhận được liên kết trong vài phút.
-                Liên kết có hiệu lực 30 phút.
-            </Notice>
         </div>
     );
 }

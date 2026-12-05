@@ -1,21 +1,24 @@
 import {
     AlertTriangle,
     ArrowLeft,
-    Download,
-    FileCode2,
+    ChevronLeft,
+    ChevronRight,
     FileText,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { renderAsync } from 'docx-preview';
 
 import { Button } from '@/components/common/Button';
 import { Skeleton } from '@/components/common/Skeleton';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import { AdminBadge } from '@/features/admin/components/AdminBadge';
-import { AdminDocumentClassificationPanel } from '@/features/admin/components/AdminDocumentClassificationPanel';
 import { AdminDocumentEditPanel } from '@/features/admin/components/AdminDocumentEditPanel';
-import { AdminPageHeader } from '@/features/admin/components/AdminPageHeader';
-import { formatAdminDate, formatAdminTime } from '@/features/admin/admin.utils';
+import {
+    formatAdminAge,
+    formatAdminDate,
+    formatAdminTime,
+} from '@/features/admin/admin.utils';
 import {
     DOCUMENT_STATUS_LABELS,
     getCurrentDocumentStatus,
@@ -32,17 +35,18 @@ import {
     useAdminTagsQuery,
 } from '@/features/taxonomy/taxonomy.hooks';
 import type { DocumentPreview } from '@/features/documents/document.type';
+import type { ReactNode } from 'react';
 
-function MetadataRow({ label, value }: { label: string; value: string }) {
+const PAGE_FRAME_CLASS =
+    'h-full min-h-[640px] w-full max-w-[1040px] overflow-hidden rounded bg-white shadow-e3';
+
+function MetadataRow({ label, value }: { label: string; value: ReactNode }) {
     return (
-        <div className="flex items-start justify-between gap-4 border-b border-line-subtle py-3 last:border-b-0">
-            <dt className="shrink-0 text-sm text-muted">{label}</dt>
-            <dd
-                className="min-w-0 max-w-[65%] flex-1 text-right text-sm font-medium text-foreground"
-                title={value}
-            >
-                <span className="line-clamp-3 break-all">{value}</span>
-            </dd>
+        <div className="flex items-center gap-4 border-b border-rule py-[7px] text-label last:border-b-0">
+            <span className="shrink-0 text-faint">{label}</span>
+            <span className="ml-auto min-w-0 truncate text-right text-strong">
+                {value}
+            </span>
         </div>
     );
 }
@@ -68,11 +72,9 @@ function TextPreview({ url }: { url: string }) {
         };
     }, [url]);
     return error ? (
-        <p className="p-6 text-sm text-feedback-danger">
-            Không đọc được nội dung TXT.
-        </p>
+        <p className="p-6 text-label text-neg">Không đọc được nội dung TXT.</p>
     ) : (
-        <pre className="min-h-full whitespace-pre-wrap p-6 text-left text-sm leading-6 text-slate-700">
+        <pre className="min-h-full whitespace-pre-wrap p-10 text-left text-body leading-6 text-[#1F2937]">
             {content}
         </pre>
     );
@@ -112,24 +114,37 @@ function DocumentViewer({ preview }: { preview: DocumentPreview }) {
     if (extension === 'pdf') {
         return (
             <iframe
-                className="block h-full min-h-[30rem] w-full border-0"
+                className="block h-full min-h-[640px] w-full border-0"
                 src={preview.previewUrl}
                 title={`Xem trước ${preview.fileName}`}
             />
         );
     }
     if (extension === 'docx') {
-        return <div className="min-h-full bg-white p-3" ref={containerRef} />;
+        return (
+            <div
+                className="h-full overflow-auto bg-white px-11 py-10 text-[#1F2937]"
+                ref={containerRef}
+            />
+        );
     }
-    if (extension === 'txt') return <TextPreview url={preview.previewUrl} />;
+    if (extension === 'txt') {
+        return (
+            <div className="h-full overflow-auto bg-white">
+                <TextPreview key={preview.previewUrl} url={preview.previewUrl} />
+            </div>
+        );
+    }
     return (
-        <div className="grid h-full min-h-[30rem] place-items-center p-8 text-center">
+        <div className="grid h-full min-h-[640px] place-items-center p-8 text-center">
             <div>
                 <FileText
                     aria-hidden="true"
-                    className="mx-auto size-12 text-placeholder"
+                    className="mx-auto text-[#9CA3AF]"
+                    size={44}
+                    strokeWidth={1.4}
                 />
-                <p className="mt-4 text-sm text-foreground-secondary">
+                <p className="mt-4 text-label text-[#4B5563]">
                     Định dạng này chưa có trình xem trực tiếp.
                 </p>
             </div>
@@ -139,82 +154,48 @@ function DocumentViewer({ preview }: { preview: DocumentPreview }) {
 
 function PreviewPane({ preview }: { preview: DocumentPreview | undefined }) {
     return (
-        <section className="overflow-hidden rounded-2xl bg-surface shadow-soft">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle px-5 py-4">
-                <div className="flex items-center gap-3">
-                    <span className="grid size-10 place-items-center rounded-xl bg-brand-subtle text-brand">
-                        <FileCode2 aria-hidden="true" className="size-5" />
-                    </span>
-                    <div>
-                        <h2 className="font-bold text-heading">Xem trước</h2>
-                    </div>
+        <div className="flex min-h-[62vh] min-w-0 flex-1 justify-center overflow-auto bg-sunken p-6 xl:min-h-0">
+            {preview ? (
+                <div className={PAGE_FRAME_CLASS}>
+                    <DocumentViewer preview={preview} />
                 </div>
-                {preview && (
-                    <a
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-line-brand px-3 text-sm font-semibold text-brand hover:bg-brand-subtle"
-                        download={preview.fileName}
-                        href={preview.downloadUrl}
-                        rel="noreferrer"
-                        target="_blank"
-                    >
-                        <Download aria-hidden="true" className="size-4" />
-                        Tải file
-                    </a>
-                )}
-            </div>
-            <div className="h-[clamp(30rem,72vh,52rem)] bg-[#f8fafc] p-4 sm:p-6">
-                <div className="mx-auto h-full min-w-0 max-w-4xl overflow-y-auto overscroll-contain rounded-xl border border-line-subtle bg-white shadow-sm">
-                    {preview ? (
-                        <DocumentViewer preview={preview} />
-                    ) : (
-                        <div className="grid h-full min-h-[30rem] place-items-center text-sm text-muted">
-                            Đang tải preview...
-                        </div>
-                    )}
+            ) : (
+                <div className="grid w-full place-items-center text-label text-muted">
+                    Đang tải preview…
                 </div>
-            </div>
-        </section>
-    );
-}
-
-function DetailSkeleton() {
-    return (
-        <div
-            className="grid gap-6 xl:grid-cols-[minmax(19rem,0.72fr)_minmax(0,1.28fr)]"
-            role="status"
-        >
-            <div className="space-y-5">
-                <Skeleton className="h-40 w-full rounded-2xl" />
-                <Skeleton className="h-64 w-full rounded-2xl" />
-            </div>
-            <Skeleton className="h-[38rem] w-full rounded-2xl" />
+            )}
         </div>
     );
 }
 
 function NotFound() {
     return (
-        <section className="rounded-2xl border border-dashed border-line-brand bg-surface p-12 text-center">
-            <FileText
-                aria-hidden="true"
-                className="mx-auto size-10 text-placeholder"
-            />
-            <h1 className="mt-4 text-2xl font-bold text-heading">
-                Không tìm thấy tài liệu
-            </h1>
-            <Link
-                className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand"
-                to="/admin/documents/list"
-            >
-                <ArrowLeft aria-hidden="true" className="size-4" /> Quay lại
-                danh sách
-            </Link>
+        <section className="grid min-h-[60vh] place-items-center p-12 text-center">
+            <div>
+                <FileText
+                    aria-hidden="true"
+                    className="mx-auto text-faint"
+                    size={40}
+                    strokeWidth={1.4}
+                />
+                <h1 className="mt-4 text-title text-strong">
+                    Không tìm thấy tài liệu
+                </h1>
+                <Link
+                    className="mt-5 inline-flex items-center gap-1.5 text-label text-accent-ink hover:underline"
+                    to="/admin/documents/list"
+                >
+                    <ArrowLeft aria-hidden="true" size={14} strokeWidth={1.6} />
+                    Quay lại danh sách
+                </Link>
+            </div>
         </section>
     );
 }
 
 export default function AdminDocumentReviewPage() {
     const { documentId } = useParams<{ documentId: string }>();
+    const navigate = useNavigate();
     const submissionsQuery = useAdminSubmissionsQuery();
     const collectionsQuery = useAdminCollectionsQuery();
     const tagsQuery = useAdminTagsQuery();
@@ -232,40 +213,55 @@ export default function AdminDocumentReviewPage() {
         if (classificationStatus !== undefined) void refreshAdminQueue();
     }, [classificationStatus, refreshAdminQueue]);
     const previewQuery = useAdminDocumentPreviewQuery(submission?.submissionId);
+    const reviewQueue = useMemo(
+        () =>
+            (submissionsQuery.data ?? []).filter(
+                (item) =>
+                    item.submissionStatus === 'PENDING_REVIEW' &&
+                    item.visibilityStatus !== 'REMOVED'
+            ),
+        [submissionsQuery.data]
+    );
+    const queueIndex = reviewQueue.findIndex(
+        (item) => item.submissionId === submission?.submissionId
+    );
 
     if (submissionsQuery.isLoading) {
         return (
-            <div className="space-y-6 pb-10">
-                <Link
-                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:text-brand-active"
-                    to="/admin/documents/list"
-                >
-                    <ArrowLeft aria-hidden="true" className="size-4" />
-                    Quay lại danh sách tài liệu
-                </Link>
-                <AdminPageHeader title="Chi tiết tài liệu" />
-                <DetailSkeleton />
+            <div
+                aria-label="Đang tải tài liệu"
+                className="flex min-h-[70vh] flex-col gap-4 p-6 xl:flex-row"
+                role="status"
+            >
+                <Skeleton className="min-h-[60vh] flex-1" />
+                <Skeleton className="h-[60vh] w-full xl:w-[420px]" />
             </div>
         );
     }
     if (submissionsQuery.isError) {
         return (
-            <section className="p-10 text-center" role="alert">
-                <AlertTriangle
-                    aria-hidden="true"
-                    className="mx-auto size-8 text-feedback-danger"
-                />
-                <p className="mt-3 text-sm text-feedback-danger">
-                    Không tải được thông tin tài liệu.
-                </p>
-                <Button
-                    className="mt-4"
-                    onClick={() => void submissionsQuery.refetch()}
-                    size="md"
-                    variant="secondary"
-                >
-                    Thử lại
-                </Button>
+            <section
+                className="grid min-h-[60vh] place-items-center p-10 text-center"
+                role="alert"
+            >
+                <div>
+                    <AlertTriangle
+                        aria-hidden="true"
+                        className="mx-auto text-neg"
+                        size={32}
+                        strokeWidth={1.6}
+                    />
+                    <p className="mt-3 text-label text-neg">
+                        Không tải được thông tin tài liệu.
+                    </p>
+                    <Button
+                        className="mt-4"
+                        onClick={() => void submissionsQuery.refetch()}
+                        variant="secondary"
+                    >
+                        Thử lại
+                    </Button>
+                </div>
             </section>
         );
     }
@@ -273,61 +269,152 @@ export default function AdminDocumentReviewPage() {
 
     const currentSubmission = submission;
     const currentStatus = getCurrentDocumentStatus(currentSubmission);
-    const submissionId = currentSubmission.submissionId;
+    const statusAge = formatAdminAge(currentSubmission.submittedAt);
+    const nextPending =
+        queueIndex >= 0 ? reviewQueue[queueIndex + 1] : reviewQueue[0];
+    const queueLabel =
+        queueIndex >= 0
+            ? `${queueIndex + 1} / ${reviewQueue.length}`
+            : reviewQueue.length > 0
+              ? `Còn ${reviewQueue.length} chờ duyệt`
+              : '0 / 0';
+    const submitter = currentSubmission.submittedBy ?? 'Không xác định';
+
     return (
-        <div className="space-y-6 pb-10">
-            <Link
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:text-brand-active"
-                to="/admin/documents/list"
-            >
-                <ArrowLeft aria-hidden="true" className="size-4" /> Quay lại
-                danh sách tài liệu
-            </Link>
-            <AdminPageHeader title="Chi tiết tài liệu" />
-            <div className="grid gap-6 xl:grid-cols-[minmax(19rem,0.72fr)_minmax(0,1.28fr)]">
-                <aside className="space-y-5">
-                    <section className="rounded-2xl bg-surface p-5 shadow-soft">
-                        <div className="flex items-start gap-3">
-                            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-subtle text-brand">
-                                <FileText
-                                    aria-hidden="true"
-                                    className="size-6"
-                                />
-                            </span>
-                            <div className="min-w-0">
-                                <AdminBadge
-                                    tone={getDocumentStatusTone(currentStatus)}
-                                    withDot
-                                >
-                                    {DOCUMENT_STATUS_LABELS[currentStatus]}
-                                </AdminBadge>
-                                <h2 className="mt-3 text-lg font-bold text-heading">
-                                    {submission.title}
-                                </h2>
-                                <p className="mt-1 break-all text-xs text-muted">
-                                    {submission.slug}
-                                </p>
-                            </div>
-                        </div>
-                        <p className="mt-5 text-sm leading-6 text-foreground-secondary">
-                            {submission.description ?? 'Chưa có mô tả.'}
+        <div className="-my-6 flex min-h-[calc(100dvh-3.5rem)] w-full flex-col overflow-hidden bg-surface lg:my-0 lg:rounded-2xl lg:border lg:border-card lg:shadow-e1 xl:h-[calc(100dvh-5rem)] xl:min-h-0">
+            <header className="flex min-h-[52px] shrink-0 flex-wrap items-center gap-3 border-b border-line px-5 py-2 md:px-6">
+                <Link
+                    className="inline-flex items-center gap-1.5 text-caption text-muted hover:text-strong"
+                    to="/admin/documents/list?status=PENDING_REVIEW"
+                >
+                    <ArrowLeft aria-hidden="true" size={14} strokeWidth={1.6} />
+                    Hàng đợi
+                </Link>
+                <h1 className="min-w-0 flex-1 truncate text-label font-semibold text-strong">
+                    {currentSubmission.title}
+                </h1>
+                <AdminBadge tone={getDocumentStatusTone(currentStatus)}>
+                    {DOCUMENT_STATUS_LABELS[currentStatus]}
+                    {statusAge && currentStatus === 'PENDING_REVIEW'
+                        ? ` · ${statusAge}`
+                        : ''}
+                </AdminBadge>
+                <div className="flex items-center gap-2">
+                    <span className="text-caption whitespace-nowrap text-faint tabular-nums">
+                        {queueLabel}
+                    </span>
+                    <Button
+                        aria-label="Tài liệu trước trong hàng đợi"
+                        disabled={queueIndex <= 0}
+                        onClick={() =>
+                            navigate(
+                                `/admin/documents/${reviewQueue[queueIndex - 1]?.submissionId}`
+                            )
+                        }
+                        size="icon"
+                        variant="secondary"
+                    >
+                        <ChevronLeft
+                            aria-hidden="true"
+                            size={14}
+                            strokeWidth={1.6}
+                        />
+                    </Button>
+                    <Button
+                        aria-label={
+                            queueIndex >= 0
+                                ? 'Tài liệu tiếp theo trong hàng đợi'
+                                : 'Mở tài liệu chờ duyệt tiếp theo'
+                        }
+                        disabled={!nextPending}
+                        onClick={() =>
+                            nextPending &&
+                            navigate(
+                                `/admin/documents/${nextPending.submissionId}`
+                            )
+                        }
+                        size="icon"
+                        variant="secondary"
+                    >
+                        <ChevronRight
+                            aria-hidden="true"
+                            size={14}
+                            strokeWidth={1.6}
+                        />
+                    </Button>
+                </div>
+            </header>
+
+            <div className="flex min-h-0 flex-1 flex-col xl:flex-row">
+                {previewQuery.isLoading ? (
+                    <div className="grid min-h-[62vh] flex-1 place-items-center bg-sunken p-6 xl:min-h-0">
+                        <Skeleton className="h-full min-h-[640px] w-full max-w-[1040px]" />
+                    </div>
+                ) : previewQuery.isError ? (
+                    <div className="grid min-h-[62vh] flex-1 place-items-center bg-sunken p-8 text-center xl:min-h-0">
+                        <p className="text-label text-neg" role="alert">
+                            Không tạo được preview URL.
                         </p>
-                    </section>
-                    <AdminDocumentClassificationPanel
-                        classification={classificationQuery.data}
-                        isError={classificationQuery.isError}
-                        isLoading={classificationQuery.isLoading}
-                        mediaStatus={currentSubmission.mediaStatus}
-                        onRetryLoad={() => void classificationQuery.refetch()}
-                        submissionId={submissionId}
-                    />
+                    </div>
+                ) : (
+                    <PreviewPane preview={previewQuery.data} />
+                )}
+
+                <aside className="flex w-full shrink-0 flex-col gap-4 overflow-y-auto border-t border-line bg-surface px-6 py-5 xl:w-[420px] xl:border-t-0 xl:border-l">
+                    <div className="flex flex-col">
+                        <MetadataRow
+                            label="Người gửi"
+                            value={
+                                <span className="inline-flex items-center gap-1.5 align-middle">
+                                    <UserAvatar name={submitter} size={18} />
+                                    <span className="min-w-0 truncate">
+                                        {submitter}
+                                    </span>
+                                </span>
+                            }
+                        />
+                        <MetadataRow
+                            label="Tên file"
+                            value={
+                                <span className="font-mono text-caption">
+                                    {currentSubmission.fileName}
+                                </span>
+                            }
+                        />
+                        <MetadataRow
+                            label="Kích thước · Số trang"
+                            value={
+                                <span
+                                    className="tabular-nums"
+                                    title="API chưa trả số trang"
+                                >
+                                    {formatFileSize(
+                                        currentSubmission.sizeBytes
+                                    )}{' '}
+                                    · —
+                                </span>
+                            }
+                        />
+                        <MetadataRow
+                            label="Thời gian gửi"
+                            value={`${formatAdminDate(currentSubmission.submittedAt)} ${formatAdminTime(currentSubmission.submittedAt)}`}
+                        />
+                    </div>
+
                     <AdminDocumentEditPanel
+                        key={currentSubmission.submissionId}
+                        classification={classificationQuery.data}
                         collections={collectionsQuery.data?.items ?? []}
+                        isClassificationError={classificationQuery.isError}
+                        isClassificationLoading={classificationQuery.isLoading}
                         isTaxonomyError={
                             collectionsQuery.isError || tagsQuery.isError
                         }
                         isTaxonomyLoading={
                             collectionsQuery.isLoading || tagsQuery.isLoading
+                        }
+                        onRetryClassification={() =>
+                            void classificationQuery.refetch()
                         }
                         onRetryTaxonomy={() => {
                             void collectionsQuery.refetch();
@@ -336,47 +423,7 @@ export default function AdminDocumentReviewPage() {
                         submission={currentSubmission}
                         tags={tagsQuery.data?.items ?? []}
                     />
-                    <section className="rounded-2xl bg-surface p-5 shadow-soft">
-                        <h2 className="font-bold text-heading">Metadata</h2>
-                        <dl className="mt-2">
-                            <MetadataRow
-                                label="Tên file"
-                                value={submission.fileName}
-                            />
-                            <MetadataRow
-                                label="Định dạng"
-                                value={submission.mimeType}
-                            />
-                            <MetadataRow
-                                label="Kích thước"
-                                value={formatFileSize(submission.sizeBytes)}
-                            />
-                            <MetadataRow
-                                label="Người gửi"
-                                value={
-                                    submission.submittedBy ?? 'Không xác định'
-                                }
-                            />
-                            <MetadataRow
-                                label="Thời gian gửi"
-                                value={`${formatAdminDate(submission.submittedAt)} ${formatAdminTime(submission.submittedAt)}`}
-                            />
-                        </dl>
-                    </section>
                 </aside>
-                <div>
-                    {previewQuery.isLoading ? (
-                        <Skeleton className="h-[38rem] w-full rounded-2xl" />
-                    ) : previewQuery.isError ? (
-                        <section className="grid min-h-[38rem] place-items-center rounded-2xl bg-surface p-8 text-center shadow-soft">
-                            <p className="text-sm text-feedback-danger">
-                                Không tạo được preview URL.
-                            </p>
-                        </section>
-                    ) : (
-                        <PreviewPane preview={previewQuery.data} />
-                    )}
-                </div>
             </div>
         </div>
     );

@@ -104,7 +104,7 @@ export const AdminNotificationForm = () => {
                                 setRecipientUserId(event.target.value)
                             }
                             placeholder="UUID của người nhận"
-                            className="w-full bg-gray-50 focus:bg-white transition-colors"
+                            className="w-full bg-gray-50 text-gray-900 placeholder:text-gray-400 focus:bg-white transition-colors"
                             disabled={isPending}
                         />
                     </div>
@@ -124,7 +124,7 @@ export const AdminNotificationForm = () => {
                             value={content}
                             onChange={(event) => setContent(event.target.value)}
                             placeholder="Nhập nội dung cần gửi..."
-                            className="w-full min-h-[120px] p-3 text-sm border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 outline-none bg-gray-50 focus:bg-white transition-colors"
+                            className="w-full min-h-[120px] p-3 text-sm border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 outline-none bg-gray-50 text-gray-900 placeholder:text-gray-400 focus:bg-white transition-colors"
                             disabled={isPending}
                         />
                     </div>

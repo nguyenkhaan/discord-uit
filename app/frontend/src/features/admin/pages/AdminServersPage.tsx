@@ -60,7 +60,6 @@ export default function AdminServersPage() {
     const [deleting, setDeleting] = useState(false);
     const [reason, setReason] = useState('');
     const deletion = useAdminDeleteServerMutation();
-    const selected = servers.find((server) => server.id === selectedId);
     const filtered = useMemo(() => {
         const q = search.trim().toLocaleLowerCase('vi');
         return servers
@@ -84,6 +83,10 @@ export default function AdminServersPage() {
                       : toTimestamp(a.createdAt) - toTimestamp(b.createdAt)
             );
     }, [servers, search, status, sort]);
+    const selected =
+        filtered.find((server) => server.id === selectedId) ??
+        filtered[0] ??
+        null;
     const slice = paginate(filtered, page, 8);
     const hasRealId = Boolean(selected && UUID.test(selected.id));
     function closeDelete() {

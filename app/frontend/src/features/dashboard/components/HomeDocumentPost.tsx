@@ -10,6 +10,7 @@ import { DocumentThumb } from '@/features/documents/components/DocumentThumb';
 import { usePublicDocumentDownloadMutation } from '@/features/documents/document.hooks';
 import type { PublicDocument } from '@/features/documents/document.type';
 import { formatForumTime } from '@/features/forum/forum.utils';
+import { showToast } from '@/lib/toast';
 
 /** Tài liệu mới duyệt trong feed Trang chủ (U01). */
 export function HomeDocumentPost({ document }: { document: PublicDocument }) {
@@ -22,7 +23,7 @@ export function HomeDocumentPost({ document }: { document: PublicDocument }) {
         try {
             window.location.assign(await download.mutateAsync(document.slug));
         } catch {
-            // Nút trở lại bình thường; người dùng có thể thử lại.
+            showToast('Không thể tải tài liệu. Vui lòng thử lại.');
         }
     }
 
@@ -91,7 +92,7 @@ export function HomeDocumentPost({ document }: { document: PublicDocument }) {
                             ))}
                         </div>
                     )}
-                    <div className="mt-1 flex items-center gap-2">
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
                         <Button
                             size="sm"
                             disabled={download.isPending}

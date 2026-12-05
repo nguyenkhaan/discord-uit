@@ -9,7 +9,7 @@ export function AppShell() {
     const [creatingServer, setCreatingServer] = useState(false);
     const { pathname } = useLocation();
     return (
-        <div className="min-h-screen overflow-x-hidden bg-app">
+        <div className="min-h-screen overflow-x-clip bg-app">
             <AppHeader
                 hideOnMobile={hasOwnMobileHeader(pathname)}
                 onCreateServer={() => setCreatingServer(true)}

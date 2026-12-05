@@ -147,14 +147,8 @@ export default function AdminDocumentsPage() {
             deleteTarget.documentCount > 0 ||
             deleteTarget.classificationCount > 0;
         if (isReferenced || deleteError) {
-            if (!deleteError) {
-                setDeleteError(
-                    `Không thể xóa ${isCollection(deleteTarget) ? 'collection' : 'tag'} đang được tài liệu hoặc AI sử dụng.`
-                );
-            } else {
-                setDeleteTarget(null);
-                setDeleteError(undefined);
-            }
+            setDeleteTarget(null);
+            setDeleteError(undefined);
             return;
         }
 
@@ -196,63 +190,69 @@ export default function AdminDocumentsPage() {
 
     return (
         <>
-            <AdminPageHeader
-                title="Collections & tags"
-                description="Quản lý phân loại dùng cho tài liệu và gợi ý AI."
-                action={
-                    <div className="flex gap-2">
-                        <Button
-                            variant="secondary"
-                            onClick={() => openCreate('tag')}
-                        >
-                            <Plus
-                                size={16}
-                                strokeWidth={1.6}
-                                aria-hidden="true"
-                            />
-                            Thêm tag
-                        </Button>
-                        <Button onClick={() => openCreate('collection')}>
-                            <Plus
-                                size={16}
-                                strokeWidth={1.6}
-                                aria-hidden="true"
-                            />
-                            Thêm collection
-                        </Button>
-                    </div>
-                }
-            />
+            <div className="flex flex-col xl:h-[calc(100dvh-6.5rem)]">
+                <AdminPageHeader
+                    title="Collections & tags"
+                    description="Quản lý phân loại dùng cho tài liệu và gợi ý AI."
+                    action={
+                        <div className="flex gap-2">
+                            <Button
+                                variant="secondary"
+                                onClick={() => openCreate('tag')}
+                            >
+                                <Plus
+                                    size={16}
+                                    strokeWidth={1.6}
+                                    aria-hidden="true"
+                                />
+                                Thêm tag
+                            </Button>
+                            <Button onClick={() => openCreate('collection')}>
+                                <Plus
+                                    size={16}
+                                    strokeWidth={1.6}
+                                    aria-hidden="true"
+                                />
+                                Thêm collection
+                            </Button>
+                        </div>
+                    }
+                />
 
-            {isLoading ? (
-                <AdminTaxonomySkeleton />
-            ) : hasLoadError ? (
-                <Notice tone="neg" className="items-center justify-between">
-                    <span>Không tải được collections và tags.</span>
-                    <Button onClick={retryLoad} size="sm" variant="secondary">
-                        <RotateCcw
-                            size={14}
-                            strokeWidth={1.6}
-                            aria-hidden="true"
+                {isLoading ? (
+                    <AdminTaxonomySkeleton />
+                ) : hasLoadError ? (
+                    <Notice tone="neg" className="items-center justify-between">
+                        <span>Không tải được collections và tags.</span>
+                        <Button
+                            onClick={retryLoad}
+                            size="sm"
+                            variant="secondary"
+                        >
+                            <RotateCcw
+                                size={14}
+                                strokeWidth={1.6}
+                                aria-hidden="true"
+                            />
+                            Thử lại
+                        </Button>
+                    </Notice>
+                ) : (
+                    <div className="flex min-h-0 flex-1 flex-col gap-6 xl:flex-row xl:items-start">
+                        <AdminCollectionsCard
+                            collections={collections}
+                            tags={tags}
+                            onEdit={openEdit}
+                            onDelete={requestDelete}
                         />
-                        Thử lại
-                    </Button>
-                </Notice>
-            ) : (
-                <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
-                    <AdminCollectionsCard
-                        collections={collections}
-                        tags={tags}
-                        onEdit={openEdit}
-                        onDelete={requestDelete}
-                    />
-                    <AdminTagsCard
-                        tags={tags}
-                        onEdit={openEdit}
-                        onDelete={requestDelete}
-                    />
-                </div>
-            )}
+                        <AdminTagsCard
+                            tags={tags}
+                            onEdit={openEdit}
+                            onDelete={requestDelete}
+                        />
+                    </div>
+                )}
+            </div>
 
             <AdminTaxonomyFormModal
                 isOpen={isFormOpen}

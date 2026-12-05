@@ -16,7 +16,7 @@ const TOPIC_PATTERN = /^[\p{L}\p{N} ._+#-]+$/u;
 
 /** Chuẩn hoá chủ đề; null khi không hợp lệ */
 export function normalizeForumTopic(value: string): string | null {
-    const topic = value.trim().replace(/\s+/g, ' ').toLowerCase();
+    const topic = value.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
     if (
         !topic ||
         topic.length > MAX_FORUM_TOPIC_LENGTH ||
@@ -168,7 +168,7 @@ export function forumCommentElementId(commentId: string | undefined): string {
 
 /** Kiểu chữ cho nội dung bài, dùng chung cho trình soạn và trang đọc */
 export const FORUM_PROSE_CLASS =
-    'break-words text-body text-foreground [&_a]:text-brand [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-line [&_blockquote]:pl-4 [&_blockquote]:text-foreground-secondary [&_code]:rounded [&_code]:bg-surface-subtle [&_code]:px-1 [&_code]:font-mono [&_code]:text-sm [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-heading [&_h3]:mt-3 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-heading [&_hr]:my-4 [&_hr]:border-line [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-heading [&_pre]:p-3 [&_pre]:text-sm [&_pre]:text-on-brand [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:list-disc [&_ul]:pl-6';
+    'break-words text-body text-default [&_a]:text-accent-ink [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-line [&_blockquote]:pl-4 [&_blockquote]:text-muted [&_code]:rounded [&_code]:bg-raised [&_code]:px-1 [&_code]:font-mono [&_code]:text-sm [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-strong [&_h3]:mt-3 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-strong [&_hr]:my-4 [&_hr]:border-line [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:border [&_pre]:border-line [&_pre]:bg-sunken [&_pre]:p-3 [&_pre]:text-sm [&_pre]:text-default [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:list-disc [&_ul]:pl-6';
 
 export const EMPTY_FORUM_REACTIONS: ForumReactionSummary = {
     likeCount: 0,

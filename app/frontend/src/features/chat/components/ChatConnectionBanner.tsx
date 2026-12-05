@@ -61,8 +61,8 @@ export function ChatConnectionBanner({
             className={cn(
                 'flex items-center gap-2 border-b px-4 py-2 text-body-sm',
                 banner.tone === 'danger'
-                    ? 'border-feedback-danger-border/30 bg-danger-subtle text-feedback-danger'
-                    : 'border-line-brand bg-brand-subtle text-brand'
+                    ? 'border-neg/30 bg-neg-bg text-neg'
+                    : 'border-accent/25 bg-accent-soft text-accent-ink'
             )}
             role="status"
         >

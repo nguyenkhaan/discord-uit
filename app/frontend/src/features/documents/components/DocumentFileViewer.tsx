@@ -16,13 +16,13 @@ function viewerKind(fileName: string): ViewerKind {
 
 function ViewerMessage({ message }: { message: string }) {
     return (
-        <div className="grid h-full min-h-[24rem] place-items-center p-8 text-center">
+        <div className="grid h-full min-h-full place-items-center p-4 text-center">
             <div>
                 <FileText
                     aria-hidden="true"
-                    className="mx-auto size-12 text-placeholder"
+                    className="mx-auto size-10 text-[#5E6883]"
                 />
-                <p className="mt-4 text-sm text-foreground-secondary">
+                <p className="mt-3 text-caption leading-relaxed text-[#1B2236]">
                     {message}
                 </p>
             </div>
@@ -58,8 +58,11 @@ function PdfViewer({ file, fileName }: { file: Blob; fileName: string }) {
 
 function DocxViewer({ file }: { file: Blob }) {
     const containerRef = useRef<HTMLDivElement>(null);
-    const [failed, setFailed] = useState(false);
+    const [failedFile, setFailedFile] = useState<Blob | null>(null);
+    const failed = failedFile === file;
+
     useEffect(() => {
+        if (failed) return;
         const container = containerRef.current;
         if (!container) return;
         let active = true;
@@ -68,38 +71,46 @@ function DocxViewer({ file }: { file: Blob }) {
             breakPages: true,
             inWrapper: true,
         }).catch(() => {
-            if (active) setFailed(true);
+            if (active) setFailedFile(file);
         });
         return () => {
             active = false;
             container.replaceChildren();
         };
-    }, [file]);
+    }, [file, failed]);
+
     if (failed)
         return <ViewerMessage message="Không thể hiển thị file DOCX." />;
     return <div className="min-h-full bg-white p-3" ref={containerRef} />;
 }
 
 function TextViewer({ file }: { file: Blob }) {
-    const [content, setContent] = useState<string | null>(null);
-    const [failed, setFailed] = useState(false);
+    const [state, setState] = useState<{
+        file: Blob | null;
+        content: string | null;
+        failed: boolean;
+    }>({ file: null, content: null, failed: false });
+
     useEffect(() => {
         let active = true;
         file.text()
             .then((value) => {
-                if (active) setContent(value);
+                if (active) setState({ file, content: value, failed: false });
             })
             .catch(() => {
-                if (active) setFailed(true);
+                if (active) setState({ file, content: null, failed: true });
             });
         return () => {
             active = false;
         };
     }, [file]);
-    if (failed) return <ViewerMessage message="Không đọc được nội dung TXT." />;
+
+    const current = state.file === file ? state : null;
+    if (current?.failed)
+        return <ViewerMessage message="Không đọc được nội dung TXT." />;
     return (
         <pre className="min-h-full whitespace-pre-wrap p-6 text-left text-sm leading-6 text-[#1B2236]">
-            {content ?? ''}
+            {current?.content ?? ''}
         </pre>
     );
 }

@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/common/Skeleton';
 import { MAIN_NAV_ITEMS } from '@/components/layout/navigation';
 import { UploadPromoCard } from '@/components/layout/UploadPromoCard';
 import { useHomeOverview } from '@/features/dashboard/dashboard.hooks';
+import { buildForumTopicChips } from '@/features/forum/forum-feed.utils';
 import { usePopularForumTopics } from '@/features/forum/forum.hooks';
 import { useUnreadNotificationCount } from '@/features/notification/notification.hooks';
 import { useServerList } from '@/features/server/server.hooks';
@@ -124,29 +125,26 @@ export function AppSidebar({ onCreateServer }: { onCreateServer: () => void }) {
                     Không thể tải chủ đề.
                 </p>
             ) : (
-                (topics.data ?? [])
-                    .slice(0, 3)
-                    .filter((item) => item.topic)
-                    .map(({ topic }) => (
-                        <Link
-                            key={topic}
-                            to={`/forum?topic=${encodeURIComponent(topic!)}`}
-                            className={cn(row, 'text-body')}
+                buildForumTopicChips(topics.data ?? [], [], 3).map((topic) => (
+                    <Link
+                        key={topic}
+                        to={`/forum?topic=${encodeURIComponent(topic)}`}
+                        className={cn(row, 'text-body')}
+                    >
+                        <span
+                            aria-hidden="true"
+                            style={
+                                {
+                                    '--h': hueFromString(topic),
+                                } as CSSProperties
+                            }
+                            className="grid size-7 shrink-0 place-items-center rounded-lg bg-[hsl(var(--h)_var(--ph-s)_var(--ph-l))] font-bold text-[hsl(var(--h)_45%_var(--ph-c))]"
                         >
-                            <span
-                                aria-hidden="true"
-                                style={
-                                    {
-                                        '--h': hueFromString(topic!),
-                                    } as CSSProperties
-                                }
-                                className="grid size-7 shrink-0 place-items-center rounded-lg bg-[hsl(var(--h)_var(--ph-s)_var(--ph-l))] font-bold text-[hsl(var(--h)_45%_var(--ph-c))]"
-                            >
-                                #
-                            </span>
-                            <span className="truncate">{topic}</span>
-                        </Link>
-                    ))
+                            #
+                        </span>
+                        <span className="truncate">{topic}</span>
+                    </Link>
+                ))
             )}
             <UploadPromoCard />
         </nav>

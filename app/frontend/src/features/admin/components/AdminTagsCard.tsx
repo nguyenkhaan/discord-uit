@@ -38,9 +38,9 @@ export function AdminTagsCard({
             as="section"
             padding="none"
             aria-labelledby="admin-tags-title"
-            className="w-full min-w-0 overflow-hidden pt-4 xl:w-[460px] xl:shrink-0"
+            className="flex max-h-[65dvh] w-full min-w-0 flex-col overflow-hidden pt-4 xl:max-h-full xl:w-[460px] xl:shrink-0"
         >
-            <div className="flex items-center gap-2 px-4 pb-3">
+            <div className="flex shrink-0 items-center gap-2 px-4 pb-3">
                 <h2
                     id="admin-tags-title"
                     className="flex-1 text-section font-semibold text-strong"
@@ -72,23 +72,44 @@ export function AdminTagsCard({
                     }
                 />
             ) : (
-                <div className="overflow-x-auto">
-                    <table className="w-full min-w-[400px] border-collapse">
-                        <thead>
-                            <tr className="border-b border-line">
-                                <th scope="col" className={ADMIN_TH_CLASS}>
+                <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
+                    <table className="w-full min-w-[400px] border-separate border-spacing-0">
+                        <thead className="sticky top-0 z-10 bg-surface">
+                            <tr>
+                                <th
+                                    scope="col"
+                                    className={cn(
+                                        ADMIN_TH_CLASS,
+                                        'border-b border-line bg-surface'
+                                    )}
+                                >
                                     Tag
                                 </th>
                                 <th
                                     scope="col"
-                                    className={cn(ADMIN_TH_CLASS, 'text-right')}
+                                    className={cn(
+                                        ADMIN_TH_CLASS,
+                                        'border-b border-line bg-surface text-right'
+                                    )}
                                 >
                                     Tài liệu
                                 </th>
-                                <th scope="col" className={ADMIN_TH_CLASS}>
+                                <th
+                                    scope="col"
+                                    className={cn(
+                                        ADMIN_TH_CLASS,
+                                        'border-b border-line bg-surface'
+                                    )}
+                                >
                                     Tạo bởi
                                 </th>
-                                <th scope="col" className={ADMIN_TH_CLASS}>
+                                <th
+                                    scope="col"
+                                    className={cn(
+                                        ADMIN_TH_CLASS,
+                                        'border-b border-line bg-surface'
+                                    )}
+                                >
                                     <span className="sr-only">Thao tác</span>
                                 </th>
                             </tr>
@@ -99,12 +120,12 @@ export function AdminTagsCard({
                                 return (
                                     <tr
                                         key={tag.id}
-                                        className="border-b border-rule transition-colors last:border-b-0 hover:bg-hovered"
+                                        className="group transition-colors hover:bg-hovered"
                                     >
                                         <td
                                             className={cn(
                                                 ADMIN_TD_CLASS,
-                                                'text-strong'
+                                                'border-b border-rule text-strong group-last:border-b-0'
                                             )}
                                         >
                                             <button
@@ -122,7 +143,7 @@ export function AdminTagsCard({
                                         <td
                                             className={cn(
                                                 ADMIN_TD_CLASS,
-                                                'text-right tabular-nums',
+                                                'border-b border-rule text-right tabular-nums group-last:border-b-0',
                                                 tag.documentCount === 0 &&
                                                     'text-faint'
                                             )}
@@ -134,7 +155,7 @@ export function AdminTagsCard({
                                         <td
                                             className={cn(
                                                 ADMIN_TD_CLASS,
-                                                'text-faint'
+                                                'border-b border-rule text-faint group-last:border-b-0'
                                             )}
                                             title="API chưa trả thông tin người tạo"
                                         >
@@ -143,7 +164,7 @@ export function AdminTagsCard({
                                         <td
                                             className={cn(
                                                 ADMIN_TD_CLASS,
-                                                'w-10 text-right whitespace-nowrap'
+                                                'w-10 border-b border-rule text-right whitespace-nowrap group-last:border-b-0'
                                             )}
                                         >
                                             {unused ? (

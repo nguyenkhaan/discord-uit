@@ -70,7 +70,11 @@ export default function AdminAccountsPage() {
     const [users, setUsers] = useState<AdminUser[]>(mockUsers);
     const [role, setRole] = useState<RoleFilter>('ALL');
     const [status, setStatus] = useState<StatusFilter>('ALL');
-    const [page, setPage] = useState(1);
+    const filterKey = `${search}\n${role}\n${status}`;
+    const [pageState, setPageState] = useState({ key: '', page: 1 });
+    const page = pageState.key === filterKey ? pageState.page : 1;
+    const setPage = (next: number) =>
+        setPageState({ key: filterKey, page: next });
     const [toBan, setToBan] = useState<AdminUser | null>(null);
     const filtered = useMemo(() => {
         const q = search.trim().toLocaleLowerCase('vi');
@@ -87,7 +91,10 @@ export default function AdminAccountsPage() {
             .sort((a, b) => toTimestamp(b.joinedAt) - toTimestamp(a.joinedAt));
     }, [users, search, role, status]);
     const slice = paginate(filtered, page, PAGE_SIZE);
-    const selected = useRowSelection(slice.items.map((item) => item.id));
+    const selected = useRowSelection(
+        slice.items.map((item) => item.id),
+        filterKey
+    );
     const filtering =
         Boolean(search.trim()) || role !== 'ALL' || status !== 'ALL';
     function updateStatus(user: AdminUser, next: AdminUserStatus) {

@@ -1,5 +1,13 @@
-import { LayoutGrid, List, Upload, X } from 'lucide-react';
-import { useState } from 'react';
+import {
+    LayoutGrid,
+    List,
+    Search,
+    SlidersHorizontal,
+    Upload,
+    User,
+    X,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
@@ -23,18 +31,36 @@ import {
     usePublicCollectionsQuery,
     usePublicTagsQuery,
 } from '@/features/taxonomy/taxonomy.hooks';
+
+const SEARCH_DEBOUNCE_MS = 300;
+
 export default function DocumentsPage() {
     const [params, setParams] = useSearchParams();
     const filter = parseDocumentFilterParams(params);
     const [showFilters, setShowFilters] = useState(false);
     const [showAllCollections, setShowAllCollections] = useState(false);
+    const [debouncedSearch, setDebouncedSearch] = useState(filter.search);
     const fileType = params.get('type') ?? '';
     const sort = params.get('sort') ?? 'newest';
     const view = params.get('view') === 'list' ? 'list' : 'grid';
+
+    useEffect(() => {
+        if (!filter.search) {
+            const immediate = window.setTimeout(() => setDebouncedSearch(''), 0);
+            return () => window.clearTimeout(immediate);
+        }
+        const timer = window.setTimeout(
+            () => setDebouncedSearch(filter.search),
+            SEARCH_DEBOUNCE_MS
+        );
+        return () => window.clearTimeout(timer);
+    }, [filter.search]);
+
+    const effectiveSearch = filter.search ? debouncedSearch : '';
     const collections = usePublicCollectionsQuery();
     const tags = usePublicTagsQuery();
     const documents = usePublicDocumentsQuery({
-        query: filter.search || undefined,
+        query: effectiveSearch || undefined,
         collectionSlug:
             filter.collectionSlugs.length === 1
                 ? filter.collectionSlugs[0]
@@ -47,7 +73,7 @@ export default function DocumentsPage() {
         if (fileType) nextParams.set('type', fileType);
         if (sort !== 'newest') nextParams.set('sort', sort);
         if (view === 'list') nextParams.set('view', 'list');
-        setParams(nextParams);
+        setParams(nextParams, { replace: true });
     }
     const results = (documents.data ?? [])
         .filter(
@@ -73,15 +99,25 @@ export default function DocumentsPage() {
         const next = new URLSearchParams(params);
         if (value) next.set(key, value);
         else next.delete(key);
-        setParams(next);
+        setParams(next, { replace: true });
     }
+    const collectionItems = collections.data?.items ?? [];
     const tagItems = tags.data?.items ?? [];
-    const visibleTags = tagItems.slice(0, 3);
-    const hiddenTagCount = Math.max(0, tagItems.length - visibleTags.length);
+    const topTagSlugs = tagItems.slice(0, 3).map((tag) => tag.slug);
+    const visibleTagSlugs = [
+        ...topTagSlugs,
+        ...filter.tagSlugs.filter((slug) => !topTagSlugs.includes(slug)),
+    ];
+    const hiddenTagCount = Math.max(0, tagItems.length - topTagSlugs.length);
+    const collectionNameBySlug = new Map(
+        collectionItems.map((item) => [item.slug, item.name])
+    );
     const isAll =
         filter.collectionSlugs.length === 0 &&
         filter.tagSlugs.length === 0 &&
         !fileType;
+    const isFiltering = !isAll || Boolean(filter.search.trim());
+    const hasHiddenFilter = filter.collectionSlugs.length > 0;
 
     function toggleTag(slug: string) {
         update({
@@ -92,24 +128,57 @@ export default function DocumentsPage() {
         });
     }
 
+    function removeCollection(slug: string) {
+        update({
+            ...filter,
+            collectionSlugs: filter.collectionSlugs.filter(
+                (item) => item !== slug
+            ),
+        });
+    }
+
+    function openMobileSearch() {
+        setShowFilters(true);
+        window.requestAnimationFrame(() => {
+            const input = document.getElementById('document-filter-search');
+            input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input?.focus();
+        });
+    }
+
     const viewButton =
         'grid h-8 w-9 place-items-center text-muted transition-colors hover:text-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent aria-pressed:bg-accent aria-pressed:text-on-accent';
 
     return (
         <>
-            <header className="flex h-14 items-center justify-between border-b border-line bg-surface px-4 md:hidden">
-                <h1 className="text-[17px] font-semibold text-strong">
+            <header className="flex h-14 items-center gap-2 border-b border-line bg-surface px-4 md:hidden">
+                <h1 className="min-w-0 flex-1 truncate text-[17px] font-semibold text-strong">
                     Thư viện
                 </h1>
+                <button
+                    type="button"
+                    aria-label="Tìm kiếm tài liệu"
+                    onClick={openMobileSearch}
+                    className="grid size-8 place-items-center rounded-full border border-line text-muted hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                    <Search size={16} strokeWidth={1.6} aria-hidden="true" />
+                </button>
                 <Link
                     to="/documents/upload"
                     aria-label="Tải tài liệu lên"
                     className={buttonVariants({
                         size: 'sm',
-                        className: 'w-7 px-0',
+                        className: 'w-8 px-0',
                     })}
                 >
                     <Upload size={14} strokeWidth={1.6} aria-hidden="true" />
+                </Link>
+                <Link
+                    to="/settings"
+                    aria-label="Hồ sơ & cài đặt"
+                    className="grid size-8 place-items-center rounded-full border border-line text-muted hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                    <User size={16} strokeWidth={1.6} aria-hidden="true" />
                 </Link>
             </header>
             <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-3 py-3 md:px-8 md:py-6">
@@ -121,8 +190,10 @@ export default function DocumentsPage() {
                         <span className="text-caption text-muted">
                             {documents.isPending ? (
                                 <Skeleton className="mt-1 h-3 w-40" />
+                            ) : isFiltering ? (
+                                `${results.length} tài liệu phù hợp`
                             ) : (
-                                `${(documents.data ?? []).length} tài liệu đã được kiểm duyệt`
+                                `${results.length} tài liệu đã được kiểm duyệt`
                             )}
                         </span>
                     </div>
@@ -148,7 +219,7 @@ export default function DocumentsPage() {
                             Không thể tải bộ sưu tập.
                         </Notice>
                     ) : (
-                        (collections.data?.items ?? [])
+                        collectionItems
                             .slice(0, showAllCollections ? undefined : 5)
                             .map((collection) => (
                                 <CollectionCard
@@ -158,7 +229,7 @@ export default function DocumentsPage() {
                             ))
                     )}
                 </div>
-                {(collections.data?.items.length ?? 0) > 5 && (
+                {collectionItems.length > 5 && (
                     <button
                         type="button"
                         onClick={() =>
@@ -199,7 +270,7 @@ export default function DocumentsPage() {
                             });
                             if (sort !== 'newest') next.set('sort', sort);
                             if (view === 'list') next.set('view', 'list');
-                            setParams(next);
+                            setParams(next, { replace: true });
                         }}
                     >
                         Tất cả
@@ -219,25 +290,48 @@ export default function DocumentsPage() {
                         aria-hidden="true"
                         className="mx-1 h-5 w-px bg-line"
                     />
-                    {visibleTags.map((tag) => (
+                    {filter.collectionSlugs.map((slug) => (
                         <Chip
-                            key={tag.slug}
-                            selected={filter.tagSlugs.includes(tag.slug)}
-                            onClick={() => toggleTag(tag.slug)}
+                            key={`col-${slug}`}
+                            selected
+                            onClick={() => removeCollection(slug)}
                         >
-                            #{tag.slug}
+                            {collectionNameBySlug.get(slug) ?? slug}
+                            <X size={12} strokeWidth={1.8} aria-hidden="true" />
                         </Chip>
                     ))}
-                    {hiddenTagCount > 0 && (
+                    {visibleTagSlugs.map((slug) => (
                         <Chip
-                            selected={showFilters}
-                            aria-expanded={showFilters}
-                            aria-label={`Thêm ${hiddenTagCount} bộ lọc`}
-                            onClick={() => setShowFilters(!showFilters)}
+                            key={slug}
+                            selected={filter.tagSlugs.includes(slug)}
+                            onClick={() => toggleTag(slug)}
                         >
-                            +{hiddenTagCount}
+                            #{slug}
                         </Chip>
-                    )}
+                    ))}
+                    <Chip
+                        selected={showFilters || hasHiddenFilter}
+                        aria-expanded={showFilters}
+                        aria-label={
+                            hiddenTagCount > 0
+                                ? `Thêm ${hiddenTagCount} bộ lọc`
+                                : 'Mở bộ lọc nâng cao'
+                        }
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        {hiddenTagCount > 0 ? (
+                            `+${hiddenTagCount}`
+                        ) : (
+                            <>
+                                <SlidersHorizontal
+                                    size={12}
+                                    strokeWidth={1.6}
+                                    aria-hidden="true"
+                                />
+                                Bộ lọc
+                            </>
+                        )}
+                    </Chip>
                     <div className="ml-auto flex items-center gap-2">
                         <SelectBox
                             aria-label="Sắp xếp tài liệu"

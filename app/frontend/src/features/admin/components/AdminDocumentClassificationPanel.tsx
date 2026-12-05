@@ -1,11 +1,4 @@
-import {
-    AlertTriangle,
-    Brain,
-    LoaderCircle,
-    Play,
-    RefreshCw,
-    Square,
-} from 'lucide-react';
+import { LoaderCircle, Play, RefreshCw, Sparkles, Square } from 'lucide-react';
 
 import { Button } from '@/components/common/Button';
 import { Skeleton } from '@/components/common/Skeleton';
@@ -24,37 +17,41 @@ import type {
     MediaStatus,
 } from '@/features/documents/document.type';
 import { showToast } from '@/lib/toast';
+import { cn } from '@/lib/utils';
 
-function SuggestionList({
+/** Tên hiển thị của gợi ý theo slug; thiếu tên thì dùng chính slug. */
+export type SuggestionLabeller = (slug: string) => string;
+
+function SuggestionRow({
     label,
     suggestions,
+    format,
+    emptyLabel = '—',
 }: {
     label: string;
     suggestions: ClassificationSuggestion[];
+    format: SuggestionLabeller;
+    emptyLabel?: string;
 }) {
+    const [top] = suggestions;
     return (
-        <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
-                {label}
-            </h3>
-            {suggestions.length === 0 ? (
-                <p className="mt-2 text-sm text-muted">Chưa có gợi ý.</p>
-            ) : (
-                <ul className="mt-2 space-y-2">
-                    {suggestions.map((suggestion) => (
-                        <li
-                            className="flex items-center justify-between gap-3 text-sm"
-                            key={suggestion.slug}
-                        >
-                            <span className="min-w-0 break-all text-foreground">
-                                {suggestion.slug}
-                            </span>
-                            <span className="shrink-0 tabular-nums text-muted">
-                                {Math.round(suggestion.confidence * 100)}%
-                            </span>
-                        </li>
-                    ))}
-                </ul>
+        <div className="flex items-center gap-2 text-caption">
+            <span className="w-[76px] shrink-0 text-faint">{label}</span>
+            <span
+                className={cn(
+                    'min-w-0 flex-1 truncate',
+                    top ? 'text-strong' : 'text-faint'
+                )}
+                title={suggestions.map((item) => format(item.slug)).join(' ')}
+            >
+                {suggestions.length === 0
+                    ? emptyLabel
+                    : suggestions.map((item) => format(item.slug)).join(' ')}
+            </span>
+            {top && (
+                <span className="shrink-0 text-faint tabular-nums">
+                    {Math.round(top.confidence * 100)}%
+                </span>
             )}
         </div>
     );
@@ -85,18 +82,20 @@ function ClassificationActionButton({
                             showToast('Không thể dừng tác vụ phân loại.'),
                     })
                 }
-                size="md"
+                size="sm"
                 variant="danger"
             >
                 {cancelMutation.isPending ? (
                     <LoaderCircle
                         aria-hidden="true"
-                        className="size-4 animate-spin motion-reduce:animate-none"
+                        className="animate-spin motion-reduce:animate-none"
+                        size={14}
+                        strokeWidth={1.6}
                     />
                 ) : (
-                    <Square aria-hidden="true" className="size-3.5" />
+                    <Square aria-hidden="true" size={12} strokeWidth={1.6} />
                 )}
-                {cancelMutation.isPending ? 'Đang dừng...' : 'Dừng'}
+                {cancelMutation.isPending ? 'Đang dừng…' : 'Dừng'}
             </Button>
         );
     }
@@ -114,19 +113,21 @@ function ClassificationActionButton({
                         ),
                 })
             }
-            size="md"
-            variant="primary"
+            size="sm"
+            variant="secondary"
         >
             {triggerMutation.isPending ? (
                 <LoaderCircle
                     aria-hidden="true"
-                    className="size-4 animate-spin motion-reduce:animate-none"
+                    className="animate-spin motion-reduce:animate-none"
+                    size={14}
+                    strokeWidth={1.6}
                 />
             ) : (
-                <StartIcon aria-hidden="true" className="size-4" />
+                <StartIcon aria-hidden="true" size={14} strokeWidth={1.6} />
             )}
             {triggerMutation.isPending
-                ? 'Đang bắt đầu...'
+                ? 'Đang bắt đầu…'
                 : hasPreviousRun
                   ? 'Phân loại lại'
                   : 'Phân loại'}
@@ -134,6 +135,7 @@ function ClassificationActionButton({
     );
 }
 
+/** Thẻ "Gợi ý phân loại" của M06: kết quả AI và nút áp dụng vào phân loại cuối cùng. */
 export function AdminDocumentClassificationPanel({
     submissionId,
     mediaStatus,
@@ -141,6 +143,9 @@ export function AdminDocumentClassificationPanel({
     isLoading,
     isError,
     onRetryLoad,
+    onApply,
+    formatCollection,
+    formatTag,
 }: {
     submissionId: string;
     mediaStatus: MediaStatus;
@@ -148,17 +153,21 @@ export function AdminDocumentClassificationPanel({
     isLoading: boolean;
     isError: boolean;
     onRetryLoad: () => void;
+    /** Ghi gợi ý vào form phân loại cuối cùng; không có nghĩa là chưa thể áp dụng. */
+    onApply?: () => void;
+    formatCollection: SuggestionLabeller;
+    formatTag: SuggestionLabeller;
 }) {
     if (isLoading) {
         return (
             <section
-                aria-label="Đề xuất phân loại AI"
-                className="space-y-4 rounded-2xl border border-line-subtle bg-surface p-5"
+                aria-label="Gợi ý phân loại"
+                className="rounded-lg border border-line bg-raised px-3.5 py-3"
+                role="status"
             >
-                <Skeleton className="h-5 w-40" />
-                <Skeleton className="h-8 w-36" />
-                <Skeleton className="h-20 w-full" />
-                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="mt-2.5 h-3.5 w-full" />
+                <Skeleton className="mt-2 h-3.5 w-4/5" />
             </section>
         );
     }
@@ -166,141 +175,111 @@ export function AdminDocumentClassificationPanel({
     if (!classification) {
         return (
             <section
-                aria-label="Đề xuất phân loại AI"
-                className="rounded-2xl border border-line-subtle bg-surface p-5"
+                aria-label="Gợi ý phân loại"
+                className="flex items-center gap-2 rounded-lg border border-line bg-raised px-3.5 py-3"
             >
-                <h2 className="font-bold text-heading">Đề xuất phân loại AI</h2>
-                <p className="mt-3 text-sm text-feedback-danger" role="alert">
+                <p className="flex-1 text-caption text-neg" role="alert">
                     Không tải được trạng thái phân loại.
                 </p>
-                <Button
-                    className="mt-4"
-                    onClick={onRetryLoad}
-                    size="md"
-                    variant="secondary"
-                >
-                    Thử tải lại
+                <Button onClick={onRetryLoad} size="sm" variant="secondary">
+                    Thử lại
                 </Button>
             </section>
         );
     }
 
-    const isClassificationInProgress =
+    const isInProgress =
         classification.status === 'QUEUED' ||
         classification.status === 'RUNNING';
     const isFileReady = mediaStatus === 'READY';
+    const hasSuggestions =
+        classification.collectionSuggestions.length > 0 ||
+        classification.tagSuggestions.length > 0;
+    const hasFailed =
+        classification.status === 'FAILED' ||
+        classification.status === 'DEAD_LETTER';
 
     return (
-        <section className="rounded-2xl border border-line-subtle bg-surface p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                    <Brain
-                        aria-hidden="true"
-                        className="mt-0.5 size-5 shrink-0 text-brand"
-                    />
-                    <div>
-                        <h2 className="font-bold text-heading">
-                            Đề xuất phân loại AI
-                        </h2>
-                    </div>
-                </div>
-                <div className="flex flex-wrap items-center justify-end gap-2">
+        <section
+            aria-labelledby={`classification-${submissionId}`}
+            className="flex flex-col gap-2 rounded-lg border border-line bg-raised px-3.5 py-3"
+        >
+            <div className="flex items-center gap-1.5">
+                <Sparkles
+                    aria-hidden="true"
+                    className="shrink-0 text-accent-ink"
+                    size={14}
+                    strokeWidth={1.6}
+                />
+                <h2
+                    className="flex-1 text-label font-semibold text-strong"
+                    id={`classification-${submissionId}`}
+                >
+                    Gợi ý phân loại
+                </h2>
+                {onApply && hasSuggestions && (
+                    <Button onClick={onApply} size="sm" variant="secondary">
+                        Áp dụng
+                    </Button>
+                )}
+            </div>
+
+            <SuggestionRow
+                format={formatCollection}
+                label="Collection"
+                suggestions={classification.collectionSuggestions}
+            />
+            <SuggestionRow
+                format={formatTag}
+                label="Tags"
+                suggestions={classification.tagSuggestions}
+            />
+
+            {(!hasSuggestions || isInProgress || hasFailed || isError) && (
+                <div className="flex flex-wrap items-center gap-2 border-t border-rule pt-2">
                     <AdminBadge
-                        tone={getClassificationStatusTone(classification.status)}
-                        withDot={!isClassificationInProgress}
+                        tone={getClassificationStatusTone(
+                            classification.status
+                        )}
+                        withDot={!isInProgress}
                     >
-                        {isClassificationInProgress && (
+                        {isInProgress && (
                             <LoaderCircle
                                 aria-hidden="true"
-                                className="size-3.5 animate-spin motion-reduce:animate-none"
+                                className="animate-spin motion-reduce:animate-none"
+                                size={12}
+                                strokeWidth={1.6}
                             />
                         )}
                         {getClassificationStatusLabel(classification.status)}
                     </AdminBadge>
+                    {hasFailed && (
+                        <p className="min-w-0 flex-1 text-caption text-neg">
+                            {classification.failureMessage ??
+                                'Không thể xử lý tài liệu.'}
+                        </p>
+                    )}
+                    {!isFileReady && !isInProgress && (
+                        <p className="min-w-0 flex-1 text-caption text-faint">
+                            File chưa qua kiểm tra nên chưa thể phân loại.
+                        </p>
+                    )}
+                    {isError && (
+                        <p
+                            className="min-w-0 flex-1 text-caption text-neg"
+                            role="alert"
+                        >
+                            Không làm mới được trạng thái phân loại.
+                        </p>
+                    )}
                     <ClassificationActionButton
                         canStart={isFileReady}
                         hasPreviousRun={classification.status !== null}
-                        isInProgress={isClassificationInProgress}
+                        isInProgress={isInProgress}
                         submissionId={submissionId}
                     />
                 </div>
-            </div>
-
-            {!isFileReady && !isClassificationInProgress && (
-                <p className="mt-3 text-sm text-foreground-secondary">
-                    File chưa qua kiểm tra nên chưa thể phân loại.
-                </p>
             )}
-
-            {classification.status === 'CANCELLED' && (
-                <p className="mt-3 text-sm text-foreground-secondary">
-                    Tác vụ phân loại đã được dừng. Bấm “Phân loại lại” để chạy
-                    lại.
-                </p>
-            )}
-
-            {isError && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-feedback-danger/30 bg-feedback-danger/5 px-3 py-2">
-                    <p className="text-sm text-feedback-danger" role="alert">
-                        Không làm mới được trạng thái phân loại.
-                    </p>
-                    <Button
-                        onClick={onRetryLoad}
-                        size="md"
-                        variant="secondary"
-                    >
-                        Thử tải lại
-                    </Button>
-                </div>
-            )}
-
-            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line-subtle py-3 text-sm">
-                <div>
-                    <dt className="text-xs text-muted">Model</dt>
-                    <dd className="mt-1 break-all font-medium text-foreground">
-                        {classification.modelId ?? '—'}
-                    </dd>
-                </div>
-                <div>
-                    <dt className="text-xs text-muted">Lượt xử lý</dt>
-                    <dd className="mt-1 font-medium tabular-nums text-foreground">
-                        {classification.attemptCount}
-                    </dd>
-                </div>
-            </dl>
-
-            {(classification.status === 'FAILED' ||
-                classification.status === 'DEAD_LETTER') && (
-                <div className="mt-4 rounded-lg border border-feedback-danger/30 bg-feedback-danger/5 p-3">
-                    <div className="flex items-start gap-2 text-sm text-feedback-danger">
-                        <AlertTriangle
-                            aria-hidden="true"
-                            className="mt-0.5 size-4 shrink-0"
-                        />
-                        <div>
-                            <p className="font-semibold">
-                                {classification.failureCode ?? 'CLASSIFICATION_FAILED'}
-                            </p>
-                            <p className="mt-1 leading-5">
-                                {classification.failureMessage ??
-                                    'Không thể xử lý tài liệu.'}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <SuggestionList
-                    label="Collections được gợi ý"
-                    suggestions={classification.collectionSuggestions}
-                />
-                <SuggestionList
-                    label="Tags được gợi ý"
-                    suggestions={classification.tagSuggestions}
-                />
-            </div>
-
         </section>
     );
 }

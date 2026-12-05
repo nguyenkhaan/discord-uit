@@ -10,9 +10,12 @@ import { ForumFeedAside } from '@/features/forum/components/ForumFeedAside';
 import { ForumListStates } from '@/features/forum/components/ForumListStates';
 import { ForumPostCard } from '@/features/forum/components/ForumPostCard';
 import {
+    buildForumTopicChips,
     filterForumFeedPosts,
     forumFeedTabSort,
     parseForumFeedTab,
+    parseForumTopicParams,
+    toggleForumTopic,
     type ForumFeedTab,
 } from '@/features/forum/forum-feed.utils';
 import {
@@ -20,7 +23,6 @@ import {
     usePopularForumTopics,
 } from '@/features/forum/forum.hooks';
 import type { ForumPostFilter } from '@/features/forum/forum.type';
-import { normalizeForumTopic } from '@/features/forum/forum.utils';
 
 const MAX_TOPIC_CHIPS = 6;
 
@@ -39,11 +41,7 @@ export default function ForumFeedPage() {
     const tab = parseForumFeedTab(searchParams.get('tab'));
     const topicsKey = searchParams.getAll('topic').join('\n');
     const topics = useMemo(
-        () =>
-            topicsKey
-                .split('\n')
-                .map(normalizeForumTopic)
-                .filter((topic): topic is string => topic !== null),
+        () => parseForumTopicParams(topicsKey ? topicsKey.split('\n') : []),
         [topicsKey]
     );
     const filter = useMemo<ForumPostFilter>(
@@ -73,11 +71,7 @@ export default function ForumFeedPage() {
     }
 
     function toggleTopic(topic: string) {
-        setTopics(
-            topics.includes(topic)
-                ? topics.filter((item) => item !== topic)
-                : [...topics, topic]
-        );
+        setTopics(toggleForumTopic(topics, topic));
     }
 
     function setTab(next: ForumFeedTab) {
@@ -88,13 +82,11 @@ export default function ForumFeedPage() {
     }
 
     const popular = usePopularForumTopics();
-    const chipTopics = useMemo(() => {
-        const names = (popular.data ?? [])
-            .map((item) => item.topic)
-            .filter((topic): topic is string => Boolean(topic))
-            .slice(0, MAX_TOPIC_CHIPS);
-        return [...names, ...topics.filter((topic) => !names.includes(topic))];
-    }, [popular.data, topics]);
+    const chipTopics = useMemo(
+        () =>
+            buildForumTopicChips(popular.data ?? [], topics, MAX_TOPIC_CHIPS),
+        [popular.data, topics]
+    );
 
     const feed = useForumFeed(filter);
     const posts = filterForumFeedPosts(

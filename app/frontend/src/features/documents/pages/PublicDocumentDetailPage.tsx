@@ -5,8 +5,9 @@ import {
     FileText,
     Flag,
     Maximize,
+    Minimize,
 } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -242,6 +243,27 @@ export default function PublicDocumentDetailPage() {
     const download = usePublicDocumentDownloadMutation();
     const collection = usePublicCollectionQuery(query.data?.collectionSlugs[0]);
     const viewerRef = useRef<HTMLDivElement>(null);
+    const [isFullscreen, setIsFullscreen] = useState(false);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const onChange = () =>
+            setIsFullscreen(
+                window.document.fullscreenElement === viewerRef.current
+            );
+        window.document.addEventListener('fullscreenchange', onChange);
+        return () =>
+            window.document.removeEventListener('fullscreenchange', onChange);
+    }, []);
+
+    function toggleFullscreen() {
+        if (typeof window === 'undefined') return;
+        if (window.document.fullscreenElement) {
+            void window.document.exitFullscreen?.();
+        } else {
+            void viewerRef.current?.requestFullscreen?.();
+        }
+    }
     async function downloadDocument() {
         if (!slug || download.isPending) return;
         try {
@@ -342,17 +364,28 @@ export default function PublicDocumentDetailPage() {
                     <Button
                         size="icon"
                         variant="secondary"
-                        aria-label="Xem toàn màn hình"
-                        onClick={() =>
-                            void viewerRef.current?.requestFullscreen?.()
+                        aria-label={
+                            isFullscreen
+                                ? 'Thoát toàn màn hình'
+                                : 'Xem toàn màn hình'
                         }
+                        aria-pressed={isFullscreen}
+                        onClick={toggleFullscreen}
                         className="h-7 w-7"
                     >
-                        <Maximize
-                            size={14}
-                            strokeWidth={1.6}
-                            aria-hidden="true"
-                        />
+                        {isFullscreen ? (
+                            <Minimize
+                                size={14}
+                                strokeWidth={1.6}
+                                aria-hidden="true"
+                            />
+                        ) : (
+                            <Maximize
+                                size={14}
+                                strokeWidth={1.6}
+                                aria-hidden="true"
+                            />
+                        )}
                     </Button>
                 </div>
                 <div className="min-h-0 flex-1 overflow-auto bg-sunken p-4 md:p-7">

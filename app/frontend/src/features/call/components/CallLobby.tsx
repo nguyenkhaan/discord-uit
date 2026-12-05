@@ -52,8 +52,13 @@ function usePreviewStream(
     enabled: boolean,
     deviceId: string | null
 ) {
-    const [stream, setStream] = useState<MediaStream | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const requestKey = `${kind}:${enabled ? '1' : '0'}:${deviceId ?? ''}`;
+    const [state, setState] = useState<{
+        key: string;
+        stream: MediaStream | null;
+        error: string | null;
+    }>({ key: '', stream: null, error: null });
+
     useEffect(() => {
         if (!enabled) return;
         let cancelled = false;
@@ -71,23 +76,30 @@ function usePreviewStream(
                     return;
                 }
                 acquired = result;
-                setStream(result);
-                setError(null);
+                setState({ key: requestKey, stream: result, error: null });
             })
             .catch(() => {
-                if (!cancelled)
-                    setError(
-                        kind === 'video'
-                            ? 'Không truy cập được camera. Hãy cấp quyền cho trình duyệt.'
-                            : 'Không truy cập được microphone. Hãy cấp quyền cho trình duyệt.'
-                    );
+                if (!cancelled) {
+                    setState({
+                        key: requestKey,
+                        stream: null,
+                        error:
+                            kind === 'video'
+                                ? 'Không truy cập được camera. Hãy cấp quyền cho trình duyệt.'
+                                : 'Không truy cập được microphone. Hãy cấp quyền cho trình duyệt.',
+                    });
+                }
             });
         return () => {
             cancelled = true;
             acquired?.getTracks().forEach((track) => track.stop());
         };
-    }, [kind, enabled, deviceId]);
-    return { stream: enabled ? stream : null, error: enabled ? error : null };
+    }, [kind, enabled, deviceId, requestKey]);
+
+    if (!enabled || state.key !== requestKey) {
+        return { stream: null, error: null };
+    }
+    return { stream: state.stream, error: state.error };
 }
 
 export function CallLobby({
@@ -233,15 +245,26 @@ export function CallLobby({
                                 <VideoOff className="size-5" />
                             )}
                         </button>
-                        <span
-                            title="Chọn thiết bị ở bên cạnh"
+                        <button
+                            type="button"
+                            aria-label="Cài đặt thiết bị"
+                            title="Cài đặt thiết bị"
+                            onClick={() => {
+                                const target =
+                                    document.getElementById('call-microphone');
+                                target?.scrollIntoView({
+                                    behavior: 'smooth',
+                                    block: 'center',
+                                });
+                                target?.focus();
+                            }}
                             className={cn(
                                 CONTROL_CLASS,
-                                'bg-stage-control text-stage-ink'
+                                'cursor-pointer bg-stage-control text-stage-ink hover:bg-stage-control-hover'
                             )}
                         >
                             <Settings2 className="size-5" aria-hidden="true" />
-                        </span>
+                        </button>
                     </div>
                 </div>
                 <div className="flex w-full flex-col gap-4 lg:w-[360px] lg:shrink-0">

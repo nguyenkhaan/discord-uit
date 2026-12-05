@@ -38,6 +38,10 @@ it('shows login heading, accessible labels and auth links', () => {
 it('shows design headings and sign in links on the remaining pages', () => {
     assert.match(render(<RegisterPage />), /Tạo tài khoản<\/h1>/);
     assert.match(render(<RegisterPage />), /href="\/login"/);
-    assert.match(render(<ForgotPasswordPage />), /Quên mật khẩu<\/h1>/);
-    assert.match(render(<ResetPasswordPage />), /Đặt mật khẩu mới<\/h1>/);
+    const forgotHtml = render(<ForgotPasswordPage />);
+    assert.match(forgotHtml, /Quên mật khẩu<\/h1>/);
+    assert.doesNotMatch(forgotHtml, /Liên kết có hiệu lực 30 phút/);
+    const resetHtml = render(<ResetPasswordPage />);
+    assert.match(resetHtml, /Đặt mật khẩu mới<\/h1>/);
+    assert.doesNotMatch(resetHtml, /Biến thể: liên kết đã hết hạn/);
 });

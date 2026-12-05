@@ -53,6 +53,9 @@ export function AdminTaxonomyFormModal({
     const [values, setValues] = useState<TaxonomyFormValues>(() =>
         getInitialValues(kind, item)
     );
+    const [keywordsText, setKeywordsText] = useState(() =>
+        getInitialValues(kind, item).keywords.join(', ')
+    );
     const [errors, setErrors] = useState<FieldErrors>({});
     const [formError, setFormError] = useState<string>();
     const [isSaving, setIsSaving] = useState(false);
@@ -101,7 +104,8 @@ export function AdminTaxonomyFormModal({
                 slug: values.slug.trim(),
                 description: values.description.trim(),
                 keywords: isCollection
-                    ? values.keywords
+                    ? keywordsText
+                          .split(',')
                           .map((keyword) => keyword.trim())
                           .filter(Boolean)
                     : [],
@@ -301,13 +305,10 @@ export function AdminTaxonomyFormModal({
                         <Input
                             id={`${formId}-keywords`}
                             onChange={(event) =>
-                                setValues((current) => ({
-                                    ...current,
-                                    keywords: event.target.value.split(','),
-                                }))
+                                setKeywordsText(event.target.value)
                             }
                             placeholder="AI, LLM, RAG"
-                            value={values.keywords.join(', ')}
+                            value={keywordsText}
                         />
                         <p className="text-caption text-faint">
                             Ngăn cách các từ khóa bằng dấu phẩy.

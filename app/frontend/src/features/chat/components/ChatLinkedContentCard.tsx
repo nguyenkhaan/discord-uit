@@ -40,7 +40,7 @@ export function ChatLinkedContentCard({ content }: ChatLinkedContentCardProps) {
             )}
             to={path}
         >
-            <span className="flex items-center gap-1.5 text-caption font-medium text-brand">
+            <span className="flex items-center gap-1.5 text-caption font-medium text-accent-ink">
                 <Icon aria-hidden="true" className="size-3.5" />
                 {kind}
             </span>

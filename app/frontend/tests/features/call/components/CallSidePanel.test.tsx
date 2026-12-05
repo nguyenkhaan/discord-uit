@@ -17,6 +17,7 @@ test('shows chat and participant tabs and hides mute action without permission',
         />
     );
     assert.equal((html.match(/role="tab"/g) ?? []).length, 2);
+    assert.equal((html.match(/role="tabpanel"/g) ?? []).length, 2);
     assert.match(html, /Người tham gia · 1/);
     assert.match(html, /Chat server/);
     assert.doesNotMatch(html, /Tắt mic/);

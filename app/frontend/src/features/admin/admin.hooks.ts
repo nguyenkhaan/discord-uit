@@ -1,10 +1,16 @@
 import { useState } from 'react';
 
-/** Quản lý các dòng đang được chọn trong bảng admin (giữ lựa chọn khi chuyển trang) */
-export function useRowSelection(pageIds: string[]) {
-    const [selectedIds, setSelectedIds] = useState<Set<string>>(
-        () => new Set()
-    );
+const EMPTY_SELECTION = new Set<string>();
+
+/** Quản lý các dòng đang được chọn trong bảng admin (giữ lựa chọn khi chuyển trang, tự xoá khi đổi bộ lọc) */
+export function useRowSelection(pageIds: string[], scopeKey = '') {
+    const [selection, setSelection] = useState<{
+        key: string;
+        ids: Set<string>;
+    }>(() => ({ key: scopeKey, ids: new Set() }));
+
+    const selectedIds =
+        selection.key === scopeKey ? selection.ids : EMPTY_SELECTION;
 
     const isAllPageSelected =
         pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
@@ -12,26 +18,30 @@ export function useRowSelection(pageIds: string[]) {
         !isAllPageSelected && pageIds.some((id) => selectedIds.has(id));
 
     function toggle(id: string) {
-        setSelectedIds((previous) => {
-            const next = new Set(previous);
+        setSelection((previous) => {
+            const base =
+                previous.key === scopeKey ? previous.ids : EMPTY_SELECTION;
+            const next = new Set(base);
             if (next.has(id)) next.delete(id);
             else next.add(id);
-            return next;
+            return { key: scopeKey, ids: next };
         });
     }
 
     function togglePage() {
-        setSelectedIds((previous) => {
-            const next = new Set(previous);
+        setSelection((previous) => {
+            const base =
+                previous.key === scopeKey ? previous.ids : EMPTY_SELECTION;
+            const next = new Set(base);
             pageIds.forEach((id) =>
                 isAllPageSelected ? next.delete(id) : next.add(id)
             );
-            return next;
+            return { key: scopeKey, ids: next };
         });
     }
 
     function clear() {
-        setSelectedIds(new Set());
+        setSelection({ key: scopeKey, ids: new Set() });
     }
 
     return {

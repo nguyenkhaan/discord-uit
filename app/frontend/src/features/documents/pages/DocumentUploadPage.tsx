@@ -11,6 +11,7 @@ import { DocumentUploadPreview } from '@/features/documents/components/DocumentU
 import { DocumentUploadSteps } from '@/features/documents/components/DocumentUploadSteps';
 import { useUploadDocumentMutation } from '@/features/documents/document.hooks';
 import { validateDocumentFile } from '@/features/documents/document.service';
+import { getApiErrorMessage } from '@/lib/api-error';
 import { showToast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +23,7 @@ export default function DocumentUploadPage() {
     const [description, setDescription] = useState('');
     const [file, setFile] = useState<File | null>(null);
     const [inputKey, setInputKey] = useState(0);
+    const [fileError, setFileError] = useState('');
     const [error, setError] = useState('');
     const [progress, setProgress] = useState(0);
     const [dragging, setDragging] = useState(false);
@@ -30,16 +32,18 @@ export default function DocumentUploadPage() {
     );
 
     function selectFile(next: File | undefined) {
+        setFileError('');
         setError('');
+        setProgress(0);
         if (!next) {
             setFile(null);
             return;
         }
-        const fileError = validateDocumentFile(next);
-        if (fileError) {
+        const validationError = validateDocumentFile(next);
+        if (validationError) {
             setFile(null);
             setInputKey((value) => value + 1);
-            setError(fileError);
+            setFileError(validationError);
             return;
         }
         setFile(next);
@@ -53,20 +57,36 @@ export default function DocumentUploadPage() {
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        setFileError('');
         setError('');
         if (!file) {
-            setError('Vui lòng chọn tệp tài liệu.');
+            setFileError('Vui lòng chọn tệp tài liệu.');
             return;
         }
+        const trimmedTitle = title.trim();
+        if (!trimmedTitle) {
+            setError('Vui lòng nhập tiêu đề tài liệu.');
+            return;
+        }
+        setProgress(0);
         try {
-            await upload.mutateAsync({ title, description, file });
+            await upload.mutateAsync({
+                title: trimmedTitle,
+                description: description.trim(),
+                file,
+            });
             showToast('Tài liệu đã được gửi và đang chờ duyệt.');
             navigate('/home');
         } catch (uploadError) {
             setError(
-                uploadError instanceof Error
-                    ? uploadError.message
-                    : 'Không thể gửi tài liệu.'
+                getApiErrorMessage(
+                    uploadError,
+                    {
+                        400: 'Thông tin hoặc tệp tài liệu không hợp lệ. Vui lòng kiểm tra lại.',
+                        413: 'Tệp vượt quá dung lượng cho phép.',
+                    },
+                    'Không thể gửi tài liệu. Vui lòng thử lại.'
+                )
             );
         }
     }
@@ -141,6 +161,7 @@ export default function DocumentUploadPage() {
                                 className="sr-only"
                             />
                         </label>
+                        {fileError && <Notice tone="neg">{fileError}</Notice>}
                     </div>
 
                     <Card
