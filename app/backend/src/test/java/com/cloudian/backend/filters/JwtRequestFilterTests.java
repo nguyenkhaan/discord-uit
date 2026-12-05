@@ -153,6 +153,39 @@ class JwtRequestFilterTests {
         verify(chain, never()).doFilter(request, response);
     }
 
+    @Test
+    void skipsPublicAuthEndpointsEvenWhenStaleAccessTokenCookieIsPresent() throws Exception {
+        AccessTokenRevocationService revocationService = mock(AccessTokenRevocationService.class);
+        AuthenticationCookieService cookieService = mock(AuthenticationCookieService.class);
+        FilterChain chain = mock(FilterChain.class);
+        JwtRequestFilter filter = new JwtRequestFilter(
+                mock(JwtUtil.class),
+                mock(CustomUserDetailsService.class),
+                revocationService,
+                mock(RefreshSessionRepository.class),
+                cookieService);
+
+        for (String path : new String[] {
+                "/auth/login",
+                "/auth/forgot-password",
+                "/auth/reset-password",
+                "/auth/refresh",
+                "/auth/register"
+        }) {
+            MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api" + path);
+            request.setServletPath(path);
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            when(cookieService.accessToken(request)).thenReturn(java.util.Optional.of("revoked-cookie-token"));
+
+            filter.doFilter(request, response, chain);
+
+            assertThat(response.getStatus()).isEqualTo(200);
+            verify(chain).doFilter(request, response);
+        }
+
+        verify(revocationService, never()).isRevoked(anyString());
+    }
+
     private CustomUserDetails userDetails(UUID userId) {
         UserAccount user = new UserAccount();
         user.setId(userId);
