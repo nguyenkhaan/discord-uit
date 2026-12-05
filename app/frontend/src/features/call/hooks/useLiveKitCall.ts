@@ -63,6 +63,9 @@ export interface UseLiveKitCallOptions {
     /** Device state chosen on the pre-join screen. */
     microphone: boolean;
     camera: boolean;
+    microphoneDeviceId?: string | null;
+    cameraDeviceId?: string | null;
+    speakerDeviceId?: string | null;
 }
 
 /** True when LiveKit currently lets this participant publish a screen share. */
@@ -131,14 +134,39 @@ function isPickerCancelled(error: unknown): boolean {
 
 export function useLiveKitCall(
     serverId: string,
-    { enabled, microphone, camera }: UseLiveKitCallOptions
+    {
+        enabled,
+        microphone,
+        camera,
+        microphoneDeviceId,
+        cameraDeviceId,
+        speakerDeviceId,
+    }: UseLiveKitCallOptions
 ): UseLiveKitCallResult {
     const roomRef = useRef<Room | null>(null);
     // Read device choices once at connect time without re-running the effect.
-    const initialDevicesRef = useRef({ microphone, camera });
+    const initialDevicesRef = useRef({
+        microphone,
+        camera,
+        microphoneDeviceId,
+        cameraDeviceId,
+        speakerDeviceId,
+    });
     useEffect(() => {
-        initialDevicesRef.current = { microphone, camera };
-    }, [microphone, camera]);
+        initialDevicesRef.current = {
+            microphone,
+            camera,
+            microphoneDeviceId,
+            cameraDeviceId,
+            speakerDeviceId,
+        };
+    }, [
+        microphone,
+        camera,
+        microphoneDeviceId,
+        cameraDeviceId,
+        speakerDeviceId,
+    ]);
     const selfMicChangeRef = useRef(false);
     const screenShareBusyRef = useRef(false);
     const [room, setRoom] = useState<Room | null>(null);
@@ -177,6 +205,23 @@ export function useLiveKitCall(
                 const nextRoom = new Room({
                     adaptiveStream: true,
                     dynacast: true,
+                    audioCaptureDefaults: initialDevicesRef.current
+                        .microphoneDeviceId
+                        ? {
+                              deviceId:
+                                  initialDevicesRef.current.microphoneDeviceId,
+                          }
+                        : undefined,
+                    videoCaptureDefaults: initialDevicesRef.current
+                        .cameraDeviceId
+                        ? { deviceId: initialDevicesRef.current.cameraDeviceId }
+                        : undefined,
+                    audioOutput: initialDevicesRef.current.speakerDeviceId
+                        ? {
+                              deviceId:
+                                  initialDevicesRef.current.speakerDeviceId,
+                          }
+                        : undefined,
                 });
                 connectingRoom = nextRoom;
                 roomRef.current = nextRoom;
@@ -272,7 +317,9 @@ export function useLiveKitCall(
                     } else if (reason === DisconnectReason.ROOM_DELETED) {
                         if (!selfEndingRef.current) {
                             setEndedByCoordinator(true);
-                            setNotice('Người chủ đã kết thúc cuộc gọi với tất cả mọi người.');
+                            setNotice(
+                                'Người chủ đã kết thúc cuộc gọi với tất cả mọi người.'
+                            );
                         }
                     }
                     refreshParticipants();

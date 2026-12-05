@@ -45,6 +45,9 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - [U10] Sự kiện hệ thống cuộc gọi trong hội thoại — chưa có nguồn sự kiện trong lịch sử chat — hiện tại: chưa hiển thị.
 - [U11] Tìm và gợi ý người theo tên/MSSV hoặc danh sách đã mời — API chỉ hỗ trợ tìm chính xác email — hiện tại: giữ tìm email và hiển thị người tìm được.
 
+- [U12] Chọn loa đầu ra — phụ thuộc trình duyệt hỗ trợ lựa chọn thiết bị âm thanh đầu ra; khi không hỗ trợ dùng loa mặc định.
+- [U13] Quyền tắt mic — backend chỉ cho người điều phối cuộc gọi đang hiện diện, không dựa trên vai trò chủ server — hiện tại: chỉ hiện điều khiển khi người điều phối đủ điều kiện.
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.

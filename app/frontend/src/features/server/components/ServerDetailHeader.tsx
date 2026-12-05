@@ -72,6 +72,8 @@ export function ServerDetailHeader({
                     aria-label="Vào phòng gọi"
                     className={cn(buttonVariants({ size: 'md' }), 'shrink-0')}
                     to={`/servers/${serverId}/call`}
+                    target={'_blank'}
+                    rel="noopener noreferrer"
                 >
                     <Video aria-hidden="true" className="size-4" />
                     <span className="hidden sm:inline">Bắt đầu gọi</span>

@@ -17,7 +17,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
 import { useAuth } from '@/context/useAuth';
-import { CallLobby } from '@/features/call/components/CallLobby';
+import { CallChat } from '@/features/call/components/CallChat';
+import { CallSidePanel } from '@/features/call/components/CallSidePanel';
+import {
+    CallLobby,
+    type CallDevices,
+} from '@/features/call/components/CallLobby';
 import { ParticipantControls } from '@/features/call/components/ParticipantControls';
 import {
     ParticipantTile,
@@ -50,6 +55,11 @@ export default function CallRoomPage() {
     const { user } = useAuth();
     // Pre-join screen state: nothing connects to LiveKit until "joined".
     const [joined, setJoined] = useState(false);
+    const [devices, setDevices] = useState<CallDevices>({
+        microphone: null,
+        speaker: null,
+        camera: null,
+    });
     const [microphonePref, setMicrophonePref] = useState(true);
     const [cameraPref, setCameraPref] = useState(true);
     const [pinnedKey, setPinnedKey] = useState<string | null>(null);
@@ -57,6 +67,9 @@ export default function CallRoomPage() {
         enabled: joined,
         microphone: microphonePref,
         camera: cameraPref,
+        microphoneDeviceId: devices.microphone,
+        cameraDeviceId: devices.camera,
+        speakerDeviceId: devices.speaker,
     });
     const activeCallQuery = useActiveCall(serverId, joined ? 15000 : 5000);
 
@@ -242,6 +255,9 @@ export default function CallRoomPage() {
     if (!joined) {
         return (
             <CallLobby
+                serverId={serverId}
+                devices={devices}
+                onDevicesChange={setDevices}
                 activeCall={activeCallQuery.data}
                 camera={cameraPref}
                 isLoadingActiveCall={activeCallQuery.isLoading}
@@ -256,11 +272,11 @@ export default function CallRoomPage() {
     }
 
     return (
-        <main className="flex min-h-svh flex-col bg-[#101827] text-white">
-            <header className="flex min-h-16 items-center gap-3 border-b border-white/10 px-4 py-3 sm:px-6">
+        <main className="flex min-h-dvh w-full flex-col bg-app text-default">
+            <header className="flex min-h-[60px] items-center gap-3 border-b border-line bg-surface px-6 py-3">
                 <button
                     aria-label="Quay lại Server"
-                    className="grid size-10 shrink-0 place-items-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white"
+                    className="grid size-10 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-hovered hover:text-strong"
                     onClick={() =>
                         void (call.room ? handleLeave() : closeCallTab())
                     }
@@ -272,7 +288,7 @@ export default function CallRoomPage() {
                     <h1 className="truncate text-base font-bold sm:text-lg">
                         {title}
                     </h1>
-                    <p className="flex items-center gap-2 text-xs text-slate-400">
+                    <p className="flex items-center gap-2 text-xs text-muted">
                         <span
                             className={`size-2 rounded-full ${call.status === 'connected' ? 'bg-emerald-400' : call.status === 'reconnecting' ? 'bg-amber-400' : 'bg-slate-500'}`}
                         />
@@ -285,7 +301,6 @@ export default function CallRoomPage() {
                         {call.status === 'error' && 'Không thể kết nối'}
                     </p>
                 </div>
-                {/* MỚI */}
                 {screenItem && (
                     <div className="hidden items-center gap-2 rounded-xl bg-indigo-500/15 px-3 py-2 text-sm text-indigo-200 md:flex">
                         <ScreenShare className="size-4" />
@@ -294,246 +309,295 @@ export default function CallRoomPage() {
                             : 'Bạn đang chia sẻ màn hình'}
                     </div>
                 )}
-                <div className="hidden items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm text-slate-300 sm:flex">
+                <div className="hidden items-center gap-2 rounded-xl bg-raised px-3 py-2 text-sm text-muted sm:flex">
                     <Users className="size-4" />
                     {call.participants.length} / 30
                 </div>
             </header>
 
-            <section className="flex flex-1 flex-col items-center justify-center px-3 py-5 sm:px-6">
-                {call.status === 'connecting' && (
-                    <div className="flex flex-col items-center gap-4 text-slate-300">
-                        <LoaderCircle className="size-10 animate-spin text-indigo-400" />
-                        <p>Đang kết nối tới phòng gọi...</p>
-                    </div>
-                )}
-
-                {call.status === 'error' && (
-                    <div className="max-w-lg rounded-2xl border border-rose-400/20 bg-rose-400/10 p-6 text-center">
-                        <Video className="mx-auto mb-3 size-9 text-rose-300" />
-                        <h2 className="text-lg font-bold">
-                            Không thể vào cuộc gọi
-                        </h2>
-                        <p className="mt-2 text-sm leading-6 text-rose-100/90">
-                            {call.error || 'Đã xảy ra lỗi khi kết nối.'}
-                        </p>
-                        <div className="mt-5 flex justify-center gap-3">
-                            <Button
-                                onClick={() => setJoined(false)}
-                                size="md"
-                                variant="secondary"
-                            >
-                                Thử lại
-                            </Button>
-                            <Button
-                                onClick={closeCallTab}
-                                size="md"
-                                variant="secondary"
-                            >
-                                Đóng
-                            </Button>
-                        </div>
-                    </div>
-                )}
-
-                {call.status === 'disconnected' && (
-                    <div className="max-w-lg rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
-                        <PhoneOff className="mx-auto mb-3 size-9 text-slate-300" />
-                        <h2 className="text-lg font-bold">
-                            {call.endedByCoordinator ? 'Cuộc gọi đã kết thúc' : 'Bạn đã rời cuộc gọi'}
-                        </h2>
-                        <p className="mt-2 text-sm text-slate-300">
-                            {call.notice ||
-                                'Cuộc gọi đã kết thúc hoặc kết nối bị ngắt.'}
-                        </p>
-                        <div className="mt-5 flex justify-center gap-3">
-                            <Button
-                                onClick={() => setJoined(false)}
-                                size="md"
-                                variant="secondary"
-                            >
-                                Vào lại
-                            </Button>
-                            <Button
-                                onClick={closeCallTab}
-                                size="md"
-                                variant="secondary"
-                            >
-                                Đóng tab
-                            </Button>
-                        </div>
-                    </div>
-                )}
-
-                {isConnected && (
-                    <div className="w-full max-w-7xl">
-                        {call.status === 'reconnecting' && (
-                            <div className="mb-4 rounded-xl bg-amber-400/10 px-4 py-3 text-center text-sm text-amber-200">
-                                Kết nối không ổn định. Đang thử kết nối lại với
-                                LiveKit...
+            <div className="flex min-h-0 flex-1 flex-col gap-4 px-6 py-4 lg:h-[calc(100dvh-60px)] lg:flex-row">
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <section className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto rounded-2xl bg-stage px-4 py-5 text-stage-ink">
+                        {call.status === 'connecting' && (
+                            <div className="flex flex-col items-center gap-4 text-slate-300">
+                                <LoaderCircle className="size-10 animate-spin text-indigo-400" />
+                                <p>Đang kết nối tới phòng gọi...</p>
                             </div>
                         )}
-                        {/* MỚI */}
-                        {coordinatorUserId &&
-                            !coordinatorPresent &&
-                            call.status === 'connected' && (
-                                <div className="mb-4 rounded-xl bg-amber-400/10 px-4 py-3 text-center text-sm text-amber-200">
-                                    Người điều phối đang vắng mặt. Quyền điều
-                                    khiển cuộc gọi tạm khoá cho tới khi{' '}
-                                    {coordinatorName} quay lại.
-                                </div>
-                            )}
 
-                        {/* MỚI: stage + strip when something is shared or pinned */}
-                        {stageItem ? (
-                            <div className="flex flex-col gap-3">
-                                <div className="mx-auto flex w-full max-w-6xl justify-center">
-                                    {renderItem(stageItem, 'stage')}
+                        {call.status === 'error' && (
+                            <div className="max-w-lg rounded-2xl border border-rose-400/20 bg-rose-400/10 p-6 text-center">
+                                <Video className="mx-auto mb-3 size-9 text-rose-300" />
+                                <h2 className="text-lg font-bold">
+                                    Không thể vào cuộc gọi
+                                </h2>
+                                <p className="mt-2 text-sm leading-6 text-rose-100/90">
+                                    {call.error || 'Đã xảy ra lỗi khi kết nối.'}
+                                </p>
+                                <div className="mt-5 flex justify-center gap-3">
+                                    <Button
+                                        onClick={() => setJoined(false)}
+                                        size="md"
+                                        variant="secondary"
+                                    >
+                                        Thử lại
+                                    </Button>
+                                    <Button
+                                        onClick={closeCallTab}
+                                        size="md"
+                                        variant="secondary"
+                                    >
+                                        Đóng
+                                    </Button>
                                 </div>
-                                {stripItems.length > 0 && (
-                                    <div className="flex gap-3 overflow-x-auto pb-1">
-                                        {stripItems.map((item) => (
-                                            <div
-                                                className="w-44 shrink-0 sm:w-56"
-                                                key={item.key}
-                                            >
-                                                {renderItem(item, 'strip')}
-                                            </div>
-                                        ))}
+                            </div>
+                        )}
+
+                        {call.status === 'disconnected' && (
+                            <div className="max-w-lg rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
+                                <PhoneOff className="mx-auto mb-3 size-9 text-slate-300" />
+                                <h2 className="text-lg font-bold">
+                                    {call.endedByCoordinator
+                                        ? 'Cuộc gọi đã kết thúc'
+                                        : 'Bạn đã rời cuộc gọi'}
+                                </h2>
+                                <p className="mt-2 text-sm text-slate-300">
+                                    {call.notice ||
+                                        'Cuộc gọi đã kết thúc hoặc kết nối bị ngắt.'}
+                                </p>
+                                <div className="mt-5 flex justify-center gap-3">
+                                    <Button
+                                        onClick={() => setJoined(false)}
+                                        size="md"
+                                        variant="secondary"
+                                    >
+                                        Vào lại
+                                    </Button>
+                                    <Button
+                                        onClick={closeCallTab}
+                                        size="md"
+                                        variant="secondary"
+                                    >
+                                        Đóng tab
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
+
+                        {isConnected && (
+                            <div className="w-full">
+                                {call.status === 'reconnecting' && (
+                                    <div className="mb-4 rounded-xl bg-amber-400/10 px-4 py-3 text-center text-sm text-amber-200">
+                                        Kết nối không ổn định. Đang thử kết nối
+                                        lại với LiveKit...
                                     </div>
                                 )}
-                            </div>
-                        ) : (
-                            <div
-                                className={`grid gap-3 ${cameraItems.length <= 1 ? 'mx-auto max-w-4xl grid-cols-1' : cameraItems.length === 2 ? 'mx-auto max-w-5xl grid-cols-1 md:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'}`}
-                            >
-                                {cameraItems.map((item) =>
-                                    renderItem(item, 'grid')
+                                {coordinatorUserId &&
+                                    !coordinatorPresent &&
+                                    call.status === 'connected' && (
+                                        <div className="mb-4 rounded-xl bg-amber-400/10 px-4 py-3 text-center text-sm text-amber-200">
+                                            Người điều phối đang vắng mặt. Quyền
+                                            điều khiển cuộc gọi tạm khoá cho tới
+                                            khi {coordinatorName} quay lại.
+                                        </div>
+                                    )}
+
+                                {stageItem ? (
+                                    <div className="flex flex-col gap-3">
+                                        <div className="flex w-full justify-center">
+                                            {renderItem(stageItem, 'stage')}
+                                        </div>
+                                        {stripItems.length > 0 && (
+                                            <div className="flex gap-3 overflow-x-auto pb-1">
+                                                {stripItems.map((item) => (
+                                                    <div
+                                                        className="w-44 shrink-0 sm:w-56"
+                                                        key={item.key}
+                                                    >
+                                                        {renderItem(
+                                                            item,
+                                                            'strip'
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <div
+                                        className={`grid gap-3 ${cameraItems.length <= 1 ? 'grid-cols-1' : cameraItems.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'}`}
+                                    >
+                                        {cameraItems.map((item) =>
+                                            renderItem(item, 'grid')
+                                        )}
+                                    </div>
+                                )}
+                                {call.participants.length <= 1 && (
+                                    <p className="mt-6 text-center text-sm text-slate-400">
+                                        Bạn đã vào phòng. Đang chờ người khác
+                                        tham gia...
+                                    </p>
                                 )}
                             </div>
                         )}
-                        {call.participants.length <= 1 && (
-                            <p className="mt-6 text-center text-sm text-slate-400">
-                                Bạn đã vào phòng. Đang chờ người khác tham
-                                gia...
-                            </p>
-                        )}
-                    </div>
-                )}
-            </section>
+                    </section>
 
-            {/* MỚI */}
-            {call.notice && call.status !== 'disconnected' && (
-                <div className="mx-auto mb-3 flex w-full max-w-2xl items-center gap-3 rounded-xl bg-sky-500/10 px-4 py-3 text-sm text-sky-200">
-                    <span className="flex-1 text-center">{call.notice}</span>
-                    <button
-                        aria-label="Đóng thông báo"
-                        className="text-sky-200/70 hover:text-sky-100"
-                        onClick={call.clearNotice}
-                        type="button"
-                    >
-                        <X className="size-4" />
-                    </button>
-                </div>
-            )}
-
-            {(call.error || actionError) && call.status !== 'error' && (
-                <div className="mx-auto mb-3 max-w-2xl rounded-xl bg-rose-500/10 px-4 py-3 text-center text-sm text-rose-200">
-                    {actionError || call.error}
-                </div>
-            )}
-
-            <footer className="flex flex-col items-center gap-3 border-t border-white/10 bg-[#0b1220] px-4 py-5">
-                <div className="flex items-center justify-center gap-3 sm:gap-4">
-                    <button
-                        aria-label={
-                            call.isMicrophoneEnabled
-                                ? 'Tắt microphone'
-                                : 'Bật microphone'
-                        }
-                        className={`grid size-14 place-items-center rounded-full transition ${call.isMicrophoneEnabled ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-rose-500 text-white hover:bg-rose-600'}`}
-                        disabled={!isConnected || call.isBusy}
-                        onClick={() => void call.toggleMicrophone()}
-                        type="button"
-                    >
-                        {call.isMicrophoneEnabled ? (
-                            <span className="flex flex-col items-center gap-1">
-                                <Mic className="size-5" />
-                                {call.room && (
-                                    <ParticipantMicLevel className="h-2" participant={call.room.localParticipant} />
-                                )}
+                    {call.notice && call.status !== 'disconnected' && (
+                        <div className="mx-auto mb-3 flex w-full max-w-2xl items-center gap-3 rounded-xl bg-sky-500/10 px-4 py-3 text-sm text-sky-200">
+                            <span className="flex-1 text-center">
+                                {call.notice}
                             </span>
-                        ) : (
-                            <MicOff className="size-5" />
-                        )}
-                    </button>
-                    <button
-                        aria-label={
-                            call.isCameraEnabled ? 'Tắt camera' : 'Bật camera'
-                        }
-                        className={`grid size-14 place-items-center rounded-full transition ${call.isCameraEnabled ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-rose-500 text-white hover:bg-rose-600'}`}
-                        disabled={!isConnected || call.isBusy}
-                        onClick={() => void call.toggleCamera()}
-                        type="button"
-                    >
-                        {call.isCameraEnabled ? (
-                            <Video className="size-5" />
-                        ) : (
-                            <VideoOff className="size-5" />
-                        )}
-                    </button>
-                    {/* MỚI */}
-                    {SUPPORTS_SCREEN_SHARE && (
-                        <button
-                            aria-label={
-                                call.isScreenSharing
-                                    ? 'Dừng chia sẻ màn hình'
-                                    : 'Chia sẻ màn hình'
-                            }
-                            className={`grid size-14 place-items-center rounded-full transition disabled:opacity-50 ${call.isScreenSharing ? 'bg-indigo-500 text-white hover:bg-indigo-600' : 'bg-white/10 text-white hover:bg-white/20'}`}
-                            disabled={
-                                !isConnected ||
-                                call.isBusy ||
-                                call.isScreenShareBusy ||
-                                someoneElseSharing
-                            }
-                            onClick={() => void call.toggleScreenShare()}
-                            title={
-                                someoneElseSharing && screenItem
-                                    ? `${getName(screenItem.participant)} đang chia sẻ màn hình`
-                                    : call.isScreenSharing
-                                      ? 'Dừng chia sẻ màn hình'
-                                      : 'Chia sẻ màn hình'
-                            }
-                            type="button"
-                        >
-                            {call.isScreenShareBusy ? (
-                                <LoaderCircle className="size-5 animate-spin" />
-                            ) : call.isScreenSharing ? (
-                                <ScreenShareOff className="size-5" />
-                            ) : (
-                                <ScreenShare className="size-5" />
-                            )}
-                        </button>
+                            <button
+                                aria-label="Đóng thông báo"
+                                className="text-sky-200/70 hover:text-sky-100"
+                                onClick={call.clearNotice}
+                                type="button"
+                            >
+                                <X className="size-4" />
+                            </button>
+                        </div>
                     )}
-                    <LeaveCallButton
-                        canEnd={isConnected}
-                        disabled={!call.room || call.isBusy}
-                        isCoordinator={isCoordinator}
-                        onEnd={() => void handleEnd()}
-                        onLeave={() => void handleLeave()}
+
+                    {(call.error || actionError) && call.status !== 'error' && (
+                        <div className="mx-auto mb-3 max-w-2xl rounded-xl bg-rose-500/10 px-4 py-3 text-center text-sm text-rose-200">
+                            {actionError || call.error}
+                        </div>
+                    )}
+
+                    <footer className="flex flex-col items-center gap-3 px-4 py-4">
+                        <div className="flex items-center justify-center gap-3 sm:gap-4">
+                            <button
+                                aria-label={
+                                    call.isMicrophoneEnabled
+                                        ? 'Tắt microphone'
+                                        : 'Bật microphone'
+                                }
+                                className={`grid size-11 place-items-center rounded-full transition ${call.isMicrophoneEnabled ? 'bg-stage-control text-stage-ink hover:opacity-80' : 'bg-stage-ink text-stage hover:opacity-80'}`}
+                                aria-pressed={call.isMicrophoneEnabled}
+                                disabled={!isConnected || call.isBusy}
+                                onClick={() => void call.toggleMicrophone()}
+                                type="button"
+                            >
+                                {call.isMicrophoneEnabled ? (
+                                    <span className="flex flex-col items-center gap-1">
+                                        <Mic className="size-5" />
+                                        {call.room && (
+                                            <ParticipantMicLevel
+                                                className="h-2"
+                                                participant={
+                                                    call.room.localParticipant
+                                                }
+                                            />
+                                        )}
+                                    </span>
+                                ) : (
+                                    <MicOff className="size-5" />
+                                )}
+                            </button>
+                            <button
+                                aria-label={
+                                    call.isCameraEnabled
+                                        ? 'Tắt camera'
+                                        : 'Bật camera'
+                                }
+                                className={`grid size-11 place-items-center rounded-full transition ${call.isCameraEnabled ? 'bg-stage-control text-stage-ink hover:opacity-80' : 'bg-stage-ink text-stage hover:opacity-80'}`}
+                                aria-pressed={call.isCameraEnabled}
+                                disabled={!isConnected || call.isBusy}
+                                onClick={() => void call.toggleCamera()}
+                                type="button"
+                            >
+                                {call.isCameraEnabled ? (
+                                    <Video className="size-5" />
+                                ) : (
+                                    <VideoOff className="size-5" />
+                                )}
+                            </button>
+                            {SUPPORTS_SCREEN_SHARE && (
+                                <button
+                                    aria-label={
+                                        call.isScreenSharing
+                                            ? 'Dừng chia sẻ màn hình'
+                                            : 'Chia sẻ màn hình'
+                                    }
+                                    className={`grid size-11 place-items-center rounded-full transition disabled:opacity-50 ${call.isScreenSharing ? 'bg-accent text-on-accent' : 'bg-stage-control text-stage-ink hover:opacity-80'}`}
+                                    aria-pressed={call.isScreenSharing}
+                                    disabled={
+                                        !isConnected ||
+                                        call.isBusy ||
+                                        call.isScreenShareBusy ||
+                                        someoneElseSharing
+                                    }
+                                    onClick={() =>
+                                        void call.toggleScreenShare()
+                                    }
+                                    title={
+                                        someoneElseSharing && screenItem
+                                            ? `${getName(screenItem.participant)} đang chia sẻ màn hình`
+                                            : call.isScreenSharing
+                                              ? 'Dừng chia sẻ màn hình'
+                                              : 'Chia sẻ màn hình'
+                                    }
+                                    type="button"
+                                >
+                                    {call.isScreenShareBusy ? (
+                                        <LoaderCircle className="size-5 animate-spin" />
+                                    ) : call.isScreenSharing ? (
+                                        <ScreenShareOff className="size-5" />
+                                    ) : (
+                                        <ScreenShare className="size-5" />
+                                    )}
+                                </button>
+                            )}
+                            <LeaveCallButton
+                                canEnd={isConnected}
+                                disabled={!call.room || call.isBusy}
+                                isCoordinator={isCoordinator}
+                                onEnd={() => void handleEnd()}
+                                onLeave={() => void handleLeave()}
+                            />
+                        </div>
+                        <div className="text-xs text-slate-500">
+                            {isCoordinator
+                                ? 'Bạn là người điều phối cuộc gọi'
+                                : coordinatorPresent
+                                  ? `Người điều phối: ${coordinatorName}`
+                                  : 'Người điều phối đang vắng mặt'}
+                            <span className="mx-2">•</span>
+                            {call.participants.length} người tham gia
+                        </div>
+                    </footer>
+                </div>
+                {isConnected && (
+                    <CallSidePanel
+                        participants={call.participants.map((participant) => ({
+                            id: participant.identity,
+                            name: getName(participant),
+                            microphoneOn: participant.isMicrophoneEnabled,
+                            isLocal: participant.identity === localIdentity,
+                        }))}
+                        canForceMute={canControl}
+                        busy={call.isControlBusy}
+                        onForceMute={(id) => void call.forceMute(id)}
+                        chat={
+                            <CallChat
+                                serverId={serverId}
+                                serverName={title}
+                                members={membersQuery.data ?? []}
+                                isServerOwner={
+                                    serverQuery.data?.myRole === 'OWNER'
+                                }
+                                lockedReason={
+                                    serverQuery.data?.status === 'LOCKED'
+                                        ? 'Server đã bị khóa, tạm thời không thể gửi tin nhắn.'
+                                        : serverQuery.data?.status === 'CLOSED'
+                                          ? 'Server đã đóng, không thể gửi tin nhắn.'
+                                          : undefined
+                                }
+                            />
+                        }
                     />
-                </div>
-                <div className="text-xs text-slate-500">
-                    {isCoordinator
-                        ? 'Bạn là người điều phối cuộc gọi'
-                        : coordinatorPresent
-                          ? `Người điều phối: ${coordinatorName}`
-                          : 'Người điều phối đang vắng mặt'}
-                    <span className="mx-2">•</span>
-                    {call.participants.length} người tham gia
-                </div>
-            </footer>
+                )}
+            </div>
         </main>
     );
 }

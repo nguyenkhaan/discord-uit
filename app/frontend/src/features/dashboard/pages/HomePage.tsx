@@ -50,6 +50,8 @@ export default function HomePage() {
                         </p>
                         <Link
                             to={`/servers/${liveServer.id}/call`}
+                            target={'_blank'}
+                            rel="noopener noreferrer"
                             className="mt-3 inline-flex h-8 items-center rounded-lg bg-accent px-3 text-label text-on-accent hover:bg-accent-hover"
                         >
                             Tham gia

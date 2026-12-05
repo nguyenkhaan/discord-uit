@@ -105,6 +105,8 @@ export function ServerSidePanel({
                             <Link
                                 className="mt-3 inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-2 text-label text-on-accent hover:bg-accent-hover"
                                 to={`/servers/${server.id}/call`}
+                                target={'_blank'}
+                                rel="noopener noreferrer"
                             >
                                 <Phone aria-hidden="true" className="size-4" />
                                 Tham gia

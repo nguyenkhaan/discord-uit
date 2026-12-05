@@ -13,14 +13,21 @@ interface LeaveCallButtonProps {
  * Người tham gia: bấm là rời cuộc gọi.
  * Người điều phối: bấm mở menu "Rời cuộc gọi" / "Kết thúc cho mọi người".
  */
-export function LeaveCallButton({ isCoordinator, disabled, canEnd, onLeave, onEnd }: LeaveCallButtonProps) {
+export function LeaveCallButton({
+    isCoordinator,
+    disabled,
+    canEnd,
+    onLeave,
+    onEnd,
+}: LeaveCallButtonProps) {
     const [open, setOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (!open) return;
         const handlePointer = (event: MouseEvent) => {
-            if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+            if (!containerRef.current?.contains(event.target as Node))
+                setOpen(false);
         };
         const handleKey = (event: KeyboardEvent) => {
             if (event.key === 'Escape') setOpen(false);
@@ -44,7 +51,7 @@ export function LeaveCallButton({ isCoordinator, disabled, canEnd, onLeave, onEn
                 aria-expanded={isCoordinator ? open : undefined}
                 aria-haspopup={isCoordinator ? 'menu' : undefined}
                 aria-label="Rời cuộc gọi"
-                className="grid size-14 place-items-center rounded-full bg-rose-600 text-white transition hover:bg-rose-700 disabled:opacity-50"
+                className="grid h-11 w-16 place-items-center rounded-full bg-neg-fill text-white transition hover:bg-rose-700 disabled:opacity-50"
                 disabled={disabled}
                 onClick={handleClick}
                 title="Rời cuộc gọi"
@@ -55,32 +62,46 @@ export function LeaveCallButton({ isCoordinator, disabled, canEnd, onLeave, onEn
 
             {isCoordinator && open && (
                 <div
-                    className="absolute bottom-full right-0 z-20 mb-3 w-72 overflow-hidden rounded-xl border border-white/10 bg-slate-900 p-1 shadow-2xl"
+                    className="absolute bottom-full right-0 z-20 mb-3 w-72 overflow-hidden rounded-xl border border-white/10 bg-slate-900 p-1 text-white shadow-2xl"
                     role="menu"
                 >
                     <button
                         className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition hover:bg-white/10"
-                        onClick={() => { setOpen(false); onLeave(); }}
+                        onClick={() => {
+                            setOpen(false);
+                            onLeave();
+                        }}
                         role="menuitem"
                         type="button"
                     >
                         <LogOut className="mt-0.5 size-4 shrink-0 text-slate-300" />
                         <span>
-                            <span className="block text-sm font-semibold">Rời cuộc gọi</span>
-                            <span className="block text-xs text-slate-400">Cuộc gọi vẫn tiếp tục với những người khác</span>
+                            <span className="block text-sm font-semibold">
+                                Rời cuộc gọi
+                            </span>
+                            <span className="block text-xs text-slate-400">
+                                Cuộc gọi vẫn tiếp tục với những người khác
+                            </span>
                         </span>
                     </button>
                     <button
                         className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition hover:bg-rose-500/15 disabled:opacity-50"
                         disabled={!canEnd}
-                        onClick={() => { setOpen(false); onEnd(); }}
+                        onClick={() => {
+                            setOpen(false);
+                            onEnd();
+                        }}
                         role="menuitem"
                         type="button"
                     >
                         <PhoneOff className="mt-0.5 size-4 shrink-0 text-rose-400" />
                         <span>
-                            <span className="block text-sm font-semibold text-rose-300">Kết thúc cuộc gọi</span>
-                            <span className="block text-xs text-slate-400">Ngắt kết nối tất cả mọi người</span>
+                            <span className="block text-sm font-semibold text-rose-300">
+                                Kết thúc cuộc gọi
+                            </span>
+                            <span className="block text-xs text-slate-400">
+                                Ngắt kết nối tất cả mọi người
+                            </span>
                         </span>
                     </button>
                 </div>

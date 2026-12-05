@@ -84,6 +84,8 @@ export function ServerCard({
                     </span>
                     <Link
                         to={live ? `${href}/call` : href}
+                        target={live ? '_blank' : undefined}
+                        rel="noopener noreferrer"
                         className={
                             live
                                 ? 'ml-auto inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-label font-medium text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent'

@@ -23,6 +23,7 @@ test('shows server name, call link and owner invite action in responsive header'
     );
     assert.match(html, /Nhóm 7/);
     assert.match(html, /href="\/servers\/123\/call"/);
+    assert.match(html, /target="_blank"/);
     assert.match(html, /Mời thành viên/);
     assert.match(html, /aria-label="Mở bảng thành viên và thông tin"/);
 });
