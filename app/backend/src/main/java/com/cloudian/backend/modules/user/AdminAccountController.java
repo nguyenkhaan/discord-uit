@@ -38,7 +38,7 @@ public class AdminAccountController {
             @RequestParam(name = "accountType", required = false) AccountType accountType,
             @RequestParam(name = "status", required = false) AccountStatus status,
             @RequestParam(name = "page", defaultValue = "0") int page,
-            @RequestParam(name = "size", defaultValue = "20") int size) {
+            @RequestParam(name = "size", defaultValue = "10") int size) {
         return adminAccountService.listAccounts(query, role, accountType, status, page, size);
     }
 

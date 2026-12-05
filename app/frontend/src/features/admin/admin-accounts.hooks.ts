@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+    keepPreviousData,
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
 
 import {
     listAdminAccounts,
@@ -17,6 +22,7 @@ export function useAdminAccountsQuery(params: AdminAccountListParams) {
     return useQuery({
         queryKey: adminAccountKeys.list(params),
         queryFn: () => listAdminAccounts(params),
+        placeholderData: keepPreviousData,
     });
 }
 

@@ -78,7 +78,12 @@ const STATUS_META: Record<
     BANNED: { label: 'Bị khóa', tone: 'danger' },
 };
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
+
+function parsePageParam(raw: string | null): number {
+    const parsed = Number.parseInt(raw ?? '1', 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
 
 export default function AdminAccountsPage() {
     const { user: currentUser } = useAuth();
@@ -86,15 +91,23 @@ export default function AdminAccountsPage() {
     const reasonId = useId();
     const [params, setParams] = useSearchParams();
     const search = params.get('q') ?? '';
+    const page = parsePageParam(params.get('page'));
     const [role, setRole] = useState<RoleFilter>('ALL');
     const [accountType, setAccountType] = useState<TypeFilter>('ALL');
     const [status, setStatus] = useState<StatusFilter>('ALL');
-    const [page, setPage] = useState(1);
     const [pendingAction, setPendingAction] = useState<{
         account: AdminAccountItem;
         nextStatus: 'ACTIVE' | 'BANNED';
     } | null>(null);
     const [reason, setReason] = useState('');
+
+    function setPage(nextPage: number) {
+        const clamped = Math.max(1, nextPage);
+        const next = new URLSearchParams(params);
+        if (clamped <= 1) next.delete('page');
+        else next.set('page', String(clamped));
+        setParams(next, { replace: true });
+    }
 
     const query = useAdminAccountsQuery({
         q: search.trim() || undefined,
@@ -211,8 +224,8 @@ export default function AdminAccountsPage() {
                         const next = new URLSearchParams(params);
                         if (value) next.set('q', value);
                         else next.delete('q');
+                        next.delete('page');
                         setParams(next, { replace: true });
-                        setPage(1);
                     }}
                     filters={
                         <>
@@ -270,7 +283,11 @@ export default function AdminAccountsPage() {
                                 </th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody
+                            className={cn(
+                                query.isPlaceholderData && 'opacity-60'
+                            )}
+                        >
                             {query.isPending ? (
                                 <tr>
                                     <td colSpan={7} className="py-4">
@@ -390,7 +407,7 @@ export default function AdminAccountsPage() {
                         </tbody>
                     </table>
                 </div>
-                {total > PAGE_SIZE && (
+                {total > 0 && (
                     <AdminPagination
                         page={page}
                         totalPages={totalPages}

@@ -32,7 +32,7 @@ function wrap(node: React.ReactNode, client = new QueryClient()) {
         </AuthContext.Provider>
     );
 }
-test('accounts table renders real UserAccount columns and batch post/document counts', () => {
+test('accounts table renders real UserAccount columns, batch counts and 10-per-page pagination', () => {
     const client = new QueryClient();
     client.setQueryData(
         adminAccountKeys.list({
@@ -41,7 +41,7 @@ test('accounts table renders real UserAccount columns and batch post/document co
             accountType: undefined,
             status: undefined,
             page: 0,
-            size: 20,
+            size: 10,
         }),
         {
             items: [
@@ -59,9 +59,9 @@ test('accounts table renders real UserAccount columns and batch post/document co
                 },
             ],
             page: 0,
-            size: 20,
-            totalElements: 1,
-            totalPages: 1,
+            size: 10,
+            totalElements: 25,
+            totalPages: 3,
         }
     );
     const html = wrap(<AdminAccountsPage />, client);
@@ -78,6 +78,8 @@ test('accounts table renders real UserAccount columns and batch post/document co
         'Người dùng',
         'Hoạt động',
         '6 / 4',
+        'Hiển thị 1 - 10 của 25 người dùng',
+        'Trang 3',
     ])
         assert.ok(html.includes(label), label);
 });
