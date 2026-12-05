@@ -89,6 +89,8 @@ class ForumPostServiceTest {
         when(postRepository.searchApproved(eq(""), eq("{}"), eq("NEWEST"), eq(true), eq(PageRequest.of(0, 20))))
                 .thenReturn(new PageImpl<>(List.of(p1, p2), PageRequest.of(0, 20), 2));
         when(userAccountRepository.findAllById(any())).thenReturn(List.of(author));
+        when(userProfileImageService.resolveAvatarUrl("user-avatars/a.png"))
+                .thenReturn("https://minio.local/a.png");
         when(aliasService.postAuthorAliases(any())).thenReturn(Map.of());
         when(commentRepository.findStats(anyCollection())).thenReturn(List.of());
         when(reactionService.postSummaries(eq(List.of(p1Id, p2Id)), eq(viewerId)))
@@ -99,6 +101,7 @@ class ForumPostServiceTest {
                 new ForumPostListRequest(0, 20, "", List.of(), ForumPostSort.NEWEST, true));
 
         assertThat(response.items()).hasSize(2);
+        assertThat(response.items().get(0).authorAvatarUrl()).isEqualTo("https://minio.local/a.png");
         assertThat(response.items().get(0).reactions())
                 .isEqualTo(new ForumReactionSummaryResponse(5, 1, ReactionType.LIKE));
         assertThat(response.items().get(1).reactions())

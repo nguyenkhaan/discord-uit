@@ -144,6 +144,7 @@ export function DirectInviteForm({
                             recipient.email ||
                             'Thành viên'
                         }
+                        src={recipient.avatarUrl}
                         size={36}
                     />
                     <div className="flex min-w-0 flex-1 flex-col">

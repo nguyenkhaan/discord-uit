@@ -31,6 +31,8 @@ interface ForumCommentFormProps {
     onCancel?: () => void;
     /** Tên người đang viết; có thì hiện avatar đầu hàng như ô bình luận chính (U07). */
     avatarName?: string;
+    /** Ảnh đại diện người đang viết (ẩn khi chọn bình luận ẩn danh). */
+    avatarUrl?: string | null;
 }
 
 /** Ô nhập bình luận / trả lời / sửa bình luận */
@@ -47,6 +49,7 @@ export function ForumCommentForm({
     onSubmit,
     onCancel,
     avatarName,
+    avatarUrl,
 }: ForumCommentFormProps) {
     const inputId = useId();
     const anonymousId = useId();
@@ -97,7 +100,16 @@ export function ForumCommentForm({
     return (
         <form className="flex flex-col gap-2" onSubmit={handleSubmit}>
             <div className="flex flex-wrap items-start gap-3">
-                {avatarName && <UserAvatar name={avatarName} size={36} />}
+                {avatarName && (
+                    <UserAvatar
+                        name={avatarName}
+                        src={
+                            mustBeAnonymous || anonymous ? undefined : avatarUrl
+                        }
+                        anonymous={mustBeAnonymous || anonymous}
+                        size={36}
+                    />
+                )}
                 <label className="sr-only" htmlFor={inputId}>
                     {label}
                 </label>

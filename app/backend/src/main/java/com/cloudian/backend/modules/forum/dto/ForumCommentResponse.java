@@ -13,10 +13,26 @@ public record ForumCommentResponse(
         String content,
         boolean anonymous,
         String authorName,
+        String authorAvatarUrl,
         boolean byPostAuthor,
         boolean mine,
         boolean deleted,
         boolean edited,
         Instant createdAt,
         ForumReactionSummaryResponse reactions) {
+
+    public ForumCommentResponse(
+            UUID id,
+            UUID parentId,
+            String content,
+            boolean anonymous,
+            String authorName,
+            boolean byPostAuthor,
+            boolean mine,
+            boolean deleted,
+            boolean edited,
+            Instant createdAt,
+            ForumReactionSummaryResponse reactions) {
+        this(id, parentId, content, anonymous, authorName, null, byPostAuthor, mine, deleted, edited, createdAt, reactions);
+    }
 }

@@ -15,6 +15,7 @@ const CALL_TABS: readonly CallTab[] = ['chat', 'participants'];
 export interface CallParticipantInfo {
     id: string;
     name: string;
+    avatarUrl?: string | null;
     microphoneOn: boolean;
     isLocal?: boolean;
 }
@@ -153,7 +154,11 @@ export function CallParticipantList({
             <ul className="flex flex-col gap-3.5">
                 {participants.map((person) => (
                     <li key={person.id} className="flex items-center gap-2.5">
-                        <UserAvatar name={person.name} size={30} />
+                        <UserAvatar
+                            name={person.name}
+                            src={person.avatarUrl}
+                            size={30}
+                        />
                         <span className="min-w-0 flex-1 truncate text-caption text-default">
                             {person.name}
                             {person.isLocal ? ' (Bạn)' : ''}

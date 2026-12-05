@@ -36,6 +36,7 @@ interface CallLobbyProps {
     serverId: string;
     serverName: string;
     userName: string;
+    userAvatarUrl?: string | null;
     activeCall: ActiveCallResponse | null | undefined;
     isLoadingActiveCall: boolean;
     microphone: boolean;
@@ -113,6 +114,7 @@ export function CallLobby({
     serverId,
     serverName,
     userName,
+    userAvatarUrl,
     activeCall,
     isLoadingActiveCall,
     microphone,
@@ -190,7 +192,11 @@ export function CallLobby({
                                 ref={videoRef}
                             />
                         ) : (
-                            <UserAvatar name={userName} size={140} />
+                            <UserAvatar
+                                name={userName}
+                                src={userAvatarUrl}
+                                size={140}
+                            />
                         )}
                         {!video.stream && (
                             <span className="absolute bottom-3.5 left-3.5 inline-flex h-5 items-center gap-1 rounded-full bg-black/60 px-2 text-caption font-semibold text-white">

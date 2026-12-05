@@ -8,6 +8,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.cloudian.backend.commons.enums.CommentStatus;
 import com.cloudian.backend.commons.enums.ForumPostStatus;
 import com.cloudian.backend.exceptions.ApiException;
+import com.cloudian.backend.exceptions.StorageException;
 import com.cloudian.backend.models.Comment;
 import com.cloudian.backend.models.ForumPost;
 import com.cloudian.backend.models.UserAccount;
@@ -24,22 +28,25 @@ import com.cloudian.backend.modules.forum.dto.ForumCommentListResponse;
 import com.cloudian.backend.modules.forum.dto.ForumCommentResponse;
 import com.cloudian.backend.modules.forum.dto.ForumReactionSummaryResponse;
 import com.cloudian.backend.modules.forum.dto.UpdateForumCommentRequest;
+import com.cloudian.backend.modules.user.UserProfileImageService;
 import com.cloudian.backend.repositories.CommentRepository;
 import com.cloudian.backend.repositories.ForumPostRepository;
 import com.cloudian.backend.repositories.UserAccountRepository;
 
-import lombok.RequiredArgsConstructor;
-
 /** Bình luận và trả lời bình luận trên bài đã duyệt */
 @Service
-@RequiredArgsConstructor
 public class ForumCommentService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ForumCommentService.class);
 
     /** Số bình luận tối đa tải một lần cho một bài */
     public static final int MAX_THREAD_SIZE = 500;
 
-    /** Tên thật và biệt danh theo userId */
-    private record AuthorNames(Map<UUID, String> fullNames, Map<UUID, String> aliases) {
+    /** Tên thật, avatar thật và biệt danh theo userId */
+    private record AuthorNames(
+            Map<UUID, String> fullNames,
+            Map<UUID, String> avatarUrls,
+            Map<UUID, String> aliases) {
     }
 
     private static final Duration EDIT_THRESHOLD = Duration.ofSeconds(2);
@@ -51,6 +58,32 @@ public class ForumCommentService {
     private final UserAccountRepository userAccountRepository;
     private final AnonymousAliasService aliasService;
     private final ForumReactionService reactionService;
+    private final UserProfileImageService userProfileImageService;
+
+    public ForumCommentService(
+            ForumPostRepository postRepository,
+            CommentRepository commentRepository,
+            UserAccountRepository userAccountRepository,
+            AnonymousAliasService aliasService,
+            ForumReactionService reactionService) {
+        this(postRepository, commentRepository, userAccountRepository, aliasService, reactionService, null);
+    }
+
+    @Autowired
+    public ForumCommentService(
+            ForumPostRepository postRepository,
+            CommentRepository commentRepository,
+            UserAccountRepository userAccountRepository,
+            AnonymousAliasService aliasService,
+            ForumReactionService reactionService,
+            UserProfileImageService userProfileImageService) {
+        this.postRepository = postRepository;
+        this.commentRepository = commentRepository;
+        this.userAccountRepository = userAccountRepository;
+        this.aliasService = aliasService;
+        this.reactionService = reactionService;
+        this.userProfileImageService = userProfileImageService;
+    }
 
     @Transactional(readOnly = true)
     public ForumCommentListResponse list(UUID postId, UUID viewerId) {
@@ -144,14 +177,19 @@ public class ForumCommentService {
         return comment;
     }
 
-    /** Tên hiển thị của một người cho một bình luận */
+    /** Tên hiển thị và avatar của một người cho một bình luận */
     private AuthorNames namesOf(UUID postId, UUID userId, boolean anonymous) {
-        return anonymous
-                ? new AuthorNames(Map.of(), Map.of(userId, aliasService.getOrCreate(postId, userId)))
-                : new AuthorNames(Map.of(userId, fullName(userId)), Map.of());
+        if (anonymous) {
+            return new AuthorNames(Map.of(), Map.of(), Map.of(userId, aliasService.getOrCreate(postId, userId)));
+        }
+        UserAccount user = userAccountRepository.findById(userId).orElse(null);
+        String name = user == null ? "" : nullToEmpty(user.getFullName());
+        String avatar = user == null ? null : resolveAvatarUrl(user.getAvatarUrl());
+        Map<UUID, String> avatars = avatar == null ? Map.of() : Map.of(userId, avatar);
+        return new AuthorNames(Map.of(userId, name), avatars, Map.of());
     }
 
-    /** Biệt danh cho bình luận ẩn danh, tên thật cho bình luận công khai */
+    /** Biệt danh cho bình luận ẩn danh, tên thật và avatar cho bình luận công khai */
     private AuthorNames authorNames(ForumPost post, List<Comment> comments) {
         Set<UUID> anonymousUsers = comments.stream()
                 .filter(Comment::isAnonymous)
@@ -163,12 +201,21 @@ public class ForumCommentService {
                 .collect(Collectors.toSet());
 
         Map<UUID, String> aliases = aliasService.aliasesInPost(post.getId(), anonymousUsers);
-        Map<UUID, String> fullNames = namedUsers.isEmpty()
-                ? Map.of()
-                : userAccountRepository.findAllById(namedUsers).stream()
-                        .collect(Collectors.toMap(UserAccount::getId, user -> nullToEmpty(user.getFullName())));
+        if (namedUsers.isEmpty()) {
+            return new AuthorNames(Map.of(), Map.of(), aliases);
+        }
+        List<UserAccount> accounts = userAccountRepository.findAllById(namedUsers);
+        Map<UUID, String> fullNames = accounts.stream()
+                .collect(Collectors.toMap(UserAccount::getId, user -> nullToEmpty(user.getFullName()), (a, b) -> a));
+        Map<UUID, String> avatarUrls = new java.util.HashMap<>();
+        for (UserAccount account : accounts) {
+            String url = resolveAvatarUrl(account.getAvatarUrl());
+            if (url != null) {
+                avatarUrls.put(account.getId(), url);
+            }
+        }
 
-        return new AuthorNames(fullNames, aliases);
+        return new AuthorNames(fullNames, avatarUrls, aliases);
     }
 
     private ForumCommentResponse toResponse(
@@ -178,12 +225,13 @@ public class ForumCommentService {
         UUID parentId = comment.getParent() == null ? null : comment.getParent().getId();
         if (!isVisible(comment)) {
             return new ForumCommentResponse(
-                    comment.getId(), parentId, null, false, null, false, false, true, false, comment.getCreatedAt(),
-                    ForumReactionSummaryResponse.EMPTY);
+                    comment.getId(), parentId, null, false, null, null, false, false, true, false,
+                    comment.getCreatedAt(), ForumReactionSummaryResponse.EMPTY);
         }
         String authorName = comment.isAnonymous()
                 ? names.aliases().getOrDefault(authorId, ForumPostService.ANONYMOUS_NAME)
                 : names.fullNames().get(authorId);
+        String authorAvatarUrl = comment.isAnonymous() ? null : names.avatarUrls().get(authorId);
         boolean edited = comment.getUpdatedAt() != null && comment.getCreatedAt() != null
                 && Duration.between(comment.getCreatedAt(), comment.getUpdatedAt()).compareTo(EDIT_THRESHOLD) > 0;
         return new ForumCommentResponse(
@@ -192,6 +240,7 @@ public class ForumCommentService {
                 ForumContent.commentText(comment.getContent()),
                 comment.isAnonymous(),
                 authorName,
+                authorAvatarUrl,
                 authorId.equals(post.getAuthor().getId()),
                 authorId.equals(viewerId),
                 false,
@@ -204,8 +253,16 @@ public class ForumCommentService {
         return comment.getDeletedAt() == null && comment.getStatus() == CommentStatus.VISIBLE;
     }
 
-    private String fullName(UUID userId) {
-        return userAccountRepository.findById(userId).map(UserAccount::getFullName).orElse("");
+    private String resolveAvatarUrl(String objectKey) {
+        if (userProfileImageService == null || objectKey == null || objectKey.isBlank()) {
+            return null;
+        }
+        try {
+            return userProfileImageService.resolveAvatarUrl(objectKey);
+        } catch (StorageException exception) {
+            LOGGER.warn("Could not sign avatar URL for {}", objectKey, exception);
+            return null;
+        }
     }
 
     private static String nullToEmpty(String value) {

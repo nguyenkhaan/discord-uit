@@ -1835,6 +1835,7 @@ export interface components {
             content?: string;
             anonymous?: boolean;
             authorName?: string;
+            authorAvatarUrl?: string;
             byPostAuthor?: boolean;
             mine?: boolean;
             deleted?: boolean;
@@ -2405,6 +2406,7 @@ export interface components {
             userId?: string;
             fullName?: string;
             email?: string;
+            avatarUrl?: string;
         };
         TaxonomyListResponseTagResponse: {
             items?: components["schemas"]["TagResponse"][];
@@ -2586,6 +2588,7 @@ export interface components {
             topics?: string[];
             anonymous?: boolean;
             authorName?: string;
+            authorAvatarUrl?: string;
             mine?: boolean;
             /** Format: int64 */
             commentCount?: number;

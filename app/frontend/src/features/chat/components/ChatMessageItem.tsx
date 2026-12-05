@@ -35,6 +35,7 @@ interface ChatMessageItemProps {
     serverId: string;
     message: ChatMessageView;
     senderName: string;
+    senderAvatarUrl?: string | null;
     isOwn: boolean;
     isGroupStart: boolean;
     onRetry: (clientRequestId: string) => void;
@@ -51,6 +52,7 @@ export function ChatMessageItem({
     serverId,
     message,
     senderName,
+    senderAvatarUrl,
     isOwn,
     isGroupStart,
     onRetry,
@@ -108,7 +110,13 @@ export function ChatMessageItem({
             )}
         >
             <div className="w-9 shrink-0">
-                {isGroupStart && <UserAvatar name={senderName} size={36} />}
+                {isGroupStart && (
+                    <UserAvatar
+                        name={senderName}
+                        src={senderAvatarUrl}
+                        size={36}
+                    />
+                )}
             </div>
 
             <div className={cn('flex min-w-0 flex-1 flex-col items-start')}>

@@ -43,10 +43,22 @@ describe('ForumPostCard', () => {
             title: 'Áp lực deadline cuối kỳ',
             anonymous: true,
             authorName: 'Cú Đêm #12',
+            authorAvatarUrl: 'https://cdn.example/should-hide.png',
         });
         assert.match(html, /Cú Đêm #12/);
         assert.match(html, />\?</);
         assert.doesNotMatch(html, /title="Cú Đêm #12"/);
+        assert.doesNotMatch(html, /should-hide\.png/);
+    });
+
+    it('shows author avatar for non-anonymous posts', () => {
+        const html = renderCard({
+            id: 'p-avatar',
+            title: 'Bài có avatar',
+            authorName: 'Lan',
+            authorAvatarUrl: 'https://cdn.example/lan.png',
+        });
+        assert.match(html, /src="https:\/\/cdn\.example\/lan\.png"/);
     });
 
     it('marks the reader’s own post', () => {

@@ -107,6 +107,15 @@ export default function CallRoomPage() {
         });
         return names;
     }, [membersQuery.data]);
+    const memberAvatars = useMemo(() => {
+        const avatars = new Map<string, string>();
+        membersQuery.data?.forEach((member) => {
+            if (member.userId && member.avatarUrl) {
+                avatars.set(member.userId, member.avatarUrl);
+            }
+        });
+        return avatars;
+    }, [membersQuery.data]);
     const [actionError, setActionError] = useState<string | null>(null);
 
     const getName = useCallback(
@@ -115,6 +124,12 @@ export default function CallRoomPage() {
             participant.name ||
             `Thành viên ${participant.identity.slice(0, 8)}`,
         [memberNames]
+    );
+    const getAvatar = useCallback(
+        (participant: Participant) =>
+            memberAvatars.get(participant.identity) ??
+            (participant.identity === user?.id ? user.avatarUrl : undefined),
+        [memberAvatars, user]
     );
     const coordinatorName =
         (coordinatorUserId && memberNames.get(coordinatorUserId)) ||
@@ -243,6 +258,7 @@ export default function CallRoomPage() {
                         />
                     )
                 }
+                avatarUrl={getAvatar(participant)}
                 displayName={getName(participant)}
                 isCoordinator={participant.identity === coordinatorUserId}
                 isLocal={isLocal}
@@ -275,6 +291,7 @@ export default function CallRoomPage() {
                 onJoin={() => setJoined(true)}
                 onMicrophoneChange={setMicrophonePref}
                 serverName={title}
+                userAvatarUrl={user?.avatarUrl}
                 userName={user?.fullName || 'Bạn'}
             />
         );
@@ -336,6 +353,7 @@ export default function CallRoomPage() {
                         <UserAvatar
                             key={participant.identity}
                             name={getName(participant)}
+                            src={getAvatar(participant)}
                             size={26}
                             className={cn(
                                 'shadow-[0_0_0_2px_var(--surface)]',
@@ -626,6 +644,7 @@ export default function CallRoomPage() {
                         participants={call.participants.map((participant) => ({
                             id: participant.identity,
                             name: getName(participant),
+                            avatarUrl: getAvatar(participant),
                             microphoneOn: participant.isMicrophoneEnabled,
                             isLocal: participant.identity === localIdentity,
                         }))}

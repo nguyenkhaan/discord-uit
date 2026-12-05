@@ -38,11 +38,25 @@ export function CallChat({
             ),
         [members]
     );
+    const avatars = useMemo(() => {
+        const map = new Map<string, string>();
+        members.forEach((member) => {
+            if (member.userId && member.avatarUrl) {
+                map.set(member.userId, member.avatarUrl);
+            }
+        });
+        return map;
+    }, [members]);
     const getSenderName = useCallback(
         (id: string) =>
             names.get(id) ||
             (id === user?.id ? user.fullName : 'Thành viên đã rời'),
         [names, user]
+    );
+    const getSenderAvatar = useCallback(
+        (id: string) =>
+            avatars.get(id) ?? (id === user?.id ? user.avatarUrl : undefined),
+        [avatars, user]
     );
     const isOwnerUser = useCallback((id: string) => owners.has(id), [owners]);
     return (
@@ -50,6 +64,7 @@ export function CallChat({
             compact
             chat={chat}
             currentUserId={user?.id}
+            getSenderAvatar={getSenderAvatar}
             getSenderName={getSenderName}
             isOwnerUser={isOwnerUser}
             isServerOwner={isServerOwner}

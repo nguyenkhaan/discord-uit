@@ -107,6 +107,7 @@ export function ForumCommentSection({
             <div>
                 <ForumCommentForm
                     avatarName={user?.fullName?.trim() || 'Bạn'}
+                    avatarUrl={user?.avatarUrl}
                     errorMessage={rootError}
                     isPending={rootMutation.isPending}
                     label="Viết bình luận"

@@ -58,6 +58,7 @@ export function ForumPostCard({ post }: ForumPostCardProps) {
             <div className="flex items-center gap-2 text-label">
                 <UserAvatar
                     name={author}
+                    src={post.anonymous ? undefined : post.authorAvatarUrl}
                     size={24}
                     anonymous={post.anonymous}
                     className={post.anonymous ? 'text-[10px]' : undefined}

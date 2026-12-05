@@ -47,11 +47,28 @@ export default function ServerDetailPage() {
         return names;
     }, [membersQuery.data]);
 
+    const memberAvatars = useMemo(() => {
+        const avatars = new Map<string, string>();
+        membersQuery.data?.forEach((member) => {
+            if (member.userId && member.avatarUrl) {
+                avatars.set(member.userId, member.avatarUrl);
+            }
+        });
+        return avatars;
+    }, [membersQuery.data]);
+
     const getSenderName = useCallback(
         (userId: string) =>
             memberNames.get(userId) ??
             (userId === user?.id ? user.fullName : UNKNOWN_SENDER),
         [memberNames, user]
+    );
+
+    const getSenderAvatar = useCallback(
+        (userId: string) =>
+            memberAvatars.get(userId) ??
+            (userId === user?.id ? user.avatarUrl : undefined),
+        [memberAvatars, user]
     );
 
     // Id các owner, để owner không thu hồi tin của owner khác
@@ -122,6 +139,7 @@ export default function ServerDetailPage() {
                     chat={chat}
                     key={serverId}
                     currentUserId={user?.id}
+                    getSenderAvatar={getSenderAvatar}
                     getSenderName={getSenderName}
                     isOwnerUser={isOwnerUser}
                     isServerOwner={server.myRole === 'OWNER'}

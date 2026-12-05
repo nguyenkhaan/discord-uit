@@ -32,6 +32,7 @@ export function HomeFeedPost({ post }: { post: ForumPostSummary }) {
             <div className="flex items-center gap-2.5 px-5 pt-4 pb-2.5">
                 <UserAvatar
                     name={author}
+                    src={post.anonymous ? undefined : post.authorAvatarUrl}
                     size={36}
                     anonymous={post.anonymous}
                     className={post.anonymous ? 'text-caption' : undefined}

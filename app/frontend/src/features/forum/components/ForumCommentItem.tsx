@@ -95,6 +95,9 @@ export function ForumCommentItem({
             ) : (
                 <UserAvatar
                     name={name}
+                    src={
+                        comment.anonymous ? undefined : comment.authorAvatarUrl
+                    }
                     size={36}
                     anonymous={comment.anonymous}
                     className={comment.anonymous ? 'text-[15px]' : undefined}

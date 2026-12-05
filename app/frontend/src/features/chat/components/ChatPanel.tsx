@@ -17,6 +17,7 @@ interface ChatPanelProps {
     serverName?: string;
     currentUserId?: string;
     getSenderName: (userId: string) => string;
+    getSenderAvatar?: (userId: string) => string | null | undefined;
     /** Lý do khóa ô nhập */
     lockedReason?: string;
     compact?: boolean;
@@ -35,6 +36,7 @@ export function ChatPanel({
     serverName,
     currentUserId,
     getSenderName,
+    getSenderAvatar,
     lockedReason,
     compact = false,
     isServerOwner,
@@ -143,6 +145,7 @@ export function ChatPanel({
             />
             <ChatMessageList
                 currentUserId={currentUserId}
+                getSenderAvatar={getSenderAvatar}
                 getSenderName={getSenderName}
                 history={chat.history}
                 isOwnerUser={isOwnerUser}

@@ -21,6 +21,7 @@ interface ChatMessageListProps {
     history: ServerChat['history'];
     currentUserId?: string;
     getSenderName: (userId: string) => string;
+    getSenderAvatar?: (userId: string) => string | null | undefined;
     onRetry: (clientRequestId: string) => void;
     onReply: (message: ChatMessageView) => void;
     isServerOwner: boolean;
@@ -35,6 +36,7 @@ export function ChatMessageList({
     history,
     currentUserId,
     getSenderName,
+    getSenderAvatar,
     onRetry,
     onReply,
     isServerOwner,
@@ -194,6 +196,9 @@ export function ChatMessageList({
                                 item.message.replyTo &&
                                 getSenderName(item.message.replyTo.senderUserId)
                             }
+                            senderAvatarUrl={getSenderAvatar?.(
+                                item.message.senderUserId
+                            )}
                             senderName={getSenderName(
                                 item.message.senderUserId
                             )}

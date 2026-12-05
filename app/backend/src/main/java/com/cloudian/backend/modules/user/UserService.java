@@ -68,7 +68,11 @@ public class UserService {
 
         return userAccountRepository.findByEmail(normalizedEmail)
                 .filter(user -> user.getAccountStatus() == AccountStatus.ACTIVE)
-                .map(UserLookupResponse::from)
+                .map(user -> UserLookupResponse.from(
+                        user,
+                        userProfileImageService == null
+                                ? null
+                                : userProfileImageService.resolveAvatarUrl(user.getAvatarUrl())))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "No active user found with this email."));
     }
 

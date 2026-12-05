@@ -168,7 +168,7 @@ public class ForumPostService {
                 Boolean.TRUE.equals(request.unanswered()),
                 PageRequest.of(request.page(), request.size()));
 
-        Map<UUID, String> names = authorNames(page.getContent());
+        Map<UUID, UserAccount> authors = authorsById(page.getContent());
         Map<UUID, String> aliases = aliasService.postAuthorAliases(page.getContent());
         Map<UUID, PostCommentStats> stats = commentStats(page.getContent());
         List<UUID> postIds = page.getContent().stream().map(ForumPost::getId).toList();
@@ -176,6 +176,7 @@ public class ForumPostService {
         List<ForumPostSummaryResponse> items = page.getContent().stream()
                 .map(post -> {
                     PostCommentStats postStats = stats.get(post.getId());
+                    UserAccount author = post.isAnonymous() ? null : authors.get(post.getAuthor().getId());
                     return new ForumPostSummaryResponse(
                             post.getId(),
                             post.getTitle(),
@@ -184,7 +185,8 @@ public class ForumPostService {
                             post.isAnonymous(),
                             post.isAnonymous()
                                     ? aliases.getOrDefault(post.getId(), ANONYMOUS_NAME)
-                                    : names.get(post.getAuthor().getId()),
+                                    : (author == null ? null : nullToEmpty(author.getFullName())),
+                            author == null ? null : resolveAvatarUrl(author.getAvatarUrl()),
                             isAuthor(post, currentUserId),
                             postStats == null ? 0 : postStats.getCommentCount(),
                             lastActivity(post.getCreatedAt(), postStats),
@@ -332,8 +334,8 @@ public class ForumPostService {
                 .orElse(null);
     }
 
-    /** Lấy tên tác giả của cả trang trong 1 query */
-    private Map<UUID, String> authorNames(List<ForumPost> posts) {
+    /** Lấy thông tin tác giả của cả trang trong 1 query */
+    private Map<UUID, UserAccount> authorsById(List<ForumPost> posts) {
         Set<UUID> authorIds = posts.stream()
                 .filter(post -> !post.isAnonymous())
                 .map(post -> post.getAuthor().getId())
@@ -342,7 +344,7 @@ public class ForumPostService {
             return Map.of();
         }
         return userAccountRepository.findAllById(authorIds).stream()
-                .collect(Collectors.toMap(UserAccount::getId, user -> nullToEmpty(user.getFullName()), (a, b) -> a));
+                .collect(Collectors.toMap(UserAccount::getId, user -> user, (a, b) -> a));
     }
 
     /** Số bình luận và lúc bình luận gần nhất của cả trang trong 1 query */

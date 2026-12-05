@@ -24,6 +24,7 @@ interface ParticipantTileProps {
     participant: Participant;
     isLocal: boolean;
     displayName?: string;
+    avatarUrl?: string | null;
     variant?: TileVariant;
     isPinned?: boolean;
     onTogglePin?: () => void;
@@ -67,6 +68,7 @@ export function ParticipantTile({
     participant,
     isLocal,
     displayName,
+    avatarUrl,
     variant = 'grid',
     isPinned = false,
     onTogglePin,
@@ -137,6 +139,7 @@ export function ParticipantTile({
                     />
                     <UserAvatar
                         name={name}
+                        src={avatarUrl}
                         size={compact ? 48 : 96}
                         className="relative"
                     />
