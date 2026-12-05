@@ -187,7 +187,7 @@
   - Hiển thị `uploaderName` ("Người chia sẻ") trên `HomeDocumentPost` (U01), `DocumentCard` (U02), `PublicDocumentDetailPage` (U04); hiển thị `pageCount` (khi khác null) trên U02, U04, M05 (`AdminDocumentRow`), M06 (`AdminDocumentReviewPage`); hiển thị `downloadCount` trên U04 và bật nút sắp xếp `"Tải nhiều"` gọi `sort=downloads` server-side trên `CollectionDetailPage` (U03) & `DocumentsPage` (U02).
   - Dọn U03 (`CollectionDetailPage.tsx`): bỏ chỉ số "số môn học" và bỏ đếm client `có đáp án` trên 100 mục (hoặc chỉ hiện tổng `tài liệu` thật cho chính xác).
 - [x] **Step 7 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
-- [ ] **Step 8 (Commit):** `feat(phase2): document pageCount, uploader metadata, download count and preview separation`.
+- [x] **Step 8 (Commit):** `feat(phase2): document pageCount, uploader metadata, download count and preview separation`.
 
 ---
 
@@ -204,15 +204,15 @@
 - Test: `AdminDocumentsPage.test.tsx`, `PublicDocumentDetailPage.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Cài `pdfjs-dist` & xây `PdfPageViewer` cho U04):** Cài `pdfjs-dist` trong `app/frontend`. Xây `PdfPageViewer.tsx` nhận `file: Blob` và hiển thị:
+- [x] **Step 1 (Cài `pdfjs-dist` & xây `PdfPageViewer` cho U04):** Cài `pdfjs-dist` trong `app/frontend`. Xây `PdfPageViewer.tsx` nhận `file: Blob` và hiển thị:
   - Rail cột trái danh sách thumbnail các trang (lazy-render bằng `IntersectionObserver` để mượt với PDF nhiều trang, ẩn trên `< lg`).
   - Thanh chỉ báo `"Trang x / y"` + nút trang trước/sau đồng bộ khi cuộn hoặc bấm thumbnail.
   - Giữ viewer cũ (không hiện rail trang) cho DOCX, PPTX, TXT.
-- [ ] **Step 2 (Nối `PdfPageViewer` vào U04):** Tích hợp vào `PublicDocumentDetailPage.tsx` (giữ nút toàn màn hình 2 chiều hoạt động bình thường); giữ `DocumentFileViewer` gọn cho `DocumentUploadPreview` (không hiện rail trang trên khung 220px).
-- [ ] **Step 3 (Nối phân trang & tìm kiếm server-side cho M07):** Tận dụng API `GET /admin/collections?page=&size=&query=` và `GET /admin/tags?page=&size=&query=` đã có sẵn ở `AdminTaxonomyController.java`:
+- [x] **Step 2 (Nối `PdfPageViewer` vào U04):** Tích hợp vào `PublicDocumentDetailPage.tsx` (giữ nút toàn màn hình 2 chiều hoạt động bình thường); giữ `DocumentFileViewer` gọn cho `DocumentUploadPreview` (không hiện rail trang trên khung 220px).
+- [x] **Step 3 (Nối phân trang & tìm kiếm server-side cho M07):** Tận dụng API `GET /admin/collections?page=&size=&query=` và `GET /admin/tags?page=&size=&query=` đã có sẵn ở `AdminTaxonomyController.java`:
   - Cập nhật `useAdminCollectionsQuery(params)` và `useAdminTagsQuery(params)` dùng `page`, `size` (vd `size = 20`), `query` (debounce 300ms cho ô `Tìm tag…`).
   - Bổ sung thanh phân trang gọn (Trang trước / Trang sau + tổng `totalElements`) ở đáy `AdminCollectionsCard` và `AdminTagsCard` bên trong khung cuộn độc lập hiện có.
-- [ ] **Step 4 (Unit Test & Check):** Cập nhật `AdminDocumentsPage.test.tsx` (khớp queryKey mới + kiểm tra phân trang/tìm kiếm), chạy `bun test && bun run type-check && bun run lint && bun run build` trong `app/frontend`.
+- [x] **Step 4 (Unit Test & Check):** Cập nhật `AdminDocumentsPage.test.tsx` (khớp queryKey mới + kiểm tra phân trang/tìm kiếm), chạy `bun test && bun run type-check && bun run lint && bun run build` trong `app/frontend`.
 - [ ] **Step 5 (Commit):** `feat(phase2): client-side PDF page thumbnails on U04 and server pagination on M07`.
 
 ---

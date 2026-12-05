@@ -15,20 +15,21 @@ import {
     updateTag,
 } from '@/features/taxonomy/taxonomy.service';
 import type { TaxonomyFormValues } from '@/features/taxonomy/taxonomy.type';
+import type { TaxonomyListParams } from '@/features/taxonomy/taxonomy.service';
 import { taxonomyKeys } from '@/features/taxonomy/taxonomy.keys';
 
-export function useAdminCollectionsQuery() {
+export function useAdminCollectionsQuery(params: TaxonomyListParams = { size: 100 }) {
     return useQuery({
-        queryKey: taxonomyKeys.adminCollections({ size: 100 }),
-        queryFn: () => listAdminCollections({ size: 100 }),
+        queryKey: taxonomyKeys.adminCollections(params),
+        queryFn: () => listAdminCollections(params),
         placeholderData: keepPreviousData,
     });
 }
 
-export function useAdminTagsQuery() {
+export function useAdminTagsQuery(params: TaxonomyListParams = { size: 100 }) {
     return useQuery({
-        queryKey: taxonomyKeys.adminTags({ size: 100 }),
-        queryFn: () => listAdminTags({ size: 100 }),
+        queryKey: taxonomyKeys.adminTags(params),
+        queryFn: () => listAdminTags(params),
         placeholderData: keepPreviousData,
     });
 }

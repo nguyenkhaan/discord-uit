@@ -1,5 +1,5 @@
 import { Plus, RotateCcw } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
@@ -59,8 +59,16 @@ function AdminTaxonomySkeleton() {
 }
 
 export default function AdminDocumentsPage() {
-    const collectionsQuery = useAdminCollectionsQuery();
-    const tagsQuery = useAdminTagsQuery();
+    const [collectionPage, setCollectionPage] = useState(0);
+    const [tagPage, setTagPage] = useState(0);
+    const [tagSearch, setTagSearch] = useState('');
+    const [tagQuery, setTagQuery] = useState('');
+    useEffect(() => {
+        const timer = window.setTimeout(() => { setTagPage(0); setTagQuery(tagSearch.trim()); }, 300);
+        return () => window.clearTimeout(timer);
+    }, [tagSearch]);
+    const collectionsQuery = useAdminCollectionsQuery({ page: collectionPage, size: 20 });
+    const tagsQuery = useAdminTagsQuery({ page: tagPage, size: 20, query: tagQuery });
     const createCollectionMutation = useCreateCollectionMutation();
     const updateCollectionMutation = useUpdateCollectionMutation();
     const deleteCollectionMutation = useDeleteCollectionMutation();
@@ -242,11 +250,21 @@ export default function AdminDocumentsPage() {
                         <AdminCollectionsCard
                             collections={collections}
                             tags={tags}
+                            page={collectionPage}
+                            totalElements={collectionsQuery.data?.totalElements ?? 0}
+                            totalPages={collectionsQuery.data?.totalPages ?? 0}
+                            onPageChange={setCollectionPage}
                             onEdit={openEdit}
                             onDelete={requestDelete}
                         />
                         <AdminTagsCard
                             tags={tags}
+                            query={tagSearch}
+                            onQueryChange={setTagSearch}
+                            page={tagPage}
+                            totalElements={tagsQuery.data?.totalElements ?? 0}
+                            totalPages={tagsQuery.data?.totalPages ?? 0}
+                            onPageChange={setTagPage}
                             onEdit={openEdit}
                             onDelete={requestDelete}
                         />

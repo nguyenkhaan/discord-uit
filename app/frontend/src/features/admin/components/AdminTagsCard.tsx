@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import { Card } from '@/components/common/Card';
 import { DropdownMenu } from '@/components/common/DropdownMenu';
 import { EmptyState } from '@/components/common/EmptyState';
+import { AdminTaxonomyPagination } from '@/features/admin/components/AdminTaxonomyPagination';
 import {
     filterTags,
     isTaxonomyUnused,
@@ -24,14 +25,27 @@ export function AdminTagsCard({
     tags,
     onEdit,
     onDelete,
+    query: controlledQuery,
+    onQueryChange,
+    page,
+    totalElements,
+    totalPages,
+    onPageChange,
 }: {
     tags: TaxonomyTag[];
     onEdit: (tag: TaxonomyTag) => void;
     onDelete: (tag: TaxonomyTag) => void;
+    query?: string;
+    onQueryChange?: (value: string) => void;
+    page?: number;
+    totalElements?: number;
+    totalPages?: number;
+    onPageChange?: (page: number) => void;
 }) {
     const searchId = useId();
-    const [query, setQuery] = useState('');
-    const visible = filterTags(tags, query);
+    const [localQuery, setLocalQuery] = useState('');
+    const query = controlledQuery ?? localQuery;
+    const visible = onQueryChange ? tags : filterTags(tags, query);
 
     return (
         <Card
@@ -56,7 +70,7 @@ export function AdminTagsCard({
                         id={searchId}
                         type="search"
                         value={query}
-                        onChange={(event) => setQuery(event.target.value)}
+                        onChange={(event) => (onQueryChange ?? setLocalQuery)(event.target.value)}
                         placeholder="Tìm tag…"
                         className="min-w-0 flex-1 bg-transparent text-label text-default outline-none placeholder:text-faint"
                     />
@@ -195,6 +209,7 @@ export function AdminTagsCard({
                     </table>
                 </div>
             )}
+            {onPageChange && <AdminTaxonomyPagination page={page ?? 0} totalElements={totalElements ?? 0} totalPages={totalPages ?? 0} onPageChange={onPageChange} />}
         </Card>
     );
 }

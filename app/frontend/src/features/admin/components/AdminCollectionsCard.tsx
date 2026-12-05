@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/common/Card';
 import { DropdownMenu } from '@/components/common/DropdownMenu';
 import { EmptyState } from '@/components/common/EmptyState';
+import { AdminTaxonomyPagination } from '@/features/admin/components/AdminTaxonomyPagination';
 import { formatCollectionCategories } from '@/features/admin/admin-taxonomy.utils';
 import { formatAdminNumber } from '@/features/admin/admin.utils';
 import {
@@ -22,11 +23,19 @@ export function AdminCollectionsCard({
     tags,
     onEdit,
     onDelete,
+    page,
+    totalElements,
+    totalPages,
+    onPageChange,
 }: {
     collections: TaxonomyCollection[];
     tags: TaxonomyTag[];
     onEdit: (collection: TaxonomyCollection) => void;
     onDelete: (collection: TaxonomyCollection) => void;
+    page?: number;
+    totalElements?: number;
+    totalPages?: number;
+    onPageChange?: (page: number) => void;
 }) {
     const navigate = useNavigate();
     return (
@@ -44,7 +53,7 @@ export function AdminCollectionsCard({
                     Collections
                 </h2>
                 <span className="text-caption text-faint tabular-nums">
-                    {collections.length}
+                    {totalElements ?? collections.length}
                 </span>
             </div>
             {collections.length === 0 ? (
@@ -180,6 +189,7 @@ export function AdminCollectionsCard({
                     </table>
                 </div>
             )}
+            {onPageChange && <AdminTaxonomyPagination page={page ?? 0} totalElements={totalElements ?? 0} totalPages={totalPages ?? 0} onPageChange={onPageChange} />}
         </Card>
     );
 }

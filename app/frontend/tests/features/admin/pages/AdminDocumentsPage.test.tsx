@@ -9,7 +9,7 @@ import { taxonomyKeys } from '@/features/taxonomy/taxonomy.keys';
 
 function renderPage() {
     const client = new QueryClient();
-    client.setQueryData(taxonomyKeys.adminCollections({ size: 100 }), {
+    client.setQueryData(taxonomyKeys.adminCollections({ page: 0, size: 20 }), {
         items: [
             {
                 id: 'c1',
@@ -22,9 +22,9 @@ function renderPage() {
                 tagSlugs: ['co-so-du-lieu', 'mang-may-tinh', 'react'],
                 updatedAt: '',
             },
-        ],
+        ], totalElements: 22, totalPages: 2,
     });
-    client.setQueryData(taxonomyKeys.adminTags({ size: 100 }), {
+    client.setQueryData(taxonomyKeys.adminTags({ page: 0, size: 20, query: '' }), {
         items: [
             {
                 id: 't1',
@@ -53,7 +53,7 @@ function renderPage() {
                 classificationCount: 0,
                 updatedAt: '',
             },
-        ],
+        ], totalElements: 21, totalPages: 2,
     });
     return renderToStaticMarkup(
         <QueryClientProvider client={client}>
@@ -73,6 +73,8 @@ describe('AdminDocumentsPage (M07)', () => {
         assert.match(html, /id="admin-collections-title"[^>]*>Collections</);
         assert.match(html, /id="admin-tags-title"[^>]*>Tags</);
         assert.match(html, /placeholder="Tìm tag…"/);
+        assert.match(html, /22 mục · Trang 1\/2/);
+        assert.match(html, /21 mục · Trang 1\/2/);
         assert.doesNotMatch(html, /role="tablist"/);
     });
 

@@ -27,6 +27,7 @@ import {
     usePublicDocumentsQuery,
 } from '@/features/documents/document.hooks';
 import type { PublicDocument } from '@/features/documents/document.type';
+import { PdfPageViewer } from '@/features/documents/components/PdfPageViewer';
 import { usePublicCollectionQuery } from '@/features/taxonomy/taxonomy.hooks';
 import { getApiErrorStatus } from '@/lib/api-error';
 
@@ -396,6 +397,8 @@ export default function PublicDocumentDetailPage() {
                                 </Button>
                             </div>
                         </div>
+                    ) : document.fileName.toLowerCase().endsWith('.pdf') ? (
+                        <PdfPageViewer file={file.data} />
                     ) : (
                         <DocumentFileViewer
                             file={file.data}

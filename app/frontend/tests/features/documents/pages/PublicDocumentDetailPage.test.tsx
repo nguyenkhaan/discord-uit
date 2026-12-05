@@ -17,6 +17,9 @@ it('shows document title, download action, and prefixed tags', () => {
         tagSlugs: ['sql'],
         collectionSlugs: [],
         publishedAt: null,
+        pageCount: 2,
+        downloadCount: 3,
+        uploaderName: 'Người gửi',
     });
     client.setQueryData(
         documentKeys.publicDocumentFile('test'),
@@ -40,4 +43,6 @@ it('shows document title, download action, and prefixed tags', () => {
     assert.match(html, /aria-label="Xem toàn màn hình"/);
     assert.doesNotMatch(html, /Lưu tài liệu/);
     assert.match(html, /#sql/);
+    assert.match(html, /Số trang/);
+    assert.match(html, /Người gửi/);
 });
