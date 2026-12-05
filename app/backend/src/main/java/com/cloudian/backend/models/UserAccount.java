@@ -59,6 +59,12 @@ public class UserAccount {
     @Column(name = "full_name", nullable = false)
     private String fullName;
 
+    @Column(name = "avatar_url")
+    private String avatarUrl;
+
+    @Column(name = "cover_image_url")
+    private String coverImageUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "system_role", nullable = false)
     private SystemRole systemRole = SystemRole.USER;

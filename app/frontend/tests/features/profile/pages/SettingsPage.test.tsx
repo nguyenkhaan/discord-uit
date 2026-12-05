@@ -10,7 +10,10 @@ import { documentKeys } from '@/features/documents/document.hooks';
 import { forumKeys } from '@/features/forum/forum.keys';
 import { serverKeys } from '@/features/server/server.keys';
 
-function render(tab = 'account') {
+function render(
+    tab = 'account',
+    overrides: { avatarUrl?: string | null; coverImageUrl?: string | null } = {}
+) {
     const client = new QueryClient();
     client.setQueryData(documentKeys.mySubmissions(), []);
     client.setQueryData(forumKeys.mine(), {
@@ -28,6 +31,7 @@ function render(tab = 'account') {
         emailVerifiedAt: '2026-01-01T00:00:00Z',
         createdAt: '2026-01-01T00:00:00Z',
         updatedAt: '2026-01-01T00:00:00Z',
+        ...overrides,
     };
     return renderToStaticMarkup(
         <QueryClientProvider client={client}>
@@ -79,7 +83,20 @@ test('shows profile tabs, account forms and theme options', () => {
         /-mt-\[52px\] flex flex-wrap items-end gap-4 px-4 md:gap-5 md:px-10/
     );
     assert.match(html, /an@example.com/);
+    assert.match(html, /aria-label="Đổi ảnh đại diện"/);
+    assert.match(html, /Đổi ảnh bìa/);
+    assert.doesNotMatch(html, /chưa được hỗ trợ/);
     assert.doesNotMatch(html, /max-w-\[1440px\]/);
+});
+test('renders uploaded avatar and cover images with delete controls', () => {
+    const html = render('account', {
+        avatarUrl: 'https://cdn.example/avatar.png',
+        coverImageUrl: 'https://cdn.example/cover.png',
+    });
+    assert.match(html, /src="https:\/\/cdn\.example\/avatar\.png"/);
+    assert.match(html, /src="https:\/\/cdn\.example\/cover\.png"/);
+    assert.match(html, /aria-label="Xóa ảnh đại diện"/);
+    assert.match(html, /aria-label="Xóa ảnh bìa"/);
 });
 test('selects posts from URL', () => {
     const html = render('posts');

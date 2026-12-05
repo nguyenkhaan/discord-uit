@@ -44,10 +44,15 @@ export function UserMenu({ onCreateServer }: { onCreateServer: () => void }) {
                 className="flex rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
                 <span className="md:hidden">
-                    <UserAvatar name={name} size={32} />
+                    <UserAvatar name={name} src={user?.avatarUrl} size={32} />
                 </span>
                 <span className="hidden md:block">
-                    <UserAvatar name={name} size={36} online />
+                    <UserAvatar
+                        name={name}
+                        src={user?.avatarUrl}
+                        size={36}
+                        online
+                    />
                 </span>
             </button>
             {

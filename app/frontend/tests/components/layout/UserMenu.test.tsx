@@ -17,9 +17,12 @@ const user: CurrentUser = {
     createdAt: '',
     updatedAt: '',
 };
-function render(systemRole: CurrentUser['systemRole']) {
+function render(
+    systemRole: CurrentUser['systemRole'],
+    avatarUrl?: string | null
+) {
     const auth: AuthContextValue = {
-        user: { ...user, systemRole },
+        user: { ...user, systemRole, avatarUrl },
         isAuthenticated: true,
         isInitializing: false,
         isLoggingIn: false,
@@ -48,4 +51,8 @@ it('only offers administration to administrators and retains account actions', (
         'Đổi giao diện',
     ])
         assert.ok(render('USER').includes(text));
+    assert.match(
+        render('USER', 'https://cdn.example/me.png'),
+        /src="https:\/\/cdn\.example\/me\.png"/
+    );
 });

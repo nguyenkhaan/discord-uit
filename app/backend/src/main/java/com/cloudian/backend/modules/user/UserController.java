@@ -4,8 +4,10 @@ import com.cloudian.backend.modules.user.dto.ChangePasswordRequest;
 import com.cloudian.backend.modules.user.dto.EmailChangeRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.cloudian.backend.modules.user.dto.MeResponse;
 import com.cloudian.backend.modules.user.dto.UpdateMeRequest;
@@ -20,6 +22,7 @@ import jakarta.validation.Valid;
 public class UserController {
 
     private final UserService userService;
+    private final UserProfileImageService userProfileImageService;
     private final EmailChangeService emailChangeService;
     private final PasswordChangeService passwordChangeService;
 
@@ -53,5 +56,31 @@ public class UserController {
     public void changePassword(@AuthenticationPrincipal CustomUserDetails principal,
                                @Valid @RequestBody ChangePasswordRequest request) {
         passwordChangeService.change(principal.getUserId(), request);
+    }
+
+    @PostMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public MeResponse uploadAvatar(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @RequestPart("file") MultipartFile file
+    ) {
+        return userProfileImageService.uploadAvatar(principal.getUserId(), file);
+    }
+
+    @DeleteMapping("/avatar")
+    public MeResponse deleteAvatar(@AuthenticationPrincipal CustomUserDetails principal) {
+        return userProfileImageService.deleteAvatar(principal.getUserId());
+    }
+
+    @PostMapping(value = "/cover", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public MeResponse uploadCover(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @RequestPart("file") MultipartFile file
+    ) {
+        return userProfileImageService.uploadCover(principal.getUserId(), file);
+    }
+
+    @DeleteMapping("/cover")
+    public MeResponse deleteCover(@AuthenticationPrincipal CustomUserDetails principal) {
+        return userProfileImageService.deleteCover(principal.getUserId());
     }
 }

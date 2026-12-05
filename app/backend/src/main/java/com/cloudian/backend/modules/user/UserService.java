@@ -2,6 +2,7 @@ package com.cloudian.backend.modules.user;
 
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,14 +20,24 @@ import com.cloudian.backend.utils.EmailUtil;
 public class UserService {
 
     private final UserAccountRepository userAccountRepository;
+    private final UserProfileImageService userProfileImageService;
 
     public UserService(UserAccountRepository userAccountRepository) {
+        this(userAccountRepository, null);
+    }
+
+    @Autowired
+    public UserService(
+            UserAccountRepository userAccountRepository,
+            UserProfileImageService userProfileImageService
+    ) {
         this.userAccountRepository = userAccountRepository;
+        this.userProfileImageService = userProfileImageService;
     }
 
     @Transactional(readOnly = true)
     public MeResponse getMe(UUID userId) {
-        return MeResponse.from(findUser(userId));
+        return toMeResponse(findUser(userId));
     }
 
     @Transactional
@@ -38,7 +49,13 @@ public class UserService {
         }
 
         // Flush so auditing fills updated_at before the response is built.
-        return MeResponse.from(userAccountRepository.saveAndFlush(user));
+        return toMeResponse(userAccountRepository.saveAndFlush(user));
+    }
+
+    private MeResponse toMeResponse(UserAccount user) {
+        return userProfileImageService != null
+                ? userProfileImageService.toMeResponse(user)
+                : MeResponse.from(user);
     }
 
     /** Exact-match lookup of an ACTIVE account. Unverified and banned accounts are reported as not found. */

@@ -98,19 +98,19 @@
 - Test: `UserProfileImageServiceTest.java` (JUnit/Mockito), `SettingsPage.test.tsx`.
 
 **Steps:**
-- [ ] **Step 1 (Viết SQL Migration):** Tạo `docs/database/migration/20261205_01_add_user_profile_images.sql` thêm 2 cột nullable `avatar_url TEXT`, `cover_image_url TEXT` vào bảng `user_account` (`ALTER TABLE user_account ADD COLUMN IF NOT EXISTS ...`).
-- [ ] **Step 2 (CHECKPOINT):**
+- [x] **Step 1 (Viết SQL Migration):** Tạo `docs/database/migration/20261205_01_add_user_profile_images.sql` thêm 2 cột nullable `avatar_url TEXT`, `cover_image_url TEXT` vào bảng `user_account` (`ALTER TABLE user_account ADD COLUMN IF NOT EXISTS ...`).
+- [x] **Step 2 (CHECKPOINT):**
   > [!IMPORTANT]
   > **DỪNG & CHỜ NGƯỜI DÙNG CHẠY TRƯỚC:** Yêu cầu người dùng chạy file migration `docs/database/migration/20261205_01_add_user_profile_images.sql` lên database production/Supabase trước khi tiếp tục chạy backend và sinh lại OpenAPI contract.
-- [ ] **Step 3 (Backend Entity & Service):**
+- [x] **Step 3 (Backend Entity & Service):**
   - Thêm `avatarUrl`, `coverImageUrl` vào `UserAccount.java`.
   - Trong `ImageUploadService.java`, thêm overload `uploadImage(MultipartFile file, String folder, long maxSizeBytes)` để hỗ trợ ảnh bìa/forum ≤ 5 MB trong khi giữ nguyên method 2 tham số (2 MB) cho `ServerService` và `ChatAttachmentService`.
   - Viết `UserProfileImageService` upload lên MinIO theo prefix `user-avatars/{userId}` (≤ 2 MB) và `user-covers/{userId}` (≤ 5 MB), xóa object cũ sau khi cập nhật thành công, và cung cấp helper công khai `resolveAvatarUrl(String objectKey)` / `resolveCoverUrl(String objectKey)` trả presigned GET URL (`null` khi rỗng).
-- [ ] **Step 4 (Backend Endpoints & `/me`):** Bổ sung `POST /me/avatar`, `DELETE /me/avatar`, `POST /me/cover`, `DELETE /me/cover` trong `UserController.java` (`@RequestMapping("/me")`, không đụng các endpoint `/me` hiện có). Mở rộng `MeResponse` thêm `avatarUrl` và `coverImageUrl` (đã ký presigned URL) kèm delegating constructor cũ.
-- [ ] **Step 5 (Backend Unit Test):** Viết `UserProfileImageServiceTest.java` (mock `ImageUploadService`, `StorageService`, `UserAccountRepository`): kiểm tra reject định dạng sai/quá dung lượng, upload thành công cập nhật key mới và xóa key cũ, ký presigned URL an toàn khi null. Chạy `./gradlew test --tests "*UserProfileImageServiceTest*"`.
-- [ ] **Step 6 (OpenAPI & Frontend U15):** Sinh lại `api-contract.ts`. Bật 2 nút `"Đổi ảnh đại diện"` và `"Đổi ảnh bìa"` trên `ProfileHeader.tsx` (kèm trạng thái đang tải, báo lỗi tiếng Việt, gọi `refreshUser()` sau khi thành công); hiển thị `user.avatarUrl` thật trên `ProfileHeader` và `UserMenu`.
-- [ ] **Step 7 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
-- [ ] **Step 8 (Commit):** `feat(phase2): user profile avatar and cover image upload`.
+- [x] **Step 4 (Backend Endpoints & `/me`):** Bổ sung `POST /me/avatar`, `DELETE /me/avatar`, `POST /me/cover`, `DELETE /me/cover` trong `UserController.java` (`@RequestMapping("/me")`, không đụng các endpoint `/me` hiện có). Mở rộng `MeResponse` thêm `avatarUrl` và `coverImageUrl` (đã ký presigned URL) kèm delegating constructor cũ.
+- [x] **Step 5 (Backend Unit Test):** Viết `UserProfileImageServiceTest.java` (mock `ImageUploadService`, `StorageService`, `UserAccountRepository`): kiểm tra reject định dạng sai/quá dung lượng, upload thành công cập nhật key mới và xóa key cũ, ký presigned URL an toàn khi null. Chạy `./gradlew test --tests "*UserProfileImageServiceTest*"`.
+- [x] **Step 6 (OpenAPI & Frontend U15):** Sinh lại `api-contract.ts`. Bật 2 nút `"Đổi ảnh đại diện"` và `"Đổi ảnh bìa"` trên `ProfileHeader.tsx` (kèm trạng thái đang tải, báo lỗi tiếng Việt, gọi `refreshUser()` sau khi thành công); hiển thị `user.avatarUrl` thật trên `ProfileHeader` và `UserMenu`.
+- [x] **Step 7 (Frontend Unit Test & Check):** Chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
+- [x] **Step 8 (Commit):** `feat(phase2): user profile avatar and cover image upload`.
 
 ---
 

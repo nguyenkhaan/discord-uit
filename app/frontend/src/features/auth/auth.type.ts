@@ -8,4 +8,11 @@ export type LoginRequest = Required<LoginRequestBody>;
 export type LoginResponse =
     operations['login']['responses'][200]['content']['*/*'];
 
-export type CurrentUser = Required<components['schemas']['MeResponse']>;
+type BaseMeResponse = Required<
+    Omit<components['schemas']['MeResponse'], 'avatarUrl' | 'coverImageUrl'>
+>;
+
+export type CurrentUser = BaseMeResponse & {
+    avatarUrl?: string | null;
+    coverImageUrl?: string | null;
+};
