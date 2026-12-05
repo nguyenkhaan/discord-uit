@@ -218,7 +218,7 @@ export function ProfileHeader() {
                     <div
                         role="group"
                         aria-label="Vị trí ảnh bìa"
-                        className="absolute right-4 bottom-4 flex gap-1 rounded-lg bg-surface/90 p-1 shadow-e1 md:right-6"
+                        className="absolute right-4 bottom-16 z-20 flex gap-1 rounded-lg bg-surface/90 p-1 shadow-e1 md:right-6"
                     >
                         {COVER_POSITION_OPTIONS.map((position) => (
                             <Button
