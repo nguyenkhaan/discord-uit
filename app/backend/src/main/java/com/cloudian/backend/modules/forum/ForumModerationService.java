@@ -42,6 +42,7 @@ public class ForumModerationService {
     private final UserAccountRepository userAccountRepository;
     private final AnonymousAliasService aliasService;
     private final NotificationService notificationService;
+    private final ForumMediaService mediaService;
 
     @Transactional(readOnly = true)
     public AdminForumPostPageResponse list(AdminForumPostListRequest request) {
@@ -71,7 +72,7 @@ public class ForumModerationService {
     public AdminForumPostDetailResponse get(UUID postId) {
         ForumPost post = postRepository.findByIdAndDeletedAtIsNull(postId)
                 .orElseThrow(ForumModerationService::notFound);
-        return new AdminForumPostDetailResponse(toResponses(List.of(post)).get(0), post.getContent());
+        return new AdminForumPostDetailResponse(toResponses(List.of(post)).get(0), mediaService.contentWithUrls(post));
     }
 
     /** Duyệt bài chờ duyệt và báo cho tác giả */
@@ -115,7 +116,7 @@ public class ForumModerationService {
 
     private AdminForumPostDetailResponse detail(ForumPost post) {
         ForumPost saved = postRepository.saveAndFlush(post);
-        return new AdminForumPostDetailResponse(toResponses(List.of(saved)).get(0), saved.getContent());
+        return new AdminForumPostDetailResponse(toResponses(List.of(saved)).get(0), mediaService.contentWithUrls(saved));
     }
 
     private ForumPost lockPost(UUID postId) {

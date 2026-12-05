@@ -25,6 +25,7 @@ import {
     useCreateForumPostMutation,
     useForumPost,
     useUpdateForumPostMutation,
+    useUploadForumMediaMutation,
 } from '@/features/forum/forum.hooks';
 import type { ForumPost } from '@/features/forum/forum.type';
 import {
@@ -32,6 +33,7 @@ import {
     parseForumContent,
 } from '@/features/forum/forum.utils';
 import { getApiErrorMessage, getApiErrorStatus } from '@/lib/api-error';
+import { stripForumImageSources } from '@/features/forum/forum-image.utils';
 
 const SAVE_ERROR_MESSAGES: Partial<Record<number, string>> = {
     400: 'Tiêu đề, nội dung hoặc chủ đề chưa hợp lệ. Vui lòng kiểm tra lại.',
@@ -109,6 +111,10 @@ function ForumPostForm({ post }: ForumPostFormProps) {
     const [content, setContent] = useState<JSONContent>(editorInitialContent);
     const [hasText, setHasText] = useState(Boolean(post));
     const [submitted, setSubmitted] = useState(false);
+    const [cover, setCover] = useState(() => post?.coverMediaId && post.coverImageUrl
+        ? { mediaId: post.coverMediaId, url: post.coverImageUrl } : null);
+    const [coverError, setCoverError] = useState('');
+    const coverInput = useRef<HTMLInputElement>(null);
     const [pendingDraft, setPendingDraft] = useState<ForumPostDraft | null>(
         () => readForumDraft(draftKey)
     );
@@ -118,6 +124,17 @@ function ForumPostForm({ post }: ForumPostFormProps) {
     const createMutation = useCreateForumPostMutation();
     const updateMutation = useUpdateForumPostMutation(post?.id ?? '');
     const mutation = isEdit ? updateMutation : createMutation;
+    const mediaUpload = useUploadForumMediaMutation();
+
+    async function uploadCover(file: File) {
+        setCoverError('');
+        try {
+            setCover(await mediaUpload.mutateAsync(file));
+            hasEditedRef.current = true;
+        } catch {
+            setCoverError('Không tải được ảnh bìa. Chọn JPG, PNG hoặc WEBP tối đa 5 MB.');
+        }
+    }
 
     useEffect(() => {
         if (!hasEditedRef.current || pendingDraft || mutation.isPending) return;
@@ -177,12 +194,13 @@ function ForumPostForm({ post }: ForumPostFormProps) {
     function handleSubmit(event: FormEvent) {
         event.preventDefault();
         setSubmitted(true);
-        if (!trimmedTitle || !hasText || mutation.isPending) return;
+        if (!trimmedTitle || !hasText || mutation.isPending || mediaUpload.isPending) return;
 
         const body = {
             title: trimmedTitle,
-            content: JSON.stringify(content),
+            content: JSON.stringify(stripForumImageSources(content)),
             topics,
+            coverMediaId: cover?.mediaId ?? null,
         };
         // Lưu xong mở trang bài để thấy trạng thái chờ duyệt
         const onSuccess = (saved: ForumPost) => {
@@ -230,15 +248,14 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                         </div>
                     </Notice>
                 )}
-                <div className="flex h-[150px] flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-control text-muted">
-                    <ImagePlus aria-hidden="true" className="size-6" />
-                    <span className="text-label font-semibold">
-                        Thêm ảnh bìa
-                    </span>
-                    <span className="text-caption text-faint">
-                        Tỉ lệ 2:1 · JPG, PNG tối đa 5 MB
-                    </span>
+                <div className="relative flex h-[150px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 border-dashed border-control text-muted">
+                    {cover ? <img src={cover.url} alt="Ảnh bìa bài viết" className="h-full w-full object-cover" /> : <ImagePlus aria-hidden="true" className="size-6" />}
+                    <input ref={coverInput} type="file" accept="image/png,image/jpeg,image/webp" aria-label="Chọn ảnh bìa" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadCover(file); event.target.value = ''; }} />
+                    <Button type="button" variant="secondary" size="sm" disabled={mediaUpload.isPending || mutation.isPending} onClick={() => coverInput.current?.click()}>{cover ? 'Đổi ảnh bìa' : 'Thêm ảnh bìa'}</Button>
+                    {cover && <Button type="button" variant="secondary" size="sm" disabled={mutation.isPending} onClick={() => setCover(null)}>Xóa ảnh bìa</Button>}
+                    {!cover && <span className="text-caption text-faint">Tỉ lệ 2:1 · JPG, PNG, WEBP tối đa 5 MB</span>}
                 </div>
+                {coverError && <p role="alert" className="text-caption text-neg">{coverError}</p>}
                 <div>
                     <label className="sr-only" htmlFor="forum-title">
                         Tiêu đề bài viết
@@ -249,7 +266,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                         }
                         aria-invalid={Boolean(titleError)}
                         className="h-auto border-0 px-0 py-2 text-[26px] font-bold tracking-tight focus:ring-0"
-                        disabled={mutation.isPending}
+                        disabled={mutation.isPending || mediaUpload.isPending}
                         id="forum-title"
                         maxLength={MAX_FORUM_TITLE_LENGTH}
                         onChange={(event) => {
@@ -286,6 +303,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                             setContent(next);
                             setHasText(nextHasText);
                         }}
+                        onUploadImage={(file) => mediaUpload.mutateAsync(file)}
                     />
                     {contentError && (
                         <p className="mt-1 text-caption text-neg" role="alert">
@@ -360,7 +378,7 @@ function ForumPostForm({ post }: ForumPostFormProps) {
                 )}
                 <div className="flex flex-col gap-2">
                     <Button
-                        disabled={mutation.isPending}
+                        disabled={mutation.isPending || mediaUpload.isPending}
                         size="lg"
                         type="submit"
                     >

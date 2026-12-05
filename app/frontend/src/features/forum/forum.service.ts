@@ -1,17 +1,24 @@
 import { privateClient } from '@/api/client';
 import type {
-    CreateForumPostRequest,
+    CreateForumPostInput,
     ForumPost,
     ForumPostFilter,
     ForumPostPage,
     ForumTopicCount,
     MyForumPostPage,
-    UpdateForumPostRequest,
+    UpdateForumPostInput,
 } from '@/features/forum/forum.type';
 
 const FORUM_POSTS_ENDPOINT = '/forum/posts';
 
 export const FORUM_PAGE_SIZE = 20;
+
+export async function uploadForumMedia(file: File): Promise<{ mediaId: string; url: string }> {
+    const form = new FormData();
+    form.append('file', file);
+    const response = await privateClient.post<{ mediaId: string; url: string }>('/forum/media', form);
+    return response.data;
+}
 
 /** Gửi topics=a&topics=b thay vì topics[]=a cho Spring */
 const REPEAT_PARAMS = { indexes: null } as const;
@@ -65,7 +72,7 @@ export async function getForumPost(postId: string): Promise<ForumPost> {
 }
 
 export async function createForumPost(
-    body: CreateForumPostRequest
+    body: CreateForumPostInput
 ): Promise<ForumPost> {
     const response = await privateClient.post<ForumPost>(
         FORUM_POSTS_ENDPOINT,
@@ -76,7 +83,7 @@ export async function createForumPost(
 
 export async function updateForumPost(
     postId: string,
-    body: UpdateForumPostRequest
+    body: UpdateForumPostInput
 ): Promise<ForumPost> {
     const response = await privateClient.put<ForumPost>(
         `${FORUM_POSTS_ENDPOINT}/${postId}`,

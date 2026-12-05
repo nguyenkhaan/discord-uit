@@ -63,4 +63,6 @@ it('shows post, accessible comment and author actions only for owner', () => {
     assert.match(owner, /href="\/forum\/abc\/edit"/);
     assert.doesNotMatch(visitor, /href="\/forum\/abc\/edit"/);
     assert.match(owner, /max-w-\[1440px\]/);
+    assert.match(owner, /Cùng chủ đề/);
+    assert.doesNotMatch(owner, /Ảnh bìa bài viết/);
 });

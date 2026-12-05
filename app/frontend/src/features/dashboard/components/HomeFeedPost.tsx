@@ -88,6 +88,7 @@ export function HomeFeedPost({ post }: { post: ForumPostSummary }) {
                     </p>
                 )}
             </div>
+            {post.coverImageUrl && <img src={post.coverImageUrl} alt="" className="h-40 w-full object-cover" />}
             <div className="relative z-10 flex items-center gap-2 px-5 py-3">
                 <Link
                     to={href}

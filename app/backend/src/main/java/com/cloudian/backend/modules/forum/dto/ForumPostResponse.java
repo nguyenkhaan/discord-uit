@@ -22,5 +22,13 @@ public record ForumPostResponse(
         String moderationReason,
         Instant createdAt,
         Instant updatedAt,
-        ForumReactionSummaryResponse reactions) {
+        ForumReactionSummaryResponse reactions,
+        String coverImageUrl,
+        UUID coverMediaId) {
+    public ForumPostResponse(UUID id, String title, String content, List<String> topics, boolean anonymous,
+            String authorName, boolean mine, ForumPostStatus status, String moderationReason,
+            Instant createdAt, Instant updatedAt, ForumReactionSummaryResponse reactions) {
+        this(id, title, content, topics, anonymous, authorName, mine, status, moderationReason,
+                createdAt, updatedAt, reactions, null, null);
+    }
 }

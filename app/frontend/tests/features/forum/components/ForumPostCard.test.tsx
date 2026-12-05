@@ -50,6 +50,11 @@ describe('ForumPostCard', () => {
         const html = renderCard({ id: 'p3', title: 'Bài của tôi', mine: true });
         assert.match(html, /Của bạn/);
     });
+
+    it('shows a real cover only when the post has one', () => {
+        assert.match(renderCard({ id: 'cover', title: 'Bài có ảnh', coverImageUrl: 'https://signed.example/cover' }), /src="https:\/\/signed.example\/cover"/);
+        assert.doesNotMatch(renderCard({ id: 'plain', title: 'Bài thường' }), /<img/);
+    });
 });
 
 describe('ForumReactionButtons', () => {

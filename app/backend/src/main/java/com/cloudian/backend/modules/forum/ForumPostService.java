@@ -51,6 +51,7 @@ public class ForumPostService {
     private final CommentRepository commentRepository;
     private final AnonymousAliasService aliasService;
     private final ForumReactionService reactionService;
+    private final ForumMediaService mediaService;
 
     private static final int MAX_POPULAR_TOPICS = 20;
 
@@ -67,6 +68,7 @@ public class ForumPostService {
         post.setStatus(ForumPostStatus.PENDING_REVIEW);
 
         ForumPost saved = postRepository.saveAndFlush(post);
+        mediaService.attach(saved, authorUserId, request.coverMediaId(), request.content());
         // Bài ẩn danh: tác giả có biệt danh riêng trong bài, dùng chung cho bình luận sau này
         String authorName = saved.isAnonymous()
                 ? aliasService.createForNewPost(saved.getId(), authorUserId)
@@ -88,6 +90,7 @@ public class ForumPostService {
         resetReview(post);
 
         ForumPost saved = postRepository.saveAndFlush(post);
+        mediaService.attach(saved, currentUserId, request.coverMediaId(), request.content());
         return toDetail(saved, currentUserId, authorName(saved), reactionService.postSummary(postId, currentUserId));
     }
 
@@ -138,7 +141,7 @@ public class ForumPostService {
                             isAuthor(post, currentUserId),
                             postStats == null ? 0 : postStats.getCommentCount(),
                             lastActivity(post.getCreatedAt(), postStats),
-                            post.getCreatedAt());
+                            post.getCreatedAt(), mediaService.coverUrl(post));
                 })
                 .toList();
 
@@ -202,13 +205,13 @@ public class ForumPostService {
         post.setModerationReason(null);
     }
 
-    private static ForumPostResponse toDetail(
+    private ForumPostResponse toDetail(
             ForumPost post, UUID currentUserId, String authorName, ForumReactionSummaryResponse reactions) {
         boolean mine = isAuthor(post, currentUserId);
         return new ForumPostResponse(
                 post.getId(),
                 post.getTitle(),
-                post.getContent(),
+                mediaService.contentWithUrls(post),
                 post.getTopics(),
                 post.isAnonymous(),
                 authorName,
@@ -217,7 +220,7 @@ public class ForumPostService {
                 mine ? post.getModerationReason() : null,
                 post.getCreatedAt(),
                 post.getUpdatedAt(),
-                reactions);
+                reactions, mediaService.coverUrl(post), mediaService.coverMediaId(post));
     }
 
     /** Bài ẩn danh trả biệt danh trong bài, không bao giờ trả tên thật */

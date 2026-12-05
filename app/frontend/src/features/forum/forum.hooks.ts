@@ -14,11 +14,12 @@ import {
     listMyForumPosts,
     searchForumPosts,
     updateForumPost,
+    uploadForumMedia,
 } from '@/features/forum/forum.service';
 import type {
     ForumPost,
     ForumPostFilter,
-    UpdateForumPostRequest,
+    UpdateForumPostInput,
 } from '@/features/forum/forum.type';
 
 /** Trang tiếp theo, undefined khi đã hết */
@@ -89,7 +90,7 @@ export function useCreateForumPostMutation() {
 export function useUpdateForumPostMutation(postId: string) {
     const invalidate = useInvalidateForum();
     return useMutation({
-        mutationFn: (body: UpdateForumPostRequest) =>
+        mutationFn: (body: UpdateForumPostInput) =>
             updateForumPost(postId, body),
         onSuccess: (post) => invalidate(post),
     });
@@ -105,4 +106,8 @@ export function useDeleteForumPostMutation() {
             return invalidate();
         },
     });
+}
+
+export function useUploadForumMediaMutation() {
+    return useMutation({ mutationFn: uploadForumMedia });
 }

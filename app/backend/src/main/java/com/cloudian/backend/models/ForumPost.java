@@ -53,6 +53,9 @@ public class ForumPost {
     @Column(name = "content", nullable = false, columnDefinition = "json")
     private String content;
 
+    @Column(name = "cover_image_key")
+    private String coverImageKey;
+
     @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(name = "topics", columnDefinition = "text[]")
     private List<String> topics = new ArrayList<>();

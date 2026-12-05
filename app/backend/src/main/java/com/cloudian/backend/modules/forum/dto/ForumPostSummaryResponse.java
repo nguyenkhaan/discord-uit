@@ -18,5 +18,12 @@ public record ForumPostSummaryResponse(
         boolean mine,
         long commentCount,
         Instant lastActivityAt,
-        Instant createdAt) {
+        Instant createdAt,
+        String coverImageUrl) {
+    public ForumPostSummaryResponse(UUID id, String title, String excerpt, List<String> topics,
+            boolean anonymous, String authorName, boolean mine, long commentCount,
+            Instant lastActivityAt, Instant createdAt) {
+        this(id, title, excerpt, topics, anonymous, authorName, mine, commentCount,
+                lastActivityAt, createdAt, null);
+    }
 }

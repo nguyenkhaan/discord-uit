@@ -1,5 +1,6 @@
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
+import { ForumImage } from '@/features/forum/forum-image.utils';
 
 import {
     FORUM_PROSE_CLASS,
@@ -27,6 +28,7 @@ export function ForumContentView({ content }: ForumContentViewProps) {
                         },
                     },
                 }),
+                ForumImage,
             ],
             content: parseForumContent(content),
             editable: false,

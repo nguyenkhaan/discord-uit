@@ -1,6 +1,9 @@
 package com.cloudian.backend.modules.forum;
 
 import java.util.Set;
+import java.util.UUID;
+import java.util.HashSet;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 
@@ -28,7 +31,7 @@ public final class ForumContent {
 
     private static final Set<String> NODE_TYPES = Set.of(
             "doc", "paragraph", "text", "heading", "bulletList", "orderedList",
-            "listItem", "blockquote", "codeBlock", "hardBreak", "horizontalRule");
+            "listItem", "blockquote", "codeBlock", "hardBreak", "horizontalRule", "image");
     private static final Set<String> MARK_TYPES = Set.of(
             "bold", "italic", "underline", "strike", "code", "link");
     private static final Set<String> BLOCK_TYPES = Set.of(
@@ -75,6 +78,37 @@ public final class ForumContent {
                 : collapsed;
     }
 
+    public static Set<UUID> imageMediaIds(String json) {
+        Set<UUID> ids = new HashSet<>();
+        collectImageIds(parse(json), ids);
+        return ids;
+    }
+
+    public static String withImageUrls(String json, Map<UUID, String> urls) {
+        JsonNode root = parse(json);
+        fillImageUrls(root, urls);
+        return root.toString();
+    }
+
+    private static void collectImageIds(JsonNode node, Set<UUID> ids) {
+        if ("image".equals(node.path("type").asString(""))) {
+            ids.add(UUID.fromString(node.path("attrs").path("mediaId").asString()));
+        }
+        for (JsonNode child : node.path("content")) collectImageIds(child, ids);
+    }
+
+    private static void fillImageUrls(JsonNode node, Map<UUID, String> urls) {
+        if ("image".equals(node.path("type").asString("")) && node.path("attrs") instanceof ObjectNode attrs) {
+            try {
+                String url = urls.get(UUID.fromString(attrs.path("mediaId").asString()));
+                if (url != null) attrs.put("src", url);
+            } catch (IllegalArgumentException ignored) {
+                // Dữ liệu cũ không hợp lệ không được cấp URL.
+            }
+        }
+        for (JsonNode child : node.path("content")) fillImageUrls(child, urls);
+    }
+
     /** Bình luận là chữ thuần; lưu thành doc Tiptap, mỗi dòng một đoạn */
     public static String commentDocument(String text) {
         String value = text == null ? "" : text.replace("\r\n", "\n").strip();
@@ -118,6 +152,16 @@ public final class ForumContent {
         }
         if ("text".equals(type) && !node.path("text").isString()) {
             throw invalid();
+        }
+        if ("image".equals(type)) {
+            JsonNode attrs = node.path("attrs");
+            if (!attrs.isObject() || !attrs.path("mediaId").isString()
+                    || !attrs.path("alt").isString() && !attrs.path("alt").isMissingNode()
+                    || attrs.size() > (attrs.has("alt") ? 2 : 1)) {
+                throw invalid();
+            }
+            try { UUID.fromString(attrs.path("mediaId").asString()); }
+            catch (IllegalArgumentException exception) { throw invalid(); }
         }
         JsonNode marks = node.path("marks");
         if (!marks.isMissingNode()) {

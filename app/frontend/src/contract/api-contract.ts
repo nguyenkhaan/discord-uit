@@ -500,7 +500,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/documents": {
+    "/forum/media": {
         parameters: {
             query?: never;
             header?: never;
@@ -510,6 +510,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["upload_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["upload_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1740,6 +1756,8 @@ export interface components {
             title: string;
             content: string;
             topics?: string[];
+            /** Format: uuid */
+            coverMediaId?: string;
         };
         ForumPostResponse: {
             /** Format: uuid */
@@ -1758,6 +1776,9 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
             reactions?: components["schemas"]["ForumReactionSummaryResponse"];
+            coverImageUrl?: string;
+            /** Format: uuid */
+            coverMediaId?: string;
         };
         ForumReactionSummaryResponse: {
             /** Format: int64 */
@@ -2020,12 +2041,19 @@ export interface components {
             content: string;
             topics?: string[];
             anonymous: boolean;
+            /** Format: uuid */
+            coverMediaId?: string;
         };
         CreateForumCommentRequest: {
             content: string;
             /** Format: uuid */
             parentId?: string;
             anonymous?: boolean;
+        };
+        ForumMediaUploadResponse: {
+            /** Format: uuid */
+            mediaId?: string;
+            url?: string;
         };
         UploadDocumentRequest: {
             title: string;
@@ -2532,6 +2560,7 @@ export interface components {
             lastActivityAt?: string;
             /** Format: date-time */
             createdAt?: string;
+            coverImageUrl?: string;
         };
         ForumCommentListResponse: {
             comments?: components["schemas"]["ForumCommentResponse"][];
@@ -3731,6 +3760,33 @@ export interface operations {
         };
     };
     upload_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ForumMediaUploadResponse"];
+                };
+            };
+        };
+    };
+    upload_2: {
         parameters: {
             query?: never;
             header?: never;

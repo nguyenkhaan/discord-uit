@@ -15,6 +15,8 @@ export type MyForumPostPage = Schemas['MyForumPostPageResponse'];
 
 export type CreateForumPostRequest = Schemas['CreateForumPostRequest'];
 export type UpdateForumPostRequest = Schemas['UpdateForumPostRequest'];
+export type CreateForumPostInput = Omit<CreateForumPostRequest, 'coverMediaId'> & { coverMediaId?: string | null };
+export type UpdateForumPostInput = Omit<UpdateForumPostRequest, 'coverMediaId'> & { coverMediaId?: string | null };
 
 export type ForumPostStatus = NonNullable<MyForumPost['status']>;
 

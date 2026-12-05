@@ -52,10 +52,11 @@ function render(edit = false) {
     );
 }
 
-test('create form offers publishing, topics, cover placeholder and anonymous switch', () => {
+test('create form offers publishing, image upload, topics and anonymous switch', () => {
     const html = render();
     assert.match(html, /Gửi duyệt/);
     assert.match(html, /Thêm ảnh bìa/);
+    assert.match(html, /aria-label="Chọn ảnh bìa"/);
     assert.match(html, /Thêm chủ đề…/);
     assert.match(html, /role="switch"/);
     assert.match(html, /max-w-\[1440px\]/);

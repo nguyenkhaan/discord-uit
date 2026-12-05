@@ -249,22 +249,22 @@
 
 **Steps:**
 - [x] **Step 1 (Viết SQL Migration):** Tạo `docs/database/migration/20261205_03_add_forum_post_media.sql` thêm cột `cover_image_key TEXT` trên `forum_post` và bảng `forum_post_media` (`id`, `post_id` nullable khi đang soạn, `uploader_user_id`, `object_key`, `mime_type`, `size_bytes`, `created_at`).
-- [ ] **Step 2 (CHECKPOINT):**
+- [x] **Step 2 (CHECKPOINT):**
   > [!IMPORTANT]
   > **DỪNG & CHỜ NGƯỜI DÙNG CHẠY TRƯỚC:** Yêu cầu người dùng chạy `docs/database/migration/20261205_03_add_forum_post_media.sql` lên database production/Supabase trước khi tiếp tục.
-- [ ] **Step 3 (Backend Upload, `ForumContent` node `image` & Re-sign URL khi đọc):**
+- [x] **Step 3 (Backend Upload, `ForumContent` node `image` & Re-sign URL khi đọc):**
   - Tạo `ForumMediaController` (`POST /forum/media`, `multipart/form-data`) và `ForumMediaService` tái sử dụng `ImageUploadService.uploadImage(file, "forum-media/" + userId, 5MB)` trả `{ mediaId, url }`.
   - Cập nhật `ForumContent.java`: bổ sung `"image"` vào whitelist `NODE_TYPES`, chỉ chấp nhận `attrs.mediaId` (UUID hợp lệ) và `alt` (text thuần), **chặn** URL `javascript:`/`data:` hoặc URL ngoài không tin cậy.
   - Mở rộng `CreateForumPostRequest` / `UpdateForumPostRequest` nhận `coverMediaId` (nullable) và trích `mediaId` từ các node `"image"` trong JSON nội dung; `ForumPostService` kiểm tra `uploader_user_id == currentUserId` rồi gắn `post_id` vào `forum_post_media`.
   - Khi đọc chi tiết bài (`ForumPostService.get` và `ForumModerationService.get`), nạp các `forum_post_media` của bài và **điền presigned GET URL mới nhất vào `attrs.src`** của từng node `"image"` (tránh ảnh chèn trong bài bị gãy sau khi presigned URL hết hạn). Trả `coverImageUrl` (presigned URL hoặc `null`) trong `ForumPostResponse` và `ForumPostSummaryResponse`.
-- [ ] **Step 4 (Backend Unit Test):** Viết `ForumMediaServiceTest.java` & cập nhật `ForumContentTest*` (validate node `image` hợp lệ / từ chối `javascript:`, kiểm quyền sở hữu `mediaId`, ký lại URL khi đọc bài). Chạy `./gradlew test --tests "*Forum*Test*"`.
-- [ ] **Step 5 (OpenAPI & Frontend U08, U07, U06, U01):**
+- [x] **Step 4 (Backend Unit Test):** Viết `ForumMediaServiceTest.java` & cập nhật `ForumContentTest*` (validate node `image` hợp lệ / từ chối `javascript:`, kiểm quyền sở hữu `mediaId`, ký lại URL khi đọc bài). Chạy `./gradlew test --tests "*Forum*Test*"`.
+- [x] **Step 5 (OpenAPI & Frontend U08, U07, U06, U01):**
   - Sinh lại `api-contract.ts` và cài `@tiptap/extension-image` (`bun add @tiptap/extension-image`).
   - Cấu hình custom Tiptap `Image` extension (lưu `mediaId` trong attrs) cho **cả** `ForumContentEditor.tsx` và `ForumContentView.tsx` (để ảnh hiển thị trên U07 lẫn modal duyệt bài M08).
   - Trên `ForumPostEditorPage.tsx` (U08): bật tải lên / xem trước / xóa ảnh bìa và nút chèn ảnh trong nội dung.
   - Trên `ForumPostPage.tsx` (U07), `ForumPostCard.tsx` (U06) và `HomeFeedPost.tsx` (U01): hiển thị `coverImageUrl` thật khi có, **ẩn hoàn toàn** khối placeholder nếu bài không có ảnh; đổi tiêu đề `"Bài liên quan"` → `"Cùng chủ đề"` trên U07.
-- [ ] **Step 6 (Frontend Unit Test & Check):** Cập nhật test và chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
-- [ ] **Step 7 (Commit):** `feat(phase2): forum cover and inline image upload`.
+- [x] **Step 6 (Frontend Unit Test & Check):** Cập nhật test và chạy `bun test && bun run type-check && bun run lint` trong `app/frontend`.
+- [x] **Step 7 (Commit):** `feat(phase2): forum cover and inline image upload`.
 
 ---
 

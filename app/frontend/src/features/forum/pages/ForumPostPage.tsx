@@ -3,7 +3,6 @@ import { useEffect, useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { buttonVariants } from '@/components/common/buttonVariants';
 import { EmptyState } from '@/components/common/EmptyState';
-import { PlaceholderPic } from '@/components/common/PlaceholderPic';
 import { Skeleton } from '@/components/common/Skeleton';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { PageWithAside } from '@/components/layout/PageWithAside';
@@ -110,11 +109,8 @@ export default function ForumPostPage() {
     const aside = (
         <>
             <div className="overflow-hidden rounded-xl border border-card bg-surface shadow-e1">
-                <PlaceholderPic
-                    seed={post.id ?? postId}
-                    className="h-16 w-full"
-                />
-                <div className="relative -mt-7 space-y-2 px-4 pb-4">
+                {post.coverImageUrl && <img src={post.coverImageUrl} alt="" className="h-16 w-full object-cover" />}
+                <div className="relative space-y-2 px-4 pb-4">
                     <UserAvatar
                         name={name}
                         size={56}
@@ -129,7 +125,7 @@ export default function ForumPostPage() {
             </div>
             <section>
                 <h2 className="mb-3 text-section font-semibold text-strong">
-                    Bài liên quan
+                    Cùng chủ đề
                 </h2>
                 {!post.topics?.length ? (
                     <EmptyState title="Chưa có bài liên quan" />
@@ -146,10 +142,7 @@ export default function ForumPostPage() {
                             to={`/forum/${item.id}`}
                             className="flex items-center gap-3 border-b border-rule py-2.5"
                         >
-                            <PlaceholderPic
-                                seed={item.id ?? ''}
-                                className="size-14 rounded-lg"
-                            />
+                            {item.coverImageUrl && <img src={item.coverImageUrl} alt="" className="size-14 rounded-lg object-cover" />}
                             <span className="line-clamp-2 text-label font-semibold text-strong">
                                 {item.title}
                             </span>
@@ -243,11 +236,7 @@ export default function ForumPostPage() {
                     <h1 className="break-words text-[28px] leading-[1.25] font-bold tracking-[-.02em] text-strong md:text-[32px]">
                         {post.title}
                     </h1>
-                    <PlaceholderPic
-                        seed={post.id ?? postId}
-                        caption="Ảnh bìa bài viết · 2:1"
-                        className="h-[220px] w-full rounded-[14px] md:h-[340px]"
-                    />
+                    {post.coverImageUrl && <img src={post.coverImageUrl} alt="Ảnh bìa bài viết" className="h-[220px] w-full rounded-[14px] object-cover md:h-[340px]" />}
                     <div className="text-section leading-[1.75] [&_.tiptap]:text-[15px] [&_.tiptap]:leading-[1.75]">
                         <ForumContentView content={post.content} />
                     </div>

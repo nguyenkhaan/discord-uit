@@ -102,6 +102,7 @@ export function ForumPostCard({ post }: ForumPostCardProps) {
                         {post.excerpt}
                     </p>
                 )}
+                {post.coverImageUrl && <img src={post.coverImageUrl} alt="" className="mt-2 h-32 w-full rounded-lg object-cover" />}
             </div>
 
             <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2">

@@ -32,6 +32,8 @@ import {
     MAX_FORUM_TEXT_LENGTH,
 } from '@/features/forum/forum.utils';
 import { cn } from '@/lib/utils';
+import { ForumImage } from '@/features/forum/forum-image.utils';
+import { useRef } from 'react';
 
 interface ForumContentEditorProps {
     labelId: string;
@@ -39,6 +41,7 @@ interface ForumContentEditorProps {
     /** hasText: có chữ (bỏ khoảng trắng) để kiểm tra bài trống */
     onChange: (content: JSONContent, hasText: boolean) => void;
     disabled?: boolean;
+    onUploadImage: (file: File) => Promise<{ mediaId: string; url: string }>;
 }
 
 /** Trình soạn nội dung bài (Tiptap), xuất JSON */
@@ -47,6 +50,7 @@ export function ForumContentEditor({
     initialContent,
     onChange,
     disabled,
+    onUploadImage,
 }: ForumContentEditorProps) {
     const editor = useEditor({
         extensions: [
@@ -63,6 +67,7 @@ export function ForumContentEditor({
                 placeholder: 'Viết nội dung bài viết của bạn ở đây...',
             }),
             CharacterCount.configure({ limit: MAX_FORUM_TEXT_LENGTH }),
+            ForumImage,
         ],
         content: initialContent,
         editable: !disabled,
@@ -86,7 +91,7 @@ export function ForumContentEditor({
 
     return (
         <div>
-            {editor && <EditorToolbar disabled={disabled} editor={editor} />}
+            {editor && <EditorToolbar disabled={disabled} editor={editor} onUploadImage={onUploadImage} />}
             <EditorContent editor={editor} />
             <p className="py-1.5 text-right text-caption text-muted">
                 {characters}/{MAX_FORUM_TEXT_LENGTH}
@@ -182,12 +187,30 @@ const TOOL_BUTTON_CLASS =
 function EditorToolbar({
     editor,
     disabled,
+    onUploadImage,
 }: {
     editor: Editor;
     disabled?: boolean;
+    onUploadImage: (file: File) => Promise<{ mediaId: string; url: string }>;
 }) {
     const [isLinkOpen, setIsLinkOpen] = useState(false);
     const [linkUrl, setLinkUrl] = useState('');
+    const imageInput = useRef<HTMLInputElement>(null);
+    const [imageError, setImageError] = useState('');
+    const [uploading, setUploading] = useState(false);
+
+    async function insertImage(file: File) {
+        setUploading(true);
+        setImageError('');
+        try {
+            const image = await onUploadImage(file);
+            editor.chain().focus().insertContent({ type: 'image', attrs: { src: image.url, mediaId: image.mediaId, alt: file.name } }).run();
+        } catch {
+            setImageError('Không tải được ảnh. Chọn JPG, PNG hoặc WEBP tối đa 5 MB.');
+        } finally {
+            setUploading(false);
+        }
+    }
 
     const state = useEditorState({
         editor,
@@ -249,12 +272,14 @@ function EditorToolbar({
                 >
                     <Link2 aria-hidden="true" className="size-4" />
                 </Button>
+                <input ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="Chọn ảnh chèn" onChange={(event) => { const file = event.target.files?.[0]; if (file) void insertImage(file); event.target.value = ''; }} />
                 <Button
-                    aria-label="Chèn ảnh (chưa hỗ trợ)"
+                    aria-label="Chèn ảnh"
                     className={TOOL_BUTTON_CLASS}
-                    disabled
+                    disabled={disabled || uploading}
+                    onClick={() => imageInput.current?.click()}
                     size="icon"
-                    title="Chưa hỗ trợ chèn ảnh"
+                    title="Chèn ảnh"
                     variant="ghost"
                 >
                     <ImagePlus aria-hidden="true" className="size-4" />
@@ -283,6 +308,8 @@ function EditorToolbar({
                     <Redo2 aria-hidden="true" className="size-4" />
                 </Button>
             </div>
+
+            {imageError && <p role="alert" className="text-caption text-neg">{imageError}</p>}
 
             {isLinkOpen && (
                 <div className="flex flex-wrap items-center gap-2 border-t border-rule px-3 py-2">
