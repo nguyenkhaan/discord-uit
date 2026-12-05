@@ -11,7 +11,7 @@ import {
     Upload,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
@@ -57,9 +57,17 @@ const bannerPatterns = [
 export default function DocumentsPage() {
     const collectionsQuery = usePublicCollectionsQuery();
     const tagsQuery = usePublicTagsQuery();
-    const [filters, setFilters] = useState<DocumentFilterValue>(() =>
-        createEmptyDocumentFilter()
-    );
+    const [searchParams] = useSearchParams();
+    const searchQuery = searchParams.get('q') ?? '';
+    const [filters, setFilters] = useState<DocumentFilterValue>(() => ({
+        ...createEmptyDocumentFilter(),
+        search: searchQuery,
+    }));
+    const [previousSearchQuery, setPreviousSearchQuery] = useState(searchQuery);
+    if (previousSearchQuery !== searchQuery) {
+        setPreviousSearchQuery(searchQuery);
+        setFilters((current) => ({ ...current, search: searchQuery }));
+    }
     const [sort, setSort] = useState<DocumentCatalogSort>('newest');
     const [currentPage, setCurrentPage] = useState(1);
     const publicDocumentsQuery = usePublicDocumentsQuery({

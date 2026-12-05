@@ -9,7 +9,6 @@ import ChangeEmailPage from '@/features/auth/pages/ChangeEmailPage';
 import HomePage from '@/features/dashboard/pages/HomePage';
 import NotFound from '@/pages/NotFound';
 import ComingSoonPage from '@/pages/ComingSoonPage';
-import TestMainLayout from '@/pages/TestMainLayout';
 import ServerListPage from '@/features/server/pages/ServerListPage';
 import InviteJoinPage from '@/features/server/pages/InviteJoinPage';
 import ServerDetailPage from '@/features/server/pages/ServerDetailPage';
@@ -18,9 +17,9 @@ import ForumFeedPage from '@/features/forum/pages/ForumFeedPage';
 import ForumPostPage from '@/features/forum/pages/ForumPostPage';
 import ForumPostEditorPage from '@/features/forum/pages/ForumPostEditorPage';
 import AuthGuard from '@/components/AuthGuard';
-import { Header } from '@/components/Header/Header';
 import { AuthGuardLayout } from '@/components/layout/AuthGuardLayout';
-import { MainLayout } from '@/components/layout/MainLayout';
+import { AppShell } from '@/components/layout/AppShell';
+import SettingsPage from '@/features/profile/pages/SettingsPage';
 import { AdminNotificationForm } from '@/features/admin/components/AdminNotificationForm';
 import { AdminLayout } from '@/features/admin/components/AdminLayout';
 import AdminAccountsPage from '@/features/admin/pages/AdminAccountsPage';
@@ -77,18 +76,16 @@ export default function AppRoutes() {
                         }
                     />
 
-                    {/* ===== Các trang NẰM TRONG MainLayout =====
-                        Route cha không có path, chỉ có element là layout.
-                        Mỗi route con sẽ được render vào chỗ <Outlet /> trong MainLayout.
-                        Khi bấm NavLink trên Sidebar, chỉ phần <Outlet /> đổi, Sidebar/Header giữ nguyên. */}
+                    {/* Các trang sử dụng shell chung */}
                     <Route
                         element={
                             <AuthGuard>
-                                <MainLayout />
+                                <AppShell />
                             </AuthGuard>
                         }
                     >
                         <Route path="/home" element={<HomePage />} />
+                        <Route path="/settings" element={<SettingsPage />} />
                         <Route path="/servers" element={<ServerListPage />} />
 
                         <Route
@@ -135,9 +132,6 @@ export default function AppRoutes() {
                         />
                     </Route>
 
-                    {/* ===== Trang test ===== */}
-                    <Route path="/test-header" element={<Header />} />
-
                     {/* ===== Khu vực quản trị: chỉ ADMIN, dùng AdminLayout riêng ===== */}
                     <Route
                         path="/admin"
@@ -182,11 +176,6 @@ export default function AppRoutes() {
                             element={<AdminComingSoonPage title="Cài đặt" />}
                         />
                     </Route>
-
-                    <Route
-                        path="/test-main-layout"
-                        element={<TestMainLayout />}
-                    />
 
                     <Route path="*" element={<NotFound />} />
                 </Route>
