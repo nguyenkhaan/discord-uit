@@ -35,6 +35,10 @@ Ghi các phần thiếu dữ liệu hoặc endpoint theo định dạng: `- [Uxx
 - [U08] Ảnh bìa và ảnh chèn trong bài — cần hỗ trợ tải ảnh và lưu dữ liệu media cho bài viết — hiện tại: ảnh bìa là placeholder, chưa thể chèn ảnh.
 - [U08] Lưu nháp tự động — chưa có API lưu nháp — hiện tại: hiển thị trạng thái chưa hỗ trợ.
 
+- [U09] Ảnh bìa server và avatar các thành viên trong danh sách — API danh sách chỉ trả ảnh đại diện server và số thành viên — hiện tại: ảnh bìa và nhóm avatar là placeholder.
+- [U09] Số người trong cuộc gọi — API tổng quan chỉ trả danh sách server đang gọi, chưa có số người — hiện tại: hiện LIVE và nút tham gia khi có cuộc gọi, chưa hiện số người.
+- [U09] Lời mời server — API chỉ trả tên server, email người mời và thời gian, không có ảnh server hoặc số thành viên — hiện tại: dùng placeholder và nhãn thông tin chưa có.
+
 ## Quyết định
 
 - Header điện thoại thêm avatar để truy cập hồ sơ, đăng xuất, tạo mới và đổi giao diện.
