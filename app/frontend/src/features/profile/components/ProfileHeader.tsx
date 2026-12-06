@@ -60,6 +60,10 @@ export function ProfileHeader() {
     const deleteAvatar = useDeleteMyAvatarMutation();
     const uploadCover = useUploadMyCoverMutation();
     const deleteCover = useDeleteMyCoverMutation();
+    // Ảnh bìa tải lỗi thì dùng ảnh mặc định
+    const [failedCover, setFailedCover] = useState<string | null>(null);
+    const showCover =
+        Boolean(user?.coverImageUrl) && user?.coverImageUrl !== failedCover;
 
     const avatarInputRef = useRef<HTMLInputElement>(null);
     const coverInputRef = useRef<HTMLInputElement>(null);
@@ -157,9 +161,12 @@ export function ProfileHeader() {
     return (
         <>
             <div className="relative">
-                {user?.coverImageUrl ? (
+                {showCover && user?.coverImageUrl ? (
                     <img
                         src={user.coverImageUrl}
+                        onError={() =>
+                            setFailedCover(user.coverImageUrl ?? null)
+                        }
                         alt="Ảnh bìa hồ sơ"
                         className={cn(
                             'h-[380px] w-full object-cover',

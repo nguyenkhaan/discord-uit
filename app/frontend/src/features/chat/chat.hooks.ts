@@ -71,18 +71,31 @@ import {
 /** Mã lỗi khi gateway từ chối xác thực */
 const UNAUTHENTICATED_ERROR = 'UNAUTHENTICATED';
 
-/** Tải lịch sử chat theo trang */
+/** Tải lịch sử chat theo trang; reaction đi kèm được đổ sẵn vào cache của từng tin */
 export function useChatHistory(serverId: string) {
+    const queryClient = useQueryClient();
     return useInfiniteQuery({
         enabled: serverId !== '',
         queryKey: chatKeys.history(serverId),
-        queryFn: ({ pageParam }) => getChatHistory(serverId, pageParam),
+        queryFn: async ({ pageParam }) => {
+            const page = await getChatHistory(serverId, pageParam);
+            // Đổ sẵn reaction để useChatReactions không gọi API riêng từng tin
+            page.messages?.forEach((message) => {
+                if (!message.messageId) return;
+                queryClient.setQueryData(
+                    chatKeys.reactions(serverId, message.messageId),
+                    toReactionViews(message.reactions)
+                );
+            });
+            return page;
+        },
         initialPageParam: undefined as string | undefined,
         getNextPageParam: (lastPage) =>
             lastPage.hasMore ? (lastPage.nextCursor ?? undefined) : undefined,
         // Đang ở trong server thì không tự tải lại, tin mới đã đến qua socket.
-        // Rời server thì cache bị xoá (xem useServerChat), nên vào lại luôn hiện skeleton rồi tải mới.
+        // Rời server thì query không còn ai dùng nên bị xoá ngay (gcTime: 0); vào lại sẽ tải mới.
         staleTime: Infinity,
+        gcTime: 0,
         refetchOnWindowFocus: false,
     });
 }
@@ -168,15 +181,6 @@ export function useServerChat(
     const liveMessagesRef = useRef(liveMessages);
     // Ảnh của các tin chưa gửi xong, theo clientRequestId
     const pendingUploadsRef = useRef(new Map<string, PendingUpload[]>());
-
-    // Xóa cache
-    useEffect(() => {
-        return () => {
-            queryClient.removeQueries({
-                queryKey: chatKeys.history(serverId),
-            });
-        };
-    }, [queryClient, serverId]);
 
     // Rời trang: giải phóng ảnh xem trước còn lại
     useEffect(() => {

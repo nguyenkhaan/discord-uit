@@ -77,11 +77,13 @@ public class ServerController {
     @PreAuthorize("@serverAccess.isMember(#serverId)")
     public ChatMessageHistoryResponse getMessageHistory(
             @PathVariable("serverId") UUID serverId,
+            @AuthenticationPrincipal CustomUserDetails principal,
             @RequestParam(name = "before", required = false) String before,
             @RequestParam(name = "limit", defaultValue = "20") int limit) {
 
         return chatMessageHistoryService.getHistory(
                 serverId,
+                principal.getUserId(),
                 before,
                 limit);
     }

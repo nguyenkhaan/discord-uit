@@ -14,6 +14,7 @@ import { Button } from '@/components/common/Button';
 import { buttonVariants } from '@/components/common/buttonVariants';
 import { Chip } from '@/components/common/Chip';
 import { EmptyState } from '@/components/common/EmptyState';
+import { Input } from '@/components/common/Input';
 import { Notice } from '@/components/common/Notice';
 import { SelectBox } from '@/components/common/SelectBox';
 import { Skeleton } from '@/components/common/Skeleton';
@@ -191,6 +192,28 @@ export default function DocumentsPage() {
                                 `${results.length} tài liệu đã được kiểm duyệt`
                             )}
                         </span>
+                    </div>
+                    <div className="w-[260px]">
+                        <Input
+                            type="search"
+                            aria-label="Tìm theo tên tài liệu"
+                            placeholder="Tìm theo tên tài liệu…"
+                            value={filter.search}
+                            maxLength={100}
+                            startIcon={
+                                <Search
+                                    size={16}
+                                    strokeWidth={1.6}
+                                    aria-hidden="true"
+                                />
+                            }
+                            onChange={(event) =>
+                                update({
+                                    ...filter,
+                                    search: event.target.value,
+                                })
+                            }
+                        />
                     </div>
                     <Link to="/documents/upload" className={buttonVariants()}>
                         <Upload

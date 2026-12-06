@@ -2536,6 +2536,7 @@ export interface components {
             replyTo?: components["schemas"]["ChatMessageReplyPreview"];
             attachments?: components["schemas"]["ChatAttachmentResponse"][];
             linkedContent?: components["schemas"]["ChatLinkedContentPreview"];
+            reactions?: components["schemas"]["MessageReactionItemResponse"][];
         };
         ChatMessageHistoryResponse: {
             messages?: components["schemas"]["ChatMessageHistoryItem"][];

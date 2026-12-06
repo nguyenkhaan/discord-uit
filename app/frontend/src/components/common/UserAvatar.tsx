@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { hueFromString } from '@/lib/hue';
 import { cn } from '@/lib/utils';
 
@@ -21,6 +21,10 @@ export function UserAvatar({
     hue,
     className,
 }: UserAvatarProps) {
+    // Ảnh lỗi thì dùng hình mặc định; đổi sang src khác sẽ thử tải lại
+    const [failedSrc, setFailedSrc] = useState<string | null>(null);
+    const showImage = Boolean(src) && src !== failedSrc;
+
     return (
         <span
             className={cn(
@@ -41,10 +45,11 @@ export function UserAvatar({
         >
             {anonymous ? (
                 '?'
-            ) : src ? (
+            ) : showImage ? (
                 <img
                     alt={name}
-                    src={src}
+                    src={src ?? undefined}
+                    onError={() => setFailedSrc(src ?? null)}
                     className="size-full rounded-full object-cover"
                 />
             ) : (

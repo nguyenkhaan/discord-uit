@@ -1,9 +1,23 @@
-import { ArrowUp, Clock, MessageCircle, Pencil, X } from 'lucide-react';
-import { useCallback, useMemo, type ReactNode } from 'react';
+import {
+    ArrowUp,
+    Clock,
+    MessageCircle,
+    Pencil,
+    Search,
+    X,
+} from 'lucide-react';
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+    type ReactNode,
+} from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { buttonVariants } from '@/components/common/buttonVariants';
 import { Chip } from '@/components/common/Chip';
+import { Input } from '@/components/common/Input';
 import { Tabs, type TabItem } from '@/components/common/Tabs';
 import { PageWithAside } from '@/components/layout/PageWithAside';
 import { ForumFeedAside } from '@/features/forum/components/ForumFeedAside';
@@ -24,6 +38,7 @@ import {
 import type { ForumPostFilter } from '@/features/forum/forum.type';
 
 const MAX_TOPIC_CHIPS = 6;
+const SEARCH_DEBOUNCE_MS = 300;
 
 const TAB_DEFINITIONS: ReadonlyArray<
     Pick<TabItem<ForumFeedTab>, 'value' | 'label' | 'icon'>
@@ -66,6 +81,26 @@ export default function ForumFeedPage() {
         },
         [setSearchParams]
     );
+
+    // Ô tìm kiếm: gõ xong 300ms mới ghi lên URL (và gọi API)
+    const [searchInput, setSearchInput] = useState(q);
+    const [previousQ, setPreviousQ] = useState(q);
+    if (previousQ !== q) {
+        // URL đổi từ nơi khác (vd bấm "Xoá từ khoá") thì cập nhật lại ô
+        setPreviousQ(q);
+        if (q !== searchInput.trim()) setSearchInput(q);
+    }
+    useEffect(() => {
+        const term = searchInput.trim();
+        if (term === q) return;
+        const timer = window.setTimeout(() => {
+            updateParams((params) => {
+                if (term) params.set('q', term);
+                else params.delete('q');
+            });
+        }, SEARCH_DEBOUNCE_MS);
+        return () => window.clearTimeout(timer);
+    }, [searchInput, q, updateParams]);
 
     function setTopics(next: string[]) {
         updateParams((params) => {
@@ -127,10 +162,29 @@ export default function ForumFeedPage() {
     return (
         <PageWithAside width="desktop" aside={<ForumFeedAside />}>
             <div className="flex flex-col gap-4">
-                <header className="flex items-center gap-3">
+                <header className="flex flex-wrap items-center gap-3">
                     <h1 className="min-w-0 flex-1 text-title text-strong">
                         Diễn đàn
                     </h1>
+                    <div className="order-last w-full sm:order-none sm:w-[260px]">
+                        <Input
+                            type="search"
+                            aria-label="Tìm theo tiêu đề bài viết"
+                            placeholder="Tìm theo tiêu đề bài viết…"
+                            value={searchInput}
+                            maxLength={100}
+                            startIcon={
+                                <Search
+                                    size={16}
+                                    strokeWidth={1.6}
+                                    aria-hidden="true"
+                                />
+                            }
+                            onChange={(event) =>
+                                setSearchInput(event.target.value)
+                            }
+                        />
+                    </div>
                     <Link to="/forum/new" className={buttonVariants()}>
                         <Pencil
                             size={16}

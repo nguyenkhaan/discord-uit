@@ -9,7 +9,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
+import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,7 +24,9 @@ import com.cloudian.backend.modules.chat.dto.ChatLinkedContentPreview;
 import com.cloudian.backend.modules.server.dto.ChatMessageCursor;
 import com.cloudian.backend.modules.server.dto.ChatMessageHistoryItem;
 import com.cloudian.backend.modules.server.dto.ChatMessageHistoryResponse;
+import com.cloudian.backend.modules.chat.dto.MessageReactionItemResponse;
 import com.cloudian.backend.repositories.ChatMessageRepository;
+import com.cloudian.backend.repositories.MessageReactionRepository;
 
 @Service
 public class ChatMessageHistoryService {
@@ -36,19 +38,23 @@ public class ChatMessageHistoryService {
     private final ChatMessageRepository chatMessageRepository;
     private final ChatAttachmentService attachmentService;
     private final LinkedContentPreviewService linkedContentPreviewService;
+    private final MessageReactionRepository reactionRepository;
 
     public ChatMessageHistoryService(
             ChatMessageRepository chatMessageRepository,
             ChatAttachmentService attachmentService,
-            LinkedContentPreviewService linkedContentPreviewService) {
+            LinkedContentPreviewService linkedContentPreviewService,
+            MessageReactionRepository reactionRepository) {
         this.chatMessageRepository = chatMessageRepository;
         this.attachmentService = attachmentService;
         this.linkedContentPreviewService = linkedContentPreviewService;
+        this.reactionRepository = reactionRepository;
     }
 
     @Transactional(readOnly = true)
     public ChatMessageHistoryResponse getHistory(
             UUID serverId,
+            UUID userId,
             String before,
             int limit) {
 
@@ -92,12 +98,25 @@ public class ChatMessageHistoryService {
                     oldestMessage.getId()));
         }
 
+        // Id các tin chưa thu hồi của trang này
+        List<UUID> visibleIds = fetchedMessages.stream()
+                .filter(message -> message.getDeletedAt() == null)
+                .map(ChatMessage::getId)
+                .toList();
+
         // Lấy ảnh của cả trang trong 1 query, bỏ qua tin đã thu hồi
-        Map<UUID, List<ChatAttachmentResponse>> attachments = attachmentService.findByMessageIds(
-                fetchedMessages.stream()
-                        .filter(message -> message.getDeletedAt() == null)
-                        .map(ChatMessage::getId)
-                        .toList());
+        Map<UUID, List<ChatAttachmentResponse>> attachments = attachmentService.findByMessageIds(visibleIds);
+
+        // Lấy reaction của cả trang trong 1 query
+        Map<UUID, List<MessageReactionItemResponse>> reactions = visibleIds.isEmpty()
+                ? Map.of()
+                : reactionRepository.findAggregatesByMessageIdsAndUserId(visibleIds, userId)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        MessageReactionRepository.MessageReactionAggregate::getMessageId,
+                        Collectors.mapping(
+                                MessageReactionItemResponse::from,
+                                Collectors.toList())));
 
         // Xem trước nội dung chia sẻ, lấy lại theo trạng thái hiện tại của nguồn
         Map<UUID, ChatLinkedContentPreview> linkedContents =
@@ -107,7 +126,8 @@ public class ChatMessageHistoryService {
                 .map(message -> ChatMessageHistoryItem.from(
                         message,
                         attachments.getOrDefault(message.getId(), List.of()),
-                        linkedContents.get(message.getId())))
+                        linkedContents.get(message.getId()),
+                        reactions.getOrDefault(message.getId(), List.of())))
                 .toList();
 
         return new ChatMessageHistoryResponse(

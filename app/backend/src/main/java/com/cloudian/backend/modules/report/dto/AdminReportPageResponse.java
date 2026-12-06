@@ -8,5 +8,6 @@ public record AdminReportPageResponse(
         int size,
         long totalElements,
         int totalPages,
-        long openCount) {
+        long openCount,
+        long inReviewCount) {
 }

@@ -237,7 +237,7 @@ export function AdminNotificationForm() {
                         <span className="mr-auto text-xs text-muted">
                             {selectedRecipient
                                 ? `Sẽ gửi tới ${selectedRecipient.fullName}`
-                                : 'Sẽ gửi tới 1 người dùng'}
+                                : 'Chưa chọn người nhận'}
                         </span>
                         <Button
                             type="button"

@@ -173,6 +173,11 @@ public class StorageService {
                     .bucket(bucket)
                     .object(objectKey)
                     .build());
+        } catch (ErrorResponseException exception) {
+            if (isObjectNotFound(exception)) {
+                throw new StorageObjectNotFoundException("File " + objectKey + " was not found", exception);
+            }
+            throw new StorageException("Could not read file " + objectKey, exception);
         } catch (Exception exception) {
             throw new StorageException("Could not read file " + objectKey, exception);
         }

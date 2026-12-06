@@ -76,3 +76,28 @@ export function useActiveSection(ids: readonly string[]) {
     }, [ids]);
     return active;
 }
+/** Đánh dấu phần tử đã cuộn vào màn hình (một lần) cho animation xuất hiện. */
+export function useReveal<T extends HTMLElement>() {
+    const ref = useRef<T>(null);
+    const [revealed, setRevealed] = useState(false);
+    useEffect(() => {
+        const element = ref.current;
+        if (!element) return;
+        if (typeof IntersectionObserver === 'undefined') {
+            setRevealed(true);
+            return;
+        }
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setRevealed(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '0px 0px -15% 0px' }
+        );
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, []);
+    return { ref, revealed };
+}

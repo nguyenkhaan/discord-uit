@@ -127,6 +127,9 @@ export default function ForumPostPage() {
                     <img
                         src={post.coverImageUrl}
                         alt=""
+                        onError={(event) => {
+                            event.currentTarget.hidden = true;
+                        }}
                         className="h-16 w-full object-cover"
                     />
                 )}
@@ -185,7 +188,7 @@ export default function ForumPostPage() {
                             to={`/forum/${item.id}`}
                             className="flex items-center gap-3 border-b border-rule py-2.5"
                         >
-                            {item.coverImageUrl && <img src={item.coverImageUrl} alt="" className={cn('size-14 rounded-lg object-cover', coverPositionClass(item.coverPosition))} />}
+                            {item.coverImageUrl && <img src={item.coverImageUrl} alt="" onError={(event) => { event.currentTarget.hidden = true; }} className={cn('size-14 rounded-lg object-cover', coverPositionClass(item.coverPosition))} />}
                             <span className="line-clamp-2 text-label font-semibold text-strong">
                                 {item.title}
                             </span>
@@ -280,7 +283,7 @@ export default function ForumPostPage() {
                     <h1 className="break-words text-[28px] leading-[1.25] font-bold tracking-[-.02em] text-strong md:text-[32px]">
                         {post.title}
                     </h1>
-                    {post.coverImageUrl && <img src={post.coverImageUrl} alt="Ảnh bìa bài viết" className={cn('h-[300px] w-full rounded-[14px] object-cover', COVER_POSITION_CLASS[readCoverPosition(post.content)])} />}
+                    {post.coverImageUrl && <img src={post.coverImageUrl} alt="Ảnh bìa bài viết" onError={(event) => { event.currentTarget.hidden = true; }} className={cn('h-[300px] w-full rounded-[14px] object-cover', COVER_POSITION_CLASS[readCoverPosition(post.content)])} />}
                     <div className="text-section leading-[1.75] [&_.tiptap]:text-[15px] [&_.tiptap]:leading-[1.75]">
                         <ForumContentView content={post.content} />
                     </div>

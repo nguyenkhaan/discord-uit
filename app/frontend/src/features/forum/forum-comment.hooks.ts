@@ -21,7 +21,7 @@ export function useForumComments(postId: string, enabled: boolean) {
     });
 }
 
-/** Tải lại bình luận và danh sách bài (số bình luận, hoạt động gần nhất) */
+/** Tải lại bình luận, danh sách bài và thẻ tác giả (số bình luận, hoạt động gần nhất) */
 function useInvalidateComments(postId: string) {
     const queryClient = useQueryClient();
     return () =>
@@ -30,6 +30,9 @@ function useInvalidateComments(postId: string) {
                 queryKey: forumKeys.comments(postId),
             }),
             queryClient.invalidateQueries({ queryKey: forumKeys.lists() }),
+            queryClient.invalidateQueries({
+                queryKey: forumKeys.authorProfile(postId),
+            }),
         ]);
 }
 

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 import { cn } from '@/lib/utils';
+import { useReveal } from '@/features/landing/landing.hooks';
 
 /**
  * Một khối nội dung của landing (`.lp-sec`). Từ `lg` khối nằm tuyệt đối trong
@@ -20,20 +21,24 @@ export function LandingSection({
     decor?: ReactNode;
     children: ReactNode;
 }) {
+    const { ref, revealed } = useReveal<HTMLElement>();
     return (
         <section
+            ref={ref}
             id={id}
+            data-revealed={revealed}
             className={cn(
-                'relative z-[2] flex scroll-mt-4 flex-col gap-10 px-5 py-16 lg:absolute lg:left-0 lg:h-[620px] lg:w-[1440px] lg:flex-row lg:items-center lg:justify-center lg:gap-[90px] lg:p-0',
+                'lp-reveal relative z-[2] flex scroll-mt-4 flex-col gap-10 px-5 py-16 lg:absolute lg:left-0 lg:h-[620px] lg:w-[1440px] lg:flex-row lg:items-center lg:justify-center lg:gap-[90px] lg:p-0',
                 className
             )}
         >
-            {decor && <div className="hidden lg:contents">{decor}</div>}
+            {decor && (
+                <div className="lp-decor hidden lg:contents">{decor}</div>
+            )}
             {children}
         </section>
     );
 }
-
 /** Cột chữ của section; luôn đứng trước minh hoạ khi xếp dọc. */
 export function LandingCopy({
     className,
@@ -45,7 +50,7 @@ export function LandingCopy({
     return (
         <div
             className={cn(
-                'order-first flex flex-col gap-4 lg:order-none',
+                'lp-copy order-first flex flex-col gap-4 lg:order-none',
                 className
             )}
         >

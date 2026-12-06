@@ -327,8 +327,11 @@ public class NotificationService {
         notification.setActor(actor);
         notification.setRecipient(recipient);
         notification.setKind(NotificationKind.SERVER_INVITATION);
+        String actorName = actor.getFullName() != null && !actor.getFullName().isBlank()
+                ? actor.getFullName()
+                : actor.getEmail();
         notification.setContent(
-                actor.getEmail() + " invited you to join server \"" + serverName + "\".");
+                actorName + " đã mời bạn tham gia server \"" + serverName + "\".");
         notification.setRelatedEntityType("SERVER_INVITE");
         notification.setRelatedEntityId(inviteId);
 
