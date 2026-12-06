@@ -241,12 +241,21 @@ public class ForumCommentService {
                 comment.isAnonymous(),
                 authorName,
                 authorAvatarUrl,
-                authorId.equals(post.getAuthor().getId()),
+                isMarkedAsPostAuthor(comment, post),
                 authorId.equals(viewerId),
                 false,
                 edited,
                 comment.getCreatedAt(),
                 reactions);
+    }
+
+    /**
+     * Nhãn "Tác giả": bình luận ẩn danh trên bài công khai không có nhãn,
+     * nếu không sẽ lộ biệt danh là của tác giả bài
+     */
+    private static boolean isMarkedAsPostAuthor(Comment comment, ForumPost post) {
+        boolean byAuthor = comment.getAuthor().getId().equals(post.getAuthor().getId());
+        return byAuthor && (!comment.isAnonymous() || post.isAnonymous());
     }
 
     private static boolean isVisible(Comment comment) {
