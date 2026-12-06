@@ -56,6 +56,7 @@ export interface AdminReportPageResponse {
     totalElements: number;
     totalPages: number;
     openCount: number;
+    inReviewCount: number;
 }
 
 export interface AdminReportListParams {

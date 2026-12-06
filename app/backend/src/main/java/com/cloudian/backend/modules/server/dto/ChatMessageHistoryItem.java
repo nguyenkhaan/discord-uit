@@ -9,6 +9,7 @@ import com.cloudian.backend.models.ChatMessage;
 import com.cloudian.backend.modules.chat.dto.ChatAttachmentResponse;
 import com.cloudian.backend.modules.chat.dto.ChatLinkedContentPreview;
 import com.cloudian.backend.modules.chat.dto.ChatMessageReplyPreview;
+import com.cloudian.backend.modules.chat.dto.MessageReactionItemResponse;
 
 public record ChatMessageHistoryItem(
         UUID messageId,
@@ -20,7 +21,34 @@ public record ChatMessageHistoryItem(
         boolean deleted,
         ChatMessageReplyPreview replyTo,
         List<ChatAttachmentResponse> attachments,
-        ChatLinkedContentPreview linkedContent) {
+        ChatLinkedContentPreview linkedContent,
+        List<MessageReactionItemResponse> reactions) {
+
+    /** Không kèm reaction */
+    public ChatMessageHistoryItem(
+            UUID messageId,
+            UUID senderUserId,
+            String contentText,
+            ChatMessageType messageType,
+            Instant createdAt,
+            Instant editedAt,
+            boolean deleted,
+            ChatMessageReplyPreview replyTo,
+            List<ChatAttachmentResponse> attachments,
+            ChatLinkedContentPreview linkedContent) {
+        this(
+                messageId,
+                senderUserId,
+                contentText,
+                messageType,
+                createdAt,
+                editedAt,
+                deleted,
+                replyTo,
+                attachments,
+                linkedContent,
+                List.of());
+    }
 
     /** Tin không chia sẻ nội dung */
     public ChatMessageHistoryItem(
@@ -42,7 +70,8 @@ public record ChatMessageHistoryItem(
                 deleted,
                 replyTo,
                 attachments,
-                null);
+                null,
+                List.of());
     }
 
     public ChatMessageHistoryItem(
@@ -65,7 +94,8 @@ public record ChatMessageHistoryItem(
                 deleted,
                 replyTo,
                 attachments,
-                linkedContent);
+                linkedContent,
+                List.of());
     }
 
     public static ChatMessageHistoryItem from(ChatMessage message) {
@@ -84,6 +114,15 @@ public record ChatMessageHistoryItem(
             ChatMessage message,
             List<ChatAttachmentResponse> attachments,
             ChatLinkedContentPreview linkedContent) {
+        return from(message, attachments, linkedContent, List.of());
+    }
+
+    /** Tin đã thu hồi thì không trả reaction */
+    public static ChatMessageHistoryItem from(
+            ChatMessage message,
+            List<ChatAttachmentResponse> attachments,
+            ChatLinkedContentPreview linkedContent,
+            List<MessageReactionItemResponse> reactions) {
         boolean deleted = message.getDeletedAt() != null;
 
         return new ChatMessageHistoryItem(
@@ -96,6 +135,7 @@ public record ChatMessageHistoryItem(
                 deleted,
                 ChatMessageReplyPreview.of(message.getReplyTo()),
                 deleted ? List.of() : attachments,
-                deleted ? null : linkedContent);
+                deleted ? null : linkedContent,
+                deleted ? List.of() : reactions);
     }
 }

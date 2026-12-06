@@ -129,7 +129,7 @@ export function LandingFaq() {
                                         setOpen(isOpen ? null : index)
                                     }
                                     className={cn(
-                                        'flex w-full items-center px-5 py-4 text-left text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                                        'flex w-full items-center px-5 py-4 text-left text-[15px] font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
                                         isOpen
                                             ? 'rounded-[10px] bg-accent text-white'
                                             : 'border-b border-l-line text-l-text hover:text-l-eyebrow'
@@ -145,13 +145,22 @@ export function LandingFaq() {
                                         />
                                     )}
                                 </button>
-                                <p
+                                <div
                                     id={panelId}
-                                    hidden={!isOpen}
-                                    className="mt-3.5 mb-2.5 ml-5 border-l-[3px] border-accent pl-4 text-body leading-[1.7] text-l-muted"
+                                    inert={!isOpen}
+                                    className={cn(
+                                        'grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)]',
+                                        isOpen
+                                            ? 'grid-rows-[1fr] opacity-100'
+                                            : 'grid-rows-[0fr] opacity-0'
+                                    )}
                                 >
-                                    {answer}
-                                </p>
+                                    <div className="overflow-hidden">
+                                        <p className="mt-3.5 mb-2.5 ml-5 border-l-[3px] border-accent pl-4 text-body leading-[1.7] text-l-muted">
+                                            {answer}
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
                         );
                     })}

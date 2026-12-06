@@ -26,13 +26,14 @@ const decoClass = 'pointer-events-none absolute z-[1]';
 export function Planet({
     fill,
     shade,
+    className,
     ...placement
-}: Placement & { fill: string; shade: string }) {
+}: Placement & { fill: string; shade: string; className?: string }) {
     return (
         <svg
             aria-hidden="true"
             viewBox="-60 -60 120 120"
-            className={decoClass}
+            className={cn(decoClass, className)}
             style={place(placement)}
         >
             <circle r="50" fill={fill} />
@@ -84,18 +85,20 @@ export function Comet({
     length,
     color,
     angle = -35,
+    className,
 }: {
     x: number;
     y: number;
     length: number;
     color: string;
     angle?: number;
+    className?: string;
 }) {
     return (
         <svg
             aria-hidden="true"
             viewBox={`0 0 ${length} 16`}
-            className={cn(decoClass, 'origin-left')}
+            className={cn(decoClass, 'origin-left', className)}
             style={{
                 left: x,
                 top: y,
@@ -129,12 +132,15 @@ export function Comet({
     );
 }
 
-export function Sparkle(placement: Placement) {
+export function Sparkle({
+    className,
+    ...placement
+}: Placement & { className?: string }) {
     return (
         <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
-            className={cn(decoClass, 'fill-l-text')}
+            className={cn(decoClass, 'fill-l-text', className)}
             style={place(placement)}
         >
             <path d={SPARKLE} />
@@ -149,18 +155,30 @@ export function StarField() {
             viewBox="0 0 1440 4060"
             className={cn(
                 decoClass,
-                'top-0 left-0 h-[4060px] w-[1440px] fill-l-star'
+                'lp-fade top-0 left-0 h-[4060px] w-[1440px] fill-l-star'
             )}
         >
-            {LANDING_STARS.map(([cx, cy, r, opacity]) => (
-                <circle
-                    key={`${cx}-${cy}`}
-                    cx={cx}
-                    cy={cy}
-                    r={r}
-                    opacity={opacity}
-                />
-            ))}
+            {LANDING_STARS.map(([cx, cy, r, opacity], index) => {
+                const twinkle = cy < 900 && index % 2 === 0;
+                return (
+                    <circle
+                        key={`${cx}-${cy}`}
+                        cx={cx}
+                        cy={cy}
+                        r={r}
+                        opacity={opacity}
+                        className={twinkle ? 'lp-twinkle' : undefined}
+                        style={
+                            twinkle
+                                ? {
+                                      animationDelay: `${(index * 0.37) % 5}s`,
+                                      animationDuration: `${3 + (index % 4)}s`,
+                                  }
+                                : undefined
+                        }
+                    />
+                );
+            })}
         </svg>
     );
 }

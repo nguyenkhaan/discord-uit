@@ -108,7 +108,7 @@ export function ForumPostCard({ post }: ForumPostCardProps) {
                         {post.excerpt}
                     </p>
                 )}
-                {post.coverImageUrl && <img src={post.coverImageUrl} alt="" className={cn('mt-2 h-[300px] w-full rounded-lg object-cover', coverPositionClass(post.coverPosition))} />}
+                {post.coverImageUrl && <img src={post.coverImageUrl} alt="" onError={(event) => { event.currentTarget.hidden = true; }} className={cn('mt-2 h-[300px] w-full rounded-lg object-cover', coverPositionClass(post.coverPosition))} />}
             </div>
 
             <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2">

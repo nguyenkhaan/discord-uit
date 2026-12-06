@@ -148,7 +148,8 @@ public class ReportService {
 
         Map<UUID, ReportEvidenceSnapshot> evidenceByReportId = loadLatestSnapshots(reports);
         Map<String, Long> duplicateCounts = loadDuplicateCounts(reports);
-        long openCount = reportRepository.countByStatusIn(ACTIVE_STATUSES);
+        long openCount = reportRepository.countByStatusIn(List.of(ReportStatus.OPEN));
+        long inReviewCount = reportRepository.countByStatusIn(List.of(ReportStatus.IN_REVIEW));
 
         List<AdminReportResponse> items = reports.stream()
                 .map(report -> toAdminResponse(
@@ -163,7 +164,8 @@ public class ReportService {
                 result.getSize(),
                 result.getTotalElements(),
                 result.getTotalPages(),
-                openCount);
+                openCount,
+                inReviewCount);
     }
 
     @Transactional(readOnly = true)

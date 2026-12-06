@@ -6,6 +6,7 @@ import {
     LANDING_SECTIONS,
 } from '@/features/landing/landing.sections';
 import { cn } from '@/lib/utils';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 export function LandingBrand({ size = 36 }: { size?: 32 | 36 }) {
     return (
@@ -43,10 +44,36 @@ const linkClass =
 
 export function LandingNav() {
     const active = useActiveSection(LANDING_SECTION_IDS);
+    const listRef = useRef<HTMLDivElement>(null);
+    const [bar, setBar] = useState<{ left: number; width: number } | null>(
+        null
+    );
+
+    // Đo vị trí link đang active để thanh gạch chân trượt tới đó.
+    useLayoutEffect(() => {
+        const list = listRef.current;
+        if (!list) return;
+        function measure() {
+            const link = list!.querySelector<HTMLAnchorElement>(
+                `a[href="#${active}"]`
+            );
+            setBar(
+                link && link.offsetWidth > 0
+                    ? { left: link.offsetLeft, width: link.offsetWidth }
+                    : null
+            );
+        }
+        measure();
+        if (typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(list);
+        return () => observer.disconnect();
+    }, [active]);
+
     return (
         <nav
             aria-label="Điều hướng landing"
-            className="relative z-[5] flex h-16 items-center gap-3 px-5 lg:absolute lg:inset-x-0 lg:top-0 lg:h-[84px] lg:gap-0 lg:px-[140px]"
+            className="lp-drop relative z-[5] flex h-16 items-center gap-3 px-5 lg:absolute lg:inset-x-0 lg:top-0 lg:h-[84px] lg:gap-0 lg:px-[140px]"
         >
             <a
                 href="#top"
@@ -55,20 +82,29 @@ export function LandingNav() {
             >
                 <LandingBrand />
             </a>
-            <div className="mx-auto hidden items-center gap-9 lg:flex">
+            <div
+                ref={listRef}
+                className="relative mx-auto hidden items-center gap-9 lg:flex"
+            >
                 {LANDING_SECTIONS.map(({ id, label }) => (
                     <a
                         key={id}
                         href={`#${id}`}
                         aria-current={active === id ? 'true' : undefined}
-                        className={cn(
-                            linkClass,
-                            active === id && 'border-l-coral text-l-text'
-                        )}
+                        className={cn(linkClass, active === id && 'text-l-text')}
                     >
                         {label}
                     </a>
                 ))}
+                <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full bg-l-coral transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)]"
+                    style={{
+                        width: bar?.width ?? 0,
+                        transform: `translateX(${bar?.left ?? 0}px)`,
+                        opacity: bar ? 1 : 0,
+                    }}
+                />
             </div>
             <Link
                 to="/login"

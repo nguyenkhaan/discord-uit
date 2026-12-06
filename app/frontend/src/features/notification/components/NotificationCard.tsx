@@ -198,7 +198,7 @@ export function NotificationCard({
                             <CheckCheck aria-hidden="true" className="size-4" />
                         </Button>
                     )}
-                    <Button
+                                        <Button
                         aria-label="Xóa thông báo"
                         disabled={isDeleting}
                         onClick={() => onDelete(id)}
@@ -209,6 +209,14 @@ export function NotificationCard({
                     </Button>
                 </div>
             )}
+            {/* Chấm xanh: thông báo chưa đọc; đã đọc thì giữ chỗ để các nút thẳng hàng */}
+            <span
+                aria-hidden="true"
+                className={cn(
+                    'size-2.5 shrink-0 self-center rounded-full bg-accent',
+                    !unread && 'invisible'
+                )}
+            />
         </article>
     );
 }

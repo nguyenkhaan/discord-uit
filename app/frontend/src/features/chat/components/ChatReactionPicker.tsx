@@ -43,18 +43,28 @@ export function ChatReactionPicker({
         if (!isOpen || !triggerRef.current || !panelRef.current) return;
 
         const trigger = triggerRef.current.getBoundingClientRect();
+        // Kẹp trong khung chat (role="log") để không lấn sang sidebar
+        const bounds = triggerRef.current
+            .closest('[role="log"]')
+            ?.getBoundingClientRect();
         const width = panelRef.current.offsetWidth;
         const height = panelRef.current.offsetHeight;
-        const maxLeft = Math.max(
+        const minLeft = Math.max(
             VIEWPORT_GAP,
-            window.innerWidth - width - VIEWPORT_GAP
+            (bounds?.left ?? 0) + VIEWPORT_GAP
+        );
+        const maxLeft = Math.max(
+            minLeft,
+            Math.min(window.innerWidth, bounds?.right ?? window.innerWidth) -
+                width -
+                VIEWPORT_GAP
         );
         const preferredLeft =
             align === 'right' ? trigger.right - width : trigger.left;
         const fitsAbove = trigger.top - height - PICKER_OFFSET >= VIEWPORT_GAP;
 
         setPosition({
-            left: Math.min(Math.max(VIEWPORT_GAP, preferredLeft), maxLeft),
+            left: Math.min(Math.max(minLeft, preferredLeft), maxLeft),
             top: fitsAbove
                 ? trigger.top - height - PICKER_OFFSET
                 : Math.min(

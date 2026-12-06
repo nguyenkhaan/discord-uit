@@ -45,6 +45,7 @@ export function ChatMessageList({
     onRecall,
 }: ChatMessageListProps) {
     const containerRef = useRef<HTMLDivElement>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
     const topSentinelRef = useRef<HTMLDivElement>(null);
     const isNearBottomRef = useRef(true);
     const firstKeyRef = useRef<string | undefined>(undefined);
@@ -88,6 +89,24 @@ export function ChatMessageList({
             scrollHeightRef.current = element.scrollHeight;
         }
     }, [lastMessage, currentUserId]);
+
+    // Nội dung cao lên (reaction, ảnh tải xong...) khi đang ở đáy thì bám đáy
+    const hasMessages = messages.length > 0;
+    useEffect(() => {
+        const container = containerRef.current;
+        const content = contentRef.current;
+        if (!container || !content || typeof ResizeObserver === 'undefined') {
+            return;
+        }
+        const observer = new ResizeObserver(() => {
+            if (isNearBottomRef.current) {
+                container.scrollTop = container.scrollHeight;
+                scrollHeightRef.current = container.scrollHeight;
+            }
+        });
+        observer.observe(content);
+        return () => observer.disconnect();
+    }, [history.isLoading, hasMessages]);
 
     // Cuộn lên đầu thì tải tin cũ
     useEffect(() => {
@@ -181,41 +200,43 @@ export function ChatMessageList({
                     </p>
                 </div>
             ) : (
-                timeline.map((item) =>
-                    item.kind === 'day' ? (
-                        <ChatDayDivider key={item.key} label={item.label} />
-                    ) : (
-                        <ChatMessageItem
-                            isGroupStart={item.isGroupStart}
-                            isOwn={item.message.senderUserId === currentUserId}
-                            key={item.key}
-                            message={item.message}
-                            onReply={onReply}
-                            onRetry={onRetry}
-                            replySenderName={
-                                item.message.replyTo &&
-                                getSenderName(item.message.replyTo.senderUserId)
-                            }
-                            senderAvatarUrl={getSenderAvatar?.(
-                                item.message.senderUserId
-                            )}
-                            senderName={getSenderName(
-                                item.message.senderUserId
-                            )}
-                            serverId={serverId}
-                            actions={getMessageActions(item.message, {
-                                isOwn:
-                                    item.message.senderUserId === currentUserId,
-                                isServerOwner,
-                                isSenderOwner: isOwnerUser(
+                <div ref={contentRef}>
+                    {timeline.map((item) =>
+                        item.kind === 'day' ? (
+                            <ChatDayDivider key={item.key} label={item.label} />
+                        ) : (
+                            <ChatMessageItem
+                                isGroupStart={item.isGroupStart}
+                                isOwn={item.message.senderUserId === currentUserId}
+                                key={item.key}
+                                message={item.message}
+                                onReply={onReply}
+                                onRetry={onRetry}
+                                replySenderName={
+                                    item.message.replyTo &&
+                                    getSenderName(item.message.replyTo.senderUserId)
+                                }
+                                senderAvatarUrl={getSenderAvatar?.(
                                     item.message.senderUserId
-                                ),
-                            })}
-                            onEdit={onEdit}
-                            onRecall={onRecall}
-                        />
-                    )
-                )
+                                )}
+                                senderName={getSenderName(
+                                    item.message.senderUserId
+                                )}
+                                serverId={serverId}
+                                actions={getMessageActions(item.message, {
+                                    isOwn:
+                                        item.message.senderUserId === currentUserId,
+                                    isServerOwner,
+                                    isSenderOwner: isOwnerUser(
+                                        item.message.senderUserId
+                                    ),
+                                })}
+                                onEdit={onEdit}
+                                onRecall={onRecall}
+                            />
+                        )
+                    )}
+                </div>
             )}
         </div>
     );

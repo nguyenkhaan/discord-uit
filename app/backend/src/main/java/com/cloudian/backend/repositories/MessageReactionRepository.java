@@ -1,6 +1,7 @@
 
 package com.cloudian.backend.repositories;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -75,6 +76,23 @@ public interface MessageReactionRepository
             @Param("messageId") UUID messageId,
             @Param("userId") UUID userId);
 
+    @Query("""
+        SELECT
+            r.message.id AS messageId,
+            r.icon.id AS iconId,
+            r.icon.iconImage AS iconImage,
+            r.icon.name AS name,
+            COUNT(r) AS reactionCount,
+            SUM(CASE WHEN r.reactedBy.id = :userId THEN 1 ELSE 0 END) AS currentUserReactionCount
+        FROM MessageReaction r
+        WHERE r.message.id IN :messageIds
+        GROUP BY r.message.id, r.icon.id, r.icon.iconImage, r.icon.name
+        ORDER BY r.icon.name ASC
+        """)
+    List<MessageReactionAggregate> findAggregatesByMessageIdsAndUserId(
+            @Param("messageIds") Collection<UUID> messageIds,
+            @Param("userId") UUID userId);
+
     interface ReactionAggregate {
 
         UUID getIconId();
@@ -86,5 +104,9 @@ public interface MessageReactionRepository
         Long getReactionCount();
 
         Long getCurrentUserReactionCount();
+    }
+
+    interface MessageReactionAggregate extends ReactionAggregate {
+        UUID getMessageId();
     }
 }

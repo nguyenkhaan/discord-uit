@@ -1,8 +1,7 @@
-import { Bell, Search } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CountBadge } from '@/components/common/CountBadge';
 import { CreateMenu } from '@/components/layout/CreateMenu';
-import { HeaderSearch } from '@/components/layout/HeaderSearch';
 import { ThemeToggleButton } from '@/components/layout/ThemeToggleButton';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { useUnreadNotificationCount } from '@/features/notification/notification.hooks';
@@ -58,15 +57,7 @@ export function AppHeader({
                     UIT Connect
                 </span>
             </Link>
-            <HeaderSearch />
-            <div className="ml-auto flex items-center gap-2 md:ml-0 md:gap-3.5">
-                <Link
-                    to="/documents"
-                    aria-label="Tìm kiếm"
-                    className="grid size-9 place-items-center rounded-full border border-line text-muted hover:bg-hovered focus-visible:outline-2 focus-visible:outline-accent md:hidden"
-                >
-                    <Search size={17} strokeWidth={1.6} />
-                </Link>
+            <div className="ml-auto flex items-center gap-2 md:gap-3.5">
                 <div className="hidden md:block">
                     <CreateMenu onCreateServer={onCreateServer} />
                 </div>

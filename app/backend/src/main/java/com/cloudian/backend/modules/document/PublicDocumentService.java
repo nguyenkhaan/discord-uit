@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.cloudian.backend.exceptions.StorageObjectNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -116,7 +117,12 @@ public class PublicDocumentService {
             throw notFound();
         }
         Media media = submission.getMedia();
-        InputStream stream = storageService.openObject(media.getObjectKey());
+        InputStream stream;
+        try {
+            stream = storageService.openObject(media.getObjectKey());
+        } catch (StorageObjectNotFoundException exception) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Tệp của tài liệu này không còn trên máy chủ.");
+        }
         if (expectedPurpose == PublicDocumentDownloadTokenService.Purpose.DOWNLOAD) {
             documentRepository.incrementDownloadCount(documentId);
         }

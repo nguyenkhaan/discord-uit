@@ -52,6 +52,7 @@ export default function AdminReportsPage() {
     const selected =
         reports.find((item) => item.id === selectedId) ?? reports[0];
     const openCount = query.data?.openCount ?? 0;
+    const inReviewCount = query.data?.inReviewCount ?? 0;
     const totalPages = query.data?.totalPages ?? 0;
 
     function handleStatusChange(status: ReportStatus, resolution: string) {
@@ -245,7 +246,17 @@ export default function AdminReportsPage() {
                             },
                             {
                                 value: 'IN_REVIEW',
-                                label: 'Đang xem xét',
+                                label: (
+                                    <>
+                                        Đang xem xét
+                                        {inReviewCount > 0 && (
+                                            <CountBadge
+                                                count={inReviewCount}
+                                                className="ml-1.5"
+                                            />
+                                        )}
+                                    </>
+                                ),
                                 content: null,
                             },
                             {
