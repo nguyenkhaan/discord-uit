@@ -1,6 +1,8 @@
 # Created by https://www.toptal.com/developers/gitignore/api/java,react,nextjs
 # Edit at https://www.toptal.com/developers/gitignore?templates=java,react,nextjs
-
+.env.production
+application-prod.properties
+render-deployment.md
 ### Java ###
 # Compiled class file
 *.class
