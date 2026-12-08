@@ -1,0 +1,13 @@
+allprojects {
+    afterEvaluate {
+        tasks.named('processResources') {
+            exclude 'application.properties', 'application-prod.properties'
+        }
+        tasks.withType(Test).configureEach {
+            // These full-context tests require separately provisioned application infrastructure.
+            exclude 'com/cloudian/backend/BackendApplicationTests.class'
+            exclude 'com/cloudian/backend/modules/taxonomy/TaxonomyRuntimeIntegrationTest.class'
+            exclude 'com/cloudian/backend/exceptions/SecurityExceptionIntegrationTests.class'
+        }
+    }
+}

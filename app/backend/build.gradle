@@ -48,6 +48,11 @@ tasks.withType(JavaCompile).configureEach {
 	options.compilerArgs.add('-parameters')
 }
 
+// Keep local config available to bootRun, but load secrets externally in production.
+tasks.named('bootJar') {
+	exclude '**/application.properties', '**/application-prod.properties'
+}
+
 tasks.named('test') {
 	useJUnitPlatform()
 }
