@@ -125,7 +125,7 @@ export function LandingCta({
     return (
         <Link
             to={to}
-            className="mt-2 inline-flex h-10 items-center self-start rounded-full border border-accent bg-accent px-4 text-body font-medium text-on-accent shadow-e1 transition-[background,box-shadow,transform] hover:bg-accent-hover hover:shadow-e2 active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="lp-cta-shine mt-2 inline-flex h-10 items-center self-start rounded-full border border-accent bg-accent px-4 text-body font-medium text-on-accent shadow-e1 transition-[background,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-e2 active:translate-y-0 active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
             {children}
         </Link>

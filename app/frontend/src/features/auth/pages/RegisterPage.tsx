@@ -1,3 +1,4 @@
+import registerImage from '@/assets/images/register.png';
 import { useState, type FormEvent } from 'react';
 import { Check, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -17,7 +18,7 @@ export default function RegisterPage() {
         event.preventDefault();
     }
     return (
-        <AuthLayout>
+        <AuthLayout image={registerImage}>
             <div className="space-y-5">
                 <div>
                     <h1 className="text-[28px] font-bold tracking-[-.02em] text-strong">

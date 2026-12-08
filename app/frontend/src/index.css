@@ -248,8 +248,49 @@ body {
 @keyframes lp-comet { from { opacity: 0; translate: -48px 34px; } }
 @keyframes lp-rule { from { scale: 0 1; } }
 @keyframes lp-float { 50% { translate: 0 -8px; } }
+@keyframes lp-orbit {
+    0%, 100% { translate: 0 0; }
+    25% { translate: 6px -7px; }
+    50% { translate: 1px -11px; }
+    75% { translate: -6px -4px; }
+}
+@keyframes lp-drift-a {
+    0%, 100% { translate: 0 0; }
+    25% { translate: 5px -6px; }
+    50% { translate: -2px -9px; }
+    75% { translate: -6px -3px; }
+}
+@keyframes lp-drift-b {
+    0%, 100% { translate: 0 0; }
+    30% { translate: -6px -5px; }
+    65% { translate: 5px -8px; }
+}
+@keyframes lp-drift-c {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 7px -5px; }
+}
+@keyframes lp-comet-glow {
+    0%, 100% { opacity: 0.92; translate: 0 0; }
+    50% { opacity: 0.55; translate: 6px -4px; }
+}
+@keyframes lp-aura-breathe {
+    0%, 100% { opacity: 0.55; scale: 1; translate: 0 0; }
+    50% { opacity: 0.85; scale: 1.07; translate: 14px -10px; }
+}
+@keyframes lp-live-ping {
+    0% { scale: 1; opacity: 0.85; }
+    75%, 100% { scale: 2.3; opacity: 0; }
+}
+@keyframes lp-speak-ring {
+    0%, 100% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+    50% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+@keyframes lp-window-glow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.52; }
+}
 @keyframes lp-twinkle { 50% { opacity: 0.15; } }
-@keyframes lp-sparkle { 50% { scale: 0.7; rotate: 45deg; opacity: 0.6; } }
+@keyframes lp-sparkle { 50% { scale: 0.7; rotate: 45deg; opacity: 0.55; } }
 
 /* Xuất hiện một lần khi vào trang */
 .lp-rise,
@@ -272,23 +313,138 @@ body {
 .lp-from-right { animation-name: lp-from-right; animation-duration: 900ms; }
 .lp-pop { animation-name: lp-pop; }
 .lp-art { animation-name: lp-art; animation-duration: 900ms; }
-.lp-comet { animation-name: lp-comet; animation-duration: 900ms; }
+.lp-comet {
+    animation:
+        lp-comet 900ms var(--lp-ease) var(--d, 0ms) both,
+        lp-comet-glow var(--float, 7.5s) ease-in-out calc(var(--d, 0ms) + 900ms) infinite;
+}
 
-/* Trang trí: xuất hiện rồi chuyển động lặp */
+/* Trang trí: xuất hiện rồi chuyển động lặp nhẹ nhàng */
 .lp-planet {
     transform-origin: center;
+    will-change: transform;
     animation:
         lp-pop 900ms var(--lp-ease) var(--d, 0ms) both,
-        lp-float var(--float, 7s) ease-in-out calc(var(--d, 0ms) + 900ms) infinite;
+        lp-orbit var(--float, 9s) ease-in-out calc(var(--d, 0ms) + 900ms) infinite;
 }
 .lp-sparkle {
     transform-origin: center;
     animation:
         lp-pop 600ms var(--lp-ease) var(--d, 0ms) both,
-        lp-sparkle 4s ease-in-out calc(var(--d, 0ms) + 600ms) infinite;
+        lp-sparkle var(--float, 4.4s) ease-in-out calc(var(--d, 0ms) + 600ms) infinite;
 }
 .lp-twinkle {
-    animation: lp-twinkle 4s ease-in-out infinite;
+    animation: lp-twinkle 4.5s ease-in-out infinite;
+}
+
+/* Chuyển động trôi nhẹ liên tục cho các thẻ & minh hoạ */
+.lp-drift-a {
+    will-change: transform;
+    animation: lp-drift-a var(--float, 9s) ease-in-out var(--float-delay, 0s) infinite;
+}
+.lp-drift-b {
+    will-change: transform;
+    animation: lp-drift-b var(--float, 10.5s) ease-in-out var(--float-delay, -2s) infinite;
+}
+.lp-drift-c {
+    will-change: transform;
+    animation: lp-drift-c var(--float, 8.5s) ease-in-out var(--float-delay, -1s) infinite;
+}
+
+/* Hero card kết hợp xuất hiện + trôi nhẹ liên tục */
+.lp-hero-art {
+    will-change: transform;
+    animation:
+        lp-art 900ms var(--lp-ease) var(--d, 250ms) both,
+        lp-drift-a var(--float, 11s) ease-in-out calc(var(--d, 250ms) + 900ms) infinite;
+}
+.lp-hero-right {
+    will-change: transform;
+    animation:
+        lp-from-right 900ms var(--lp-ease) var(--d, 550ms) both,
+        lp-drift-b var(--float, 9.5s) ease-in-out calc(var(--d, 550ms) + 900ms) infinite;
+}
+.lp-hero-left {
+    will-change: transform;
+    animation:
+        lp-from-left 900ms var(--lp-ease) var(--d, 650ms) both,
+        lp-drift-a var(--float, 10s) ease-in-out calc(var(--d, 650ms) + 900ms) infinite;
+}
+.lp-hero-bubble {
+    will-change: transform;
+    animation:
+        lp-rise 750ms var(--lp-ease) var(--d, 800ms) both,
+        lp-drift-c var(--float, 8s) ease-in-out calc(var(--d, 800ms) + 750ms) infinite;
+}
+
+/* Hiệu ứng hover nổi mượt cho thẻ minh hoạ */
+.lp-card-hover {
+    transition:
+        scale 320ms var(--lp-ease),
+        box-shadow 320ms var(--lp-ease),
+        border-color 320ms var(--lp-ease);
+}
+.lp-card-hover:hover {
+    scale: 1.035;
+    z-index: 15;
+    box-shadow: 0 24px 48px -14px rgba(37, 99, 235, 0.24);
+    animation-play-state: paused;
+}
+
+/* Parallax nhẹ theo vị trí chuột ở Hero (0 re-render, chỉ dùng CSS vars) */
+.lp-parallax {
+    transform: translate3d(
+        calc(var(--px, 0) * var(--p-depth, 10px)),
+        calc(var(--py, 0) * var(--p-depth, 10px)),
+        0
+    );
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+/* Vầng sáng nền dịu nhẹ ở Hero */
+.lp-aura {
+    animation: lp-aura-breathe 12s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+/* Hiệu ứng live & đang nói */
+.lp-live-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: currentColor;
+    animation: lp-live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.lp-speak-pulse {
+    animation: lp-speak-ring 2.2s ease-in-out infinite;
+}
+.lp-window-glow {
+    animation: lp-window-glow 5s ease-in-out infinite;
+}
+
+/* Ánh sáng lướt nhẹ trên nút CTA khi hover */
+.lp-cta-shine {
+    position: relative;
+    overflow: hidden;
+}
+.lp-cta-shine::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        110deg,
+        transparent 25%,
+        rgba(255, 255, 255, 0.28) 50%,
+        transparent 75%
+    );
+    translate: -120% 0;
+    transition: translate 650ms var(--lp-ease);
+    pointer-events: none;
+}
+.lp-cta-shine:hover::after {
+    translate: 120% 0;
 }
 
 /* Section hiện dần khi cuộn tới */
@@ -315,6 +471,21 @@ body {
 .lp-reveal[data-revealed='true'] > .lp-decor > * {
     animation: lp-pop 900ms var(--lp-ease) 250ms both;
 }
+.lp-reveal[data-revealed='true'] > .lp-decor > .lp-planet {
+    animation:
+        lp-pop 900ms var(--lp-ease) 250ms both,
+        lp-orbit var(--float, 9.5s) ease-in-out 1150ms infinite;
+}
+.lp-reveal[data-revealed='true'] > .lp-decor > .lp-sparkle {
+    animation:
+        lp-pop 650ms var(--lp-ease) 300ms both,
+        lp-sparkle var(--float, 4.4s) ease-in-out 950ms infinite;
+}
+.lp-reveal[data-revealed='true'] > .lp-decor > .lp-comet {
+    animation:
+        lp-comet 900ms var(--lp-ease) 320ms both,
+        lp-comet-glow var(--float, 7.5s) ease-in-out 1220ms infinite;
+}
 
 /* Cuộn mượt khi bấm tab, chỉ ở trang landing */
 @media (prefers-reduced-motion: no-preference) {
@@ -323,7 +494,7 @@ body {
     }
 }
 
-/* Giảm chuyển động: bỏ delay để không bị ẩn trong lúc chờ */
+/* Giảm chuyển động: bỏ delay & tắt chuyển động lặp */
 @media (prefers-reduced-motion: reduce) {
     .lp-rise,
     .lp-drop,
@@ -335,9 +506,23 @@ body {
     .lp-comet,
     .lp-planet,
     .lp-sparkle,
+    .lp-drift-a,
+    .lp-drift-b,
+    .lp-drift-c,
+    .lp-hero-art,
+    .lp-hero-right,
+    .lp-hero-left,
+    .lp-hero-bubble,
+    .lp-aura,
+    .lp-live-dot::after,
+    .lp-speak-pulse,
+    .lp-window-glow,
     .lp-reveal .lp-copy > *,
     .lp-reveal > *,
     .lp-reveal > .lp-decor > * {
         animation-delay: 0ms !important;
+    }
+    .lp-parallax {
+        transform: none !important;
     }
 }

@@ -23,7 +23,7 @@ export function MockCard({
     return (
         <div
             className={cn(
-                'theme-light absolute overflow-hidden rounded-2xl border border-line bg-surface text-default shadow-l transition-transform duration-200',
+                'lp-card-hover theme-light absolute overflow-hidden rounded-2xl border border-line bg-surface text-default shadow-l',
                 className
             )}
         >
@@ -42,10 +42,14 @@ export function LiveTag({
     return (
         <span
             className={cn(
-                'inline-flex h-5 items-center whitespace-nowrap rounded-[5px] bg-neg-fill px-[7px] text-[10.5px] font-extrabold tracking-[.04em] text-white',
+                'inline-flex h-5 items-center gap-1.5 whitespace-nowrap rounded-[5px] bg-neg-fill px-[7px] text-[10.5px] font-extrabold tracking-[.04em] text-white',
                 className
             )}
         >
+            <span
+                aria-hidden="true"
+                className="lp-live-dot relative inline-block size-1.5 rounded-full bg-white"
+            />
             {children}
         </span>
     );
@@ -284,7 +288,7 @@ export function MockBubble({
     return (
         <div
             className={cn(
-                'theme-light absolute z-[4] flex items-center gap-2.5 rounded-full bg-surface py-2 pr-4 pl-2 text-label font-semibold text-default shadow-l',
+                'lp-card-hover theme-light absolute z-[4] flex items-center gap-2.5 rounded-full bg-surface py-2 pr-4 pl-2 text-label font-semibold text-default shadow-l',
                 className
             )}
         >

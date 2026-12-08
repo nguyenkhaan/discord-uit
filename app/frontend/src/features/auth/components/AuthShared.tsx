@@ -1,6 +1,8 @@
 import { Eye, EyeOff } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import logoImage from '@/assets/images/uit-connect-mark.svg';
+
 import { DocumentPageThumb } from '@/components/common/DocumentPageThumb';
 import { Pill } from '@/components/common/Pill';
 import { PlaceholderPic } from '@/components/common/PlaceholderPic';
@@ -33,36 +35,29 @@ export function EyeOffIcon({ className }: IconProps) {
 const MEMBER_HUES = [150, 265, 180] as const;
 
 /** Cột minh hoạ của các trang xác thực (A01–A04): ảnh khuôn viên và thẻ nổi. */
-function AuthShowcase() {
+function AuthShowcase({ image }: { image?: string }) {
     return (
         <div
             aria-hidden="true"
             className="relative hidden min-h-[calc(100svh-2rem)] flex-[1.15] overflow-hidden rounded-[20px] lg:block"
         >
-            <PlaceholderPic
-                seed="uit-campus"
-                hue={215}
-                caption="Ảnh khuôn viên UIT · 4:3"
-                className="absolute inset-0 rounded-[20px]"
-            />
+            {image ? (
+                <img
+                    src={image}
+                    alt=""
+                    className="absolute inset-0 h-full w-full object-cover"
+                />
+            ) : (
+                <PlaceholderPic
+                    seed="uit-campus"
+                    hue={215}
+                    caption="Ảnh khuôn viên UIT · 4:3"
+                    className="absolute inset-0 rounded-[20px]"
+                />
+            )}
             <div className="absolute top-7 left-8 flex items-center gap-2 rounded-xl bg-surface px-3 py-2 shadow-e2">
-                <svg width="32" height="32" viewBox="0 0 36 36">
-                    <rect
-                        width="36"
-                        height="36"
-                        rx="10"
-                        className="fill-accent"
-                    />
-                    <path
-                        d="M11 10v9a7 7 0 0 0 14 0v-9"
-                        fill="none"
-                        className="stroke-white"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                    />
-                    <circle cx="25" cy="10" r="2.6" className="fill-white" />
-                </svg>
-                <b className="text-lg tracking-[-.02em] text-strong">
+                <img src={logoImage} alt="" className="size-12 object-contain" />
+                <b className="text-xl font-bold tracking-[-.02em] text-strong">
                     UIT Connect
                 </b>
             </div>
@@ -115,7 +110,7 @@ function AuthShowcase() {
             </div>
             <div className="absolute right-8 bottom-7 left-8 flex flex-col gap-2.5 rounded-xl bg-surface px-6 py-[22px] shadow-e3">
                 <h2 className="text-[26px] leading-[1.2] font-bold tracking-[-.02em] text-strong">
-                    Tài liệu, thảo luận và nhóm học tập của sinh viên UIT.
+                    Kết nối bạn học, chia sẻ tri thức.
                 </h2>
                 <p className="text-muted">
                     Thư viện đã kiểm duyệt, diễn đàn có thể đăng ẩn danh, server
@@ -126,10 +121,10 @@ function AuthShowcase() {
     );
 }
 
-export function AuthLayout({ children }: { children: ReactNode }) {
+export function AuthLayout({ children, image }: { children: ReactNode; image?: string }) {
     return (
         <main className="flex min-h-svh gap-4 bg-app p-4">
-            <AuthShowcase />
+            <AuthShowcase image={image} />
             <div className="flex min-w-0 flex-1 items-center justify-center px-2 py-8">
                 <div className="w-full max-w-[380px] text-base [&_input]:text-base [&_label]:text-body [&_button]:text-base">
                     {children}

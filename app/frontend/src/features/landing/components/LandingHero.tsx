@@ -14,6 +14,7 @@ import {
     MockCard,
     MockServerCard,
 } from '@/features/landing/components/LandingMockCards';
+import { useMouseParallax } from '@/features/landing/landing.hooks';
 import { cn } from '@/lib/utils';
 
 const HIGHLIGHTS = [
@@ -45,7 +46,7 @@ function StoryRing({
         <span
             className={cn(
                 'relative inline-flex rounded-full border-2 p-0.5',
-                live ? 'border-accent' : 'border-line'
+                live ? 'lp-speak-pulse border-accent' : 'border-line'
             )}
         >
             {children}
@@ -56,7 +57,7 @@ function StoryRing({
 /** Cửa sổ trình duyệt mô phỏng trang chủ ứng dụng. */
 function AppWindow() {
     return (
-        <div className="lp-art [--d:250ms] theme-light absolute top-[30px] left-[60px] z-[2] w-[440px] overflow-hidden rounded-[14px] bg-surface text-default shadow-l">
+        <div className="lp-hero-art lp-card-hover [--d:250ms] [--float:11.5s] pointer-events-auto theme-light absolute top-[30px] left-[60px] z-[2] w-[440px] overflow-hidden rounded-[14px] bg-surface text-default shadow-l">
             <div className="flex h-[34px] items-center gap-1.5 border-b border-line px-3">
                 <i className="size-2.5 rounded-full bg-l-coral" />
                 <i className="size-2.5 rounded-full bg-l-amber" />
@@ -129,35 +130,43 @@ function AppWindow() {
 function HeroIllustration() {
     return (
         <>
-            <Planet
-                x={470}
-                y={10}
-                size={180}
-                fill="#22C3A6"
-                shade="#179C85"
-                className="lp-planet [--d:400ms] [--float:8s]"
-            />
-            <AppWindow />
-            <MockServerCard
-                className="lp-from-right [--d:550ms] top-[290px] left-[400px] z-[3] rotate-6"
-                hue={215}
-                name="SE347 · Nhóm 7"
-                members="8 thành viên"
-                live="LIVE · 3 người"
-            />
-            <MockCard className="lp-from-left [--d:650ms] top-[330px] -left-5 z-[3] w-[170px] -rotate-7 p-3">
-                <DocumentPageThumb kind="slide" label="PDF · 48 tr" />
-                <div className="mt-2 line-clamp-2 text-caption font-semibold text-strong">
-                    Slide Chương 3 – React Hooks và quản lý state
-                </div>
-            </MockCard>
-            <MockBubble
-                className="lp-rise [--d:800ms] top-[500px] left-40"
-                author="Phạm Gia Huy"
-                authorHue={150}
-            >
-                Mình vào gọi sau 5 phút nhé!
-            </MockBubble>
+            <div className="lp-parallax [--p-depth:-10px] pointer-events-none absolute inset-0 z-[1]">
+                <Planet
+                    x={470}
+                    y={10}
+                    size={180}
+                    fill="#22C3A6"
+                    shade="#179C85"
+                    className="lp-planet [--d:400ms] [--float:9.5s]"
+                />
+            </div>
+            <div className="lp-parallax [--p-depth:6px] pointer-events-none absolute inset-0 z-[2]">
+                <AppWindow />
+            </div>
+            <div className="lp-parallax [--p-depth:14px] pointer-events-none absolute inset-0 z-[3]">
+                <MockServerCard
+                    className="lp-hero-right [--d:550ms] [--float:9.5s] pointer-events-auto top-[290px] left-[400px] z-[3] rotate-6"
+                    hue={215}
+                    name="SE347 · Nhóm 7"
+                    members="8 thành viên"
+                    live="LIVE · 3 người"
+                />
+                <MockCard className="lp-hero-left [--d:650ms] [--float:10.5s] pointer-events-auto top-[330px] -left-5 z-[3] w-[170px] -rotate-7 p-3">
+                    <DocumentPageThumb kind="slide" label="PDF · 48 tr" />
+                    <div className="mt-2 line-clamp-2 text-caption font-semibold text-strong">
+                        Slide Chương 3 – React Hooks và quản lý state
+                    </div>
+                </MockCard>
+            </div>
+            <div className="lp-parallax [--p-depth:18px] absolute inset-0 z-[4] pointer-events-none">
+                <MockBubble
+                    className="lp-hero-bubble [--d:800ms] [--float:8.5s] pointer-events-auto top-[500px] left-40"
+                    author="Phạm Gia Huy"
+                    authorHue={150}
+                >
+                    Mình vào gọi sau 5 phút nhé!
+                </MockBubble>
+            </div>
         </>
     );
 }
@@ -165,6 +174,7 @@ function HeroIllustration() {
 export function LandingHero() {
     const [email, setEmail] = useState('');
     const navigate = useNavigate();
+    const parallaxRef = useMouseParallax<HTMLElement>();
 
     function submit(event: FormEvent) {
         event.preventDefault();
@@ -175,6 +185,7 @@ export function LandingHero() {
 
     return (
         <section
+            ref={parallaxRef}
             id="tinh-nang"
             className="relative z-[2] flex flex-col gap-12 px-5 pt-8 pb-16 lg:absolute lg:top-[84px] lg:left-0 lg:block lg:h-[620px] lg:w-[1440px] lg:p-0 lg:pt-[100px] lg:pl-[140px]"
         >

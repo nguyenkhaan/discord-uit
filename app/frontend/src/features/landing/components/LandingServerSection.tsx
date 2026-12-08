@@ -62,14 +62,14 @@ const FEATURES: ReadonlyArray<{
 /** Thẻ cuộc gọi mô phỏng: lưới 4 người và thanh điều khiển, luôn nền tối. */
 function MockCallCard() {
     return (
-        <MockCard className="top-0 left-[230px] z-[2] w-[330px] rotate-4 border-stage-control bg-stage p-2.5">
+        <MockCard className="lp-drift-b [--float:10.8s] [--float-delay:-2.4s] top-0 left-[230px] z-[2] w-[330px] rotate-4 border-stage-control bg-stage p-2.5">
             <div className="grid grid-cols-2 gap-1.5">
                 {CALL_TILES.map(({ tileHue, name, hue, speaking }) => (
                     <div
                         key={name}
                         className={cn(
                             'relative h-24 overflow-hidden rounded-[10px]',
-                            speaking && 'shadow-[0_0_0_2px_var(--accent)]'
+                            speaking && 'lp-speak-pulse'
                         )}
                     >
                         <PlaceholderPic
@@ -113,28 +113,34 @@ export function LandingServerSection() {
                         size={80}
                         fill="#F5B841"
                         shade="#CC9327"
+                        className="lp-planet [--float:9.2s]"
                     />
-                    <Sparkle x={1250} y={10} size={14} />
+                    <Sparkle
+                        x={1250}
+                        y={10}
+                        size={14}
+                        className="lp-sparkle [--float:4.6s]"
+                    />
                 </>
             }
         >
             <FitBox width={600} height={600}>
                 <MockServerCard
-                    className="top-10 left-0 z-[1] -rotate-5"
+                    className="lp-drift-a [--float:9.6s] [--float-delay:-0.8s] top-10 left-0 z-[1] -rotate-5"
                     hue={160}
                     name="CLB Học thuật AI"
                     members="142 thành viên"
                 />
                 <MockCallCard />
                 <MockServerCard
-                    className="top-[300px] left-[250px] z-[3] -rotate-3"
+                    className="lp-drift-a [--float:10.4s] [--float-delay:-4s] top-[300px] left-[250px] z-[3] -rotate-3"
                     hue={215}
                     name="SE347 · Nhóm 7"
                     members="8 thành viên"
                     live="LIVE · 3 người"
                 />
                 <MockBubble
-                    className="top-[380px] left-5"
+                    className="lp-drift-c [--float:8.2s] [--float-delay:-1.5s] top-[380px] left-5"
                     author="Nguyễn Minh Anh"
                     authorHue={205}
                 >
