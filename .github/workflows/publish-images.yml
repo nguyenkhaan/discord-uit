@@ -1,4 +1,4 @@
-name: Test and publish Docker images
+name: Test, publish and trigger Render deploys
 
 on:
   push:
@@ -109,3 +109,37 @@ jobs:
           tags: docker.io/${{ env.DOCKERHUB_USERNAME }}/${{ matrix.image }}:sha-${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  deploy:
+    name: Trigger Render deploy for ${{ matrix.image }}
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: discord-uit-backend
+            hook: RENDER_BACKEND_DEPLOY_HOOK
+          - image: discord-uit-realtime
+            hook: RENDER_REALTIME_DEPLOY_HOOK
+          - image: discord-uit-ai
+            hook: RENDER_AI_DEPLOY_HOOK
+    env:
+      DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME || secrets.DOCKERHUB_USERNAME }}
+    steps:
+      - name: Request deployment of the published commit
+        env:
+          DEPLOY_HOOK: ${{ secrets[matrix.hook] }}
+          IMAGE_NAME: ${{ matrix.image }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "Missing deploy hook secret for $IMAGE_NAME" >&2
+            exit 1
+          fi
+          IMAGE_URL="docker.io/${DOCKERHUB_USERNAME}/${IMAGE_NAME}:sha-${GITHUB_SHA}"
+          curl --fail --silent --show-error --output /dev/null \
+            --connect-timeout 10 --max-time 60 \
+            --get "$DEPLOY_HOOK" \
+            --data-urlencode "imgURL=$IMAGE_URL"
+          printf 'Render accepted deploy request for `%s`. Check Render for deployment status.\n' "$IMAGE_URL" >> "$GITHUB_STEP_SUMMARY"
