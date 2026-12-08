@@ -1,62 +1,27 @@
-<!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify your email</title>
-</head>
-<body style="margin:0;background:#f4f7fb;color:#172033;font-family:Arial,sans-serif;">
-<div style="display:none;max-height:0;overflow:hidden;color:transparent;">
-    Verify your email to finish creating your UIT Connect account.
-</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
-       style="width:100%;background:#f4f7fb;">
-    <tr>
-        <td align="center" style="padding:40px 16px;">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
-                   style="width:100%;max-width:560px;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;">
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout('Xác thực email', 'Xác thực email để hoàn tất tạo tài khoản UIT Connect.', ~{::content})}">
+<body>
+<div th:fragment="content">
+            <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Xác thực tài khoản</span>
+            <h1 style="margin:16px 0 16px;font-size:26px;line-height:1.3;font-weight:700;letter-spacing:-0.02em;color:#0f172a;">Chào mừng bạn đến với UIT Connect 👋</h1>
+            <p style="margin:0 0 14px;font-size:16px;line-height:1.65;color:#334155;">Xin chào <strong th:text="${fullName}" style="color:#0f172a;">bạn</strong>,</p>
+            <p style="margin:0 0 14px;font-size:16px;line-height:1.65;color:#334155;">Chỉ còn một bước nữa thôi! Hãy xác nhận địa chỉ email để kích hoạt tài khoản và bắt đầu tham gia server, diễn đàn và thư viện tài liệu.</p>
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:26px 0 8px;">
                 <tr>
-                    <td style="padding:32px 40px 16px;">
-                        <div style="font-size:20px;font-weight:700;color:#2563eb;">UIT Connect</div>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="padding:8px 40px 40px;">
-                        <h1 style="margin:0 0 16px;font-size:26px;line-height:1.3;color:#0f172a;">
-                            Verify your email address
-                        </h1>
-                        <p style="margin:0 0 12px;font-size:16px;line-height:1.6;">
-                            Hello <strong th:text="${fullName}">there</strong>,
-                        </p>
-                        <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#475569;">
-                            Confirm your email address to finish creating your account. This link expires in 48 hours
-                            and can only be used once.
-                        </p>
-                        <table role="presentation" cellspacing="0" cellpadding="0" border="0">
-                            <tr>
-                                <td bgcolor="#2563eb" style="border-radius:8px;">
-                                    <a href="#" th:href="${verificationUrl}"
-                                       style="display:inline-block;padding:14px 24px;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;">
-                                        Verify email
-                                    </a>
-                                </td>
-                            </tr>
-                        </table>
-                        <p style="margin:28px 0 8px;font-size:13px;line-height:1.5;color:#64748b;">
-                            If the button does not work, copy this link into your browser:
-                        </p>
-                        <p style="margin:0;word-break:break-all;font-size:13px;line-height:1.5;">
-                            <a href="#" th:href="${verificationUrl}" th:text="${verificationUrl}"
-                               style="color:#2563eb;">Verification link</a>
-                        </p>
-                        <p style="margin:28px 0 0;font-size:13px;line-height:1.5;color:#64748b;">
-                            If you did not create this account, you can ignore this email.
-                        </p>
+                    <td bgcolor="#2563eb" style="border-radius:10px;background:#2563eb;">
+                        <a href="#" th:href="${verificationUrl}" target="_blank"
+                           style="display:inline-block;padding:14px 28px;border-radius:10px;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;">
+                            Xác thực email
+                        </a>
                     </td>
                 </tr>
             </table>
-        </td>
-    </tr>
-</table>
+            <p style="margin:20px 0 6px;font-size:13px;line-height:1.5;color:#64748b;">Nút không hoạt động? Sao chép liên kết sau vào trình duyệt:</p>
+            <p style="margin:0;font-size:13px;line-height:1.5;word-break:break-all;">
+                <a href="#" th:href="${verificationUrl}" th:text="${verificationUrl}" style="color:#2563eb;text-decoration:underline;">Liên kết</a>
+            </p>
+            <p style="margin:24px 0 0;padding:14px 16px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;line-height:1.6;color:#64748b;">Liên kết có hiệu lực trong <strong>48 giờ</strong> và chỉ dùng được một lần. Nếu bạn không tạo tài khoản này, hãy bỏ qua email.</p>
+</div>
 </body>
 </html>

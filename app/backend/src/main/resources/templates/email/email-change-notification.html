@@ -1,8 +1,15 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<body style="font-family: Arial, sans-serif;">
-<p>Hello <span th:text="${fullName}">there</span>,</p>
-<p>You have recently changed your email to <b th:text="${newEmail}"></b>.</p>
-<p>If this is not you, please contact our administrator.</p>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout('Email đã được thay đổi', 'Email đăng nhập UIT Connect của bạn vừa được thay đổi.', ~{::content})}">
+<body>
+<div th:fragment="content">
+            <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#fffbeb;color:#b45309;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Thông báo bảo mật</span>
+            <h1 style="margin:16px 0 16px;font-size:26px;line-height:1.3;font-weight:700;letter-spacing:-0.02em;color:#0f172a;">Email tài khoản đã được thay đổi</h1>
+            <p style="margin:0 0 14px;font-size:16px;line-height:1.65;color:#334155;">Xin chào <strong th:text="${fullName}" style="color:#0f172a;">bạn</strong>,</p>
+            <p style="margin:0 0 14px;font-size:16px;line-height:1.65;color:#334155;">Email đăng nhập UIT Connect của bạn vừa được đổi thành:</p>
+            <p style="margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#eff6ff;font-size:16px;font-weight:700;color:#1d4ed8;word-break:break-all;" th:text="${newEmail}">new@example.com</p>
+            <p style="margin:0 0 14px;font-size:16px;line-height:1.65;color:#334155;">Từ giờ, bạn sẽ không nhận được email từ UIT Connect tại địa chỉ này nữa.</p>
+            <p style="margin:24px 0 0;padding:14px 16px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;font-size:13px;line-height:1.6;color:#b91c1c;">Không phải bạn thực hiện? Hãy liên hệ quản trị viên ngay để được hỗ trợ khôi phục tài khoản.</p>
+</div>
 </body>
 </html>
