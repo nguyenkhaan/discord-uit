@@ -15,9 +15,9 @@ import { cn } from '@/lib/utils';
 export type TileVariant = 'grid' | 'stage' | 'strip';
 
 const TILE_SIZE_CLASS: Record<TileVariant, string> = {
-    grid: 'min-h-56 sm:min-h-72',
-    stage: 'max-h-[70svh]',
-    strip: '',
+    grid: 'h-full min-h-0 aspect-auto',
+    stage: 'h-full min-h-0 aspect-auto',
+    strip: 'h-full',
 };
 
 interface ParticipantTileProps {

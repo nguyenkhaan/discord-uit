@@ -300,7 +300,7 @@ export default function CallRoomPage() {
     }
 
     return (
-        <main className="theme-dark flex min-h-dvh w-full flex-col bg-app text-default">
+        <main className="theme-dark flex h-dvh w-full flex-col overflow-hidden bg-app text-default">
             <header className="flex h-[60px] shrink-0 items-center gap-3 border-b border-line bg-surface px-4 sm:px-6">
                 <button
                     aria-label="Quay lại server"
@@ -379,9 +379,9 @@ export default function CallRoomPage() {
                 </span>
             </header>
 
-            <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 lg:h-[calc(100dvh-60px)] lg:flex-row">
-                <div className="flex min-w-0 flex-1 flex-col">
-                    <section className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto">
+            <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 lg:flex-row">
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                    <section className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden">
                         {call.status === 'connecting' && (
                             <div className="flex flex-col items-center gap-4 text-muted">
                                 <LoaderCircle className="size-10 animate-spin text-accent-ink" />
@@ -449,9 +449,9 @@ export default function CallRoomPage() {
                         )}
 
                         {isConnected && (
-                            <div className="w-full">
+                            <div className="flex min-h-0 w-full flex-1 flex-col">
                                 {call.status === 'reconnecting' && (
-                                    <div className="mb-4 rounded-xl bg-warn-bg px-4 py-3 text-center text-sm text-warn">
+                                    <div className="mb-4 shrink-0 rounded-xl bg-warn-bg px-4 py-3 text-center text-sm text-warn">
                                         Kết nối không ổn định. Đang thử kết nối
                                         lại với LiveKit...
                                     </div>
@@ -459,7 +459,7 @@ export default function CallRoomPage() {
                                 {coordinatorUserId &&
                                     !coordinatorPresent &&
                                     call.status === 'connected' && (
-                                        <div className="mb-4 rounded-xl bg-warn-bg px-4 py-3 text-center text-sm text-warn">
+                                        <div className="mb-4 shrink-0 rounded-xl bg-warn-bg px-4 py-3 text-center text-sm text-warn">
                                             Người điều phối đang vắng mặt. Quyền
                                             điều khiển cuộc gọi tạm khoá cho tới
                                             khi {coordinatorName} quay lại.
@@ -467,15 +467,15 @@ export default function CallRoomPage() {
                                     )}
 
                                 {stageItem ? (
-                                    <div className="flex flex-col gap-3">
-                                        <div className="flex w-full justify-center">
+                                    <div className="flex min-h-0 flex-1 flex-col gap-3">
+                                        <div className="flex min-h-0 w-full flex-1 justify-center">
                                             {renderItem(stageItem, 'stage')}
                                         </div>
                                         {stripItems.length > 0 && (
-                                            <div className="flex gap-3 overflow-x-auto pb-1">
+                                            <div className="flex h-20 shrink-0 gap-3 overflow-x-auto overflow-y-hidden pb-1 sm:h-28">
                                                 {stripItems.map((item) => (
                                                     <div
-                                                        className="w-44 shrink-0 sm:w-56"
+                                                        className="h-full w-44 shrink-0 sm:w-56"
                                                         key={item.key}
                                                     >
                                                         {renderItem(
@@ -489,7 +489,7 @@ export default function CallRoomPage() {
                                     </div>
                                 ) : (
                                     <div
-                                        className={`grid gap-3 ${cameraItems.length <= 1 ? 'grid-cols-1' : cameraItems.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'}`}
+                                        className={`grid min-h-0 flex-1 auto-rows-fr gap-3 ${cameraItems.length <= 1 ? 'grid-cols-1' : cameraItems.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'}`}
                                     >
                                         {cameraItems.map((item) =>
                                             renderItem(item, 'grid')
@@ -497,7 +497,7 @@ export default function CallRoomPage() {
                                     </div>
                                 )}
                                 {call.participants.length <= 1 && (
-                                    <p className="mt-6 text-center text-sm text-muted">
+                                    <p className="mt-6 shrink-0 text-center text-sm text-muted">
                                         Bạn đã vào phòng. Đang chờ người khác
                                         tham gia...
                                     </p>
@@ -531,7 +531,7 @@ export default function CallRoomPage() {
                         </Notice>
                     )}
 
-                    <footer className="flex flex-col items-center gap-3 px-4 py-4">
+                    <footer className="flex shrink-0 flex-col items-center gap-3 px-4 py-4">
                         <div className="flex items-center justify-center gap-3 sm:gap-4">
                             <button
                                 aria-label={
