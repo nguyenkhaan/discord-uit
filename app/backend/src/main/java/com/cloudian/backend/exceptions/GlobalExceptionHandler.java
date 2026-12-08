@@ -1,5 +1,7 @@
 package com.cloudian.backend.exceptions;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +16,8 @@ import jakarta.validation.ConstraintViolationException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
 	@ExceptionHandler(ApiException.class)
 	public ResponseEntity<ErrorResponse> handleApiException(ApiException exception) {
@@ -45,6 +49,7 @@ public class GlobalExceptionHandler {
 			HttpStatusCode status = errorResponse.getStatusCode();
 			return createErrorResponse(status, ErrorResponse.defaultMessage(status));
 		}
+		LOGGER.error("Unhandled application exception", exception);
 		return createErrorResponse(
 				HttpStatus.INTERNAL_SERVER_ERROR,
 				ErrorResponse.defaultMessage(HttpStatus.INTERNAL_SERVER_ERROR));

@@ -48,7 +48,7 @@ async function main() {
     );
 
     const { httpServer, io, readiness } = createSocketServer({
-        frontendOrigin: envConfigs.frontendOrigin,
+        frontendOrigins: envConfigs.frontendOrigins,
         socketIoPath: envConfigs.socketIoPath,
         gatewayServiceToken: envConfigs.gatewayServiceToken,
     });

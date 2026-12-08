@@ -13,7 +13,7 @@ import { createHealthRouter, ReadinessState } from "../health/health-router";
 import { serverRoomName } from "./room-name";
 
 export type SocketServerConfig = {
-    frontendOrigin: string;
+    frontendOrigins: string[];
     socketIoPath: string;
     gatewayServiceToken: string;
 };
@@ -47,7 +47,7 @@ export function createSocketServer(config: SocketServerConfig) {
     const io = new Server(httpServer, {
         path: config.socketIoPath,
         cors: {
-            origin: config.frontendOrigin,
+            origin: config.frontendOrigins,
             credentials: true,
         },
     });

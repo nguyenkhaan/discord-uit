@@ -26,7 +26,7 @@ async function startServer(
     }>,
 ): Promise<string> {
     const created = createSocketServer({
-        frontendOrigin: "http://localhost:5173",
+        frontendOrigins: ["http://localhost:5173"],
         socketIoPath: SOCKET_IO_PATH,
         gatewayServiceToken: "test-gateway-token",
     });

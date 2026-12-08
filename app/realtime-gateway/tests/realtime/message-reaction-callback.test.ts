@@ -25,7 +25,7 @@ let client: ClientSocket | undefined;
 
 async function startServer(): Promise<string> {
     const created = createSocketServer({
-        frontendOrigin: FRONTEND_ORIGIN,
+        frontendOrigins: [FRONTEND_ORIGIN],
         socketIoPath: SOCKET_IO_PATH,
         gatewayServiceToken: GATEWAY_TOKEN,
     });
