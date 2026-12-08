@@ -20,9 +20,10 @@ class GlobalErrorAttributesTests {
 		var errorBody = errorAttributes.getErrorAttributes(
 				new ServletWebRequest(request), ErrorAttributeOptions.defaults());
 
-		assertThat(errorBody.keySet()).containsExactlyInAnyOrder("message", "status", "timestamp");
+		assertThat(errorBody.keySet()).containsExactlyInAnyOrder("message", "status", "timestamp", "notification");
 		assertThat(errorBody.get("status")).isEqualTo(404);
 		assertThat(errorBody.get("timestamp")).isNotNull();
+		assertThat(errorBody.get("notification")).isEqualTo("Cloudian Notification!!!");
 	}
 
 }

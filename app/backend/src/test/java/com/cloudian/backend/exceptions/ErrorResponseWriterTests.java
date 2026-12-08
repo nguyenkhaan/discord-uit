@@ -22,10 +22,11 @@ class ErrorResponseWriterTests {
 		JsonNode errorBody = objectMapper.readTree(response.getContentAsByteArray());
 		assertThat(response.getStatus()).isEqualTo(401);
 		assertThat(response.getContentType()).startsWith("application/json");
-		assertThat(errorBody.size()).isEqualTo(3);
+		assertThat(errorBody.size()).isEqualTo(4);
 		assertThat(errorBody.has("message")).isTrue();
 		assertThat(errorBody.has("status")).isTrue();
 		assertThat(errorBody.has("timestamp")).isTrue();
+		assertThat(errorBody.path("notification").asText()).isEqualTo("Cloudian Notification!!!");
 		assertThat(errorBody.path("message").asText()).isEqualTo("Authentication is required.");
 		assertThat(errorBody.path("status").asInt()).isEqualTo(401);
 		assertThat(errorBody.path("timestamp").asText()).isNotBlank();

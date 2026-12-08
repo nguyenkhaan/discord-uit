@@ -1,0 +1,111 @@
+name: Test and publish Docker images
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: master-images
+  cancel-in-progress: false
+
+env:
+  CLASSIFICATION_KAFKA_INTEGRATION: 'false'
+
+jobs:
+  backend-tests:
+    name: Backend unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Run backend tests without production configuration
+        working-directory: app/backend
+        run: bash ./gradlew --no-daemon --init-script ../../.github/gradle-ci.init.gradle test
+
+  realtime-tests:
+    name: Realtime tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.4'
+      - name: Install dependencies
+        working-directory: app/realtime-gateway
+        run: bun install --frozen-lockfile
+      - name: Run realtime tests
+        working-directory: app/realtime-gateway
+        run: bun test
+
+  ai-tests:
+    name: AI tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: '0.13.11'
+          python-version: '3.12.15'
+          enable-cache: true
+          cache-dependency-glob: app/ai/uv.lock
+      - name: Install OCR runtime libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgomp1
+      - name: Install dependencies
+        working-directory: app/ai
+        run: uv sync --frozen
+      - name: Run AI tests
+        working-directory: app/ai
+        run: uv run --frozen pytest tests -q
+
+  publish:
+    name: Publish ${{ matrix.image }}
+    needs: [backend-tests, realtime-tests, ai-tests]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - context: app/backend
+            image: discord-uit-backend
+          - context: app/realtime-gateway
+            image: discord-uit-realtime
+          - context: app/ai
+            image: discord-uit-ai
+    env:
+      DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME || secrets.DOCKERHUB_USERNAME }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Log in to Docker Hub
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and push image for this commit
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: ${{ matrix.context }}
+          platforms: linux/amd64
+          push: true
+          tags: docker.io/${{ env.DOCKERHUB_USERNAME }}/${{ matrix.image }}:sha-${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
