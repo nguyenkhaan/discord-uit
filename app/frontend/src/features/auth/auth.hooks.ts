@@ -2,6 +2,9 @@
 import { useMutation } from '@tanstack/react-query';
 import {
     login,
+    register,
+    verifyEmail,
+    confirmEmailChange,
     logout,
     logoutAll,
     refreshToken,
@@ -12,13 +15,14 @@ import {
 } from '@/features/auth/auth.service';
 import type { components } from '@/contract/api-contract';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 
 import { getMe } from './auth.service';
 import type { CurrentUser } from './auth.type';
 
 type LoginRequest = components['schemas']['LoginRequest'];
+type RegisterRequest = components['schemas']['RegisterRequest'];
 type ForgotPasswordRequest = components['schemas']['ForgotPasswordRequest'];
 type ResetPasswordRequest = components['schemas']['ResetPasswordRequest'];
 type ChangePasswordRequest = components['schemas']['ChangePasswordRequest'];
@@ -29,6 +33,29 @@ export function useLoginMutation() {
     return useMutation({
         mutationKey: ['auth', 'login'],
         mutationFn: (request: LoginRequest) => login(request),
+    });
+}
+
+export function useRegisterMutation() {
+    return useMutation({
+        mutationKey: ['auth', 'register'],
+        mutationFn: (request: RegisterRequest) => register(request),
+    });
+}
+
+export function useVerifyEmailMutation() {
+    return useMutation({
+        mutationKey: ['auth', 'verify-email'],
+        mutationFn: (token: string) => verifyEmail({ token }),
+    });
+}
+
+export function useConfirmEmailChangeMutation() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationKey: ['auth', 'confirm-email-change'],
+        mutationFn: (token: string) => confirmEmailChange({ token }),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.me }),
     });
 }
 
