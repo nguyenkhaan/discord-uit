@@ -57,7 +57,7 @@ test("loads realtime configuration and fixed chat limit defaults", () => {
         port: 3001,
         springBaseUrl: "http://localhost:8080/api",
         gatewayServiceToken: "a".repeat(32),
-        frontendOrigin: "http://localhost:5173",
+        frontendOrigins: ["http://localhost:5173"],
         socketIoPath: "/api/realtime/socket.io",
         jwtIssuer: "uit-connect",
         jwtAudience: "uit-connect-realtime",
@@ -65,4 +65,31 @@ test("loads realtime configuration and fixed chat limit defaults", () => {
         chatRateLimitMaxMessages: 5,
         chatRateLimitWindowMs: 10_000,
     });
+});
+
+test("loads comma-separated origins with whitespace and trailing slashes", () => {
+    Bun.env.FRONTEND_ORIGIN =
+        " https://discord.cloudian.io.vn/, http://localhost:5173/ ";
+
+    expect(loadEnv().frontendOrigins).toEqual([
+        "https://discord.cloudian.io.vn",
+        "http://localhost:5173",
+    ]);
+});
+
+test.each([
+    "",
+    ",",
+    "http://localhost:5173,",
+    "*",
+    "ftp://example.com",
+    "https://example.com/path",
+    "https://example.com?query=value",
+    "https://example.com#fragment",
+    "https://user:password@example.com",
+    "https://discord.cloudian.io.vn,not-a-url",
+])("rejects invalid frontend origin list: %s", (value) => {
+    Bun.env.FRONTEND_ORIGIN = value;
+
+    expect(() => loadEnv()).toThrow("FRONTEND_ORIGIN");
 });

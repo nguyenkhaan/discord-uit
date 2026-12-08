@@ -15,7 +15,7 @@ async function listen(): Promise<{
     readiness: ReturnType<typeof createSocketServer>["readiness"];
 }> {
     const socketServer = createSocketServer({
-        frontendOrigin: "http://localhost:5173",
+        frontendOrigins: [FRONTEND_ORIGIN, "https://discord.cloudian.io.vn"],
         socketIoPath: SOCKET_IO_PATH,
         gatewayServiceToken: "test-gateway-token",
     });
@@ -86,4 +86,24 @@ describe("Socket.IO transport", () => {
                 .status,
         ).toBe(404);
     });
+});
+
+test("allows the second configured origin and omits CORS access for other origins", async () => {
+    const { baseUrl } = await listen();
+    const handshakeUrl = `${baseUrl}${SOCKET_IO_PATH}/?EIO=4&transport=polling`;
+    const response = await fetch(handshakeUrl, {
+        headers: { Origin: "https://discord.cloudian.io.vn" },
+    });
+
+    expect(response.headers.get("access-control-allow-origin")).toBe(
+        "https://discord.cloudian.io.vn",
+    );
+    expect(response.headers.get("access-control-allow-credentials")).toBe(
+        "true",
+    );
+
+    const untrusted = await fetch(handshakeUrl, {
+        headers: { Origin: "https://untrusted.example.com" },
+    });
+    expect(untrusted.headers.get("access-control-allow-origin")).toBeNull();
 });

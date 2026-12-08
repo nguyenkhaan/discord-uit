@@ -2,7 +2,7 @@ export type GatewayConfig = {
     port: number;
     springBaseUrl: string;
     gatewayServiceToken: string;
-    frontendOrigin: string;
+    frontendOrigins: string[];
     socketIoPath: string;
     jwtIssuer: string;
     jwtAudience: string;
@@ -37,6 +37,31 @@ function readHttpUrl(name: string): string {
     } catch {
         throw new Error(`${name} must be a valid HTTP or HTTPS URL`);
     }
+}
+
+function readFrontendOrigins(): string[] {
+    return readRequired("FRONTEND_ORIGIN")
+        .split(",")
+        .map((value) => {
+            try {
+                const url = new URL(value.trim());
+                if (
+                    (url.protocol !== "http:" && url.protocol !== "https:") ||
+                    url.username ||
+                    url.password ||
+                    url.pathname !== "/" ||
+                    url.search ||
+                    url.hash
+                ) {
+                    throw new Error();
+                }
+                return url.origin;
+            } catch {
+                throw new Error(
+                    "FRONTEND_ORIGIN must contain comma-separated HTTP or HTTPS origins without paths or credentials",
+                );
+            }
+        });
 }
 
 function readPort(): number {
@@ -92,7 +117,7 @@ export function loadEnv(): GatewayConfig {
         port: readPort(),
         springBaseUrl: readHttpUrl("SPRING_BASE_URL"),
         gatewayServiceToken: readGatewayServiceToken(),
-        frontendOrigin: readHttpUrl("FRONTEND_ORIGIN"),
+        frontendOrigins: readFrontendOrigins(),
         socketIoPath: readRequired("SOCKET_IO_PATH"),
         jwtIssuer: readRequired("JWT_ISSUER"),
         jwtAudience: readRequired("JWT_AUDIENCE"),
