@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Check, MailCheck, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
+import { buttonVariants } from '@/components/common/buttonVariants';
 import { Input } from '@/components/common/Input';
 import { Notice } from '@/components/common/Notice';
 import { useRegisterMutation } from '@/features/auth/auth.hooks';
@@ -54,28 +55,39 @@ export default function RegisterPage() {
     if (registeredEmail)
         return (
             <AuthLayout image={registerImage}>
-                <div className="space-y-5">
-                    <h1 className="text-[28px] font-bold tracking-[-.02em] text-strong">
-                        Kiểm tra email của bạn
-                    </h1>
-                    <Notice
-                        tone="pos"
-                        icon={<MailCheck className="shrink-0" size={16} />}
+                <div className="space-y-6">
+                    <div className="grid size-14 place-items-center rounded-full bg-pos-bg text-pos">
+                        <MailCheck size={26} aria-hidden="true" />
+                    </div>
+                    <div className="space-y-2">
+                        <h1 className="text-[28px] font-bold tracking-[-.02em] text-strong">
+                            Kiểm tra email của bạn
+                        </h1>
+                        <p className="leading-relaxed text-muted">
+                            Chúng tôi đã gửi liên kết xác thực tới địa chỉ:
+                        </p>
+                    </div>
+                    <p
+                        role="status"
+                        className="rounded-xl border border-card bg-surface px-4 py-3 font-semibold break-all text-strong shadow-e1"
                     >
-                        Chúng tôi đã gửi liên kết xác thực tới{' '}
-                        <b>{registeredEmail}</b>. Liên kết có hiệu lực trong 48
-                        giờ.
-                    </Notice>
-                    <p className="text-muted">
-                        Sau khi xác thực, bạn có thể{' '}
-                        <Link
-                            to="/login"
-                            className="text-accent-ink hover:underline"
-                        >
-                            đăng nhập
-                        </Link>
-                        .
+                        {registeredEmail}
                     </p>
+                    <p className="leading-relaxed text-muted">
+                        Mở email và nhấn nút{' '}
+                        <b className="text-default">Xác thực email</b> để kích
+                        hoạt tài khoản. Liên kết có hiệu lực trong 48 giờ. Không
+                        thấy email? Hãy kiểm tra cả thư mục Spam.
+                    </p>
+                    <Link
+                        to="/login"
+                        className={buttonVariants({
+                            size: 'lg',
+                            fullWidth: true,
+                        })}
+                    >
+                        Đến trang đăng nhập
+                    </Link>
                 </div>
             </AuthLayout>
         );
