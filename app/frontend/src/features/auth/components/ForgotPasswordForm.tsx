@@ -87,7 +87,8 @@ export function ForgotPasswordForm() {
                         icon={<Mail className="shrink-0" size={16} />}
                     >
                         Nếu email đã đăng ký, bạn sẽ nhận được liên kết trong
-                        vài phút. Liên kết có hiệu lực 30 phút.
+                        vài phút. Liên kết có hiệu lực 30 phút. Nhớ kiểm tra hòm
+                        thư spam nữa nhé.
                     </Notice>
                 </div>
             )}

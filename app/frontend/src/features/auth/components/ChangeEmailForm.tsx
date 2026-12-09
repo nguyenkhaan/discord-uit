@@ -82,8 +82,8 @@ export function ChangeEmailForm() {
                 <div className="space-y-3">
                     <Notice tone={result.logoutFailed ? 'warn' : 'pos'}>
                         {result.logoutFailed
-                            ? 'Đã gửi liên kết xác thực nhưng không thể đăng xuất. Vui lòng đăng xuất thủ công.'
-                            : `Đã gửi liên kết xác thực đến ${newEmail}. Vui lòng kiểm tra email.`}
+                            ? 'Đã gửi liên kết xác thực nhưng không thể đăng xuất. Vui lòng đăng xuất thủ công. Nhớ kiểm tra hòm thư spam nữa nhé.'
+                            : `Đã gửi liên kết xác thực đến ${newEmail}. Vui lòng kiểm tra email. Nhớ kiểm tra hòm thư spam nữa nhé.`}
                     </Notice>
                     <Button
                         type="button"

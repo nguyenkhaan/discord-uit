@@ -76,8 +76,8 @@ export default function RegisterPage() {
                     <p className="leading-relaxed text-muted">
                         Mở email và nhấn nút{' '}
                         <b className="text-default">Xác thực email</b> để kích
-                        hoạt tài khoản. Liên kết có hiệu lực trong 48 giờ. Không
-                        thấy email? Hãy kiểm tra cả thư mục Spam.
+                        hoạt tài khoản. Liên kết có hiệu lực trong 48 giờ. Nhớ
+                        kiểm tra hòm thư spam nữa nhé.
                     </p>
                     <Link
                         to="/login"
