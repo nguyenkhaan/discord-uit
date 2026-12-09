@@ -4,6 +4,7 @@
 application-prod.properties
 render-deployment.md
 ### Java ###
+deployment/
 # Compiled class file
 *.class
 .vscode
