@@ -1,3 +1,4 @@
+import logoImage from '@/assets/images/uit-connect-mark.svg';
 import { Bell } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CountBadge } from '@/components/common/CountBadge';
@@ -26,33 +27,7 @@ export function AppHeader({
                 className="flex shrink-0 items-center gap-2 focus-visible:outline-2 focus-visible:outline-accent"
                 aria-label="UIT Connect - Trang chủ"
             >
-                <svg
-                    width="32"
-                    height="32"
-                    viewBox="0 0 36 36"
-                    aria-hidden="true"
-                    className="shrink-0"
-                >
-                    <rect
-                        width="36"
-                        height="36"
-                        rx="10"
-                        className="fill-accent"
-                    />
-                    <path
-                        d="M11 10v9a7 7 0 0 0 14 0v-9"
-                        fill="none"
-                        className="stroke-on-accent"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                    />
-                    <circle
-                        cx="25"
-                        cy="10"
-                        r="2.6"
-                        className="fill-on-accent"
-                    />
-                </svg>
+                <img src={logoImage} alt="" className="size-10 shrink-0 object-contain md:size-11" />
                 <span className="whitespace-nowrap text-lg font-bold tracking-[-0.02em] text-strong">
                     UIT Connect
                 </span>

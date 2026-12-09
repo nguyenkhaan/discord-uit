@@ -13,12 +13,15 @@ import com.cloudian.backend.repositories.ServerMembershipRepository;
 import com.cloudian.backend.repositories.ServerRepository;
 import com.cloudian.backend.repositories.UserAccountRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -127,6 +130,44 @@ class CallSessionServiceTests {
         assertThat(call.getActiveScreenSharer()).isNull();
         verify(callEventService, times(1)).record(
                 call, TARGET_ID, null, CallEventType.SCREEN_SHARE_STOPPED);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "00000000-0000-4000-8000-000000000001",
+            "00000000-0000-4000-8000-000000000002",
+            "00000000-0000-4000-8000-000000000003"
+    })
+    void participantLeavingDoesNotEndCallWhileOthersRemain(String leavingUserId) {
+        UUID userId = UUID.fromString(leavingUserId);
+        Instant joinedAt = Instant.now().minusSeconds(60);
+        Instant leftAt = Instant.now();
+        Server server = new Server();
+        server.setId(SERVER_ID);
+        CallSession call = call(null);
+        call.setServer(server);
+        CallParticipation participation = new CallParticipation();
+        participation.setCallSession(call);
+        participation.setUser(user(userId));
+        participation.setJoinedAt(joinedAt);
+        when(callSessionRepository.findByLivekitRoomNameAndStatus(ROOM, CallStatus.ACTIVE))
+                .thenReturn(Optional.of(call));
+        when(serverRepository.findByIdAndDeletedAtIsNullForUpdate(SERVER_ID))
+                .thenReturn(Optional.of(server));
+        when(callParticipationRepository.findByCallSession_IdAndUser_IdAndJoinedAt(
+                CALL_ID, userId, joinedAt)).thenReturn(Optional.of(participation));
+        when(callParticipationRepository.countByCallSession_IdAndLeftAtIsNull(CALL_ID))
+                .thenReturn(1L);
+
+        service.handleParticipantLeftWebhook(ROOM, userId, joinedAt, leftAt);
+
+        assertThat(participation.getLeftAt()).isEqualTo(leftAt);
+        assertThat(call.getStatus()).isEqualTo(CallStatus.ACTIVE);
+        assertThat(call.getEndedAt()).isNull();
+        assertThat(call.getCoordinator().getId()).isEqualTo(COORDINATOR_ID);
+        verify(callParticipationRepository).save(participation);
+        verify(callSessionRepository, never()).save(any());
+        verifyNoInteractions(serverMembershipRepository, callEventService);
     }
 
     // ---------- helpers ----------

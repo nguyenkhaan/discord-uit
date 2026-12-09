@@ -1,3 +1,4 @@
+import logoImage from '@/assets/images/uit-connect-mark.svg';
 import { Link } from 'react-router-dom';
 
 import { useActiveSection } from '@/features/landing/landing.hooks';
@@ -11,22 +12,13 @@ import { useLayoutEffect, useRef, useState } from 'react';
 export function LandingBrand({ size = 36 }: { size?: 32 | 36 }) {
     return (
         <span className="flex shrink-0 items-center gap-2.5">
-            <svg
+            <img
+                src={logoImage}
+                alt=""
                 width={size}
                 height={size}
-                viewBox="0 0 36 36"
-                aria-hidden="true"
-            >
-                <rect width="36" height="36" rx="10" className="fill-accent" />
-                <path
-                    d="M11 10v9a7 7 0 0 0 14 0v-9"
-                    fill="none"
-                    className="stroke-white"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                />
-                <circle cx="25" cy="10" r="2.6" className="fill-white" />
-            </svg>
+                className="shrink-0 object-contain"
+            />
             <span
                 className={cn(
                     'whitespace-nowrap font-extrabold tracking-[-.02em] text-l-text',

@@ -16,9 +16,8 @@ describe('Logo', () => {
 
         assert.match(markup, /href="\/"/);
         assert.match(markup, /alt="UIT Connect"/);
-        assert.match(markup, /class="h-8 w-auto object-contain/);
-        assert.match(markup, /sm:h-8/);
-        assert.match(markup, /md:h-10/);
-        assert.match(markup, /lg:h-14/);
+        assert.match(markup, /uit-connect-mark\.svg/);
+        assert.match(markup, /class="size-10 object-contain md:size-12"/);
+        assert.match(markup, />UIT Connect<\/span>/);
     });
 });

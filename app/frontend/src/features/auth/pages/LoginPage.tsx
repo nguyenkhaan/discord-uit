@@ -1,3 +1,4 @@
+import loginImage from '@/assets/images/login.png';
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
@@ -37,7 +38,7 @@ export default function LoginPage() {
         }
     }
     return (
-        <AuthLayout>
+        <AuthLayout image={loginImage}>
             <div className="space-y-5">
                 <div>
                     <h1 className="text-[28px] font-bold tracking-[-.02em] text-strong">

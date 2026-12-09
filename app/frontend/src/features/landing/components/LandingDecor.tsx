@@ -46,12 +46,15 @@ export function Planet({
 }
 
 /** Hành tinh có vành đai ở khu Hỏi đáp. */
-export function RingedPlanet(placement: Placement) {
+export function RingedPlanet({
+    className,
+    ...placement
+}: Placement & { className?: string }) {
     return (
         <svg
             aria-hidden="true"
             viewBox="-60 -60 120 120"
-            className={decoClass}
+            className={cn(decoClass, className)}
             style={place(placement)}
         >
             <ellipse
@@ -159,7 +162,7 @@ export function StarField() {
             )}
         >
             {LANDING_STARS.map(([cx, cy, r, opacity], index) => {
-                const twinkle = cy < 900 && index % 2 === 0;
+                const twinkle = index % 3 === 0;
                 return (
                     <circle
                         key={`${cx}-${cy}`}
@@ -171,8 +174,8 @@ export function StarField() {
                         style={
                             twinkle
                                 ? {
-                                      animationDelay: `${(index * 0.37) % 5}s`,
-                                      animationDuration: `${3 + (index % 4)}s`,
+                                      animationDelay: `${(index * 0.43) % 6}s`,
+                                      animationDuration: `${3.5 + (index % 4)}s`,
                                   }
                                 : undefined
                         }
@@ -249,12 +252,25 @@ export function LandingHouses() {
             </g>
             <g className="fill-l-window">
                 <rect x="162" y="110" width="10" height="12" />
-                <rect x="182" y="110" width="10" height="12" />
+                <rect
+                    x="182"
+                    y="110"
+                    width="10"
+                    height="12"
+                    className="lp-window-glow"
+                />
                 <rect x="202" y="110" width="10" height="12" />
                 <rect x="162" y="134" width="10" height="12" />
                 <rect x="202" y="134" width="10" height="12" />
                 <rect x="1196" y="118" width="12" height="12" />
-                <rect x="1220" y="118" width="12" height="12" />
+                <rect
+                    x="1220"
+                    y="118"
+                    width="12"
+                    height="12"
+                    className="lp-window-glow"
+                    style={{ animationDelay: '-2.3s' }}
+                />
                 <rect x="1244" y="118" width="12" height="12" />
             </g>
         </svg>

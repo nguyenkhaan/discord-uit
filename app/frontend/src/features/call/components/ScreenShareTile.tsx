@@ -57,7 +57,7 @@ export function ScreenShareTile({
 
     return (
         <article
-            className={`relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl border border-accent bg-black shadow-lg ${variant === 'stage' ? 'max-h-[70svh]' : ''}`}
+            className={`relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl border border-accent bg-black shadow-lg ${compact ? 'h-full' : 'h-full min-h-0 aspect-auto'}`}
         >
             <video
                 autoPlay

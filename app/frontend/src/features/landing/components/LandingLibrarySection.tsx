@@ -23,14 +23,20 @@ export function LandingLibrarySection() {
                         size={80}
                         fill="#F2626B"
                         shade="#C8454F"
+                        className="lp-planet [--float:9.5s]"
                     />
-                    <Sparkle x={1290} y={10} size={16} />
+                    <Sparkle
+                        x={1290}
+                        y={10}
+                        size={16}
+                        className="lp-sparkle [--float:4.5s]"
+                    />
                 </>
             }
         >
             <FitBox width={560} height={560}>
                 <MockDocCard
-                    className="top-0 left-5 z-[1] -rotate-4"
+                    className="lp-drift-a [--float:9s] [--float-delay:-0.5s] top-0 left-5 z-[1] -rotate-4"
                     hue={215}
                     heading="Đề thi · có đáp án"
                     kind="exam"
@@ -38,7 +44,7 @@ export function LandingLibrarySection() {
                     pages="12 trang"
                 />
                 <MockDocCard
-                    className="top-[60px] left-[250px] z-[2] rotate-5"
+                    className="lp-drift-b [--float:10.5s] [--float-delay:-3s] top-[60px] left-[250px] z-[2] rotate-5"
                     hue={160}
                     heading="Slide bài giảng"
                     kind="slide"
@@ -46,7 +52,7 @@ export function LandingLibrarySection() {
                     pages="48 trang"
                 />
                 <MockDocCard
-                    className="top-[280px] left-2.5 z-[2] rotate-3"
+                    className="lp-drift-c [--float:9.8s] [--float-delay:-1.8s] top-[280px] left-2.5 z-[2] rotate-3"
                     hue={25}
                     heading="Bài tập & lời giải"
                     kind="exercise"
@@ -54,7 +60,7 @@ export function LandingLibrarySection() {
                     pages="9 trang"
                 />
                 <MockDocCard
-                    className="top-[320px] left-[260px] z-[3] -rotate-5"
+                    className="lp-drift-a [--float:11s] [--float-delay:-4.2s] top-[320px] left-[260px] z-[3] -rotate-5"
                     hue={330}
                     heading="Đồ án mẫu"
                     kind="project"

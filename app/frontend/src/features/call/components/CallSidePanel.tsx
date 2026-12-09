@@ -71,11 +71,11 @@ export function CallSidePanel({
     return (
         <aside
             aria-label="Chat và người tham gia"
-            className="flex min-h-[360px] w-full shrink-0 flex-col overflow-hidden rounded-xl border border-card bg-surface shadow-e1 lg:h-full lg:w-[340px]"
+            className="flex h-1/2 min-h-0 w-full shrink-0 flex-col overflow-hidden rounded-xl border border-card bg-surface shadow-e1 lg:h-full lg:w-[340px]"
         >
             <div
                 aria-label="Thông tin cuộc gọi"
-                className="flex gap-5 border-b border-line px-4"
+                className="flex shrink-0 gap-5 border-b border-line px-4"
                 onKeyDown={handleKeyDown}
                 role="tablist"
             >

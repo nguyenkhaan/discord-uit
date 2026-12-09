@@ -45,7 +45,7 @@ const QUESTIONS = [
 function ModerationCards() {
     return (
         <>
-            <MockCard className="top-[60px] left-10 z-[1] w-[230px] -rotate-6 p-4">
+            <MockCard className="lp-drift-a [--float:9.5s] [--float-delay:-1s] top-[60px] left-10 z-[1] w-[230px] -rotate-6 p-4">
                 <Pill tone="warn">Chờ duyệt</Pill>
                 <div className="mt-2.5 font-bold text-strong">
                     Đề cương Mạng máy tính HK1
@@ -55,7 +55,7 @@ function ModerationCards() {
                 </div>
                 <Progress value={66} className="mt-3" />
             </MockCard>
-            <MockCard className="top-0 left-[230px] z-[2] w-[220px] rotate-5">
+            <MockCard className="lp-drift-b [--float:10.6s] [--float-delay:-3.2s] top-0 left-[230px] z-[2] w-[220px] rotate-5">
                 <PlaceholderPic
                     seed="os-slides"
                     hue={160}
@@ -68,7 +68,7 @@ function ModerationCards() {
                     </div>
                 </div>
             </MockCard>
-            <MockCard className="top-[250px] left-[120px] z-[3] w-[270px] -rotate-2 p-4">
+            <MockCard className="lp-drift-c [--float:8.8s] [--float-delay:-2s] top-[250px] left-[120px] z-[3] w-[270px] -rotate-2 p-4">
                 <div className="flex items-center gap-2.5">
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-l-line bg-accent-soft text-accent-ink">
                         <Shield
@@ -99,8 +99,18 @@ export function LandingFaq() {
             className="lg:top-[3080px]"
             decor={
                 <>
-                    <Sparkle x={60} y={60} size={14} />
-                    <RingedPlanet x={1300} y={20} size={128} />
+                    <Sparkle
+                        x={60}
+                        y={60}
+                        size={14}
+                        className="lp-sparkle [--float:4.3s]"
+                    />
+                    <RingedPlanet
+                        x={1300}
+                        y={20}
+                        size={128}
+                        className="lp-planet [--float:10.5s]"
+                    />
                 </>
             }
         >

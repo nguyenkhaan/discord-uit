@@ -101,3 +101,53 @@ export function useReveal<T extends HTMLElement>() {
     }, []);
     return { ref, revealed };
 }
+
+/**
+ * Cập nhật biến CSS `--px`, `--py` (-1..1) theo vị trí chuột trên phần tử mục
+ * tiêu cho hiệu ứng parallax mượt mà không gây re-render React.
+ */
+export function useMouseParallax<T extends HTMLElement>() {
+    const ref = useRef<T>(null);
+    useEffect(() => {
+        const element = ref.current;
+        if (!element || typeof window === 'undefined') return;
+        const finePointer = window.matchMedia?.('(pointer: fine)').matches;
+        const reducedMotion = window.matchMedia?.(
+            '(prefers-reduced-motion: reduce)'
+        ).matches;
+        if (!finePointer || reducedMotion) return;
+
+        let frame = 0;
+        let nextX = 0;
+        let nextY = 0;
+
+        function apply() {
+            frame = 0;
+            element?.style.setProperty('--px', nextX.toFixed(3));
+            element?.style.setProperty('--py', nextY.toFixed(3));
+        }
+
+        function onMove(event: MouseEvent) {
+            const rect = element?.getBoundingClientRect();
+            if (!rect || rect.width === 0 || rect.height === 0) return;
+            nextX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+            nextY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+            if (!frame) frame = window.requestAnimationFrame(apply);
+        }
+
+        function onLeave() {
+            nextX = 0;
+            nextY = 0;
+            if (!frame) frame = window.requestAnimationFrame(apply);
+        }
+
+        element.addEventListener('mousemove', onMove, { passive: true });
+        element.addEventListener('mouseleave', onLeave);
+        return () => {
+            element.removeEventListener('mousemove', onMove);
+            element.removeEventListener('mouseleave', onLeave);
+            if (frame) window.cancelAnimationFrame(frame);
+        };
+    }, []);
+    return ref;
+}

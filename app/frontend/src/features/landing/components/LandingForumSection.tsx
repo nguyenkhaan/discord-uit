@@ -29,14 +29,21 @@ export function LandingForumSection() {
                         size={140}
                         fill="#5AA9F5"
                         shade="#3F86CF"
+                        className="lp-planet [--float:11s]"
                     />
-                    <Sparkle x={170} y={90} size={14} />
+                    <Sparkle
+                        x={170}
+                        y={90}
+                        size={14}
+                        className="lp-sparkle [--float:4.2s]"
+                    />
                     <Comet
                         x={1200}
                         y={520}
                         length={130}
                         color="#F5B841"
                         angle={-40}
+                        className="lp-comet [--float:7.5s]"
                     />
                     <Comet
                         x={1240}
@@ -44,6 +51,7 @@ export function LandingForumSection() {
                         length={110}
                         color="#F5B841"
                         angle={-40}
+                        className="lp-comet [--float:8.8s]"
                     />
                 </>
             }
@@ -79,7 +87,7 @@ export function LandingForumSection() {
             </LandingCopy>
             <FitBox width={620} height={560}>
                 <MockPostCard
-                    className="top-0 left-[250px] z-[1] rotate-5"
+                    className="lp-drift-b [--float:10s] [--float-delay:-1s] top-0 left-[250px] z-[1] rotate-5"
                     author="Nguyễn Minh Anh"
                     authorHue={205}
                     meta="#react · Hôm qua"
@@ -89,7 +97,7 @@ export function LandingForumSection() {
                     comments={31}
                 />
                 <MockPostCard
-                    className="top-[140px] left-5 z-[2] -rotate-4"
+                    className="lp-drift-a [--float:11.2s] [--float-delay:-3.5s] top-[140px] left-5 z-[2] -rotate-4"
                     author="Cú Đêm #12"
                     meta="#tam-su · 2 ngày trước"
                     title="Áp lực deadline cuối kỳ, mọi người sắp xếp thời gian thế nào?"
@@ -99,7 +107,7 @@ export function LandingForumSection() {
                     anonymous
                 />
                 <MockPostCard
-                    className="top-[300px] left-[300px] z-[3] rotate-3"
+                    className="lp-drift-c [--float:9.2s] [--float-delay:-2s] top-[300px] left-[300px] z-[3] rotate-3"
                     author="Bùi Đăng Khoa"
                     authorHue={180}
                     meta="#spring-boot · 4 giờ trước"

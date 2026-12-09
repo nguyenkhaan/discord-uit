@@ -33,7 +33,6 @@ const COLUMNS: ReadonlyArray<{
         title: 'Dự án',
         links: [
             { label: 'Giới thiệu', to: '#tinh-nang' },
-            { label: 'Đồ án SE347', to: '#top' },
             { label: 'Nhóm phát triển', to: '#top' },
         ],
     },
@@ -63,9 +62,20 @@ export function LandingFooter() {
                         size={80}
                         fill="#DCE6F5"
                         shade="#B9C7DD"
+                        className="lp-planet [--float:10s]"
                     />
-                    <Sparkle x={1220} y={30} size={14} />
-                    <Sparkle x={1330} y={120} size={12} />
+                    <Sparkle
+                        x={1220}
+                        y={30}
+                        size={14}
+                        className="lp-sparkle [--float:4.5s]"
+                    />
+                    <Sparkle
+                        x={1330}
+                        y={120}
+                        size={12}
+                        className="lp-sparkle [--float:5.2s]"
+                    />
                 </div>
                 <div className="relative z-[2] grid grid-cols-2 gap-8 sm:grid-cols-4 lg:flex lg:items-start lg:gap-0 lg:px-[200px] lg:pt-20">
                     <div className="col-span-2 flex flex-col gap-3 sm:col-span-4 lg:mr-[60px] lg:w-[300px] lg:flex-none">
@@ -106,7 +116,7 @@ export function LandingFooter() {
                     ))}
                 </div>
                 <p className="relative z-[2] mt-16 text-center text-label text-l-copy lg:absolute lg:inset-x-0 lg:bottom-6 lg:mt-0">
-                    © 2026 UIT Connect · Đồ án môn SE347
+                    © 2026 UIT Connect
                 </p>
             </div>
         </footer>

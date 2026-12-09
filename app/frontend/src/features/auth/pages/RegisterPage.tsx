@@ -1,23 +1,99 @@
+import registerImage from '@/assets/images/register.png';
 import { useState, type FormEvent } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, MailCheck, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
+import { buttonVariants } from '@/components/common/buttonVariants';
 import { Input } from '@/components/common/Input';
+import { Notice } from '@/components/common/Notice';
+import { useRegisterMutation } from '@/features/auth/auth.hooks';
+import { getApiErrorMessage } from '@/lib/api-error';
 import {
     AuthLayout,
     EyeIcon,
     EyeOffIcon,
 } from '@/features/auth/components/AuthShared';
+
 export default function RegisterPage() {
     const [searchParams] = useSearchParams();
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [showRepeat, setShowRepeat] = useState(false);
+    const [error, setError] = useState('');
+    const [registeredEmail, setRegisteredEmail] = useState('');
+    const { mutate, isPending } = useRegisterMutation();
+
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const email = String(form.get('email')).trim();
+        if (password !== form.get('repeatPassword')) {
+            setError('Mật khẩu xác nhận không khớp.');
+            return;
+        }
+        setError('');
+        mutate(
+            { email, password, fullName: String(form.get('fullName')).trim() },
+            {
+                onSuccess: () => setRegisteredEmail(email),
+                onError: (err) =>
+                    setError(
+                        getApiErrorMessage(
+                            err,
+                            {
+                                400: 'Thông tin không hợp lệ. Lưu ý: không dùng email @uit.edu.vn.',
+                                409: 'Email này đã được sử dụng.',
+                                429: 'Bạn thao tác quá nhiều lần. Vui lòng thử lại sau.',
+                            },
+                            'Không thể tạo tài khoản. Vui lòng thử lại.'
+                        )
+                    ),
+            }
+        );
     }
+
+    if (registeredEmail)
+        return (
+            <AuthLayout image={registerImage}>
+                <div className="space-y-6">
+                    <div className="grid size-14 place-items-center rounded-full bg-pos-bg text-pos">
+                        <MailCheck size={26} aria-hidden="true" />
+                    </div>
+                    <div className="space-y-2">
+                        <h1 className="text-[28px] font-bold tracking-[-.02em] text-strong">
+                            Kiểm tra email của bạn
+                        </h1>
+                        <p className="leading-relaxed text-muted">
+                            Chúng tôi đã gửi liên kết xác thực tới địa chỉ:
+                        </p>
+                    </div>
+                    <p
+                        role="status"
+                        className="rounded-xl border border-card bg-surface px-4 py-3 font-semibold break-all text-strong shadow-e1"
+                    >
+                        {registeredEmail}
+                    </p>
+                    <p className="leading-relaxed text-muted">
+                        Mở email và nhấn nút{' '}
+                        <b className="text-default">Xác thực email</b> để kích
+                        hoạt tài khoản. Liên kết có hiệu lực trong 48 giờ. Không
+                        thấy email? Hãy kiểm tra cả thư mục Spam.
+                    </p>
+                    <Link
+                        to="/login"
+                        className={buttonVariants({
+                            size: 'lg',
+                            fullWidth: true,
+                        })}
+                    >
+                        Đến trang đăng nhập
+                    </Link>
+                </div>
+            </AuthLayout>
+        );
+
     return (
-        <AuthLayout>
+        <AuthLayout image={registerImage}>
             <div className="space-y-5">
                 <div>
                     <h1 className="text-[28px] font-bold tracking-[-.02em] text-strong">
@@ -91,7 +167,7 @@ export default function RegisterPage() {
                                 setPassword(event.target.value)
                             }
                             autoComplete="new-password"
-                            maxLength={128}
+                            maxLength={72}
                             minLength={8}
                             type={showPassword ? 'text' : 'password'}
                             required
@@ -162,7 +238,7 @@ export default function RegisterPage() {
                             size="lg"
                             type={showRepeat ? 'text' : 'password'}
                             autoComplete="new-password"
-                            maxLength={128}
+                            maxLength={72}
                             required
                             endAdornment={
                                 <Button
@@ -193,8 +269,14 @@ export default function RegisterPage() {
                             mật của UIT Connect
                         </span>
                     </label>
-                    <Button type="submit" size="lg" fullWidth>
-                        Tạo tài khoản
+                    {error && <Notice tone="neg">{error}</Notice>}
+                    <Button
+                        type="submit"
+                        size="lg"
+                        fullWidth
+                        disabled={isPending}
+                    >
+                        {isPending ? 'Đang tạo tài khoản...' : 'Tạo tài khoản'}
                     </Button>
                 </form>
             </div>

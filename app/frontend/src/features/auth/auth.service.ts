@@ -5,6 +5,11 @@ import type { CurrentUser } from './auth.type';
 
 type LoginRequest = components['schemas']['LoginRequest'];
 type LoginResponse = components['schemas']['LoginResponse'];
+type RegisterRequest = components['schemas']['RegisterRequest'];
+type RegisterResponse = components['schemas']['RegisterResponse'];
+type VerifyEmailRequest = components['schemas']['VerifyEmailRequest'];
+type ConfirmEmailChangeRequest =
+    components['schemas']['ConfirmEmailChangeRequest'];
 
 type ForgotPasswordRequest = components['schemas']['ForgotPasswordRequest'];
 type ResetPasswordRequest = components['schemas']['ResetPasswordRequest'];
@@ -14,6 +19,9 @@ type EmailChangeRequest = components['schemas']['EmailChangeRequest'];
 
 const AUTH_ENDPOINTS = {
     login: '/auth/login',
+    register: '/auth/register',
+    verifyEmail: '/auth/verify-email',
+    confirmEmailChange: '/auth/confirm-email-change',
     refresh: '/auth/refresh',
     logout: '/auth/logout',
     logoutAll: '/auth/logout-all',
@@ -29,6 +37,26 @@ export async function login(request: LoginRequest): Promise<LoginResponse> {
         request
     );
     return response.data;
+}
+
+export async function register(
+    request: RegisterRequest
+): Promise<RegisterResponse> {
+    const response = await publicClient.post<RegisterResponse>(
+        AUTH_ENDPOINTS.register,
+        request
+    );
+    return response.data;
+}
+
+export async function verifyEmail(request: VerifyEmailRequest): Promise<void> {
+    await publicClient.post(AUTH_ENDPOINTS.verifyEmail, request);
+}
+
+export async function confirmEmailChange(
+    request: ConfirmEmailChangeRequest
+): Promise<void> {
+    await publicClient.post(AUTH_ENDPOINTS.confirmEmailChange, request);
 }
 
 export async function refreshToken(): Promise<void> {
