@@ -165,6 +165,10 @@ export default function LoginPage() {
                         {isLoggingIn ? 'Đang đăng nhập...' : 'Đăng nhập'}
                     </Button>
                 </form>
+                <div className="text-center">
+                    <p>Tài khoản demo số 1: user1@gmail.com | user123!</p>
+                    <p>Tài khoản demo số 2: user2@gmail.com | user123!</p>
+                </div>
             </div>
         </AuthLayout>
     );
