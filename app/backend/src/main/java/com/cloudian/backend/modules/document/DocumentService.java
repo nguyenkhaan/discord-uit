@@ -381,13 +381,16 @@ public class DocumentService {
                         classification.getCollectionSuggestions().stream()
                                 .map(item -> item.getCollection().getName()).sorted().toList()));
         return submissions.stream()
-                .map(submission -> withAiSuggestions(toSubmissionResponse(submission),
-                        suggestions.getOrDefault(submission.getId(), List.of())))
+                .map(submission -> withPublicTitle(toSubmissionResponse(submission),
+                        suggestions.getOrDefault(submission.getId(), List.of()),
+                        submission.getDocument().getTitle()))
                 .toList();
     }
 
-    private DocumentSubmissionResponse withAiSuggestions(DocumentSubmissionResponse response, List<String> suggestions) {
-        return new DocumentSubmissionResponse(response.documentId(), response.submissionId(), response.title(),
+    /** Admin views show the current public title, which an admin may have renamed after submission. */
+    private DocumentSubmissionResponse withPublicTitle(
+            DocumentSubmissionResponse response, List<String> suggestions, String publicTitle) {
+        return new DocumentSubmissionResponse(response.documentId(), response.submissionId(), publicTitle,
                 response.description(), response.slug(), response.fileName(), response.mimeType(), response.sizeBytes(),
                 response.collectionSlugs(), response.tagSlugs(), response.submittedBy(), response.visibilityStatus(),
                 response.mediaStatus(), response.submissionStatus(), response.submittedAt(), response.reviewedAt(),
@@ -445,7 +448,11 @@ public class DocumentService {
         if (changesTaxonomy && (request.collectionSlugs() == null || request.tagSlugs() == null)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Collections and tags must be updated together.");
         }
-        if (!changesTaxonomy && request.status() == null) {
+        boolean changesTitle = request.title() != null;
+        if (changesTitle && request.title().isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Document title must not be blank.");
+        }
+        if (!changesTaxonomy && !changesTitle && request.status() == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "No document changes were provided.");
         }
         if (request.status() != null && (request.reason() == null || request.reason().isBlank())) {
@@ -456,6 +463,13 @@ public class DocumentService {
         Document document = documentRepository.findByIdForUpdate(submission.getDocument().getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document not found."));
 
+        if (changesTitle && !request.title().strip().equals(document.getTitle())) {
+            // Only the public title changes; the stored object key and submission snapshot stay as they are.
+            document.setTitle(request.title().strip());
+            documentRepository.saveAndFlush(document);
+            recordAudit(adminUserId, "DOCUMENT_TITLE_UPDATED", "DOCUMENT", document.getId(),
+                    "Update public document title");
+        }
         if (changesTaxonomy) {
             updateTaxonomy(document.getId(),
                     new DocumentTaxonomyUpdateRequest(request.collectionSlugs(), request.tagSlugs()));
@@ -468,7 +482,7 @@ public class DocumentService {
                 && document.getDocumentCollections().isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "A public document needs at least one collection.");
         }
-        return toSubmissionResponse(submission);
+        return withPublicTitle(toSubmissionResponse(submission), List.of(), document.getTitle());
     }
 
     private void changeStatus(

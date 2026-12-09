@@ -181,12 +181,13 @@ export async function cancelAdminDocumentClassification(
 
 export async function updateAdminDocument({
     submissionId,
+    title,
     taxonomy,
     statusChange,
 }: DocumentAdminUpdateInput): Promise<DocumentSubmission> {
     const response = await privateClient.patch<DocumentSubmission>(
         `/admin/documents/submissions/${submissionId}`,
-        { ...taxonomy, ...statusChange }
+        { title, ...taxonomy, ...statusChange }
     );
     return response.data;
 }

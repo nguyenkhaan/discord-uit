@@ -6,7 +6,10 @@ import { Progress } from '@/components/common/Progress';
 import { DocumentFileViewer } from '@/features/documents/components/DocumentFileViewer';
 import { formatFileSize } from '@/features/documents/document.format';
 
-/** Thẻ xem trước tệp đang gửi (U05): thumbnail 3:4, tên tệp, dung lượng và tiến độ. */
+/**
+ * Khung xem trước tệp đang gửi (U05): chiều cao cố định, người dùng cuộn bên trong
+ * khung để đọc toàn bộ tài liệu.
+ */
 export function DocumentUploadPreview({
     file,
     progress,
@@ -22,23 +25,31 @@ export function DocumentUploadPreview({
             as="section"
             aria-label="Xem trước tài liệu"
             padding="lg"
-            className="flex flex-col items-center gap-3.5 text-center"
+            className="flex flex-col gap-3"
         >
-            <div className="relative aspect-[3/4] w-[220px] overflow-hidden rounded-lg border border-thumb bg-white shadow-e1">
+            <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                    <p
+                        className="truncate font-semibold text-strong"
+                        title={file?.name}
+                    >
+                        {file?.name ?? 'Chưa chọn tệp'}
+                    </p>
+                    <p className="text-caption text-faint">
+                        {file
+                            ? `${type} · ${formatFileSize(file.size)}`
+                            : 'PDF, DOCX, PPTX, TXT · tối đa 5 MB'}
+                    </p>
+                </div>
+                {file && <Pill tone="info">Xem trước</Pill>}
+            </div>
+            <div className="h-[60dvh] min-h-[360px] overflow-hidden rounded-lg border border-thumb bg-white lg:h-[min(72dvh,800px)]">
                 {file ? (
-                    <>
-                        <DocumentFileViewer
-                            file={file}
-                            fileName={file.name}
-                            className="h-full min-h-0"
-                        />
-                        <span className="absolute bottom-1.5 left-1.5 whitespace-nowrap rounded bg-[rgb(17_24_39/.78)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white">
-                            {type}
-                        </span>
-                        <Pill tone="info" className="absolute top-2 right-2">
-                            Xem trước
-                        </Pill>
-                    </>
+                    <DocumentFileViewer
+                        file={file}
+                        fileName={file.name}
+                        className="h-full min-h-0 rounded-none border-0 shadow-none"
+                    />
                 ) : (
                     <div className="flex h-full flex-col items-center justify-center gap-2 text-paper-muted">
                         <FileUp
@@ -50,23 +61,13 @@ export function DocumentUploadPreview({
                     </div>
                 )}
             </div>
-            <div className="flex flex-col items-center">
-                <span className="max-w-[340px] break-all font-semibold text-strong">
-                    {file?.name ?? 'Chưa chọn tệp'}
-                </span>
-                {file && (
-                    <span className="text-caption text-faint">
-                        {formatFileSize(file.size)}
-                    </span>
-                )}
-            </div>
             {uploading && (
-                <>
+                <div className="flex flex-col gap-1.5">
                     <Progress value={progress} className="w-full" />
                     <span className="text-caption text-faint">
                         Đang tải lên {progress}%
                     </span>
-                </>
+                </div>
             )}
         </Card>
     );

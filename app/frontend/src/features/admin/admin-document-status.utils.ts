@@ -60,6 +60,8 @@ interface DocumentEditCheck {
     >;
     collectionSlugs: string[];
     hasTaxonomyChanges: boolean;
+    /** Tên công khai đã đổi; undefined khi không xét. */
+    title?: { changed: boolean; value: string };
     target: DocumentAdminStatus | null;
     reason: string;
 }
@@ -72,10 +74,16 @@ export function getDocumentEditBlocker({
     submission,
     collectionSlugs,
     hasTaxonomyChanges,
+    title,
     target,
     reason,
 }: DocumentEditCheck): string | null {
-    if (!target && !hasTaxonomyChanges) return 'Chưa có thay đổi nào.';
+    if (!target && !hasTaxonomyChanges && !title?.changed) {
+        return 'Chưa có thay đổi nào.';
+    }
+    if (title?.changed && !title.value.trim()) {
+        return 'Tên công khai không được để trống.';
+    }
     const current = getCurrentDocumentStatus(submission);
     if (target === current) return 'Tài liệu đang ở trạng thái này.';
     if (

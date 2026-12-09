@@ -110,6 +110,7 @@ export type DocumentAdminStatus =
 
 export interface DocumentAdminUpdateInput {
     submissionId: string;
+    title?: string;
     taxonomy?: { collectionSlugs: string[]; tagSlugs: string[] };
     statusChange?: { status: DocumentAdminStatus; reason: string };
 }

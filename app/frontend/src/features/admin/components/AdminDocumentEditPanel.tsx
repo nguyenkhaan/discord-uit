@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 
 import { Button } from '@/components/common/Button';
+import { Input } from '@/components/common/Input';
 import { SelectBox } from '@/components/common/SelectBox';
 import { Skeleton } from '@/components/common/Skeleton';
 import type { SelectOption } from '@/components/common/select.types';
@@ -40,8 +41,11 @@ import { showToast } from '@/lib/toast';
 
 const KEEP_STATUS = 'KEEP';
 
+const TITLE_MAX_LENGTH = 200;
+
 interface EditDraft {
     submissionId: string;
+    title: string;
     collectionSlugs: string[];
     tagSlugs: string[];
 }
@@ -119,6 +123,7 @@ export function AdminDocumentEditPanel({
         useState<DocumentAdminStatus | null>(null);
     const [statusReason, setStatusReason] = useState('');
     const reasonId = useId();
+    const titleId = useId();
     const statusReasonId = useId();
 
     const collectionNames = new Map(
@@ -130,6 +135,7 @@ export function AdminDocumentEditPanel({
             ? draft
             : {
                   submissionId: submission.submissionId,
+                  title: submission.title,
                   collectionSlugs: submission.collectionSlugs,
                   tagSlugs: submission.tagSlugs,
               };
@@ -137,6 +143,8 @@ export function AdminDocumentEditPanel({
         collectionSlugs: submission.collectionSlugs,
         tagSlugs: submission.tagSlugs,
     });
+    const trimmedTitle = currentDraft.title.trim();
+    const hasTitleChange = trimmedTitle !== submission.title;
     const isPendingReview =
         submission.submissionStatus === 'PENDING_REVIEW' &&
         submission.visibilityStatus !== 'REMOVED';
@@ -153,18 +161,22 @@ export function AdminDocumentEditPanel({
             description: DOCUMENT_STATUS_DESCRIPTIONS[status],
         })),
     ];
-    const hasEdits = hasTaxonomyChanges || targetStatus !== null;
+    const hasEdits =
+        hasTaxonomyChanges || hasTitleChange || targetStatus !== null;
     const editBlocker = getDocumentEditBlocker({
         submission,
         collectionSlugs: currentDraft.collectionSlugs,
         hasTaxonomyChanges,
+        title: { changed: hasTitleChange, value: currentDraft.title },
         target: targetStatus,
         reason: statusReason,
     });
     const approveDisabledReason =
         submission.mediaStatus !== 'READY'
             ? 'Tệp đang xử lý, chưa thể duyệt và công khai.'
-            : currentDraft.collectionSlugs.length === 0
+            : !trimmedTitle
+              ? 'Tên công khai không được để trống.'
+              : currentDraft.collectionSlugs.length === 0
               ? 'Chọn ít nhất 1 collection để duyệt và công khai.'
               : undefined;
 
@@ -248,13 +260,16 @@ export function AdminDocumentEditPanel({
         }
     }
 
-    async function saveTaxonomy() {
+    async function saveDraftFields() {
         await updateMutation.mutateAsync({
             submissionId: submission.submissionId,
-            taxonomy: {
-                collectionSlugs: currentDraft.collectionSlugs,
-                tagSlugs: currentDraft.tagSlugs,
-            },
+            title: hasTitleChange ? trimmedTitle : undefined,
+            taxonomy: hasTaxonomyChanges
+                ? {
+                      collectionSlugs: currentDraft.collectionSlugs,
+                      tagSlugs: currentDraft.tagSlugs,
+                  }
+                : undefined,
         });
     }
 
@@ -269,6 +284,7 @@ export function AdminDocumentEditPanel({
         try {
             await updateMutation.mutateAsync({
                 submissionId: submission.submissionId,
+                title: hasTitleChange ? trimmedTitle : undefined,
                 taxonomy: hasTaxonomyChanges
                     ? {
                           collectionSlugs: currentDraft.collectionSlugs,
@@ -282,7 +298,7 @@ export function AdminDocumentEditPanel({
             showToast(
                 targetStatus
                     ? `Đã chuyển trạng thái sang “${DOCUMENT_STATUS_LABELS[targetStatus]}”.`
-                    : 'Đã lưu collection và tag.'
+                    : 'Đã lưu thay đổi.'
             );
             discardChanges();
         } catch (error) {
@@ -304,7 +320,7 @@ export function AdminDocumentEditPanel({
             return;
         }
         try {
-            if (hasTaxonomyChanges) await saveTaxonomy();
+            if (hasTaxonomyChanges || hasTitleChange) await saveDraftFields();
             await reviewMutation.mutateAsync({
                 submissionId: submission.submissionId,
                 decision,
@@ -333,6 +349,31 @@ export function AdminDocumentEditPanel({
 
     return (
         <div className="flex min-h-0 flex-1 flex-col gap-4">
+            <section className="flex flex-col gap-1.5">
+                <label
+                    className="text-caption text-faint"
+                    htmlFor={titleId}
+                >
+                    Tên công khai
+                </label>
+                <Input
+                    disabled={isBusy}
+                    id={titleId}
+                    maxLength={TITLE_MAX_LENGTH}
+                    onChange={(event) =>
+                        updateDraft({ title: event.target.value })
+                    }
+                    placeholder="Tên hiển thị trên thư viện"
+                    status={trimmedTitle ? undefined : 'error'}
+                    value={currentDraft.title}
+                />
+                <p className="text-caption text-faint">
+                    {hasTitleChange
+                        ? 'Chưa lưu · chỉ đổi tên hiển thị, không đổi tệp gốc.'
+                        : 'Tên người dùng thấy trên thư viện tài liệu.'}
+                </p>
+            </section>
+
             <AdminDocumentClassificationPanel
                 classification={classification}
                 formatCollection={(slug) => collectionNames.get(slug) ?? slug}

@@ -114,8 +114,8 @@ export default function DocumentUploadPage() {
 
                 <DocumentUploadSteps currentStep={file ? 2 : 1} />
 
-                <div className="flex flex-col items-start gap-6 lg:flex-row">
-                    <div className="flex w-full flex-col gap-4 lg:w-[420px] lg:shrink-0">
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+                    <div className="flex min-w-0 flex-col gap-4">
                         <DocumentUploadPreview
                             file={file}
                             progress={progress}
@@ -166,7 +166,7 @@ export default function DocumentUploadPage() {
 
                     <Card
                         padding="lg"
-                        className="flex w-full min-w-0 flex-1 flex-col gap-4"
+                        className="flex min-w-0 flex-col gap-4"
                     >
                         <div>
                             <label
