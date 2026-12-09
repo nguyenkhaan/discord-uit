@@ -7,19 +7,14 @@ import { CountBadge } from '@/components/common/CountBadge';
 import { Notice } from '@/components/common/Notice';
 import { Skeleton } from '@/components/common/Skeleton';
 import {
-    countDocumentListTab,
+    countForDocumentListTab,
     DOCUMENT_LIST_STATUS,
     DOCUMENT_LIST_TABS,
-    matchesDocumentListTab,
     parseDocumentListTab,
     type DocumentListTab,
 } from '@/features/admin/admin-document-list.utils';
 import { getCurrentDocumentStatus } from '@/features/admin/admin-document-status.utils';
-import {
-    downloadCsv,
-    formatAdminDate,
-    paginate,
-} from '@/features/admin/admin.utils';
+import { downloadCsv, formatAdminDate } from '@/features/admin/admin.utils';
 import { AdminDocumentRow } from '@/features/admin/components/AdminDocumentRow';
 import { AdminFilterSelect } from '@/features/admin/components/AdminFilterSelect';
 import { AdminPageHeader } from '@/features/admin/components/AdminPageHeader';
@@ -28,8 +23,11 @@ import { AdminEmptyRow } from '@/features/admin/components/AdminTableStates';
 import { AdminTableToolbar } from '@/features/admin/components/AdminTableToolbar';
 import { ADMIN_TH_CLASS } from '@/features/admin/components/adminVariants';
 import { ALL_DOCUMENT_FILTER } from '@/features/documents/admin-document.utils';
-import { useAdminSubmissionsQuery } from '@/features/documents/document.hooks';
-import type { DocumentSubmission } from '@/features/documents/document.type';
+import {
+    useAdminSubmissionStatusCountsQuery,
+    useAdminSubmissionsQuery,
+} from '@/features/documents/document.hooks';
+import { listAllAdminSubmissions } from '@/features/documents/document.service';
 import {
     useAdminCollectionsQuery,
     useAdminTagsQuery,
@@ -40,15 +38,6 @@ const PAGE_SIZE = 8;
 const COLUMN_COUNT = 6;
 
 type Filter = typeof ALL_DOCUMENT_FILTER | string;
-
-function matchesSearch(item: DocumentSubmission, query: string) {
-    const term = query.trim().toLocaleLowerCase('vi');
-    if (!term) return true;
-    return [item.title, item.slug, item.submittedBy ?? '']
-        .join(' ')
-        .toLocaleLowerCase('vi')
-        .includes(term);
-}
 
 /** Khung chờ giữ đúng bố cục tab, bộ lọc và bảng của M05. */
 function AdminDocumentListSkeleton() {
@@ -80,12 +69,14 @@ function AdminDocumentListSkeleton() {
 }
 
 export default function AdminDocumentListPage() {
-    const documentsQuery = useAdminSubmissionsQuery();
     const collectionsQuery = useAdminCollectionsQuery();
     const tagsQuery = useAdminTagsQuery();
+    const countsQuery = useAdminSubmissionStatusCountsQuery();
     const [searchParams, setSearchParams] = useSearchParams();
     const [search, setSearch] = useState('');
     const [tagSlug, setTagSlug] = useState<Filter>(ALL_DOCUMENT_FILTER);
+    const [isExporting, setIsExporting] = useState(false);
+    const [exportFailed, setExportFailed] = useState(false);
     const tab = parseDocumentListTab(searchParams.get('status'));
     const collectionSlug: Filter =
         searchParams.get('collection') ?? ALL_DOCUMENT_FILTER;
@@ -95,10 +86,33 @@ export default function AdminDocumentListPage() {
     const setCurrentPage = (next: number) =>
         setPageState({ key: filterKey, page: next });
 
-    const submissions = useMemo(
-        () => documentsQuery.data ?? [],
-        [documentsQuery.data]
-    );
+    // Lọc, tìm kiếm và phân trang chạy trên server để không phải tải toàn bộ tài liệu
+    const filters = {
+        status: tab,
+        q: search.trim(),
+        collection:
+            collectionSlug === ALL_DOCUMENT_FILTER ? '' : collectionSlug,
+        tag: tagSlug === ALL_DOCUMENT_FILTER ? '' : tagSlug,
+        sort: 'newest' as const,
+    };
+    const documentsQuery = useAdminSubmissionsQuery({
+        ...filters,
+        page: currentPage - 1,
+        size: PAGE_SIZE,
+    });
+
+    const pageItems = documentsQuery.data?.items ?? [];
+    const totalItems = documentsQuery.data?.totalElements ?? 0;
+    const totalPages = Math.max(1, documentsQuery.data?.totalPages ?? 1);
+    const pageStart = (currentPage - 1) * PAGE_SIZE;
+    // Danh sách có thể ngắn lại sau khi duyệt/gỡ: lùi về trang cuối còn dữ liệu
+    if (
+        documentsQuery.data &&
+        !documentsQuery.isPlaceholderData &&
+        currentPage > totalPages
+    ) {
+        setCurrentPage(totalPages);
+    }
     const collections = useMemo(
         () => collectionsQuery.data?.items ?? [],
         [collectionsQuery.data?.items]
@@ -111,21 +125,6 @@ export default function AdminDocumentListPage() {
         () => new Map(collections.map((item) => [item.slug, item.name])),
         [collections]
     );
-
-    const filtered = useMemo(
-        () =>
-            submissions.filter(
-                (item) =>
-                    matchesDocumentListTab(item, tab) &&
-                    (collectionSlug === ALL_DOCUMENT_FILTER ||
-                        item.collectionSlugs.includes(collectionSlug)) &&
-                    (tagSlug === ALL_DOCUMENT_FILTER ||
-                        item.tagSlugs.includes(tagSlug)) &&
-                    matchesSearch(item, search)
-            ),
-        [submissions, tab, collectionSlug, tagSlug, search]
-    );
-    const pageSlice = paginate(filtered, currentPage, PAGE_SIZE);
     const isFiltering =
         search.trim() !== '' ||
         collectionSlug !== ALL_DOCUMENT_FILTER ||
@@ -151,33 +150,43 @@ export default function AdminDocumentListPage() {
         updateParam('status', next);
     }
 
-    function exportCsv() {
-        downloadCsv(
-            'danh-sach-tai-lieu.csv',
-            [
-                'Tiêu đề',
-                'Slug',
-                'Người gửi',
-                'Collection',
-                'Trạng thái',
-                'Ngày gửi',
-            ],
-            filtered.map((item) => [
-                item.title,
-                item.slug,
-                item.submittedBy ?? '',
-                item.collectionSlugs
-                    .map((slug) => collectionNameBySlug.get(slug) ?? slug)
-                    .join(', '),
-                DOCUMENT_LIST_STATUS[getCurrentDocumentStatus(item)].label,
-                formatAdminDate(item.submittedAt),
-            ])
-        );
+    async function exportCsv() {
+        setIsExporting(true);
+        setExportFailed(false);
+        try {
+            const rows = await listAllAdminSubmissions(filters);
+            downloadCsv(
+                'danh-sach-tai-lieu.csv',
+                [
+                    'Tiêu đề',
+                    'Slug',
+                    'Người gửi',
+                    'Collection',
+                    'Trạng thái',
+                    'Ngày gửi',
+                ],
+                rows.map((item) => [
+                    item.title,
+                    item.slug,
+                    item.submittedBy ?? '',
+                    item.collectionSlugs
+                        .map((slug) => collectionNameBySlug.get(slug) ?? slug)
+                        .join(', '),
+                    DOCUMENT_LIST_STATUS[getCurrentDocumentStatus(item)].label,
+                    formatAdminDate(item.submittedAt),
+                ])
+            );
+        } catch {
+            setExportFailed(true);
+        } finally {
+            setIsExporting(false);
+        }
     }
 
     function retryLoad() {
         void Promise.all([
             documentsQuery.refetch(),
+            countsQuery.refetch(),
             collectionsQuery.refetch(),
             tagsQuery.refetch(),
         ]);
@@ -191,18 +200,23 @@ export default function AdminDocumentListPage() {
                 action={
                     <Button
                         variant="secondary"
-                        onClick={exportCsv}
-                        disabled={isLoading || filtered.length === 0}
+                        onClick={() => void exportCsv()}
+                        disabled={isLoading || isExporting || totalItems === 0}
                     >
                         <Download
                             size={16}
                             strokeWidth={1.6}
                             aria-hidden="true"
                         />
-                        Xuất CSV
+                        {isExporting ? 'Đang xuất…' : 'Xuất CSV'}
                     </Button>
                 }
             />
+            {exportFailed && (
+                <Notice tone="neg" className="mb-3">
+                    Không xuất được CSV. Vui lòng thử lại.
+                </Notice>
+            )}
 
             {isLoading ? (
                 <AdminDocumentListSkeleton />
@@ -243,10 +257,12 @@ export default function AdminDocumentListPage() {
                                 >
                                     {item.label}
                                     <CountBadge
-                                        count={countDocumentListTab(
-                                            submissions,
-                                            item.value
-                                        )}
+                                        count={
+                                            countForDocumentListTab(
+                                                countsQuery.data,
+                                                item.value
+                                            ) ?? 0
+                                        }
                                         max={9999}
                                         tone="neutral"
                                     />
@@ -335,7 +351,7 @@ export default function AdminDocumentListPage() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {pageSlice.items.length === 0 ? (
+                                {pageItems.length === 0 ? (
                                     <AdminEmptyRow
                                         colSpan={COLUMN_COUNT}
                                         emptyIcon={FileText}
@@ -343,7 +359,7 @@ export default function AdminDocumentListPage() {
                                         isFiltering={isFiltering}
                                     />
                                 ) : (
-                                    pageSlice.items.map((item) => (
+                                    pageItems.map((item) => (
                                         <AdminDocumentRow
                                             key={item.submissionId}
                                             submission={item}
@@ -355,13 +371,13 @@ export default function AdminDocumentListPage() {
                     </div>
                     <AdminPagination
                         compact
-                        end={pageSlice.end}
+                        end={Math.min(pageStart + pageItems.length, totalItems)}
                         itemLabel="tài liệu"
                         onPageChange={setCurrentPage}
-                        page={pageSlice.page}
-                        start={pageSlice.start}
-                        totalItems={filtered.length}
-                        totalPages={pageSlice.totalPages}
+                        page={currentPage}
+                        start={pageStart}
+                        totalItems={totalItems}
+                        totalPages={totalPages}
                     />
                 </div>
             )}

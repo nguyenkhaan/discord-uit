@@ -5,7 +5,7 @@ import {
     ChevronRight,
     FileText,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { renderAsync } from 'docx-preview';
 
@@ -25,10 +25,12 @@ import {
     getDocumentStatusTone,
 } from '@/features/admin/admin-document-status.utils';
 import { formatFileSize } from '@/features/documents/document.format';
+import { getApiErrorStatus } from '@/lib/api-error';
 import {
     useAdminDocumentClassificationQuery,
     useAdminDocumentPreviewQuery,
-    useAdminSubmissionsQuery,
+    useAdminReviewQueueQuery,
+    useAdminSubmissionQuery,
 } from '@/features/documents/document.hooks';
 import {
     useAdminCollectionsQuery,
@@ -196,37 +198,28 @@ function NotFound() {
 export default function AdminDocumentReviewPage() {
     const { documentId } = useParams<{ documentId: string }>();
     const navigate = useNavigate();
-    const submissionsQuery = useAdminSubmissionsQuery();
+    const submissionQuery = useAdminSubmissionQuery(documentId);
     const collectionsQuery = useAdminCollectionsQuery();
     const tagsQuery = useAdminTagsQuery();
-    const submission = submissionsQuery.data?.find(
-        (item) =>
-            item.submissionId === documentId || item.documentId === documentId
-    );
+    const submission = submissionQuery.data;
     const classificationQuery = useAdminDocumentClassificationQuery(
         submission?.submissionId,
         submission?.submissionStatus === 'PENDING_PROCESSING'
     );
+    const queueQuery = useAdminReviewQueueQuery(submission?.submissionId);
     const classificationStatus = classificationQuery.data?.status;
-    const refreshAdminQueue = submissionsQuery.refetch;
+    const refreshSubmission = submissionQuery.refetch;
+    const refreshQueue = queueQuery.refetch;
+    // Phân loại xong có thể đổi trạng thái tài liệu và hàng đợi duyệt
     useEffect(() => {
-        if (classificationStatus !== undefined) void refreshAdminQueue();
-    }, [classificationStatus, refreshAdminQueue]);
+        if (classificationStatus === undefined) return;
+        void refreshSubmission();
+        void refreshQueue();
+    }, [classificationStatus, refreshSubmission, refreshQueue]);
     const previewQuery = useAdminDocumentPreviewQuery(submission?.submissionId);
-    const reviewQueue = useMemo(
-        () =>
-            (submissionsQuery.data ?? []).filter(
-                (item) =>
-                    item.submissionStatus === 'PENDING_REVIEW' &&
-                    item.visibilityStatus !== 'REMOVED'
-            ),
-        [submissionsQuery.data]
-    );
-    const queueIndex = reviewQueue.findIndex(
-        (item) => item.submissionId === submission?.submissionId
-    );
+    const queue = queueQuery.data;
 
-    if (submissionsQuery.isLoading) {
+    if (submissionQuery.isLoading) {
         return (
             <div
                 aria-label="Đang tải tài liệu"
@@ -238,7 +231,10 @@ export default function AdminDocumentReviewPage() {
             </div>
         );
     }
-    if (submissionsQuery.isError) {
+    if (
+        submissionQuery.isError &&
+        getApiErrorStatus(submissionQuery.error) !== 404
+    ) {
         return (
             <section
                 className="grid min-h-[60vh] place-items-center p-10 text-center"
@@ -256,7 +252,7 @@ export default function AdminDocumentReviewPage() {
                     </p>
                     <Button
                         className="mt-4"
-                        onClick={() => void submissionsQuery.refetch()}
+                        onClick={() => void submissionQuery.refetch()}
                         variant="secondary"
                     >
                         Thử lại
@@ -270,14 +266,16 @@ export default function AdminDocumentReviewPage() {
     const currentSubmission = submission;
     const currentStatus = getCurrentDocumentStatus(currentSubmission);
     const statusAge = formatAdminAge(currentSubmission.submittedAt);
-    const nextPending =
-        queueIndex >= 0 ? reviewQueue[queueIndex + 1] : reviewQueue[0];
-    const queueLabel =
-        queueIndex >= 0
-            ? `${queueIndex + 1} / ${reviewQueue.length}`
-            : reviewQueue.length > 0
-              ? `Còn ${reviewQueue.length} chờ duyệt`
-              : '0 / 0';
+    const queueIndex = queue?.position != null ? queue.position - 1 : -1;
+    const previousSubmissionId = queue?.previousSubmissionId ?? null;
+    const nextSubmissionId = queue?.nextSubmissionId ?? null;
+    const queueLabel = !queue
+        ? ''
+        : queue.position != null
+          ? `${queue.position} / ${queue.total}`
+          : queue.total > 0
+            ? `Còn ${queue.total} chờ duyệt`
+            : '0 / 0';
     const submitter = currentSubmission.submittedBy ?? 'Không xác định';
 
     return (
@@ -305,11 +303,10 @@ export default function AdminDocumentReviewPage() {
                     </span>
                     <Button
                         aria-label="Tài liệu trước trong hàng đợi"
-                        disabled={queueIndex <= 0}
+                        disabled={!previousSubmissionId}
                         onClick={() =>
-                            navigate(
-                                `/admin/documents/${reviewQueue[queueIndex - 1]?.submissionId}`
-                            )
+                            previousSubmissionId &&
+                            navigate(`/admin/documents/${previousSubmissionId}`)
                         }
                         size="icon"
                         variant="secondary"
@@ -326,12 +323,10 @@ export default function AdminDocumentReviewPage() {
                                 ? 'Tài liệu tiếp theo trong hàng đợi'
                                 : 'Mở tài liệu chờ duyệt tiếp theo'
                         }
-                        disabled={!nextPending}
+                        disabled={!nextSubmissionId}
                         onClick={() =>
-                            nextPending &&
-                            navigate(
-                                `/admin/documents/${nextPending.submissionId}`
-                            )
+                            nextSubmissionId &&
+                            navigate(`/admin/documents/${nextSubmissionId}`)
                         }
                         size="icon"
                         variant="secondary"

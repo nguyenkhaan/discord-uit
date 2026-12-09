@@ -4,6 +4,7 @@ import type {
     ChatHistoryItem,
     ChatMessageDto,
     ChatMessageResponse,
+    ChatMessageType,
     ChatMessageView,
     ChatReplyPreview,
     ChatReplyView,
@@ -410,6 +411,11 @@ export function toReplyTarget(message: ChatMessageView): ChatReplyView | null {
 export function getReplyPreviewText(reply: ChatReplyView): string {
     if (reply.isDeleted) return RECALLED_REPLY_TEXT;
     return reply.contentText?.trim() || IMAGE_ONLY_REPLY_TEXT;
+}
+
+/** Tin hệ thống báo cuộc gọi bắt đầu hoặc kết thúc */
+export function isCallEventMessage(messageType?: ChatMessageType): boolean {
+    return messageType === 'CALL_STARTED' || messageType === 'CALL_ENDED';
 }
 
 /** Id của tin trong danh sách, dùng để cuộn tới tin gốc */

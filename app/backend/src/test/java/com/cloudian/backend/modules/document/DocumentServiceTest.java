@@ -3,6 +3,7 @@ package com.cloudian.backend.modules.document;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -16,6 +17,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -138,11 +144,13 @@ class DocumentServiceTest {
         AgentClassificationCollection oldLink = new AgentClassificationCollection();
         oldLink.setCollection(oldSuggestion);
         older.getCollectionSuggestions().add(oldLink);
-        when(submissionRepository.findAllByOrderBySubmittedAtDesc()).thenReturn(List.of(submission, pending));
+        when(submissionRepository.searchAdminSubmissions(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new PageImpl<>(List.of(submission, pending), PageRequest.of(0, 8), 2));
         when(agentClassificationRepository.findLatestSuggestionsForSubmissions(List.of(SUBMISSION_ID, pending.getId())))
                 .thenReturn(List.of(classification, older));
 
-        var responses = service().listAdminSubmissions();
+        var page = service().listAdminSubmissions("ALL", "", "", "", "newest", 0, 8);
+        var responses = page.items();
         var response = responses.get(0);
 
         assertThat(response.aiSuggestedCollectionNames()).containsExactly("AI suggested");
@@ -150,6 +158,128 @@ class DocumentServiceTest {
         assertThat(responses.get(1).aiSuggestedCollectionNames()).isEmpty();
     }
 
+
+    @Test
+    void adminListMapsTabsToRepositoryFiltersAndClampsPaging() {
+        when(submissionRepository.searchAdminSubmissions(any(), any(), any(), any(), any(), any()))
+                .thenReturn(Page.empty());
+        DocumentService service = service();
+
+        service.listAdminSubmissions("REMOVED", "  đề thi ", "math", "", "oldest", -3, 500);
+        service.listAdminSubmissions("PENDING_REVIEW", "", "", "final", "newest", 2, 8);
+
+        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
+        verify(submissionRepository).searchAdminSubmissions(
+                eq(null), eq("REMOVED"), eq("đề thi"), eq("math"), eq(""), pageable.capture());
+        assertThat(pageable.getValue().getPageNumber()).isZero();
+        assertThat(pageable.getValue().getPageSize()).isEqualTo(100);
+        assertThat(pageable.getValue().getSort().getOrderFor("submittedAt").isAscending()).isTrue();
+        verify(submissionRepository).searchAdminSubmissions(
+                eq(DocumentSubmissionStatus.PENDING_REVIEW), eq("ACTIVE"), eq(""), eq(""), eq("final"),
+                eq(PageRequest.of(2, 8, Sort.by(Sort.Direction.DESC, "submittedAt", "id"))));
+    }
+
+    @Test
+    void adminListRejectsUnknownTab() {
+        assertThatThrownBy(() -> service().listAdminSubmissions("DELETED", "", "", "", "newest", 0, 8))
+                .isInstanceOf(ApiException.class)
+                .extracting("status")
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void adminStatusCountsSplitRemovedDocumentsFromReviewStatuses() {
+        when(submissionRepository.count()).thenReturn(9L);
+        when(submissionRepository.countByDocument_VisibilityStatus(DocumentVisibilityStatus.REMOVED)).thenReturn(2L);
+        when(submissionRepository.countByStatusExcludingVisibility(DocumentVisibilityStatus.REMOVED)).thenReturn(List.of(
+                statusCount(DocumentSubmissionStatus.PENDING_REVIEW, 4),
+                statusCount(DocumentSubmissionStatus.APPROVED, 3)));
+
+        var counts = service().adminSubmissionStatusCounts();
+
+        assertThat(counts.all()).isEqualTo(9);
+        assertThat(counts.pendingProcessing()).isZero();
+        assertThat(counts.pendingReview()).isEqualTo(4);
+        assertThat(counts.approved()).isEqualTo(3);
+        assertThat(counts.rejected()).isZero();
+        assertThat(counts.removed()).isEqualTo(2);
+    }
+
+    @Test
+    void adminSubmissionFallsBackToLatestSubmissionOfDocument() {
+        Document document = new Document();
+        document.setId(DOCUMENT_ID);
+        document.setTitle("Public title");
+        DocumentSubmission submission = new DocumentSubmission();
+        submission.setId(SUBMISSION_ID);
+        submission.setDocument(document);
+        submission.setMedia(new Media());
+        when(submissionRepository.findById(DOCUMENT_ID)).thenReturn(Optional.empty());
+        when(submissionRepository.findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(DOCUMENT_ID))
+                .thenReturn(Optional.of(submission));
+        when(agentClassificationRepository.findLatestSuggestionsForSubmissions(List.of(SUBMISSION_ID)))
+                .thenReturn(List.of());
+
+        var response = service().getAdminSubmission(DOCUMENT_ID);
+
+        assertThat(response.submissionId()).isEqualTo(SUBMISSION_ID);
+        assertThat(response.title()).isEqualTo("Public title");
+    }
+
+    @Test
+    void adminSubmissionIsNotFoundForUnknownId() {
+        UUID unknown = UUID.randomUUID();
+        when(submissionRepository.findById(unknown)).thenReturn(Optional.empty());
+        when(submissionRepository.findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(unknown))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service().getAdminSubmission(unknown))
+                .isInstanceOf(ApiException.class)
+                .extracting("status")
+                .isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void reviewQueueReportsPositionAndNeighbours() {
+        UUID first = UUID.randomUUID();
+        UUID third = UUID.randomUUID();
+        when(submissionRepository.findReviewQueueIds(DocumentVisibilityStatus.REMOVED))
+                .thenReturn(List.of(first, SUBMISSION_ID, third));
+
+        var queue = service().adminReviewQueue(SUBMISSION_ID);
+
+        assertThat(queue.position()).isEqualTo(2);
+        assertThat(queue.total()).isEqualTo(3);
+        assertThat(queue.previousSubmissionId()).isEqualTo(first);
+        assertThat(queue.nextSubmissionId()).isEqualTo(third);
+    }
+
+    @Test
+    void reviewQueuePointsToFirstPendingWhenSubmissionIsNotQueued() {
+        UUID first = UUID.randomUUID();
+        when(submissionRepository.findReviewQueueIds(DocumentVisibilityStatus.REMOVED)).thenReturn(List.of(first));
+
+        var queue = service().adminReviewQueue(SUBMISSION_ID);
+
+        assertThat(queue.position()).isNull();
+        assertThat(queue.total()).isEqualTo(1);
+        assertThat(queue.previousSubmissionId()).isNull();
+        assertThat(queue.nextSubmissionId()).isEqualTo(first);
+    }
+
+    private static DocumentSubmissionRepository.StatusCount statusCount(DocumentSubmissionStatus status, long total) {
+        return new DocumentSubmissionRepository.StatusCount() {
+            @Override
+            public DocumentSubmissionStatus getStatus() {
+                return status;
+            }
+
+            @Override
+            public long getTotal() {
+                return total;
+            }
+        };
+    }
 
     @Test
     void rejectsUnsupportedExtensionBeforeStorageOrDatabase() {

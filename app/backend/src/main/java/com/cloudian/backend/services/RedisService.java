@@ -15,6 +15,14 @@ import org.springframework.web.client.RestClient;
 @Service
 public class RedisService {
 
+    /**
+     * INCR and EXPIRE run as one atomic script: as two calls, a failed EXPIRE left a counter
+     * without TTL and locked its IP or user out for good. TTL == -1 also heals such keys.
+     */
+    static final String INCREMENT_WITH_TTL_SCRIPT = "local count = redis.call('INCR', KEYS[1]) "
+            + "if redis.call('TTL', KEYS[1]) == -1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end "
+            + "return count";
+
     private final RestClient restClient;
 
     public RedisService(@Qualifier("upstashRestClient") RestClient restClient) {
@@ -99,12 +107,8 @@ public class RedisService {
             throw new IllegalArgumentException("ttl must be at least one second");
         }
 
-        Object result = execute(List.of("INCR", key));
-        long count = result instanceof Number number ? number.longValue() : Long.parseLong(result.toString());
-        if (count == 1) {
-            execute(List.of("EXPIRE", key, ttlSeconds));
-        }
-        return count;
+        Object result = execute(List.of("EVAL", INCREMENT_WITH_TTL_SCRIPT, 1, key, ttlSeconds));
+        return result instanceof Number number ? number.longValue() : Long.parseLong(result.toString());
     }
 
     private Object execute(List<?> command) {

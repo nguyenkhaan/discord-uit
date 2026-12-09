@@ -81,14 +81,24 @@ public class PublicDocumentController {
                 throw new IllegalStateException("Could not stream the document download.", exception);
             }
         };
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(content.mimeType()))
-                .contentLength(content.sizeBytes())
-                .header(HttpHeaders.CONTENT_DISPOSITION,
-                        (inline ? ContentDisposition.inline() : ContentDisposition.attachment())
-                                .filename(content.fileName(), StandardCharsets.UTF_8).build()
-                                .toString())
-                .cacheControl(CacheControl.noStore())
-                .body(body);
+        try {
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(content.mimeType()))
+                    .contentLength(content.sizeBytes())
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            (inline ? ContentDisposition.inline() : ContentDisposition.attachment())
+                                    .filename(content.fileName(), StandardCharsets.UTF_8).build()
+                                    .toString())
+                    .cacheControl(CacheControl.noStore())
+                    .body(body);
+        } catch (RuntimeException exception) {
+            // The body never runs, so it never closes the stream.
+            try {
+                content.stream().close();
+            } catch (IOException closeException) {
+                exception.addSuppressed(closeException);
+            }
+            throw exception;
+        }
     }
 }

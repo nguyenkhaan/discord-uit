@@ -6,6 +6,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -47,6 +48,18 @@ class RedisServiceTest {
 
         assertThat(result).containsEntry("presence:user:1", Optional.of("1"));
         assertThat(result).containsEntry("presence:user:2", Optional.empty());
+        server.verify();
+    }
+
+    @Test
+    void incrementRunsIncrAndExpireAtomicallyInOneScript() {
+        server.expect(requestTo("https://upstash.example"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(content().json(
+                        "[\"EVAL\",\"" + RedisService.INCREMENT_WITH_TTL_SCRIPT + "\",1,\"rate:ip:1\",60]"))
+                .andRespond(withSuccess("{\"result\":3}", MediaType.APPLICATION_JSON));
+
+        assertThat(redisService.increment("rate:ip:1", Duration.ofMinutes(1))).isEqualTo(3);
         server.verify();
     }
 }

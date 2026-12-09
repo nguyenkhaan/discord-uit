@@ -59,6 +59,7 @@ export function ServerDetailHeader({
     ]
         .filter(Boolean)
         .join(' · ');
+    const liveLabel = liveMeta ? `Đang gọi · ${liveMeta}` : 'Đang gọi';
     const canCall = getServerStatus(server) === 'ACTIVE';
 
     function jumpToMessage(messageId?: string) {
@@ -109,23 +110,41 @@ export function ServerDetailHeader({
                 </div>
                 {canCall ? (
                     <Link
+                        aria-label={
+                            live
+                                ? `Tham gia cuộc gọi đang diễn ra · ${liveLabel}`
+                                : undefined
+                        }
                         className={buttonVariants({
                             size: 'sm',
                             shape: 'pill',
+                            variant: live ? 'live' : 'primary',
                         })}
+                        title={
+                            live ? 'Tham gia cuộc gọi đang diễn ra' : undefined
+                        }
                         to={`/servers/${serverId}/call`}
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        <Phone aria-hidden="true" size={13} strokeWidth={1.6} />
+                        {live ? (
+                            <span
+                                aria-hidden="true"
+                                className="lp-live-dot relative inline-block size-1.5 shrink-0 rounded-full bg-current"
+                            />
+                        ) : (
+                            <Phone
+                                aria-hidden="true"
+                                size={13}
+                                strokeWidth={1.6}
+                            />
+                        )}
                         <span className="hidden tabular-nums sm:inline">
-                            {live
-                                ? liveMeta
-                                    ? `Tham gia cuộc gọi · ${liveMeta}`
-                                    : 'Tham gia cuộc gọi'
-                                : 'Bắt đầu cuộc gọi'}
+                            {live ? liveLabel : 'Bắt đầu cuộc gọi'}
                         </span>
-                        <span className="sm:hidden">Gọi</span>
+                        <span className="sm:hidden">
+                            {live ? 'Tham gia' : 'Gọi'}
+                        </span>
                     </Link>
                 ) : (
                     <Button disabled size="sm" shape="pill">

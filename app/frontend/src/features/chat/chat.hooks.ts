@@ -14,6 +14,7 @@ import {
 } from 'react';
 
 import { getRealtimeSocket } from '@/api/socket';
+import { refreshCallState } from '@/features/call/hooks/useActiveCall';
 import { getApiErrorStatus } from '@/lib/api-error';
 import {
     isChatImageFile,
@@ -62,6 +63,7 @@ import {
     getChatErrorMessage,
     getChatRecallErrorMessage,
     getChatUploadErrorMessage,
+    isCallEventMessage,
     MAX_CHAT_MESSAGE_LENGTH,
     mergeChatMessages,
     toMessagePatch,
@@ -209,7 +211,11 @@ export function useServerChat(
                 setConnectionStatus('joined');
                 // Phải vào room thì mới fetch lịch sử
                 // tin gửi sau thời điểm này chắc chắn đến qua socket
-                if (shouldRefetch) void refetchHistory();
+                if (shouldRefetch) {
+                    void refetchHistory();
+                    // Có thể đã lỡ tin bắt đầu/kết thúc cuộc gọi lúc mất kết nối
+                    void refreshCallState(queryClient, serverId);
+                }
             } else {
                 setConnectionStatus(
                     result.error.code === 'NOT_A_MEMBER'
@@ -242,8 +248,10 @@ export function useServerChat(
         }
 
         function handleChatCreated(message: ChatMessageDto) {
-            if (message.serverId === serverId) {
-                dispatch({ type: 'confirmed', message });
+            if (message.serverId !== serverId) return;
+            dispatch({ type: 'confirmed', message });
+            if (isCallEventMessage(message.messageType)) {
+                void refreshCallState(queryClient, serverId);
             }
         }
 

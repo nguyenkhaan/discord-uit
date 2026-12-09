@@ -1,8 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+    keepPreviousData,
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
 
 import {
     getAdminDocumentClassification,
     getAdminDocumentPreview,
+    getAdminReviewQueue,
+    getAdminSubmission,
+    getAdminSubmissionStatusCounts,
     getPublicDocument,
     getPublicDocumentDownloadUrl,
     getPublicDocumentFile,
@@ -16,17 +24,33 @@ import {
     uploadDocument,
 } from '@/features/documents/document.service';
 import type {
+    AdminSubmissionFilters,
+    AdminSubmissionPage,
     DocumentSubmission,
     UploadDocumentInput,
     UploadProgress,
     PublicDocumentFilters,
 } from '@/features/documents/document.type';
 import { taxonomyKeys } from '@/features/taxonomy/taxonomy.keys';
+import { getApiErrorStatus } from '@/lib/api-error';
 
 export const documentKeys = {
     all: ['documents'] as const,
     mySubmissions: () => [...documentKeys.all, 'my-submissions'] as const,
+    /** Tiền tố chung: invalidate là làm mới cả danh sách, số đếm, chi tiết và hàng đợi */
     adminSubmissions: () => [...documentKeys.all, 'admin-submissions'] as const,
+    adminSubmissionList: (filters: AdminSubmissionFilters) =>
+        [...documentKeys.adminSubmissions(), 'list', filters] as const,
+    adminSubmissionCounts: () =>
+        [...documentKeys.adminSubmissions(), 'status-counts'] as const,
+    adminSubmission: (id: string) =>
+        [...documentKeys.adminSubmissions(), 'detail', id] as const,
+    adminReviewQueue: (submissionId: string) =>
+        [
+            ...documentKeys.adminSubmissions(),
+            'review-queue',
+            submissionId,
+        ] as const,
     adminPreview: (submissionId: string) =>
         [...documentKeys.all, 'admin-preview', submissionId] as const,
     adminClassification: (submissionId: string) =>
@@ -81,10 +105,38 @@ export function usePublicDocumentDownloadMutation() {
     return useMutation({ mutationFn: getPublicDocumentDownloadUrl });
 }
 
-export function useAdminSubmissionsQuery() {
+export function useAdminSubmissionsQuery(filters: AdminSubmissionFilters) {
     return useQuery({
-        queryKey: documentKeys.adminSubmissions(),
-        queryFn: listAdminSubmissions,
+        queryKey: documentKeys.adminSubmissionList(filters),
+        queryFn: () => listAdminSubmissions(filters),
+        placeholderData: keepPreviousData,
+    });
+}
+
+export function useAdminSubmissionStatusCountsQuery() {
+    return useQuery({
+        queryKey: documentKeys.adminSubmissionCounts(),
+        queryFn: getAdminSubmissionStatusCounts,
+    });
+}
+
+/** `id` có thể là submissionId hoặc documentId. */
+export function useAdminSubmissionQuery(id: string | undefined) {
+    return useQuery({
+        enabled: Boolean(id),
+        queryKey: documentKeys.adminSubmission(id ?? ''),
+        queryFn: () => getAdminSubmission(id ?? ''),
+        // Id không tồn tại thì báo "không tìm thấy" ngay, không thử lại
+        retry: (failureCount, error) =>
+            getApiErrorStatus(error) !== 404 && failureCount < 3,
+    });
+}
+
+export function useAdminReviewQueueQuery(submissionId: string | undefined) {
+    return useQuery({
+        enabled: Boolean(submissionId),
+        queryKey: documentKeys.adminReviewQueue(submissionId ?? ''),
+        queryFn: () => getAdminReviewQueue(submissionId ?? ''),
     });
 }
 
@@ -150,14 +202,9 @@ export function useUpdateAdminDocumentMutation() {
     return useMutation({
         mutationFn: updateAdminDocument,
         onSuccess: (updated, variables) => {
-            queryClient.setQueryData<DocumentSubmission[]>(
-                documentKeys.adminSubmissions(),
-                (current) =>
-                    current?.map((item) =>
-                        item.submissionId === updated.submissionId
-                            ? updated
-                            : item
-                    )
+            queryClient.setQueriesData<unknown>(
+                { queryKey: documentKeys.adminSubmissions() },
+                (current: unknown) => replaceAdminSubmission(current, updated)
             );
             void queryClient.invalidateQueries({
                 queryKey: documentKeys.adminSubmissions(),
@@ -198,4 +245,40 @@ export function useCancelAdminDocumentClassificationMutation() {
             });
         },
     });
+}
+
+function isSubmission(value: unknown): value is DocumentSubmission {
+    return (
+        typeof value === 'object' && value !== null && 'submissionId' in value
+    );
+}
+
+function isSubmissionPage(value: unknown): value is AdminSubmissionPage {
+    return (
+        typeof value === 'object' &&
+        value !== null &&
+        Array.isArray((value as { items?: unknown }).items)
+    );
+}
+
+/**
+ * Hiện ngay bản vừa lưu trong mọi trang danh sách và chi tiết đang cache.
+ * Response cập nhật không kèm gợi ý AI nên giữ gợi ý cũ cho tới khi refetch xong.
+ */
+function replaceAdminSubmission(
+    current: unknown,
+    updated: DocumentSubmission
+): unknown {
+    const merge = (item: DocumentSubmission) =>
+        item.submissionId === updated.submissionId
+            ? {
+                  ...updated,
+                  aiSuggestedCollectionNames: item.aiSuggestedCollectionNames,
+              }
+            : item;
+    if (isSubmissionPage(current)) {
+        return { ...current, items: current.items.map(merge) };
+    }
+    if (isSubmission(current)) return merge(current);
+    return current;
 }

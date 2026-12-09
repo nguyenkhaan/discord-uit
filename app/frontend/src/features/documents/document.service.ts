@@ -3,6 +3,10 @@ import axios from 'axios';
 import { privateClient, publicClient } from '@/api/client';
 import type {
     AdminDocumentClassification,
+    AdminReviewQueue,
+    AdminSubmissionFilters,
+    AdminSubmissionPage,
+    AdminSubmissionStatusCounts,
     ClassificationRetryResult,
     DocumentAdminUpdateInput,
     DocumentPreview,
@@ -121,9 +125,59 @@ export async function listMySubmissions(): Promise<DocumentSubmission[]> {
     return response.data;
 }
 
-export async function listAdminSubmissions(): Promise<DocumentSubmission[]> {
-    const response = await privateClient.get<DocumentSubmission[]>(
-        '/admin/documents/submissions'
+export async function listAdminSubmissions(
+    filters: AdminSubmissionFilters
+): Promise<AdminSubmissionPage> {
+    const response = await privateClient.get<AdminSubmissionPage>(
+        '/admin/documents/submissions',
+        { params: filters }
+    );
+    return response.data;
+}
+
+/** Kích thước trang lớn nhất server cho phép; dùng để duyệt hết các trang khi xuất CSV */
+const ADMIN_SUBMISSION_EXPORT_PAGE_SIZE = 100;
+
+/** Mọi tài liệu khớp bộ lọc, tải lần lượt từng trang (chỉ dùng khi xuất CSV) */
+export async function listAllAdminSubmissions(
+    filters: Omit<AdminSubmissionFilters, 'page' | 'size'>
+): Promise<DocumentSubmission[]> {
+    const items: DocumentSubmission[] = [];
+    for (let page = 0; ; page += 1) {
+        const result = await listAdminSubmissions({
+            ...filters,
+            page,
+            size: ADMIN_SUBMISSION_EXPORT_PAGE_SIZE,
+        });
+        items.push(...result.items);
+        if (page + 1 >= result.totalPages || result.items.length === 0) {
+            return items;
+        }
+    }
+}
+
+export async function getAdminSubmissionStatusCounts(): Promise<AdminSubmissionStatusCounts> {
+    const response = await privateClient.get<AdminSubmissionStatusCounts>(
+        '/admin/documents/submissions/status-counts'
+    );
+    return response.data;
+}
+
+/** `id` có thể là submissionId hoặc documentId (mở lần gửi mới nhất của tài liệu) */
+export async function getAdminSubmission(
+    id: string
+): Promise<DocumentSubmission> {
+    const response = await privateClient.get<DocumentSubmission>(
+        `/admin/documents/submissions/${id}`
+    );
+    return response.data;
+}
+
+export async function getAdminReviewQueue(
+    submissionId: string
+): Promise<AdminReviewQueue> {
+    const response = await privateClient.get<AdminReviewQueue>(
+        `/admin/documents/submissions/${submissionId}/review-queue`
     );
     return response.data;
 }

@@ -13,6 +13,8 @@ export const buttonVariants = cva(
                 danger: 'border-control bg-transparent text-neg hover:border-faint hover:bg-hovered',
                 'danger-fill':
                     'border-neg-fill bg-neg-fill text-on-accent shadow-e1 hover:opacity-90',
+                // Đang có cuộc gọi: cùng tông đỏ với nhãn LIVE nhưng nền nhạt để chữ nhỏ vẫn đủ tương phản
+                live: 'border-neg/35 bg-neg-bg text-neg hover:border-neg hover:shadow-e1',
             },
             size: {
                 sm: 'h-7 px-2.5 text-caption',

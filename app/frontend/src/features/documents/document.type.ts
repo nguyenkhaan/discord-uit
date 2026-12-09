@@ -66,6 +66,48 @@ export interface DocumentSubmission {
     aiSuggestedCollectionNames: string[];
 }
 
+/** Tab của danh sách tài liệu admin; tài liệu đã gỡ chỉ thuộc `REMOVED` */
+export type AdminSubmissionStatusFilter =
+    | 'ALL'
+    | DocumentSubmissionStatus
+    | 'REMOVED';
+
+export interface AdminSubmissionFilters {
+    status: AdminSubmissionStatusFilter;
+    q: string;
+    collection: string;
+    tag: string;
+    sort: 'newest' | 'oldest';
+    /** 0-based */
+    page: number;
+    size: number;
+}
+
+export interface AdminSubmissionPage {
+    items: DocumentSubmission[];
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+}
+
+export interface AdminSubmissionStatusCounts {
+    all: number;
+    pendingProcessing: number;
+    pendingReview: number;
+    approved: number;
+    rejected: number;
+    removed: number;
+}
+
+export interface AdminReviewQueue {
+    /** Đếm từ 1; null khi tài liệu không nằm trong hàng đợi */
+    position: number | null;
+    total: number;
+    previousSubmissionId: string | null;
+    nextSubmissionId: string | null;
+}
+
 export interface PublicDocument {
     documentId: string;
     title: string;

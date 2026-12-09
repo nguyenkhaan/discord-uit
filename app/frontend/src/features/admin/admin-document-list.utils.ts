@@ -1,5 +1,8 @@
 import type { DocumentCurrentStatus } from '@/features/admin/admin-document-status.utils';
-import type { DocumentSubmission } from '@/features/documents/document.type';
+import type {
+    AdminSubmissionStatusCounts,
+    DocumentSubmission,
+} from '@/features/documents/document.type';
 
 /** Tab trạng thái của M05; `ALL` = Tất cả, `REMOVED` = tài liệu đã bị gỡ. */
 export const DOCUMENT_LIST_TABS = [
@@ -20,24 +23,24 @@ export function parseDocumentListTab(value: string | null): DocumentListTab {
     );
 }
 
-/**
- * Tài liệu đã bị gỡ chỉ thuộc tab "Đã gỡ", không lẫn vào tab theo trạng thái
- * duyệt (cùng quy tắc với cột Trạng thái).
- */
-export function matchesDocumentListTab(
-    item: DocumentSubmission,
-    tab: DocumentListTab
-): boolean {
-    if (tab === 'ALL') return true;
-    if (tab === 'REMOVED') return item.visibilityStatus === 'REMOVED';
-    return item.visibilityStatus !== 'REMOVED' && item.submissionStatus === tab;
-}
+/** Số trên tab lấy từ server; tài liệu đã gỡ chỉ được đếm ở tab "Đã gỡ". */
+const COUNT_KEY_BY_TAB: Record<
+    DocumentListTab,
+    keyof AdminSubmissionStatusCounts
+> = {
+    ALL: 'all',
+    PENDING_PROCESSING: 'pendingProcessing',
+    PENDING_REVIEW: 'pendingReview',
+    APPROVED: 'approved',
+    REJECTED: 'rejected',
+    REMOVED: 'removed',
+};
 
-export function countDocumentListTab(
-    items: readonly DocumentSubmission[],
+export function countForDocumentListTab(
+    counts: AdminSubmissionStatusCounts | undefined,
     tab: DocumentListTab
-): number {
-    return items.filter((item) => matchesDocumentListTab(item, tab)).length;
+): number | undefined {
+    return counts?.[COUNT_KEY_BY_TAB[tab]];
 }
 
 /** Tài liệu chờ duyệt từ 3 ngày trở lên được tô màu cảnh báo ở cột "Đã gửi". */

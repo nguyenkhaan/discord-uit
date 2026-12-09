@@ -51,7 +51,7 @@ class ClassificationOutboxPublisherTests {
     @Test
     void publishesPendingClassificationRequestAndMarksItPublished() {
         OutboxEvent event = pendingEvent(0);
-        when(outboxEventRepository.findByEntityTypeAndStatusOrderByCreatedAtAsc(
+        when(outboxEventRepository.findTop50ByEntityTypeAndStatusOrderByCreatedAtAsc(
                 "DOCUMENT_CLASSIFICATION", OutboxStatus.PENDING))
                 .thenReturn(List.of(event));
         ClassificationOutboxPublisher publisher = publisher(3);
@@ -70,7 +70,7 @@ class ClassificationOutboxPublisherTests {
     @Test
     void keepsEventPendingAfterRetryablePublishFailure() {
         OutboxEvent event = pendingEvent(1);
-        when(outboxEventRepository.findByEntityTypeAndStatusOrderByCreatedAtAsc(
+        when(outboxEventRepository.findTop50ByEntityTypeAndStatusOrderByCreatedAtAsc(
                 "DOCUMENT_CLASSIFICATION", OutboxStatus.PENDING))
                 .thenReturn(List.of(event));
         doThrow(new IllegalStateException("Kafka unavailable"))
@@ -88,7 +88,7 @@ class ClassificationOutboxPublisherTests {
     @Test
     void deadLettersEventWhenRetryLimitIsExhausted() {
         OutboxEvent event = pendingEvent(2);
-        when(outboxEventRepository.findByEntityTypeAndStatusOrderByCreatedAtAsc(
+        when(outboxEventRepository.findTop50ByEntityTypeAndStatusOrderByCreatedAtAsc(
                 "DOCUMENT_CLASSIFICATION", OutboxStatus.PENDING))
                 .thenReturn(List.of(event));
         doThrow(new IllegalStateException("Kafka unavailable"))
@@ -111,7 +111,7 @@ class ClassificationOutboxPublisherTests {
     void refreshesExpiredSignedUrlBeforePublishing() throws Exception {
         OutboxEvent event = pendingEvent(0);
         event.setPayload(requestPayload(Instant.now().minusSeconds(1)));
-        when(outboxEventRepository.findByEntityTypeAndStatusOrderByCreatedAtAsc(
+        when(outboxEventRepository.findTop50ByEntityTypeAndStatusOrderByCreatedAtAsc(
                 "DOCUMENT_CLASSIFICATION", OutboxStatus.PENDING))
                 .thenReturn(List.of(event));
 

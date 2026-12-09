@@ -56,28 +56,6 @@ export function getPageItems(current: number, total: number): PageItem[] {
     ];
 }
 
-export interface PageSlice<T> {
-    items: T[];
-    page: number;
-    totalPages: number;
-    start: number;
-    end: number;
-}
-
-/** Cắt dữ liệu theo trang; tự kẹp số trang khi bộ lọc làm giảm số kết quả */
-export function paginate<T>(
-    rows: T[],
-    currentPage: number,
-    pageSize: number
-): PageSlice<T> {
-    const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
-    const page = Math.min(Math.max(currentPage, 1), totalPages);
-    const start = (page - 1) * pageSize;
-    const end = Math.min(start + pageSize, rows.length);
-
-    return { items: rows.slice(start, end), page, totalPages, start, end };
-}
-
 function escapeCsvCell(value: string | number): string {
     const text = String(value);
     return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;

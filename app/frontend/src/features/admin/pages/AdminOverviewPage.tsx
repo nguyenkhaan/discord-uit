@@ -10,6 +10,7 @@ import { AdminFileType } from '@/features/admin/components/AdminFileType';
 import { AdminPageHeader } from '@/features/admin/components/AdminPageHeader';
 import { formatAdminAge } from '@/features/admin/admin.utils';
 import { useAdminSubmissionsQuery } from '@/features/documents/document.hooks';
+import type { AdminSubmissionFilters } from '@/features/documents/document.type';
 import { useAdminForumPostStatusCounts } from '@/features/forum/forum-admin.hooks';
 import {
     REPORT_REASON_LABELS,
@@ -25,10 +26,15 @@ const updatedFormatter = new Intl.DateTimeFormat('vi-VN', {
     year: 'numeric',
 });
 
-function timeOf(value: string) {
-    const time = Date.parse(value);
-    return Number.isNaN(time) ? Infinity : time;
-}
+const OLDEST_PENDING_FILTERS: AdminSubmissionFilters = {
+    status: 'PENDING_REVIEW',
+    q: '',
+    collection: '',
+    tag: '',
+    sort: 'oldest',
+    page: 0,
+    size: 4,
+};
 
 /** Ngày giờ dạng "09:42, 05/12/2026" như dòng "Cập nhật lúc" của M01. */
 function formatUpdatedAt(time: number) {
@@ -47,21 +53,16 @@ export default function AdminOverviewPage() {
     // Thời điểm mở trang, dùng khi dữ liệu chưa có lần cập nhật nào.
     const [openedAt] = useState(() => Date.now());
     const overview = useAdminOverviewQuery();
-    const documents = useAdminSubmissionsQuery();
+    // Chỉ lấy vài tài liệu chờ lâu nhất cho thẻ "Tài liệu chờ duyệt"
+    const documents = useAdminSubmissionsQuery(OLDEST_PENDING_FILTERS);
     const forum = useAdminForumPostStatusCounts();
 
-    const pending = (documents.data ?? [])
-        .filter(
-            (item) =>
-                item.submissionStatus === 'PENDING_REVIEW' &&
-                item.visibilityStatus !== 'REMOVED'
-        )
-        .sort((a, b) => timeOf(a.submittedAt) - timeOf(b.submittedAt));
+    const pending = documents.data?.items ?? [];
 
     const overviewCounts = overview.data?.counts;
     const pendingDocumentsCount =
         overviewCounts?.pendingDocuments ??
-        (documents.data ? pending.length : undefined);
+        documents.data?.totalElements;
     const pendingPostsCount =
         overviewCounts?.pendingForumPosts ??
         (forum.data
@@ -326,7 +327,7 @@ export default function AdminOverviewPage() {
                         </p>
                     ) : (
                         <ul>
-                            {pending.slice(0, 4).map((item) => (
+                            {pending.map((item) => (
                                 <li
                                     key={item.submissionId}
                                     className="border-t border-rule"

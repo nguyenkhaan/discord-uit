@@ -7,7 +7,7 @@ import AdminDocumentListPage from '@/features/admin/pages/AdminDocumentListPage'
 import { documentKeys } from '@/features/documents/document.hooks';
 import { taxonomyKeys } from '@/features/taxonomy/taxonomy.keys';
 
-test('pending review URL filters out processing and approved submissions', () => {
+test('pending review URL requests that tab from the server and shows tab counts', () => {
     const client = new QueryClient();
     const base = {
         slug: 'doc',
@@ -21,26 +21,40 @@ test('pending review URL filters out processing and approved submissions', () =>
         sizeBytes: 1,
         aiSuggestedCollectionNames: ['Gợi ý AI'],
     };
-    client.setQueryData(documentKeys.adminSubmissions(), [
+    // Server đã lọc theo tab nên trang chỉ chứa tài liệu chờ duyệt
+    client.setQueryData(
+        documentKeys.adminSubmissionList({
+            status: 'PENDING_REVIEW',
+            q: '',
+            collection: '',
+            tag: '',
+            sort: 'newest',
+            page: 0,
+            size: 8,
+        }),
         {
-            ...base,
-            submissionId: '1',
-            title: 'Đợi duyệt',
-            submissionStatus: 'PENDING_REVIEW',
-        },
-        {
-            ...base,
-            submissionId: '2',
-            title: 'Đang xử lý',
-            submissionStatus: 'PENDING_PROCESSING',
-        },
-        {
-            ...base,
-            submissionId: '3',
-            title: 'Đã công khai',
-            submissionStatus: 'APPROVED',
-        },
-    ]);
+            items: [
+                {
+                    ...base,
+                    submissionId: '1',
+                    title: 'Đợi duyệt',
+                    submissionStatus: 'PENDING_REVIEW',
+                },
+            ],
+            page: 0,
+            size: 8,
+            totalElements: 1,
+            totalPages: 1,
+        }
+    );
+    client.setQueryData(documentKeys.adminSubmissionCounts(), {
+        all: 3,
+        pendingProcessing: 1,
+        pendingReview: 1,
+        approved: 1,
+        rejected: 0,
+        removed: 0,
+    });
     client.setQueryData(taxonomyKeys.adminCollections({ size: 100 }), {
         items: [],
     });
@@ -62,6 +76,5 @@ test('pending review URL filters out processing and approved submissions', () =>
     assert.match(html, /table-fixed/);
     assert.match(html, /w-\[27%\]/);
     assert.match(html, /line-clamp-2/);
-    assert.doesNotMatch(html, /href="\/admin\/documents\/2"/);
-    assert.doesNotMatch(html, /href="\/admin\/documents\/3"/);
+    assert.match(html, /aria-selected="false"[^>]*>Tất cả<span[^>]*>3<\/span>/);
 });

@@ -59,7 +59,7 @@ public class ClassificationOutboxPublisher {
     @Transactional
     public void publishPending() {
         List<OutboxEvent> events = outboxEventRepository
-                .findByEntityTypeAndStatusOrderByCreatedAtAsc(ENTITY_TYPE, OutboxStatus.PENDING);
+                .findTop50ByEntityTypeAndStatusOrderByCreatedAtAsc(ENTITY_TYPE, OutboxStatus.PENDING);
         for (OutboxEvent event : events) {
             publishOne(event);
         }

@@ -1,5 +1,6 @@
 package com.cloudian.backend.modules.document;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Objects;
@@ -7,9 +8,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.cloudian.backend.exceptions.StorageObjectNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.cloudian.backend.commons.enums.DocumentSubmissionStatus;
 import com.cloudian.backend.commons.enums.DocumentVisibilityStatus;
@@ -28,6 +33,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class PublicDocumentService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(PublicDocumentService.class);
 
     private final DocumentRepository documentRepository;
     private final DocumentSubmissionRepository submissionRepository;
@@ -123,6 +130,7 @@ public class PublicDocumentService {
         } catch (StorageObjectNotFoundException exception) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Tệp của tài liệu này không còn trên máy chủ.");
         }
+        closeOnRollback(stream);
         if (expectedPurpose == PublicDocumentDownloadTokenService.Purpose.DOWNLOAD) {
             documentRepository.incrementDownloadCount(documentId);
         }
@@ -131,6 +139,29 @@ public class PublicDocumentService {
                 media.getFileName(),
                 media.getMimeType(),
                 media.getSizeBytes());
+    }
+
+    /**
+     * The controller only closes the stream once it starts writing the response. If counting the
+     * download or the commit fails, that never happens and the storage connection would stay open.
+     */
+    private static void closeOnRollback(InputStream stream) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_COMMITTED) {
+                    return;
+                }
+                try {
+                    stream.close();
+                } catch (IOException exception) {
+                    LOGGER.warn("Could not close the document stream after a rollback.", exception);
+                }
+            }
+        });
     }
 
     private DocumentSubmission currentPublicSubmission(Document document) {

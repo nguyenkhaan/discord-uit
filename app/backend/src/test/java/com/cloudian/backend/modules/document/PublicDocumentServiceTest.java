@@ -6,12 +6,16 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.cloudian.backend.commons.enums.DocumentSubmissionStatus;
 import com.cloudian.backend.commons.enums.DocumentVisibilityStatus;
@@ -77,5 +81,44 @@ class PublicDocumentServiceTest {
         assertEquals(List.of(), service.search(null, null, null, null, "downloads"));
         verify(documents).searchPublicDocumentIds(null, null, null, "downloads", 30);
         assertThrows(RuntimeException.class, () -> service.search(null, null, null, null, "invalid"));
+    }
+
+    @Test
+    void closesOpenedFileWhenTheTransactionRollsBack() throws Exception {
+        InputStream stream = mock(InputStream.class);
+        when(storage.openObject("file.pdf")).thenReturn(stream);
+        when(tokens.verifyToken("download")).thenReturn(
+                new PublicDocumentDownloadTokenService.VerifiedToken(documentId, PublicDocumentDownloadTokenService.Purpose.DOWNLOAD));
+        doThrow(new IllegalStateException("db down")).when(documents).incrementDownloadCount(documentId);
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            assertThrows(IllegalStateException.class, () -> service.openDownload("download"));
+            verify(stream, never()).close();
+
+            TransactionSynchronizationManager.getSynchronizations()
+                    .forEach(sync -> sync.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
+
+            verify(stream).close();
+        } finally {
+            TransactionSynchronizationManager.clearSynchronization();
+        }
+    }
+
+    @Test
+    void keepsFileOpenForTheResponseWhenTheTransactionCommits() throws Exception {
+        InputStream stream = mock(InputStream.class);
+        when(storage.openObject("file.pdf")).thenReturn(stream);
+        when(tokens.verifyToken("download")).thenReturn(
+                new PublicDocumentDownloadTokenService.VerifiedToken(documentId, PublicDocumentDownloadTokenService.Purpose.DOWNLOAD));
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            service.openDownload("download");
+            TransactionSynchronizationManager.getSynchronizations()
+                    .forEach(sync -> sync.afterCompletion(TransactionSynchronization.STATUS_COMMITTED));
+
+            verify(stream, never()).close();
+        } finally {
+            TransactionSynchronizationManager.clearSynchronization();
+        }
     }
 }

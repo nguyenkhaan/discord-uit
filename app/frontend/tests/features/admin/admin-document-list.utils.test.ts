@@ -1,36 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-    countDocumentListTab,
+    countForDocumentListTab,
     isLongPending,
-    matchesDocumentListTab,
     parseDocumentListTab,
 } from '@/features/admin/admin-document-list.utils';
 import { isFullWidthAdminPath } from '@/features/admin/admin-layout.utils';
-import type { DocumentSubmission } from '@/features/documents/document.type';
-
-function submission(
-    overrides: Partial<DocumentSubmission>
-): DocumentSubmission {
-    return {
-        documentId: 'd1',
-        submissionId: 's1',
-        title: 'Tài liệu',
-        description: null,
-        slug: 'tai-lieu',
-        fileName: 'tai-lieu.pdf',
-        mimeType: 'application/pdf',
-        sizeBytes: 1024,
-        collectionSlugs: [],
-        tagSlugs: [],
-        submittedBy: 'An',
-        visibilityStatus: 'HIDDEN',
-        mediaStatus: 'READY',
-        submissionStatus: 'PENDING_REVIEW',
-        submittedAt: '2026-12-01T00:00:00Z',
-        ...overrides,
-    } as DocumentSubmission;
-}
 
 test('parseDocumentListTab falls back to ALL for unknown values', () => {
     assert.equal(parseDocumentListTab('APPROVED'), 'APPROVED');
@@ -38,25 +13,22 @@ test('parseDocumentListTab falls back to ALL for unknown values', () => {
     assert.equal(parseDocumentListTab(null), 'ALL');
 });
 
-test('removed submissions only belong to the removed tab', () => {
-    const removed = submission({
-        visibilityStatus: 'REMOVED',
-        submissionStatus: 'APPROVED',
-    });
-    assert.equal(matchesDocumentListTab(removed, 'REMOVED'), true);
-    assert.equal(matchesDocumentListTab(removed, 'APPROVED'), false);
-    assert.equal(matchesDocumentListTab(removed, 'ALL'), true);
-});
-
-test('countDocumentListTab counts each status tab', () => {
-    const items = [
-        submission({ submissionStatus: 'PENDING_REVIEW' }),
-        submission({ submissionStatus: 'APPROVED' }),
-        submission({ visibilityStatus: 'REMOVED' }),
-    ];
-    assert.equal(countDocumentListTab(items, 'ALL'), 3);
-    assert.equal(countDocumentListTab(items, 'PENDING_REVIEW'), 1);
-    assert.equal(countDocumentListTab(items, 'REMOVED'), 1);
+test('countForDocumentListTab reads the server count of each tab', () => {
+    const counts = {
+        all: 9,
+        pendingProcessing: 1,
+        pendingReview: 4,
+        approved: 2,
+        rejected: 0,
+        removed: 2,
+    };
+    assert.equal(countForDocumentListTab(counts, 'ALL'), 9);
+    assert.equal(countForDocumentListTab(counts, 'PENDING_PROCESSING'), 1);
+    assert.equal(countForDocumentListTab(counts, 'PENDING_REVIEW'), 4);
+    assert.equal(countForDocumentListTab(counts, 'APPROVED'), 2);
+    assert.equal(countForDocumentListTab(counts, 'REJECTED'), 0);
+    assert.equal(countForDocumentListTab(counts, 'REMOVED'), 2);
+    assert.equal(countForDocumentListTab(undefined, 'ALL'), undefined);
 });
 
 test('isLongPending flags reviews waiting three days or more', () => {

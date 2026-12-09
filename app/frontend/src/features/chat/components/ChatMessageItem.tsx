@@ -24,6 +24,7 @@ import {
     DELETED_MESSAGE_TEXT,
     EDITED_MESSAGE_LABEL,
     formatChatTime,
+    isCallEventMessage,
     toReplyTarget,
 } from '@/features/chat/chat.utils';
 import {
@@ -65,9 +66,7 @@ export function ChatMessageItem({
     onRecall,
 }: ChatMessageItemProps) {
     const time = formatChatTime(message.createdAt);
-    const isSystemMessage =
-        message.messageType === 'CALL_STARTED' ||
-        message.messageType === 'CALL_ENDED';
+    const isSystemMessage = isCallEventMessage(message.messageType);
     const bubbleTone = message.isDeleted ? 'deleted' : isOwn ? 'own' : 'other';
     const canReply = !isSystemMessage && toReplyTarget(message) !== null;
     // Chỉ tin người dùng đã gửi xong và chưa thu hồi mới có reaction

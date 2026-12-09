@@ -135,7 +135,7 @@ test('header and side panel display live call participant count and duration', (
             </MemoryRouter>
         </QueryClientProvider>
     );
-    assert.match(html, /Tham gia cuộc gọi · 4 người · 01:0/);
+    assert.match(html, /Đang gọi · 4 người · 01:0/);
     assert.match(html, /4 người đang gọi · 01:0/);
     assert.match(html, /src="https:\/\/cdn\.example\/an\.png"/);
 });
@@ -176,4 +176,49 @@ test('header enables chat search and side panel displays full-history media summ
     assert.match(html, /9 ảnh/);
     assert.match(html, /4 tệp/);
     assert.match(html, /6 link/);
+});
+
+test('header switches the call button to a live join state while a call runs', () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(dashboardKeys.overview(), {
+        callingServerIds: ['123'],
+        recentActivities: [],
+        onlinePeople: [],
+        activeCalls: [],
+    });
+    const html = renderToStaticMarkup(
+        <QueryClientProvider client={queryClient}>
+            <MemoryRouter>
+                <ServerDetailHeader
+                    server={server}
+                    serverId="123"
+                    isPanelOpen
+                    onTogglePanel={() => {}}
+                />
+            </MemoryRouter>
+        </QueryClientProvider>
+    );
+    assert.match(html, />Đang gọi</);
+    assert.match(html, />Tham gia</);
+    assert.match(
+        html,
+        /aria-label="Tham gia cuộc gọi đang diễn ra · Đang gọi"/
+    );
+    assert.match(html, /lp-live-dot/);
+    assert.doesNotMatch(html, /Bắt đầu cuộc gọi/);
+});
+
+test('header keeps the idle start-call button when no call runs', () => {
+    const html = wrap(
+        <ServerDetailHeader
+            server={server}
+            serverId="123"
+            isPanelOpen
+            onTogglePanel={() => {}}
+        />
+    );
+    assert.match(html, /Bắt đầu cuộc gọi/);
+    assert.match(html, />Gọi</);
+    assert.doesNotMatch(html, /lp-live-dot/);
+    assert.doesNotMatch(html, /Đang gọi/);
 });

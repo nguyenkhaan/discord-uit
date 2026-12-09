@@ -40,23 +40,32 @@ test('shows four real KPIs, 7-day registration chart, latest reports and four ol
             },
         ],
     });
-    client.setQueryData(documentKeys.adminSubmissions(), [
-        ...[5, 4, 3, 2, 1].map((n) => ({
-            submissionId: `${n}`,
-            title: `Tài liệu ${n}`,
-            fileName: `${n}.pdf`,
-            submissionStatus: 'PENDING_REVIEW',
-            visibilityStatus: 'HIDDEN',
-            submittedAt: `2026-12-0${n}T00:00:00Z`,
-        })),
+    // Server trả về các tài liệu chờ lâu nhất trước, tối đa 4
+    client.setQueryData(
+        documentKeys.adminSubmissionList({
+            status: 'PENDING_REVIEW',
+            q: '',
+            collection: '',
+            tag: '',
+            sort: 'oldest',
+            page: 0,
+            size: 4,
+        }),
         {
-            submissionId: '6',
-            title: 'Đã duyệt',
-            submissionStatus: 'APPROVED',
-            visibilityStatus: 'PUBLIC',
-            submittedAt: '2026-01-01T00:00:00Z',
-        },
-    ]);
+            items: [1, 2, 3, 4].map((n) => ({
+                submissionId: `${n}`,
+                title: `Tài liệu ${n}`,
+                fileName: `${n}.pdf`,
+                submissionStatus: 'PENDING_REVIEW',
+                visibilityStatus: 'HIDDEN',
+                submittedAt: `2026-12-0${n}T00:00:00Z`,
+            })),
+            page: 0,
+            size: 4,
+            totalElements: 5,
+            totalPages: 2,
+        }
+    );
     client.setQueryData(forumKeys.adminCounts(), [
         { status: 'PENDING_REVIEW', count: 4 },
     ]);

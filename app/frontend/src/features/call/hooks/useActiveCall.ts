@@ -1,6 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type QueryClient } from '@tanstack/react-query';
 
 import { getActiveCall } from '@/features/call/call.service';
+import { dashboardKeys } from '@/features/dashboard/dashboard.keys';
 
 export const activeCallKey = (serverId: string) =>
     ['calls', 'active', serverId] as const;
@@ -17,4 +18,18 @@ export function useActiveCall(serverId: string, refetchIntervalMs = 5000) {
         refetchInterval: refetchIntervalMs,
         refetchOnWindowFocus: true,
     });
+}
+
+/**
+ * Live-call badges read the overview, which only polls every minute;
+ * refresh it as soon as we learn a call started or ended.
+ */
+export function refreshCallState(queryClient: QueryClient, serverId: string) {
+    return Promise.all([
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.overview() }),
+        queryClient.invalidateQueries({
+            queryKey: activeCallKey(serverId),
+            exact: true,
+        }),
+    ]);
 }

@@ -8,7 +8,7 @@ import {
     isAdminNavItemActive,
     type AdminNavigationItem,
 } from '@/features/admin/admin.navigation';
-import { useAdminSubmissionsQuery } from '@/features/documents/document.hooks';
+import { useAdminSubmissionStatusCountsQuery } from '@/features/documents/document.hooks';
 import { useAdminForumPostStatusCounts } from '@/features/forum/forum-admin.hooks';
 import { cn } from '@/lib/utils';
 
@@ -22,18 +22,14 @@ export function AdminSidebar({
     const closeRef = useRef<HTMLButtonElement>(null);
     const location = useLocation();
     const overview = useAdminOverviewQuery();
-    const documents = useAdminSubmissionsQuery();
+    const documentCounts = useAdminSubmissionStatusCountsQuery();
     const forum = useAdminForumPostStatusCounts();
     const overviewCounts = overview.data?.counts;
     const counts = {
         pendingReports: overviewCounts?.pendingReports,
         pendingDocuments:
             overviewCounts?.pendingDocuments ??
-            documents.data?.filter(
-                (item) =>
-                    item.submissionStatus === 'PENDING_REVIEW' &&
-                    item.visibilityStatus !== 'REMOVED'
-            ).length,
+            documentCounts.data?.pendingReview,
         pendingPosts:
             overviewCounts?.pendingForumPosts ??
             forum.data?.find((item) => item.status === 'PENDING_REVIEW')?.count,

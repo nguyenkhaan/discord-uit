@@ -1,5 +1,5 @@
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
-import type { PDFDocumentProxy } from 'pdfjs-dist';
+import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/common/Button';
@@ -37,7 +37,7 @@ function PageCanvas({ pdf, number, thumbnail = false }: { pdf: PDFDocumentProxy;
             canvas.height = viewport.height;
             renderTask = page.render({ canvas, canvasContext: canvas.getContext('2d')!, viewport });
             void renderTask.promise.catch(() => undefined);
-        });
+        }).catch(() => undefined); // The document may already be destroyed while a new file loads.
         return () => {
             cancelled = true;
             void renderTask?.cancel();
@@ -55,16 +55,17 @@ export function PdfPageViewer({ file }: { file: Blob }) {
 
     useEffect(() => {
         let active = true;
-        let document: PDFDocumentProxy | undefined;
+        let task: PDFDocumentLoadingTask | undefined;
         void Promise.all([file.arrayBuffer(), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]).then(([buffer, worker]) => {
+            if (!active) return undefined;
             GlobalWorkerOptions.workerSrc = worker.default;
-            return getDocument({ data: buffer }).promise;
+            task = getDocument({ data: buffer });
+            return task.promise;
         }).then((loaded) => {
-            document = loaded;
-            if (active) setPdf(loaded);
-            else void loaded.cleanup();
+            if (loaded && active) setPdf(loaded);
         }).catch(() => { if (active) setError(true); });
-        return () => { active = false; if (document) void document.cleanup(); };
+        // Each getDocument spawns its own worker thread; only destroy() ends it (cleanup() just drops page caches).
+        return () => { active = false; void task?.destroy(); };
     }, [file]);
 
     function goToPage(number: number) {

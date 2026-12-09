@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+import org.hibernate.annotations.BatchSize;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
@@ -82,9 +83,12 @@ public class Document {
     @Column(name = "download_count", nullable = false, insertable = false, updatable = false)
     private long downloadCount;
 
+    // Admin lists read tags/collections of every document: load them in batches, not one query per row.
+    @BatchSize(size = 100)
     @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
     private Set<DocumentTag> documentTags = new HashSet<>();
 
+    @BatchSize(size = 100)
     @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
     private Set<DocumentCollection> documentCollections = new HashSet<>();
 

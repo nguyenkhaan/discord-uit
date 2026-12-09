@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -18,6 +19,9 @@ import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +45,9 @@ import com.cloudian.backend.models.Media;
 import com.cloudian.backend.models.Tag;
 import com.cloudian.backend.models.UserAccount;
 import com.cloudian.backend.models.ids.DocumentCollectionId;
+import com.cloudian.backend.modules.document.dto.AdminDocumentReviewQueueResponse;
+import com.cloudian.backend.modules.document.dto.AdminDocumentStatusCountsResponse;
+import com.cloudian.backend.modules.document.dto.AdminDocumentSubmissionPageResponse;
 import com.cloudian.backend.modules.document.dto.DocumentAdminStatus;
 import com.cloudian.backend.modules.document.dto.DocumentAdminUpdateRequest;
 import com.cloudian.backend.modules.document.dto.DocumentPreviewResponse;
@@ -72,6 +79,7 @@ import com.cloudian.backend.modules.notification.NotificationService;
 @Service
 public class DocumentService {
 
+    private static final int MAX_ADMIN_PAGE_SIZE = 100;
     private static final String DOCUMENT_FOLDER = "documents";
     private static final String EMPTY_FILE_MESSAGE = "Please choose a document.";
     private static final String INVALID_TITLE_MESSAGE = "Document title is required.";
@@ -371,20 +379,97 @@ public class DocumentService {
     }
 
     @Transactional(readOnly = true)
-    public List<DocumentSubmissionResponse> listAdminSubmissions() {
-        var submissions = submissionRepository.findAllByOrderBySubmittedAtDesc();
-        if (submissions.isEmpty()) return List.of();
-        Map<UUID, List<String>> suggestions = new HashMap<>();
-        agentClassificationRepository.findLatestSuggestionsForSubmissions(
-                submissions.stream().map(DocumentSubmission::getId).toList()).forEach(classification ->
-                suggestions.putIfAbsent(classification.getDocumentSubmission().getId(),
-                        classification.getCollectionSuggestions().stream()
-                                .map(item -> item.getCollection().getName()).sorted().toList()));
-        return submissions.stream()
+    public AdminDocumentSubmissionPageResponse listAdminSubmissions(
+            String tab, String rawQuery, String collection, String tag, String sort, int page, int size) {
+        AdminListTab filter = AdminListTab.parse(tab);
+        Sort.Direction direction = "oldest".equals(sort) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Page<DocumentSubmission> result = submissionRepository.searchAdminSubmissions(
+                filter.status(),
+                filter.scope(),
+                rawQuery == null ? "" : rawQuery.trim(),
+                collection == null ? "" : collection.trim(),
+                tag == null ? "" : tag.trim(),
+                PageRequest.of(
+                        Math.max(0, page),
+                        Math.min(Math.max(1, size), MAX_ADMIN_PAGE_SIZE),
+                        Sort.by(direction, "submittedAt", "id")));
+        List<DocumentSubmission> submissions = result.getContent();
+        Map<UUID, List<String>> suggestions = loadLatestSuggestions(
+                submissions.stream().map(DocumentSubmission::getId).toList());
+        List<DocumentSubmissionResponse> items = submissions.stream()
                 .map(submission -> withPublicTitle(toSubmissionResponse(submission),
                         suggestions.getOrDefault(submission.getId(), List.of()),
                         submission.getDocument().getTitle()))
                 .toList();
+        return new AdminDocumentSubmissionPageResponse(
+                items, result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
+    }
+
+    @Transactional(readOnly = true)
+    public AdminDocumentStatusCountsResponse adminSubmissionStatusCounts() {
+        Map<DocumentSubmissionStatus, Long> active = new EnumMap<>(DocumentSubmissionStatus.class);
+        submissionRepository.countByStatusExcludingVisibility(DocumentVisibilityStatus.REMOVED)
+                .forEach(count -> active.put(count.getStatus(), count.getTotal()));
+        return new AdminDocumentStatusCountsResponse(
+                submissionRepository.count(),
+                active.getOrDefault(DocumentSubmissionStatus.PENDING_PROCESSING, 0L),
+                active.getOrDefault(DocumentSubmissionStatus.PENDING_REVIEW, 0L),
+                active.getOrDefault(DocumentSubmissionStatus.APPROVED, 0L),
+                active.getOrDefault(DocumentSubmissionStatus.REJECTED, 0L),
+                submissionRepository.countByDocument_VisibilityStatus(DocumentVisibilityStatus.REMOVED));
+    }
+
+    /** Review links may carry a submission id or a document id; a document id opens its latest submission. */
+    @Transactional(readOnly = true)
+    public DocumentSubmissionResponse getAdminSubmission(UUID id) {
+        DocumentSubmission submission = submissionRepository.findById(id)
+                .or(() -> submissionRepository.findFirstByDocument_IdOrderBySubmittedAtDescIdDesc(id))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Document submission not found."));
+        return withPublicTitle(toSubmissionResponse(submission),
+                loadLatestSuggestions(List.of(submission.getId())).getOrDefault(submission.getId(), List.of()),
+                submission.getDocument().getTitle());
+    }
+
+    @Transactional(readOnly = true)
+    public AdminDocumentReviewQueueResponse adminReviewQueue(UUID submissionId) {
+        List<UUID> queue = submissionRepository.findReviewQueueIds(DocumentVisibilityStatus.REMOVED);
+        int index = queue.indexOf(submissionId);
+        if (index < 0) {
+            return new AdminDocumentReviewQueueResponse(null, queue.size(), null, queue.isEmpty() ? null : queue.get(0));
+        }
+        return new AdminDocumentReviewQueueResponse(
+                index + 1,
+                queue.size(),
+                index > 0 ? queue.get(index - 1) : null,
+                index + 1 < queue.size() ? queue.get(index + 1) : null);
+    }
+
+    private Map<UUID, List<String>> loadLatestSuggestions(List<UUID> submissionIds) {
+        Map<UUID, List<String>> suggestions = new HashMap<>();
+        if (submissionIds.isEmpty()) return suggestions;
+        agentClassificationRepository.findLatestSuggestionsForSubmissions(submissionIds).forEach(classification ->
+                suggestions.putIfAbsent(classification.getDocumentSubmission().getId(),
+                        classification.getCollectionSuggestions().stream()
+                                .map(item -> item.getCollection().getName()).sorted().toList()));
+        return suggestions;
+    }
+
+    /** Admin list tabs: a removed document only appears under REMOVED, never under its review status. */
+    private record AdminListTab(DocumentSubmissionStatus status, String scope) {
+        static AdminListTab parse(String tab) {
+            String value = tab == null || tab.isBlank() ? "ALL" : tab.trim();
+            return switch (value) {
+                case "ALL" -> new AdminListTab(null, "ANY");
+                case "REMOVED" -> new AdminListTab(null, "REMOVED");
+                default -> {
+                    try {
+                        yield new AdminListTab(DocumentSubmissionStatus.valueOf(value), "ACTIVE");
+                    } catch (IllegalArgumentException exception) {
+                        throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown document status filter.");
+                    }
+                }
+            };
+        }
     }
 
     /** Admin views show the current public title, which an admin may have renamed after submission. */

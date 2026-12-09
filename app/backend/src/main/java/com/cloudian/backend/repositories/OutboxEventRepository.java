@@ -14,11 +14,6 @@ import jakarta.persistence.LockModeType;
 public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    List<OutboxEvent> findByEntityTypeAndStatusOrderByCreatedAtAsc(
-            String entityType,
-            OutboxStatus status);
-
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<OutboxEvent> findTop50ByEntityTypeAndStatusOrderByCreatedAtAsc(
             String entityType,
             OutboxStatus status);
