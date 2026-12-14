@@ -297,3 +297,73 @@ poetry.toml
 pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python
+
+### LaTeX ###
+# Report build directory
+report/build/
+
+# Core LaTeX auxiliary files
+*.aux
+*.lof
+*.log
+*.lot
+*.fls
+*.out
+*.toc
+*.fmt
+*.fot
+*.cb
+*.cb2
+.*.lb
+
+# Intermediate output files
+*.dvi
+*.xdv
+*.ps
+*.eps-converted-to.pdf
+
+# Bibliography auxiliary files (bibtex / biblatex / biber)
+*.bbl
+*.bcf
+*.blg
+*-blx.aux
+*-blx.bib
+*.run.xml
+
+# Index, glossary, and nomenclature files
+*.idx
+*.ilg
+*.ind
+*.ist
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.glsdefs
+*.nlo
+*.nls
+*.xdy
+
+# Build tools and SyncTeX
+*.fdb_latexmk
+*.synctex
+*.synctex(busy)
+*.synctex.gz
+*.synctex.gz(busy)
+*.pdfsync
+
+# Beamer, minted, listings, and misc
+*.nav
+*.snm
+*.vrb
+*.thm
+*.lol
+*.tdo
+*.listing
+*.pyg
+_minted*
+*.bak
+*.sav
+*.mw
